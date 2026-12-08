@@ -618,8 +618,12 @@ async function auditPast(n=7){
       const windows={};
       for(const days of [7,14,30]){
         const cutoff=Date.parse(dq.generatedAt)-days*86400000;
-        const observations=historyForWindows.filter(x=>Number.isFinite(Date.parse(x.generatedAt))&&Date.parse(x.generatedAt)>=cutoff&&
-          Array.isArray(x.identityByCompetition)&&x.identityByCompetition.some(c=>c.competition===current.competition&&Number.isFinite(c.matchedWithQuotes)));
+        const dailyObservations=new Map();
+        historyForWindows.filter(x=>Number.isFinite(Date.parse(x.generatedAt))&&Date.parse(x.generatedAt)>=cutoff&&
+          Array.isArray(x.identityByCompetition)&&x.identityByCompetition.some(c=>c.competition===current.competition&&Number.isFinite(c.matchedWithQuotes)))
+          .sort((a,b)=>Date.parse(a.generatedAt)-Date.parse(b.generatedAt))
+          .forEach(x=>dailyObservations.set(String(x.generatedAt).slice(0,10),x));
+        const observations=[...dailyObservations.values()];
         const rows=observations.map(x=>x.identityByCompetition.find(c=>c.competition===current.competition));
         const fixtures=rows.reduce((n,x)=>n+Number(x.fixtures||0),0);
         const matched=rows.reduce((n,x)=>n+Number(x.exact||0)+Number(x.aliases||0),0);
