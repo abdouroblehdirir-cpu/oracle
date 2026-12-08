@@ -34,6 +34,12 @@ const marketMap = {
   'O3.5':[8,3.5], 'U3.5':[9,3.5]
 };
 const matches = snapshot.matches;
+/* Prefer the collector's verified ORACLE fixture-ID link. This preserves
+   high-confidence provider aliases without weakening the kickoff guard.
+   Exact normalized team-name matching remains a fallback for older snapshots. */
+const byOracleFixtureId = new Map(matches
+  .filter(x => x && x.oracleTargetMatch && x.oracleTargetMatch.fixtureId != null)
+  .map(x => [String(x.oracleTargetMatch.fixtureId), x]));
 let filesChanged = 0, quotesUpdated = 0;
 for (const name of fs.readdirSync(DATA)) {
   if (!/^archive-\d{4}-\d{2}-\d{2}\.json$/.test(name)) continue;
@@ -47,8 +53,11 @@ for (const name of fs.readdirSync(DATA)) {
     const forecastMs = ts(fixture.forecastAt), kickoffMs = ts(fixture.kickoff);
     if (forecastMs == null || kickoffMs == null) continue;
     const h = norm(fixture.home && fixture.home.name), a = norm(fixture.away && fixture.away.name);
-    const item = matches.find(x => norm(x.teams && x.teams.home) === h && norm(x.teams && x.teams.away) === a
-      && Math.abs((ts(x.start) ?? Infinity) - kickoffMs) <= 4 * 60 * 60 * 1000);
+    const linked = byOracleFixtureId.get(String(fixture.id));
+    const item = linked
+      ? (Math.abs((ts(linked.start) ?? Infinity) - kickoffMs) <= 4 * 60 * 60 * 1000 ? linked : null)
+      : matches.find(x => norm(x.teams && x.teams.home) === h && norm(x.teams && x.teams.away) === a
+          && Math.abs((ts(x.start) ?? Infinity) - kickoffMs) <= 4 * 60 * 60 * 1000);
     if (!item) continue;
     for (const market of fixture.markets) {
       const entry = market.odds;
