@@ -679,7 +679,8 @@ function srvPanel(sv){
       +'</div>'
       +(recent.length?'<div class="glass panel"><h4 class="sub">'+t('mkt_recent')+'</h4><div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('day')+'</th><th>'+t('match')+'</th><th>'+t('market')+'</th><th>'+t('pick')+'</th><th>'+t('pred')+'</th><th>'+t('act')+'</th></tr>'
         +recent.map(p=>'<tr><td>'+p.d.slice(5)+'</td><td>'+esc(p.match)+'</td><td>'+esc(t(p.label||p.key))+'</td><td>'+esc(p.sel)+'</td><td class="num">'+(p.p*100).toFixed(1)+'%</td><td>'+(p.resolved?'<span class="hit">✓</span>':'<span class="miss">✗</span>')+'</td></tr>').join('')
-        +'</table></div></div>':'');
+        +'</table></div></div>':'')
+      + marketHistoryHTML(sv);
   }
   /* Backward-compatible display for an older server audit file. */
   const s = sv.stats;
@@ -700,7 +701,7 @@ function wilsonInterval(hits,n){
   return [Math.max(0,center-half),Math.min(1,center+half)];
 }
 function marketHistoryHTML(sv){
-  const all=Object.values(sv.marketPicks||{}).flat().filter(p=>p&&p.resolved!=null&&Number.isFinite(Number(p.p)));
+  const all=Object.entries(sv.marketPicks||{}).flatMap(([date,rows])=>(rows||[]).map(p=>({...p,date}))).filter(p=>p&&p.resolved!=null&&Number.isFinite(Number(p.p)));
   if(!all.length)return '<div class="glass panel"><h4 class="sub">HISTORICAL MARKET TRENDS</h4><p class="note">No independently settled prospective market records yet. Trends appear after archived pre-kickoff forecasts receive verified final results.</p></div>';
   const keys=[...new Set(all.map(p=>p.key))].sort(),bins=[];
   keys.forEach(key=>{const rows=all.filter(p=>p.key===key);for(let b=0;b<5;b++){const lo=b*.2,hi=(b+1)*.2,g=rows.filter(p=>Number(p.p)>=lo&&(b===4?Number(p.p)<=1:Number(p.p)<hi));if(!g.length)continue;const n=g.length,h=g.filter(p=>p.resolved===true).length,mean=g.reduce((s,p)=>s+Number(p.p),0)/n;bins.push({key,lo,hi,n,h,mean,rate:h/n,ci:wilsonInterval(h,n)});}});
