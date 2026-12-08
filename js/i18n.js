@@ -51,6 +51,10 @@ en: {
   match:"Match", pred:"Pred", act:"Actual", link:"Open", nores:"Awaiting result",
   acca_saved_empty:"No saved accumulators yet.",
   tracker_win:"Winning", tracker_lose:"Losing", tracker_even:"Level", tracker_pend:"Pending",
+  srv_title:"All-Time Engine Audit", srv_sub:"Automated daily on GitHub — every archived pick scored against the real final result",
+  srv_auto:"auto-audited daily", csv:"Export CSV", alerts:"Enable goal alerts", alerts_on:"Goal alerts enabled",
+  favs:"Favorites", copy_pick:"Copy", copied:"Pick copied to clipboard",
+  pal_views:"Views", pal_actions:"Actions", pal_hint:"Search matches, views, actions…",
 },
 fr: {
   tagline:"MOTEUR D'INTELLIGENCE FOOTBALL", nav_dash:"Tableau de bord", nav_matches:"Matchs & Pronos", nav_tracker:"Suivi en direct",
@@ -103,6 +107,10 @@ fr: {
   match:"Match", pred:"Préd.", act:"Réel", link:"Ouvrir", nores:"Résultat en attente",
   acca_saved_empty:"Aucun combiné enregistré.",
   tracker_win:"Gagnant", tracker_lose:"Perdant", tracker_even:"Égalité", tracker_pend:"En attente",
+  srv_title:"Audit du moteur — historique complet", srv_sub:"Automatisé chaque jour sur GitHub — chaque prono archivé est noté contre le vrai résultat final",
+  srv_auto:"audit auto quotidien", csv:"Exporter CSV", alerts:"Activer les alertes de buts", alerts_on:"Alertes de buts activées",
+  favs:"Favoris", copy_pick:"Copier", copied:"Prono copié dans le presse-papiers",
+  pal_views:"Vues", pal_actions:"Actions", pal_hint:"Rechercher matchs, vues, actions…",
 }
 };
 let LANG = localStorage.getItem('o5d.lang') || 'en';

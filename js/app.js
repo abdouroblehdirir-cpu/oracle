@@ -6,7 +6,9 @@ const S = {
   savedAccas: JSON.parse(localStorage.getItem('o5d.accasaved')||'[]'),
   audit: JSON.parse(localStorage.getItem('o5d.audit')||'{"picks":{},"stats":{"n":0,"hits":0,"sumP":0,"brier":0}}'),
   calib: parseFloat(localStorage.getItem('o5d.calib')||'1'),
-  news:[], bt:null, filters:{league:'all',risk:'all'}, newsLoaded:false
+  news:[], bt:null, filters:{league:'all',risk:'all',fav:false}, newsLoaded:false,
+  serverAudit:null,
+  favs: JSON.parse(localStorage.getItem('o5d.favs')||'{}')
 };
 function saveAudit(){ localStorage.setItem('o5d.audit', JSON.stringify(S.audit)); }
 function saveCalib(){ localStorage.setItem('o5d.calib', String(S.calib)); }
@@ -23,6 +25,13 @@ function go(v){
 function renderAll(){ applyLang(); renderView(); renderClock(); }
 
 /* ================= data pipeline ================= */
+async function loadServerAudit(){
+  try{
+    const r = await fetch('data/audit.json');
+    if(r.ok) S.serverAudit = await r.json();
+  }catch(e){ /* no server archive yet */ }
+  renderView();
+}
 async function loadAll(){
   S.loading = true;
   renderView();
@@ -181,7 +190,9 @@ function renderDashboard(){
   const live = S.matches.filter(m=>m.state==='in');
   const upcoming = S.matches.filter(m=>m.state==='pre').slice(0,6);
   const stats = S.audit.stats;
-  const hitRate = stats.n ? (stats.hits/stats.n*100).toFixed(1)+'%' : '—';
+  const sv = S.serverAudit && S.serverAudit.stats;
+  const hitRate = stats.n ? (stats.hits/stats.n*100).toFixed(1)+'%'
+    : (sv && sv.n ? (sv.hits/sv.n*100).toFixed(1)+'%' : '—');
   const safe=[], value=[];
   S.matches.forEach(m=>{
     const b = bestPick(m.id); if(!b) return;
@@ -198,7 +209,7 @@ function renderDashboard(){
   + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
   + stat(t('s_live'), S.liveCount, t('v_liveok')+' · ESPN')
   + stat(t('s_models'), 6, t('s_markets').replace(/^\D*/,MARKETS.length))
-  + stat(t('s_hit'), hitRate, stats.n+' '+t('mm_n'))
+  + stat(t('s_hit'), hitRate, stats.n?stats.n+' '+t('mm_n') : (S.serverAudit&&S.serverAudit.stats.n?S.serverAudit.stats.n+' '+t('srv_auto'):t('c_never')))
   + stat(t('s_calib'), S.calib.toFixed(3), 'Brier '+(stats.n?(stats.brier/stats.n).toFixed(3):'—'))
   + '</div>'
   + '<div class="refresh-row"><span class="pulse-dot"></span>'+t('s_autoref')+': 60s '+t('nav_tracker').toLowerCase()+' / 5min fixtures'
@@ -241,6 +252,7 @@ function renderMatches(){
     const b = bestPick(m.id);
     if(f.league!=='all' && m.league!==f.league) return false;
     if(f.risk!=='all'){ if(!b || b.risk!==f.risk) return false; }
+    if(f.fav && !(S.favs[m.home.id]||S.favs[m.away.id])) return false;
     return true;
   });
   el.innerHTML =
@@ -249,7 +261,10 @@ function renderMatches(){
    + '<span class="tag cy">'+ymd(S.date)+'</span>'
    + '<button class="btn ghost" onclick="shiftDate(1)">→</button>'
    + '<button class="btn ghost" onclick="S.date=todayUTC();loadAll()">↺</button>'
-   + '<span style="flex:1"></span><span class="tag gr">'+list.length+' '+t('matches')+'</span></div>'
+   + '<span class="chip'+(f.fav?' on':'')+'" onclick="S.filters.fav=!S.filters.fav;renderView()">★ '+t('favs')+'</span>'
+   + '<span style="flex:1"></span>'
+   + '<button class="btn ghost" onclick="exportCSV()">⇩ '+t('csv')+'</button>'
+   + '<span class="tag gr">'+list.length+' '+t('matches')+'</span></div>'
    + '<div class="filters"><span class="chip" style="cursor:default">'+t('flt')+':</span>'
    + '<span class="chip'+(f.risk==='all'?' on':'')+'" onclick="setRisk(\'all\')">'+t('t_all')+'</span>'
    + '<span class="chip'+(f.risk==='low'?' on':'')+'" onclick="setRisk(\'low\')">'+t('t_low')+'</span>'
@@ -293,6 +308,7 @@ function renderTracker(){
   const el = document.getElementById('v-tracker');
   const live = S.matches.filter(m=>m.state==='in');
   el.innerHTML = '<h2 class="sec">'+t('live_tracker')+'</h2><p class="note" style="margin-bottom:14px">'+t('live_sub')+'</p>'
+   + (typeof Notification!=='undefined' && Notification.permission==='default' ? '<div style="margin-bottom:12px"><button class="btn ghost" onclick="enableAlerts()">🔔 '+t('alerts')+'</button></div>' : '')
    + (live.length? live.map(m=>{
       const b = bestPick(m.id), st = b?liveEval(m,b):null;
       const stTxt = {win:['tracker_win','gr'],lose:['tracker_lose','miss'],even:['tracker_even',''],pend:['tracker_pend','']}[st]||null;
@@ -389,7 +405,27 @@ function renderAudit(){
     }).join('') : '<div class="glass empty"><div class="ic">🗂️</div>'+t('audit_none')+'</div>')
   + '<h2 class="sec">'+t('bt_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('bt_sub')+' — '+t('bt_note')+'</p>'
   + '<button class="btn" onclick="runBacktest()">▶ '+t('bt_title')+'</button>'
-  + (S.bt? btPanel(S.bt) : '');
+  + (S.bt? btPanel(S.bt) : '')
+  + (S.serverAudit? srvPanel(S.serverAudit) : '');
+}
+function srvPanel(sv){
+  const s = sv.stats;
+  return '<h2 class="sec">'+t('srv_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('srv_sub')
+  + (sv.updated?' · '+t('v_upd')+': '+sv.updated.slice(0,16).replace('T',' '):'')+'</p>'
+  + '<div class="glass panel" style="margin-bottom:14px">'
+  + '<div class="hero" style="margin-bottom:12px">'
+  + stat(t('mm_n'), s.n, t('srv_auto'))
+  + stat(t('hits'), s.hits, '—')
+  + stat(t('rate'), s.n?(s.hits/s.n*100).toFixed(1)+'%':'—', t('mm_hitr'))
+  + stat(t('mm_brier'), s.n?(s.brier/s.n).toFixed(3):'—', '—')
+  + '</div>'
+  + '<table class="tbl"><tr><th>'+t('market')+'</th><th>'+t('results')+'</th><th>'+t('hits')+'</th><th>'+t('rate')+'</th></tr>'
+  + Object.entries(sv.byMarket||{}).map(([k,v])=>'<tr><td><b>'+esc(k)+'</b></td><td class="num">'+v.n+'</td><td class="num">'+v.h+'</td><td class="num '+(v.h/v.n>=0.5?'hit':'miss')+'">'+((v.h/v.n)*100).toFixed(1)+'%</td></tr>').join('')
+  + '</table>'
+  + (function(){ const recent = (sv.dates||[]).slice(-4).reverse().flatMap(d=>(sv.picks[d]||[]).map(p=>({d,...p}))).slice(0,25);
+      return recent.length? '<h4 class="sub">'+t('day')+'-by-'+t('day')+'</h4><table class="tbl"><tr><th>'+t('day')+'</th><th>'+t('match')+'</th><th>'+t('pick')+'</th><th>'+t('pred')+'</th><th>'+t('act')+'</th></tr>'
+      + recent.map(p=>'<tr><td>'+p.d.slice(5)+'</td><td>'+esc(p.match)+'</td><td>'+esc(p.sel)+'</td><td class="num">'+Math.round(p.p*100)+'%</td><td>'+(p.resolved?'<span class="hit">✓</span>':'<span class="miss">✗</span>')+'</td></tr>').join('')+'</table>' : ''; })()
+  + '</div>';
 }
 function btPanel(bt){
   return '<div class="glass panel" style="margin-top:14px">'
@@ -453,6 +489,7 @@ async function renderNews(){
 /* ================= match modal ================= */
 function openMatch(mid){
   const m = S.byId[mid]; if(!m) return;
+  S._lastMatch = mid;
   const p = S.preds[mid], mk = S.markets[mid]||[];
   const box = document.getElementById('mbox');
   let heat='';
@@ -468,7 +505,11 @@ function openMatch(mid){
   }
   box.innerHTML =
    '<div class="mhead"><span class="tag cy">'+esc(m.leagueName)+'</span><span class="tag">'+esc(ymd(new Date(m.kickoff)))+' · '+esc(hm(m.kickoff))+'</span>'
-   + (m.venue?'<span class="tag">'+esc(m.venue)+'</span>':'')+'<button class="mclose" onclick="closeModal()">✕</button></div>'
+   + (m.venue?'<span class="tag">'+esc(m.venue)+'</span>':'')
+   + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:13px" onclick="toggleFav(\''+m.home.id+'\')">'+(S.favs[m.home.id]?'★':'☆')+'</button>'
+   + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:13px" onclick="toggleFav(\''+m.away.id+'\')">'+(S.favs[m.away.id]?'★':'☆')+'</button>'
+   + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:10.5px;letter-spacing:1px" onclick="copyPick(\''+m.id+'\')">⧉ '+t('copy_pick')+'</button>'
+   + '<button class="mclose" onclick="closeModal()">✕</button></div>'
    + '<div class="mscore"><div><img src="'+esc(m.home.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.home.name)+'</div><div class="note">'+esc(m.home.record)+' · '+esc(m.home.form||'')+'</div></div>'
    + '<div class="big">'+(m.home.score!=null? esc(m.home.score)+' : '+esc(m.away.score) : 'vs')+'</div>'
    + '<div><img src="'+esc(m.away.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.away.name)+'</div><div class="note">'+esc(m.away.record)+' · '+esc(m.away.form||'')+'</div></div></div>'
@@ -520,17 +561,127 @@ function drawDonut(id, segs){
   x.fillText(t('matches').toUpperCase(), cx, cy+12);
 }
 
+/* ================= premium layer: toasts · alerts · favorites · CSV · palette ================= */
+function toast(msg, ms){
+  let c = document.getElementById('toasts');
+  if(!c){ c = document.createElement('div'); c.id='toasts'; document.body.appendChild(c); }
+  const el = document.createElement('div');
+  el.className='toast glass'; el.innerHTML = msg;
+  c.appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 400); }, ms||6000);
+}
+function teamName(id){
+  for(const k in S.byId){ const m=S.byId[k]; if(String(m.home.id)===String(id)) return m.home.name; if(String(m.away.id)===String(id)) return m.away.name; }
+  return '';
+}
+function toggleFav(teamId){
+  teamId = String(teamId);
+  if(S.favs[teamId]) delete S.favs[teamId]; else S.favs[teamId] = teamName(teamId) || teamId;
+  localStorage.setItem('o5d.favs', JSON.stringify(S.favs));
+  if(document.getElementById('modal').classList.contains('on') && S._lastMatch) openMatch(S._lastMatch);
+  renderView();
+}
+function copyPick(mid){
+  const m = S.byId[mid], b = bestPick(mid);
+  if(!m || !b) return;
+  const txt = 'ORACLE 5D — '+m.home.name+' v '+m.away.name+' ('+m.leagueName+'): '+b.sel+' · '+pct(b.p,true)+' · '+b.risk.toUpperCase()+' risk';
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('✓ '+t('copied')));
+}
+function exportCSV(){
+  const rows = [['date','league','utc_kickoff','home','away','pick','probability_pct','risk','fair_odds']];
+  S.matches.forEach(m=>{ const b=bestPick(m.id); if(b) rows.push([ymd(S.date), m.leagueName, m.kickoff.toISOString(), m.home.name, m.away.name, b.sel, Math.round(b.p*(S.calib||1)*100), b.risk, b.fair.toFixed(2)]); });
+  const csv = rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'oracle5d-'+ymd(S.date)+'.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+function enableAlerts(){
+  if(typeof Notification==='undefined') return;
+  Notification.requestPermission().then(p=>{ if(p==='granted'){ toast('🔔 '+t('alerts_on')); renderView(); } });
+}
+function notifyScoreChanges(oldScores, matches){
+  matches.forEach(m=>{
+    if(m.state!=='in' || m.home.score==null) return;
+    const key = m.home.score+':'+m.away.score;
+    if(oldScores[m.id] && oldScores[m.id]!==key){
+      toast('⚽ <b>GOAL</b> — '+esc(m.home.name)+' '+m.home.score+'-'+m.away.score+' '+esc(m.away.name));
+      if(typeof Notification!=='undefined' && Notification.permission==='granted'){
+        try{ new Notification('ORACLE 5D — GOAL', { body: m.home.name+' '+m.home.score+'-'+m.away.score+' '+m.away.name }); }catch(e){}
+      }
+    }
+  });
+}
+/* ---- command palette (Ctrl+K) ---- */
+const K = { open:false, sel:0, items:[], q:'' };
+function cmdkItems(q){
+  q = (q||'').toLowerCase();
+  const views = ['dashboard','matches','tracker','acca','audit','models','news']
+    .map(v=>({label:t('nav_'+v), sub:t('pal_views'), run:()=>go(v)}));
+  const acts = [
+    {label:LANG==='en'?'Français':'English', sub:t('pal_actions'), run:toggleLang},
+    {label:t('csv'), sub:t('pal_actions'), run:exportCSV},
+    {label:t('nav_tracker')+' · '+t('s_autoref'), sub:t('pal_actions'), run:()=>go('tracker')}
+  ];
+  const ms = S.matches.map(m=>({label:m.home.name+' — '+m.away.name,
+    sub:m.leagueName+' · '+hm(m.kickoff)+(m.state==='in'?' · '+t('livenow'):''), run:()=>{ go('matches'); openMatch(m.id); }}));
+  return [...views,...acts,...ms].filter(x=>!q || x.label.toLowerCase().includes(q) || x.sub.toLowerCase().includes(q));
+}
+function cmdkRender(){
+  const box = document.getElementById('cmdkList');
+  K.items = cmdkItems(K.q);
+  K.sel = Math.min(K.sel, Math.max(K.items.length-1,0));
+  box.innerHTML = K.items.slice(0,12).map((x,i)=>'<div class="ck-item'+(i===K.sel?' on':'')+'" data-i="'+i+'"><b>'+esc(x.label)+'</b><span>'+esc(x.sub)+'</span></div>').join('')
+    || '<div class="ck-item"><b>…</b></div>';
+  box.querySelectorAll('.ck-item').forEach(el=>el.onclick=()=>{ K.sel=+el.dataset.i; cmdkRun(); });
+}
+function cmdkRun(){ const it=K.items[K.sel]; if(it){ closeCmdk(); it.run(); } }
+function openCmdk(){
+  K.open=true; K.q=''; K.sel=0;
+  document.getElementById('cmdk').classList.add('on');
+  const inp = document.getElementById('cmdkInp'); inp.value=''; setTimeout(()=>inp.focus(),30);
+  cmdkRender();
+}
+function closeCmdk(){ K.open=false; document.getElementById('cmdk').classList.remove('on'); }
+function buildCmdk(){
+  if(document.getElementById('cmdk')) return;
+  const d = document.createElement('div'); d.id='cmdk'; d.className='modal';
+  d.innerHTML = '<div class="mbox glass" style="max-width:560px;padding:14px">'
+    + '<input id="cmdkInp" class="inp" style="width:100%" placeholder="'+t('pal_hint')+'">'
+    + '<div id="cmdkList" style="margin-top:10px;max-height:50vh;overflow-y:auto"></div></div>';
+  d.onclick = e=>{ if(e.target===d) closeCmdk(); };
+  document.body.appendChild(d);
+  const inp = document.getElementById('cmdkInp');
+  inp.oninput = ()=>{ K.q=inp.value; K.sel=0; cmdkRender(); };
+  inp.onkeydown = e=>{
+    if(e.key==='ArrowDown'){ K.sel=Math.min(K.sel+1,Math.min(K.items.length,12)-1); cmdkRender(); e.preventDefault(); }
+    else if(e.key==='ArrowUp'){ K.sel=Math.max(K.sel-1,0); cmdkRender(); e.preventDefault(); }
+    else if(e.key==='Enter'){ cmdkRun(); }
+    else if(e.key==='Escape'){ closeCmdk(); }
+  };
+}
+document.addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); K.open?closeCmdk():openCmdk(); }
+  else if(e.key==='/' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openCmdk(); }
+  else if(e.key==='Escape' && K.open){ closeCmdk(); }
+});
+
 /* ================= boot ================= */
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+if(!localStorage.getItem('o5d.lang') && (navigator.language||'').toLowerCase().indexOf('fr')===0) LANG='fr';
 applyLang();
 renderAll();
 loadAll();
-setInterval(()=>{ if(S.view==='tracker'||S.view==='dashboard'){ fetchAllFixtures(S.date).then(ms=>{
+loadServerAudit();
+buildCmdk();
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(()=>{ if(S.view==='tracker'||S.view==='dashboard'){ const oldScores={}; S.matches.forEach(m=>{ if(m.state==='in') oldScores[m.id]=m.home.score+':'+m.away.score; });
+  fetchAllFixtures(S.date).then(ms=>{
     if(S.date.getTime()!==todayUTC().getTime()) return;
     S.matches = ms; S.byId={}; ms.forEach(m=>S.byId[m.id]=m);
     S.liveCount = ms.filter(m=>m.state==='in').length;
     ms.forEach(m=>{ if(S.preds[m.id]===undefined){ const p=predictMatch(m, S.standings[m.league]||[]); if(p){ S.preds[m.id]=p; S.markets[m.id]=buildMarkets(p,m,S.calib);} } });
     renderView();
+    notifyScoreChanges(oldScores, ms);
   }).catch(()=>{});
 }}, 60000);
 setInterval(()=>{ if(!S.loading) loadAll(); }, 5*60*1000);

@@ -1,0 +1,17 @@
+{
+  "name": "ORACLE 5D — Football Prediction Intelligence",
+  "short_name": "ORACLE 5D",
+  "description": "Live football fixtures, real scores and a 6-model statistical prediction engine.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070604",
+  "theme_color": "#070604",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["sports", "news"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

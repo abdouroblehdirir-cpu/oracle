@@ -1,0 +1,24 @@
+name: Daily archive & audit
+on:
+  schedule:
+    - cron: '5 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: daily
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/daily.mjs
+      - run: |
+          git config user.name "oracle5d-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "Daily engine archive & audit [skip ci]" && git push)

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://abdouroblehdirir-cpu.github.io/oracle/sitemap.xml
