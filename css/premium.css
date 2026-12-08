@@ -233,3 +233,11 @@ header{position:sticky;top:0;z-index:1200;display:flex;align-items:center;gap:cl
  .resource-rail{gap:12px;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.page{animation:none}}
+
+/* Shared navigation for standalone research tools */
+.research-subnav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px max(18px,calc((100vw - 1200px)/2));border-bottom:1px solid rgba(132,210,255,.14);background:rgba(5,9,18,.94);backdrop-filter:blur(18px);font:600 10px/1.3 var(--mono);letter-spacing:.06em}
+.research-subnav a{color:#91e9d5;text-decoration:none}.research-subnav a:hover{text-decoration:underline}
+.research-subnav .brand-back{font:700 12px var(--disp);white-space:nowrap;color:#e7f7ff}
+.research-subnav nav{display:flex;gap:clamp(10px,2vw,24px);flex-wrap:wrap;justify-content:center}
+.research-subnav>span{color:var(--dim);white-space:nowrap}
+@media(max-width:600px){.research-subnav{position:relative;flex-wrap:wrap;justify-content:flex-start;padding:11px 14px}.research-subnav nav{order:3;width:100%;justify-content:flex-start;gap:16px}.research-subnav>span{margin-left:auto}}
