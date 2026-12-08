@@ -69,7 +69,7 @@ function promptFor(m,markets){
  return 'Analyze this football fixture using only the supplied information. Return JSON exactly as {"predictions":[{"key":"market key","probability":0.0,"reason":"brief evidence-based reason"}]}. Provide one probability from 0 to 1 for every supplied market key, preserving each key exactly. Do not fabricate injuries, form, xG, odds, news, or live data; if the information is insufficient, set probability to null and explain. Fixture: '+m.home.name+' vs '+m.away.name+'. Competition: '+m.leagueName+'. Kickoff: '+(m.kickoff&&m.kickoff.toISOString?m.kickoff.toISOString():'unverified')+'. Status: '+m.state+'. Scores if present: '+m.home.score+'-'+m.away.score+'. Current quantitative market estimates: '+JSON.stringify(markets)+'. Distinguish market probability from certainty. Return JSON only.';
 }
 window.runAI12ForMatch=async function(mid){
- const m=window.S&&S.byId[mid],mk=window.S&&S.markets[mid];
+ const m=typeof S!=='undefined'?S.byId[mid]:null,mk=typeof S!=='undefined'?S.markets[mid]:null;
  if(!m||!mk){toast('Match markets are not available.');return;}
  const state=modelReady();
  if(!state.ready){toast('Configure 12 distinct models and all required free-tier provider keys first.');return;}
