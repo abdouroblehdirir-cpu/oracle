@@ -15,7 +15,7 @@ const S = {
 function saveAudit(){ localStorage.setItem('o5d.audit', JSON.stringify(S.audit)); }
 function saveCalib(){ localStorage.setItem('o5d.calib', String(S.calib)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function pct(p, adj){ return Math.round(p*(adj?S.calib:1)*100)+'%'; }
+function pct(p, adj){ const v=Math.min(1,Math.max(0,p*(adj?S.calib:1))); return Math.round(v*100)+'%'; }
 function pctn(p){ return Math.round(p*100); }
 const PAGE_OF = {dashboard:'dashboard',picks:'picks',intel:'intel',matches:'picks',acca:'picks',tracker:'dashboard',news:'dashboard',models:'intel',stats:'intel',matrix:'intel',audit:'intel'};
 function go(v){
