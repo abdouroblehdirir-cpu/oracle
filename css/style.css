@@ -253,3 +253,10 @@ th.sortable.on{color:var(--pk)}
 footer{max-width:1440px;margin:26px auto 0;padding:16px 18px 24px;border-top:1px solid rgba(0,255,136,.12);
   color:var(--dim);font-size:11.5px;line-height:1.7}
 footer b{color:var(--gr);font-family:var(--disp);font-size:11px;letter-spacing:1.5px}
+/* ---- back to top ---- */
+.totop{position:fixed;bottom:20px;right:20px;z-index:880;display:flex;align-items:center;gap:6px;
+  font-family:var(--disp);font-size:10px;letter-spacing:1.5px;color:var(--gr);cursor:pointer;
+  background:rgba(5,8,16,.85);border:1px solid rgba(0,255,136,.35);border-radius:22px;padding:9px 15px;
+  opacity:0;pointer-events:none;transform:translateY(12px);transition:all .3s}
+.totop.on{opacity:1;pointer-events:auto;transform:none}
+.totop:hover{box-shadow:0 0 14px rgba(0,255,136,.3);border-color:var(--gr)}

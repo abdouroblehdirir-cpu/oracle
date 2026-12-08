@@ -17,7 +17,7 @@ function saveCalib(){ localStorage.setItem('o5d.calib', String(S.calib)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function pct(p, adj){ const v=Math.min(1,Math.max(0,p*(adj?S.calib:1))); return Math.round(v*100)+'%'; }
 function pctn(p){ return Math.round(p*100); }
-const PAGE_OF = {dashboard:'dashboard',picks:'picks',intel:'intel',matches:'picks',acca:'picks',tracker:'dashboard',news:'dashboard',models:'intel',stats:'intel',matrix:'intel',audit:'intel'};
+const PAGE_OF = {dashboard:'dashboard',picks:'picks',intel:'intel',matches:'picks',acca:'picks',tracker:'dashboard',news:'intel',models:'intel',stats:'intel',matrix:'intel',audit:'intel'};
 function go(v){
   const page = PAGE_OF[v] || 'dashboard';
   if(PAGE_OF[v]==='intel' && v!=='intel') S.intelTab = v;
@@ -242,16 +242,17 @@ function loadAutoAcca(id){
 }
 /* ================= page 2 · intelligence ================= */
 function renderIntel(){
-  const tabs = [['models','nav_models'],['stats','nav_stats'],['matrix','nav_matrix'],['audit','nav_audit']];
+  const tabs = [['models','nav_models'],['stats','nav_stats'],['matrix','nav_matrix'],['audit','nav_audit'],['news','tab_news']];
   const bar = document.getElementById('intelTabs');
   if(bar) bar.innerHTML = tabs.map(x=>'<button class="itab'+(S.intelTab===x[0]?' on':'')+'" onclick="go(\''+x[0]+'\')">'+t(x[1])+'</button>').join('');
-  ['models','stats','matrix','audit'].forEach(p=>{
+  ['models','stats','matrix','audit','news'].forEach(p=>{
     const el = document.getElementById('v-'+p); if(!el) return;
     el.classList.toggle('on', p===S.intelTab);
   });
   if(S.intelTab==='models') renderModels();
   else if(S.intelTab==='stats') renderStats();
   else if(S.intelTab==='matrix') renderMatrix();
+  else if(S.intelTab==='news') renderNews();
   else renderAudit();
 }
 
@@ -330,7 +331,7 @@ function renderDashboard(){
   +     (upcoming.length? upcoming.map(m=>'<div class="mrow" style="cursor:pointer" onclick="openMatch(\''+m.id+'\')"><span class="mn">'+esc(hm(m.kickoff))+' · '+esc(m.leagueName)+'</span><span class="msel">'+esc(m.home.name)+' — '+esc(m.away.name)+'</span>'+(bestPick(m.id)?'<span class="mpc">'+pct(bestPick(m.id).p,true)+'</span>':'')+'</div>').join('') : '<div class="empty"><div class="ic">🗓️</div>—</div>')
   +   '</div>'
   + '</div>'
-  + '<h2 class="sec">'+t('news_title')+'</h2><div id="dashNews">'+(S.news.length? newsList(4) : skels(3))+'</div>'
+  + '<h2 class="sec" style="display:flex;align-items:center;gap:10px">'+t('news_title')+'<button class="btn ghost" style="font-size:12px;padding:2px 10px" onclick="go(\'news\')">'+t('view_all')+' →</button></h2><div id="dashNews">'+(S.news.length? newsList(4) : skels(3))+'</div>'
   + '<p class="note" style="margin-top:14px">'+t('disp_rule')+'</p>')
   + '<canvas id="dashTrigger" hidden></canvas>';
   drawDonut('riskDonut', [{label:t('r_low'),v:riskDist.low,c:'#00ff88'},{label:t('r_med'),v:riskDist.med,c:'#ffd700'},{label:t('r_high'),v:riskDist.high,c:'#ff3355'}]);
@@ -719,13 +720,21 @@ function renderMatrix(){
 /* ================= news ================= */
 async function renderNews(){
   const el = document.getElementById('v-news');
-  el.innerHTML = '<h2 class="sec">'+t('news_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('news_sub')+'</p>'+(S.news.length?'':skels(4));
-  if(!S.newsLoaded){ S.news = await fetchNews(); S.newsLoaded=true; }
+  if(!el) return;
+  if(!S.newsLoaded){
+    el.innerHTML = '<h2 class="sec">'+t('news_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('news_sub')+'</p>'+skels(4);
+    try{ S.news = await fetchNews(); }catch(e){}
+    S.newsLoaded = true;
+  }
+  const q = (S.newsQ||'').toLowerCase();
+  const list = S.news.filter(a=>!q || (a.headline+' '+a.desc).toLowerCase().includes(q));
   el.innerHTML = '<h2 class="sec">'+t('news_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('news_sub')+'</p>'
-  + (S.news.length? S.news.map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
+  + '<div class="filters"><input class="inp" style="width:min(320px,70vw)" placeholder="'+t('news_search')+'" value="'+esc(S.newsQ||'')+'" oninput="S.newsQ=this.value;renderNews()">'
+  + '<span class="tag gr">'+list.length+'</span></div>'
+  + (list.length? list.map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
     + (a.img?'<img src="'+esc(a.img)+'" loading="lazy">':'')
     + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div><div class="nt">'+esc(a.published?a.published.slice(0,16).replace('T',' · '):'')+'</div></div></a></div>').join('')
-    : '<div class="glass empty"><div class="ic">📰</div>—</div>');
+    : '<div class="glass empty"><div class="ic">📰</div>'+t('news_none')+'</div>');
 }
 
 /* ================= match modal ================= */
@@ -908,6 +917,10 @@ document.addEventListener('keydown', e=>{
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); K.open?closeCmdk():openCmdk(); }
   else if(e.key==='/' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openCmdk(); }
   else if(e.key==='Escape' && K.open){ closeCmdk(); }
+  else if(['1','2','3'].includes(e.key) && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){
+    go(['dashboard','picks','intel'][+e.key-1]);
+  }
+  else if(e.key==='n' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){ go('news'); }
 });
 
 /* ================= boot ================= */
@@ -919,6 +932,15 @@ loadAll();
 loadServerAudit();
 buildCmdk();
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+(function backToTop(){
+  const b = document.createElement('button');
+  b.id='totop'; b.className='totop'; b.title='Back to top';
+  b.textContent='↑ '+t('tt_top');
+  b.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+  document.body.appendChild(b);
+  const sync=()=>b.classList.toggle('on', window.scrollY>500);
+  window.addEventListener('scroll', sync, {passive:true}); sync();
+})();
 setInterval(()=>{ if(S.view==='dashboard'||S.view==='picks'){ const oldScores={}; S.matches.forEach(m=>{ if(m.state==='in') oldScores[m.id]=m.home.score+':'+m.away.score; });
   fetchAllFixtures(S.date).then(ms=>{
     if(S.date.getTime()!==todayUTC().getTime()) return;
