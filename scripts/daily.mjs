@@ -614,6 +614,44 @@ async function auditPast(n=7){
     record.coverageAlert=comparable.length>=7&&eligible.length>=20&&identityRate!==null&&identityRate<mean-Math.max(.20,3*sd);
     if(!history.some(x=>x.generatedAt===record.generatedAt))history.push(record);
     const historyForWindows=history;
+    const currentDate=String(dq.generatedAt).slice(0,10);
+    const baselineCutoff=Date.parse(dq.generatedAt)-30*86400000;
+    const priorDaily=new Map();
+    historyForWindows.filter(x=>x.identityThresholdVersion==='strict-0.92-v1'&&x.oddsSnapshotStatus==='current'&&
+      Number.isFinite(Date.parse(x.generatedAt))&&Date.parse(x.generatedAt)>=baselineCutoff&&
+      String(x.generatedAt).slice(0,10)!==currentDate&&Array.isArray(x.identityByCompetition))
+      .sort((a,b)=>Date.parse(a.generatedAt)-Date.parse(b.generatedAt))
+      .forEach(x=>priorDaily.set(String(x.generatedAt).slice(0,10),x));
+    const priorSnapshots=[...priorDaily.values()];
+    record.competitionProviderAlerts=Object.values(identityByCompetition).map(current=>{
+      const priorRows=priorSnapshots.map(x=>(x.identityByCompetition||[]).find(c=>c.competition===current.competition))
+        .filter(x=>x&&Number.isFinite(x.matchedWithQuotes));
+      const baselineFixtures=priorRows.reduce((n,x)=>n+Number(x.fixtures||0),0);
+      const baselineMatched=priorRows.reduce((n,x)=>n+Number(x.exact||0)+Number(x.aliases||0),0);
+      const baselineQuoted=priorRows.reduce((n,x)=>n+Number(x.matchedWithQuotes||0),0);
+      const baselineFresh=priorRows.reduce((n,x)=>n+Number(x.freshQuoteFixtures||0),0);
+      const currentMatched=Number(current.exact||0)+Number(current.aliases||0);
+      const currentRates={identity:current.fixtures?currentMatched/current.fixtures:null,
+        quotes:currentMatched?Number(current.matchedWithQuotes||0)/currentMatched:null,
+        freshness:current.matchedWithQuotes?Number(current.freshQuoteFixtures||0)/current.matchedWithQuotes:null};
+      const baselineRates={identity:baselineFixtures?baselineMatched/baselineFixtures:null,
+        quotes:baselineMatched?baselineQuoted/baselineMatched:null,
+        freshness:baselineQuoted?baselineFresh/baselineQuoted:null};
+      const enough=priorSnapshots.length>=7&&baselineFixtures>=20&&current.fixtures>=5&&currentMatched>=5;
+      const deltas={identity:currentRates.identity!==null&&baselineRates.identity!==null?currentRates.identity-baselineRates.identity:null,
+        quotes:currentRates.quotes!==null&&baselineRates.quotes!==null?currentRates.quotes-baselineRates.quotes:null,
+        freshness:currentRates.freshness!==null&&baselineRates.freshness!==null?currentRates.freshness-baselineRates.freshness:null};
+      const declines=Object.entries(deltas).filter(([,v])=>Number.isFinite(v)&&v<=-0.20).map(([k])=>k);
+      const review=Object.entries(deltas).some(([,v])=>Number.isFinite(v)&&v<=-0.10);
+      return {competition:current.competition,status:!enough?'insufficient_sample':declines.length?'degradation_alert':review?'review_signal':'no_degradation_signal',
+        baseline:{snapshots:priorSnapshots.length,fixtures:baselineFixtures,identityMatches:baselineMatched,quotedFixtures:baselineQuoted,rates:baselineRates},
+        current:{fixtures:Number(current.fixtures||0),identityMatches:currentMatched,quotedFixtures:Number(current.matchedWithQuotes||0),rates:currentRates},
+        deltaRates:deltas,triggeredMetrics:enough?declines:[],minimums:{baselineSnapshots:7,baselineFixtures:20,currentFixtures:5,currentIdentityMatches:5}};
+    });
+    record.competitionProviderAlertSummary={alerts:record.competitionProviderAlerts.filter(x=>x.status==='degradation_alert').length,
+      reviewSignals:record.competitionProviderAlerts.filter(x=>x.status==='review_signal').length,
+      insufficient:record.competitionProviderAlerts.filter(x=>x.status==='insufficient_sample').length,
+      baselineDays:priorSnapshots.length,baselineWindowDays:30,method:'distinct UTC calendar days; strict identity threshold; current and baseline denominator safeguards'};
     record.competitionCoverageWindows=Object.values(identityByCompetition).map(current=>{
       const windows={};
       for(const days of [7,14,30]){
