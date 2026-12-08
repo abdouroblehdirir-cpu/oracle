@@ -141,7 +141,7 @@ async function auditPast(n=7){
      Process the oldest pending dates in bounded batches so delayed provider results are not lost forever. */
   const resolvedIds = new Set();
   Object.values(audit.marketPicks).forEach(rows=>(rows||[]).forEach(p=>resolvedIds.add(p.id)));
-  const pendingDates = fs.readdirSync(DATA).map(name=>name.match(/^archive-(\\d{4}-\\d{2}-\\d{2})\\.json$/)).filter(Boolean).map(m=>m[1]).sort().filter(d=>{
+  const pendingDates = fs.readdirSync(DATA).map(name=>name.match(/^archive-(\d{4}-\d{2}-\d{2})\.json$/)).filter(Boolean).map(m=>m[1]).sort().filter(d=>{
     try{
       const arch=JSON.parse(fs.readFileSync(path.join(DATA,'archive-'+d+'.json'),'utf8'));
       return !arch.retro && (arch.matches||[]).some(m=>(m.markets||[]).some(saved=>!resolvedIds.has(String(m.id)+'-'+saved.key)));
