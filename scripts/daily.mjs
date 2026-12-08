@@ -160,6 +160,15 @@ async function buildArchive(day, retro=false){
         if(mk[0] && mk[0].p >= 0.5) base.pick = { key:mk[0].key, label:mk[0].label, sel:mk[0].sel, p:+mk[0].p.toFixed(6), risk:mk[0].risk };
         base.x12 = { h:+p.x12.h.toFixed(6), d:+p.x12.d.toFixed(6), a:+p.x12.a.toFixed(6) };
         base.forecastAt = generatedAt.toISOString();
+        base.forecastIntegrity = {
+          id: m.league+':'+m.id+':'+m.kickoff,
+          capturedAt: generatedAt.toISOString(),
+          fixture: { id:m.id, league:m.league, kickoff:m.kickoff,
+            homeId:m.home.id, awayId:m.away.id },
+          source: 'ESPN scoreboard',
+          model: 'oracle5d-24-config-v1',
+          marketsVersion: 'prospective-market-v1'
+        };
       }
     }
     return base;
@@ -225,6 +234,17 @@ async function auditPast(n=7){
       if(!Array.isArray(m.markets)||!m.markets.length) continue;
       const result=results[m.id];
       if(!result||!result.completed) continue;
+      /* Require provider result identity to match the archived fixture before settlement. */
+      if(String(result.home.id)!==String(m.home.id)||String(result.away.id)!==String(m.away.id)) continue;
+      /* New forecasts carry immutable provenance; reject any archive/forecast identity drift. */
+      const provenance=m.forecastIntegrity;
+      if(provenance){
+        const f=provenance.fixture||{};
+        if(provenance.id!==m.league+':'+m.id+':'+m.kickoff
+          ||String(f.id)!==String(m.id)||String(f.league)!==String(m.league)
+          ||String(f.kickoff)!==String(m.kickoff)
+          ||String(f.homeId)!==String(m.home.id)||String(f.awayId)!==String(m.away.id)) continue;
+      }
       for(const saved of m.markets){
         const id=String(m.id)+'-'+saved.key;
         if(seen.has(id)) continue;
