@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ORACLE 5D — Football Prediction Intelligence</title>
-<meta name="description" content="Live football fixtures, real scores and a multi-model statistical prediction engine. EN/FR.">
+<meta name="description" content="Live football fixtures, real scores and transparent statistical predictions in English and French. Probabilities are estimates, never guarantees.">
 <meta name="theme-color" content="#050810">
 <meta property="og:title" content="ORACLE 5D — Football Prediction Intelligence">
-<meta property="og:description" content="Real live fixtures & scores, 6-model consensus engine, daily accumulators, self-auditing predictions. EN/FR.">
+<meta property="og:description" content="Real football fixtures and scores with a transparent statistical prediction engine.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/">
 <meta property="og:image" content="https://abdouroblehdirir-cpu.github.io/oracle/icon.svg">
@@ -16,21 +16,21 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23050810'/><circle cx='50' cy='50' r='30' fill='none' stroke='%2300ff88' stroke-width='6'/><circle cx='50' cy='50' r='10' fill='%2300d4ff'/></svg>">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/premium.css">
 </head>
 <body>
 <div class="backdrop"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid5d"></div>
-
 <header>
-  <div class="logo" onclick="go('dashboard')">
+  <div class="logo" onclick="go('dashboard')" role="button" tabindex="0" aria-label="ORACLE 5D dashboard">
     <div class="mark">O5</div>
     <div><h1>ORACLE <span>5D</span></h1><small data-i18n="tagline">FOOTBALL INTELLIGENCE ENGINE</small></div>
   </div>
-  <nav id="nav">
+  <nav id="nav" aria-label="Main navigation">
     <button data-v="dashboard" class="on" data-i18n="nav_dash">Dashboard</button>
     <button data-v="picks" data-i18n="nav_matches">Fixtures &amp; Picks</button>
     <button data-v="intel" data-i18n="nav_intel">Intelligence</button>
@@ -38,43 +38,23 @@
   <div class="hdr-right">
     <span class="live-badge" id="hdrLive" hidden><span class="live-dot"></span><span id="hdrLiveN">0</span> LIVE</span>
     <span class="clockchip" id="utcClock">--:-- UTC</span>
-    <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()" aria-label="Change language">EN</button>
   </div>
 </header>
-
 <main>
-  <!-- ============ PAGE 0 · DASHBOARD ============ -->
-  <section class="page on" id="pg-dashboard">
-    <div id="v-dashboard"></div>
-  </section>
-
-  <!-- ============ PAGE 1 · FIXTURES & PICKS ============ -->
-  <section class="page" id="pg-picks">
-    <div id="v-accas"></div>
-    <div id="v-matches"></div>
-    <div id="v-acca"></div>
-  </section>
-
-  <!-- ============ PAGE 2 · INTELLIGENCE ============ -->
-  <section class="page" id="pg-intel">
-    <div class="itabs" id="intelTabs"></div>
-    <div class="ipane on" id="v-models"></div>
-    <div class="ipane" id="v-stats"></div>
-    <div class="ipane" id="v-matrix"></div>
-    <div class="ipane" id="v-audit"></div>
-  </section>
+  <section class="page on" id="pg-dashboard" aria-label="Dashboard"><div id="v-dashboard"></div></section>
+  <section class="page" id="pg-picks" aria-label="Fixtures and picks"><div id="v-accas"></div><div id="v-matches"></div><div id="v-acca"></div></section>
+  <section class="page" id="pg-intel" aria-label="Intelligence"><div class="itabs" id="intelTabs"></div><div class="ipane on" id="v-models"></div><div class="ipane" id="v-stats"></div><div class="ipane" id="v-matrix"></div><div class="ipane" id="v-audit"></div></section>
 </main>
-
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox glass" id="mbox"></div></div>
-
 <footer>
-  <b>ORACLE 5D</b> — <span data-i18n="footer_line">Real-time fixtures &amp; scores via public sports data feeds. Predictions are statistical estimates from transparent quantitative models — they are not guarantees. 18+. Bet responsibly.</span>
-  <br><span data-i18n="footer_src">Data sources: ESPN public soccer API (fixtures, live scores, standings, news). No account, no key, no server required — runs entirely in your browser.</span>
+  <b>ORACLE 5D</b> — Live fixtures and scores come from ESPN's public sports data feed. Probabilities are estimates from the displayed quantitative models, not frontier-AI consensus, certainty, or betting advice. Football outcomes are uncertain. 18+.
+  <br>Runs as a static website. Data availability and refresh timing depend on the public provider and your connection. No account or API key is required.
 </footer>
-
 <script src="js/i18n.js"></script>
 <script src="js/api.js"></script>
 <script src="js/models.js"></script>
 <script src="js/app.js"></script>
+<script src="js/quality.js"></script>
 </body>
 </html>

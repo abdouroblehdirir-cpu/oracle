@@ -1,57 +1,31 @@
 # ORACLE 5D — Football Prediction Intelligence
 
-A fully static, self-contained football prediction web app. No server, no API key,
-no build step, no database — it runs entirely in the browser and pulls **real data**
-from ESPN's public soccer API (fixtures, live scores, standings, news).
+A static, bilingual (English/French) football dashboard. It runs on GitHub Pages and fetches available fixtures, live scores, standings and news from ESPN's public soccer feeds. It needs no app server or API key; browser access to the data provider and an internet connection are required for live information.
 
-## What is real vs. what is estimated
+## Real data and model estimates
 
-- **Real (never simulated):** all fixtures, kick-off times, live scores & clocks,
-  in-play stats, league tables, last-5 form strings, team records, news wire.
-- **Model output (transparent, not guaranteed):** all probabilities come from six
-  published quantitative models computed in `js/models.js` from the real table data.
-  Football is stochastic — no engine, AI or otherwise, can guarantee hit rates.
+- Fixtures, kickoff times, scores and standings are fetched from ESPN. Coverage and availability depend on that public feed; the app does not invent missing matches or guarantee a minimum number of daily fixtures.
+- Predictions are estimates from six quantitative statistical models in `js/models.js`, based on season tables and available form. They are not outputs from GPT, Gemini, other frontier AI models, deep-web research, or a verified 24-model ensemble.
+- Percentages and risk labels are not guarantees of winning or financial safety. Football is uncertain; accumulator probabilities are especially sensitive to assumptions and dependence between matches. This app is informational, not betting advice.
 
-## The 6-model consensus engine
+## Models and markets
 
-| # | Model | Weight |
-|---|-------|--------|
-| M1 | Bivariate Poisson (Bayesian-shrunk attack/defence strengths) | 22% |
-| M2 | Dixon-Coles low-score adjusted Poisson (ρ = -0.06) | 18% |
-| M3 | Elo-proxy logistic (points-per-game rating + home advantage) | 12% |
-| M4 | Negative-binomial dispersion model (r = 9) | 14% |
-| M5 | Form-weighted Poisson (real last-5 W/D/L strings) | 18% |
-| M6 | Heavy-Bayesian shrinkage Poisson | 16% |
-
-Markets: 1X2, double chance, over/under 1.5–3.5, BTTS, correct scores, fair odds,
-risk grading, per-model consensus, full score-probability matrix.
+The engine combines Poisson, Dixon–Coles, Elo-proxy, negative-binomial, form-weighted Poisson and Bayesian-shrinkage calculations. Available markets include 1X2, double chance, totals, both-teams-to-score and correct score. Model estimates may be unavailable when the required real league inputs cannot be retrieved.
 
 ## Features
 
-- **Dashboard** — live pulse, safe/value pick boards, risk distribution donut
-- **Fixtures & picks** — date navigation, league/risk filters, ~25 competitions
-- **Live tracker** — in-play matches with your pick vs the real score, 60s refresh
-- **Acca builder** — ≥5-leg safe accumulator with combined probability & fair odds
-- **Audit** — every day's picks archived in localStorage and auto-scored against
-  real final results; rolling hit rate + **self-calibration** (confidence scale
-  adjusts from realised outcomes, Brier-scored)
-- **Backtest** — engine re-predicts real completed matches and is scored
-- **Model matrix** — per-model consensus view
-- **News** — live headline feed
-- **EN / FR** toggle, dark glassmorphism UI, fully responsive, auto-refresh
+- Dashboard and live score tracker; fixture browsing, league/risk filters and match details
+- Statistical picks, score probability matrix, standings, audit/backtest views
+- Accumulator builder and CSV export
+- English/French interface, responsive dark-glass styling, refresh, PWA shell
+- Optional daily archive/audit workflow (`.github/workflows/daily.yml`)
 
-## Run
+## Deployment
 
-Open `index.html` in any browser, or serve statically:
+The repository is configured for GitHub Pages. Commits to its configured publishing source deploy through GitHub Pages; check the repository's Pages settings and Actions for the current deployment status. The site can also be hosted as static files, for example with `python3 -m http.server`.
 
-```bash
-npx serve .          # or: python3 -m http.server
-```
+## Data provider
 
-## Data source
+ESPN public site API (`site.api.espn.com`), without a key. Endpoint coverage, CORS, availability and response freshness are controlled by ESPN and can change. If a competition feed is unavailable, its fixtures may be absent.
 
-ESPN public site API (`site.api.espn.com`) — no key required. If a league endpoint
-is temporarily unavailable it is skipped gracefully; the UI shows whatever real
-matches are returned. Nothing is invented client-side.
-
-18+. Predictions are statistical estimates, not betting advice.
+18+. Statistical estimates only; no prediction is guaranteed.
