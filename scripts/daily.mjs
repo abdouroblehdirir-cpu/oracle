@@ -137,32 +137,39 @@ async function auditPast(n=7){
     audit = { updated:null, methodology:'prospective-market-v1', stats:{n:0,hits:0,sumP:0,brier:0},
       byMarket:{}, picks:{}, marketStats:{}, marketPicks:{} };
   }
-  for(let i=1;i<=n;i++){
-    const day = addDays(dayUTC(), -i), d = ymd(day);
-    const ap = path.join(DATA, `archive-${d}.json`);
-    if(!fs.existsSync(ap)) continue;
-    const arch = JSON.parse(fs.readFileSync(ap, 'utf8'));
-    if(arch.retro) continue;
+  /* Retry every unresolved prospective archive, not just the latest seven calendar days.
+     Process the oldest pending dates in bounded batches so delayed provider results are not lost forever. */
+  const resolvedIds = new Set();
+  Object.values(audit.marketPicks).forEach(rows=>(rows||[]).forEach(p=>resolvedIds.add(p.id)));
+  const pendingDates = fs.readdirSync(DATA).map(name=>name.match(/^archive-(\\d{4}-\\d{2}-\\d{2})\\.json$/)).filter(Boolean).map(m=>m[1]).sort().filter(d=>{
+    try{
+      const arch=JSON.parse(fs.readFileSync(path.join(DATA,'archive-'+d+'.json'),'utf8'));
+      return !arch.retro && (arch.matches||[]).some(m=>(m.markets||[]).some(saved=>!resolvedIds.has(String(m.id)+'-'+saved.key)));
+    }catch{return false;}
+  }).slice(0,Math.max(1,n));
+  for(const d of pendingDates){
+    const day = new Date(d+'T00:00:00Z');
+    const ap = path.join(DATA,'archive-'+d+'.json');
+    const arch = JSON.parse(fs.readFileSync(ap,'utf8'));
     const results = {};
     const archiveLeagues = [...new Set((arch.matches||[]).map(m=>m.league).filter(s=>LEAGUES.includes(s)))];
-    await Promise.all(archiveLeagues.map(async s=>{ try{ (await scoreboard(s, day)).forEach(m=>{ results[m.id]=m; }); }catch{} }));
+    await Promise.all(archiveLeagues.map(async s=>{ try{ (await scoreboard(s,day)).forEach(m=>{results[m.id]=m;}); }catch{} }));
     const rows = audit.marketPicks[d] || [];
     const seen = new Set(rows.map(x=>x.id));
     for(const m of arch.matches||[]){
-      if(!Array.isArray(m.markets) || !m.markets.length) continue;
-      const result = results[m.id];
-      if(!result || !result.completed) continue;
+      if(!Array.isArray(m.markets)||!m.markets.length) continue;
+      const result=results[m.id];
+      if(!result||!result.completed) continue;
       for(const saved of m.markets){
-        const id = String(m.id)+'-'+saved.key;
+        const id=String(m.id)+'-'+saved.key;
         if(seen.has(id)) continue;
-        const resolved = resolvePick(saved, result);
+        const resolved=resolvePick(saved,result);
         if(resolved==null) continue;
-        rows.push({ id, matchId:String(m.id), match:`${m.home.name} v ${m.away.name}`,
-          key:saved.key, label:saved.label, sel:saved.sel, p:saved.p, resolved });
+        rows.push({id,matchId:String(m.id),match:m.home.name+' v '+m.away.name,key:saved.key,label:saved.label,sel:saved.sel,p:saved.p,resolved});
         seen.add(id);
       }
     }
-    audit.marketPicks[d] = rows;
+    audit.marketPicks[d]=rows;
   }
   /* Recompute exact-market diagnostics from the immutable prospective rows. */
   const marketStats = {};
@@ -193,6 +200,6 @@ try{
     const d = ymd(addDays(dayUTC(), -i));
     if(!fs.existsSync(path.join(DATA, `archive-${d}.json`))){ await buildArchive(addDays(dayUTC(), -i), true); console.log('archive', d, '(retro)'); }
   }
-  await auditPast(7); console.log('seven-day market audit updated');
+  await auditPast(7); console.log('pending prospective market archives audited (oldest seven dates per run)');
   await buildArchive(dayUTC()); console.log('prospective market archive refreshed', ymd(dayUTC()));
 }catch(e){ console.error(e); process.exit(1); }
