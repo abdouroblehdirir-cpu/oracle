@@ -1306,6 +1306,10 @@ document.addEventListener('keydown', e=>{
 
 /* ================= boot ================= */
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+const logoControl=document.querySelector('.logo[role="button"]');
+if(logoControl)logoControl.addEventListener('keydown',event=>{
+  if(event.key==='Enter'||event.key===' '){event.preventDefault();go('dashboard');}
+});
 if(!o5dStorageGet('o5d.lang') && (navigator.language||'').toLowerCase().indexOf('fr')===0) LANG='fr';
 applyLang();
 renderAll();
