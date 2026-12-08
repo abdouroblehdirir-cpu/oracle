@@ -368,7 +368,7 @@ function renderIntel(){
   const tabs = [['models','nav_models'],['stats','nav_stats'],['matrix','nav_matrix'],['news','tab_news']];
   const bar = document.getElementById('intelTabs');
   if(bar) bar.innerHTML = tabs.map(x=>'<button class="itab'+(S.intelTab===x[0]?' on':'')+'" onclick="go(\''+x[0]+'\')">'+t(x[1])+'</button>').join('');
-  ['models','stats','matrix','audit','news'].forEach(p=>{
+  ['models','stats','matrix','news'].forEach(p=>{
     const el = document.getElementById('v-'+p); if(!el) return;
     el.classList.toggle('on', p===S.intelTab);
   });
