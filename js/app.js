@@ -2,18 +2,18 @@
 const S = {
   view:'dashboard', date: todayUTC(), matches:[], byId:{}, preds:{}, markets:{},
   standings:{}, loading:false, lastUpdate:null, liveCount:0,
-  acca: JSON.parse(localStorage.getItem('o5d.acca')||'[]'),
-  savedAccas: JSON.parse(localStorage.getItem('o5d.accasaved')||'[]'),
-  audit: JSON.parse(localStorage.getItem('o5d.audit')||'{"picks":{},"stats":{"n":0,"hits":0,"sumP":0,"brier":0}}'),
-  calib: parseFloat(localStorage.getItem('o5d.calib')||'1'),
+  acca: o5dStorageJSON('o5d.acca',[]),
+  savedAccas: o5dStorageJSON('o5d.accasaved',[]),
+  audit: o5dStorageJSON('o5d.audit',{picks:{},stats:{n:0,hits:0,sumP:0,brier:0}}),
+  calib: parseFloat(o5dStorageGet('o5d.calib','1')) || 1,
   news:[], bt:null, filters:{league:'all',risk:'all',fav:false}, newsLoaded:false,
   serverAudit:null, _arch:{},
   statsReady:false, statsLeague:'all', statSort:{key:'pts',dir:-1},
   mxLeague:'all', mxSort:'H', intelTab:'models', _autoAccas:[],
-  favs: JSON.parse(localStorage.getItem('o5d.favs')||'{}')
+  favs: o5dStorageJSON('o5d.favs',{})
 };
-function saveAudit(){ localStorage.setItem('o5d.audit', JSON.stringify(S.audit)); }
-function saveCalib(){ localStorage.setItem('o5d.calib', String(S.calib)); }
+function saveAudit(){ o5dStorageSet('o5d.audit', JSON.stringify(S.audit)); }
+function saveCalib(){ o5dStorageSet('o5d.calib', String(S.calib)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function pct(p, adj){ const v=Math.min(1,Math.max(0,p*(adj?S.calib:1))); return Math.round(v*100)+'%'; }
 function pctn(p){ return Math.round(p*100); }
@@ -236,7 +236,7 @@ function renderAccasOfDay(){
 function loadAutoAcca(id){
   const a = (S._autoAccas||[]).find(x=>x.id===id); if(!a) return;
   S.acca = a.legs.map(l=>({...l}));
-  localStorage.setItem('o5d.acca', JSON.stringify(S.acca));
+  o5dStorageSet('o5d.acca', JSON.stringify(S.acca));
   toast('\u2713 '+t('aod_loaded'));
   renderPicks();
 }
@@ -477,10 +477,10 @@ function addAcca(mid, key){
   if(S.acca.some(x=>x.id===mid+'-'+key)) return;
   S.acca.push({id:mid+'-'+key, matchId:mid, date:ymd(S.date), matchName:m.home.abbr+' v '+m.away.abbr,
     home:m.home.name, away:m.away.name, league:m.league, key:b.key, label:b.label, sel:b.sel, p:b.p});
-  localStorage.setItem('o5d.acca', JSON.stringify(S.acca));
+  o5dStorageSet('o5d.acca', JSON.stringify(S.acca));
   if(S.view==='picks') renderAcca();
 }
-function removeAcca(i){ S.acca.splice(i,1); localStorage.setItem('o5d.acca', JSON.stringify(S.acca)); renderAcca(); }
+function removeAcca(i){ S.acca.splice(i,1); o5dStorageSet('o5d.acca', JSON.stringify(S.acca)); renderAcca(); }
 function accaStats(legs){
   const p = legs.reduce((s,l)=>s*l.p,1);
   return {p, fair:1/Math.max(p,0.001), risk: p>=0.35?'low': p>=0.18?'med':'high'};
@@ -500,7 +500,7 @@ function renderAcca(){
   + '</div>'
   + '<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">'
   +   '<button class="btn" '+(S.acca.length>=5?'':'disabled')+' onclick="saveAcca()">'+t('acca_build')+'</button>'
-  +   '<button class="btn ghost" onclick="S.acca=[];localStorage.removeItem(\'o5d.acca\');renderAcca()">'+t('acca_clear')+'</button>'
+  +   '<button class="btn ghost" onclick="S.acca=[];o5dStorageRemove(\'o5d.acca\');renderAcca()">'+t('acca_clear')+'</button>'
   + '</div>'
   + (S.acca.length<5? '<p class="note" style="margin-top:10px">'+t('acca_need')+'</p>':'')
   + '</div>'
@@ -522,8 +522,8 @@ function saveAcca(){
   if(S.acca.length<5) return;
   S.savedAccas.unshift({created:Date.now(), legs:S.acca.map(l=>({...l}))});
   S.savedAccas = S.savedAccas.slice(0,20);
-  localStorage.setItem('o5d.accasaved', JSON.stringify(S.savedAccas));
-  S.acca = []; localStorage.removeItem('o5d.acca');
+  o5dStorageSet('o5d.accasaved', JSON.stringify(S.savedAccas));
+  S.acca = []; o5dStorageRemove('o5d.acca');
   renderAcca();
 }
 
@@ -862,7 +862,7 @@ function teamName(id){
 function toggleFav(teamId){
   teamId = String(teamId);
   if(S.favs[teamId]) delete S.favs[teamId]; else S.favs[teamId] = teamName(teamId) || teamId;
-  localStorage.setItem('o5d.favs', JSON.stringify(S.favs));
+  o5dStorageSet('o5d.favs', JSON.stringify(S.favs));
   if(document.getElementById('modal').classList.contains('on') && S._lastMatch) openMatch(S._lastMatch);
   renderView();
 }
@@ -958,7 +958,7 @@ document.addEventListener('keydown', e=>{
 
 /* ================= boot ================= */
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
-if(!localStorage.getItem('o5d.lang') && (navigator.language||'').toLowerCase().indexOf('fr')===0) LANG='fr';
+if(!o5dStorageGet('o5d.lang') && (navigator.language||'').toLowerCase().indexOf('fr')===0) LANG='fr';
 applyLang();
 renderAll();
 loadAll();
