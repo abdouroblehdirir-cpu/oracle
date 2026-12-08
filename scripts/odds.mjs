@@ -75,8 +75,9 @@ const quoteRows = [];
 for (let i = 0; i < selected.length; i += 100) {
   const ids = selected.slice(i, i + 100).map(m => m.id);
   const odds = await api({ scope: 'odds', match_ids: ids, odd_type_ids: TYPE_IDS, odd_period_ids: PERIOD_IDS, prematch: true, inplay: true });
-  for (const q of ((odds && odds.prematch) || [])) quoteRows.push(q);
-  for (const q of ((odds && odds.inplay) || [])) quoteRows.push(q);
+  // Preserve the provider response bucket as the authoritative market mode.
+  for (const q of ((odds && odds.prematch) || [])) quoteRows.push({ ...q, __oracleMode: 'PRE' });
+  for (const q of ((odds && odds.inplay) || [])) quoteRows.push({ ...q, __oracleMode: 'LIVE' });
 }
 const byMatch = new Map(selected.map(m => [String(m.id), {
   id: String(m.id), teams: m.teams, start: m.start, league_id: m.league_id,
@@ -89,19 +90,30 @@ for (const q of quoteRows) {
     bookmaker: { name: q.bookmaker && q.bookmaker.name || 'Unknown' },
     datetime: q.datetime || null, period_id: q.period_id, type_id: q.type_id,
     hc: q.hc == null ? 0 : Number(q.hc), price: Number(q.price),
-    inplay: !!q.runtime
+    inplay: q.__oracleMode === 'LIVE'
   });
 }
-/* Keep the best quote per bookmaker and market/period/mode.
-   The UI still selects the best listed price; per-book retention enables same-book CLV. */
+/* Keep the freshest quote per bookmaker and market/period/mode.
+   The UI compares retained quotes across books; stale high prices must not
+   replace a newer quote from the same bookmaker. Missing timestamps rank last. */
+function quoteTime(value) {
+  const raw = String(value || '');
+  const normalized = /[zZ]|[+-]\\d\\d:\\d\\d$/.test(raw) ? raw : raw + 'Z';
+  const parsed = Date.parse(normalized);
+  return Number.isFinite(parsed) ? parsed : null;
+}
 for (const match of byMatch.values()) {
-  const best = new Map();
+  const retained = new Map();
   for (const q of match.quotes) {
-    const key = [q.period_id, q.type_id, q.hc, q.inplay ? 1 : 0, String(q.bookmaker && q.bookmaker.name || 'Unknown').toLowerCase()].join('|');
-    const old = best.get(key);
-    if (!old || q.price > old.price) best.set(key, q);
+    const book = String(q.bookmaker && q.bookmaker.name || 'Unknown').trim().toLowerCase();
+    const key = [q.period_id, q.type_id, q.hc, q.inplay ? 1 : 0, book].join('|');
+    const old = retained.get(key);
+    const nextTime = quoteTime(q.datetime);
+    const oldTime = old ? quoteTime(old.datetime) : null;
+    if (!old || (nextTime != null && (oldTime == null || nextTime > oldTime))
+      || (nextTime === oldTime && q.price > old.price)) retained.set(key, q);
   }
-  match.quotes = [...best.values()];
+  match.quotes = [...retained.values()];
 }
 const matches = [...byMatch.values()].filter(m => m.quotes.length)
   .map(m => ({ teams: m.teams, start: m.start, quotes: m.quotes }));
