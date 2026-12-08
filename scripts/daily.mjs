@@ -100,29 +100,41 @@ function providerTime(value){
 }
 function archivedOddsFor(match, market, forecastAt){
   const file=path.join(DATA,'odds.json');
-  if(!fs.existsSync(file)) return null;
-  let snap; try{snap=JSON.parse(fs.readFileSync(file,'utf8'));}catch{return null;}
-  if(snap.provider!=='OddFeeds'||!Array.isArray(snap.matches)) return null;
+  if(!fs.existsSync(file)) return {odds:null,reason:'snapshot_missing'};
+  let snap; try{snap=JSON.parse(fs.readFileSync(file,'utf8'));}catch{return {odds:null,reason:'snapshot_invalid'};}
+  if(snap.provider!=='OddFeeds'||!Array.isArray(snap.matches)) return {odds:null,reason:'provider_or_schema_mismatch'};
   const h=oddsNorm(match.home.name), a=oddsNorm(match.away.name), kick=Date.parse(match.kickoff);
-  if(!h||!a||!Number.isFinite(kick)) return null;
+  if(!h||!a||!Number.isFinite(kick)) return {odds:null,reason:'fixture_identity_invalid'};
   const candidates=snap.matches.map(x=>({item:x,delta:Math.abs(providerTime(x.start)-kick)}))
     .filter(x=>oddsNorm(x.item.teams&&x.item.teams.home)===h&&oddsNorm(x.item.teams&&x.item.teams.away)===a
       &&Number.isFinite(x.delta)&&x.delta<=4*60*60*1000)
     .sort((x,y)=>x.delta-y.delta);
-  /* Do not attach prices when duplicate provider fixtures are indistinguishable. */
-  if(!candidates.length||(candidates[1]&&Math.abs(candidates[1].delta-candidates[0].delta)<60*1000)) return null;
+  if(!candidates.length) return {odds:null,reason:'fixture_not_in_snapshot'};
+  if(candidates[1]&&Math.abs(candidates[1].delta-candidates[0].delta)<60*1000)
+    return {odds:null,reason:'ambiguous_fixture_match'};
   const item=candidates[0].item;
   const map={H:[2,0],D:[3,0],A:[4,0],'1X':[5,0],'12':[6,0],X2:[7,0],BttsY:[10,0],BttsN:[11,0],
     'O1.5':[8,1.5],'U1.5':[9,1.5],'O2.5':[8,2.5],'U2.5':[9,2.5],'O3.5':[8,3.5],'U3.5':[9,3.5]};
-  const spec=map[market.key]; if(!spec) return null;
-  const q=(item.quotes||[]).filter(x=>Number(x.period_id)===1&&Number(x.type_id)===spec[0]&&Math.abs(Number(x.hc||0)-spec[1])<0.001&&!x.inplay&&Number(x.price)>1)
-    .filter(x=>{const ts=providerTime(x.datetime);return Number.isFinite(ts)&&ts<=Date.parse(forecastAt);})
-    .sort((x,y)=>providerTime(y.datetime)-providerTime(x.datetime)||Number(y.price)-Number(x.price))[0];
-  if(!q) return null;
-  const quoteTs=providerTime(q.datetime), forecastTs=Date.parse(forecastAt);
-  return {provider:'OddFeeds',bookmaker:q.bookmaker&&q.bookmaker.name||'Unknown',price:Number(q.price),datetime:q.datetime,
-    snapshotAt:snap.generatedAt,ageAtForecastMs:Math.max(0,forecastTs-quoteTs),
-    freshAtForecast:forecastTs-quoteTs<=15*60*1000,period:'FT',inplay:false};
+  const spec=map[market.key]; if(!spec) return {odds:null,reason:'market_not_mapped'};
+  const all=(item.quotes||[]).filter(x=>Number(x.period_id)===1&&Number(x.type_id)===spec[0]
+    &&Math.abs(Number(x.hc||0)-spec[1])<0.001&&Number(x.price)>1);
+  const prematch=all.filter(x=>!x.inplay);
+  const dated=prematch.map(x=>({...x,_ts:providerTime(x.datetime)})).filter(x=>Number.isFinite(x._ts));
+  const eligible=dated.filter(x=>x._ts<=Date.parse(forecastAt))
+    .sort((x,y)=>y._ts-x._ts||Number(y.price)-Number(x.price));
+  const q=eligible[0];
+  if(!q){
+    if(all.some(x=>x.inplay)&&!prematch.length) return {odds:null,reason:'inplay_only_quote'};
+    if(!all.length) return {odds:null,reason:'market_quote_unavailable'};
+    if(!prematch.length) return {odds:null,reason:'prematch_quote_unavailable'};
+    if(!dated.length) return {odds:null,reason:'quote_timestamp_invalid'};
+    return {odds:null,reason:'quote_after_forecast'};
+  }
+  const quoteTs=q._ts, forecastTs=Date.parse(forecastAt);
+  return {reason:'matched',odds:{provider:'OddFeeds',bookmaker:q.bookmaker&&q.bookmaker.name||'Unknown',
+    price:Number(q.price),datetime:q.datetime,snapshotAt:snap.generatedAt,
+    ageAtForecastMs:Math.max(0,forecastTs-quoteTs),freshAtForecast:forecastTs-quoteTs<=15*60*1000,
+    period:'FT',inplay:false}};
 }
 function forecastInputQuality(match, standings, retrievedAt){
   const rows=Array.isArray(standings)?standings:[];
@@ -187,7 +199,7 @@ async function buildArchive(day, retro=false){
       const p = predictMatch(m, tables[m.league]||[]);
       if(p){
         const mk = buildMarkets(p, m).filter(x=>!x.key.startsWith('CS'));
-        base.markets = mk.map(x=>({ key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), odds:archivedOddsFor(m,{key:x.key},generatedAt.toISOString()) }));
+        base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), odds:oddsResult.odds, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,checkedAt:generatedAt.toISOString()} }; });
         if(mk[0] && mk[0].p >= 0.5) base.pick = { key:mk[0].key, label:mk[0].label, sel:mk[0].sel, p:+mk[0].p.toFixed(6), risk:mk[0].risk };
         base.x12 = { h:+p.x12.h.toFixed(6), d:+p.x12.d.toFixed(6), a:+p.x12.a.toFixed(6) };
         base.forecastAt = generatedAt.toISOString();
@@ -328,7 +340,7 @@ async function auditPast(n=7){
   const dq = { archives:0, fixtures:0, fixturesMissingLeague:0, fixturesMissingKickoff:0,
     fixturesMissingForecastAt:0, fixturesMissingEngine:0, selections:0, selectionsMissingOdds:0,
     selectionsMarkedStaleOdds:0, selectionsMissingCLV:0, completedAwaitingSettlement:0,
-    oldUnresolvedResults:0, generatedAt:new Date().toISOString() };
+    oldUnresolvedResults:0, oddsMissingReasons:{}, generatedAt:new Date().toISOString() };
   const settled = new Set(Object.values(audit.marketPicks).flatMap(rows=>(rows||[]).map(p=>p.id)));
   const nowMs=Date.now();
   for(const name of fs.readdirSync(DATA)){
@@ -350,8 +362,11 @@ async function auditPast(n=7){
         if(awaiting){dq.completedAwaitingSettlement++;if(Number.isFinite(kickoffMs)&&nowMs-kickoffMs>24*60*60*1000)dq.oldUnresolvedResults++;}
         for(const market of fixture.markets){
           dq.selections++;
-          if(!market.odds) dq.selectionsMissingOdds++;
-          else if(market.odds.freshAtForecast===false) dq.selectionsMarkedStaleOdds++;
+          if(!market.odds){
+            dq.selectionsMissingOdds++;
+            const reason=market.oddsAudit&&market.oddsAudit.reason||'legacy_unclassified';
+            dq.oddsMissingReasons[reason]=(dq.oddsMissingReasons[reason]||0)+1;
+          }else if(market.odds.freshAtForecast===false) dq.selectionsMarkedStaleOdds++;
           if(!market.clv) dq.selectionsMissingCLV++;
         }
       }
