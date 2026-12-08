@@ -139,8 +139,8 @@ function archivedOddsFor(match, market, forecastAt){
 }
 
 function stableJSON(value){
-  if(Array.isArray(value)) return '['+value.map(stableJSON).join(',')+']';
-  if(value&&typeof value==='object') return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableJSON(value[k])).join(',')+'}';
+  if(Array.isArray(value)) return '['+value.map(v=>v===undefined?'null':stableJSON(v)).join(',')+']';
+  if(value&&typeof value==='object') return '{'+Object.keys(value).filter(k=>value[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stableJSON(value[k])).join(',')+'}';
   return JSON.stringify(value);
 }
 function forecastIntegrityPayload(fixture){
@@ -152,6 +152,16 @@ function forecastIntegrityPayload(fixture){
     markets:(fixture.markets||[]).map(m=>({key:m.key,p:m.p})).sort((a,b)=>String(a.key).localeCompare(String(b.key)))};
 }
 function forecastDigest(fixture){return createHash('sha256').update(stableJSON(forecastIntegrityPayload(fixture))).digest('hex');}
+function assertForecastIntegritySelfTest(){
+  const sample={id:'self-test',league:'test.league',kickoff:'2026-12-09T12:00:00Z',home:{id:'1'},away:{id:'2'},
+    forecastAt:'2026-12-08T12:00:00Z',x12:{h:0.4,d:0.3,a:0.3},pick:{key:'H',p:0.4,risk:'medium'},
+    markets:[{key:'H',p:0.4},{key:'D',p:0.3}],forecastIntegrity:{capturedAt:'2026-12-08T12:00:00Z',source:'self-test',model:'test-v1',marketsVersion:'test-v1',quality:{eligible:true,missing:[]}}};
+  const digest=forecastDigest(sample);
+  if(!/^[a-f0-9]{64}$/.test(digest)) throw new Error('Forecast SHA-256 self-test produced an invalid digest');
+  sample.markets[0].p=0.41;
+  if(forecastDigest(sample)===digest) throw new Error('Forecast SHA-256 self-test failed to detect a modified probability');
+}
+assertForecastIntegritySelfTest();
 
 function forecastInputQuality(match, standings, retrievedAt){
   const rows=Array.isArray(standings)?standings:[];
