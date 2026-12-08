@@ -294,6 +294,7 @@ function stLabel(m){
   return hm(m.kickoff);
 }
 function eatParts(d){return Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Djibouti',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(d)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));}
+function ymdEAT(d){const p=eatParts(d);return p.year+'-'+p.month+'-'+p.day;}
 function eatDateTime(d){const p=eatParts(d);return p.year+'-'+p.month+'-'+p.day+' '+p.hour+':'+p.minute+':'+p.second+' EAT';}
 function hm(d){return new Intl.DateTimeFormat(undefined,{timeZone:'Africa/Djibouti',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(d));}
 function cdText(ts){
@@ -590,7 +591,7 @@ function renderAcca(){
       let res = null, allDone = true;
       a.legs.forEach(l=>{ const m = S.byId[l.matchId] || (S._arch[l.date] && S._arch[l.date][l.matchId]);
         if(m && m.completed){ const r=resolvePick(l,m); if(res!==false) res = (res===null)?r:(res&&r); } else allDone=false; });
-      return '<div class="acca-leg"><span class="tag">'+ymd(new Date(a.created))+'</span><span style="flex:1">'+a.legs.map(l=>esc(l.matchName+' '+l.sel)).join(' · ')+'</span>'
+      return '<div class="acca-leg"><span class="tag">'+ymdEAT(a.created)+'</span><span style="flex:1">'+a.legs.map(l=>esc(l.matchName+' '+l.sel)).join(' · ')+'</span>'
       + '<span class="mpc">'+pct(stt.p,true)+'</span>'
       + (res===true?'<span class="hit">✓</span>': res===false?'<span class="miss">✗</span>':'<span class="tag">'+t('nores')+'</span>')
       + '</div>';
@@ -766,8 +767,8 @@ function anomalyWatchHTML(sv){
  function gscope(v){return v==='global'?'All competitions':v;}
  const integrity=sv.forecastIntegrity||{};
  const integrityState=integrity.status==='integrity_failure'?'warning':Number(integrity.verified)>0?'healthy':'unknown';
- const integrityPanel='<div class="glass panel aw-integrity"><h4 class="sub">FORECAST PROVENANCE · SHA-256 VERIFICATION</h4><div class="om-grid"><div class="om-row"><b>Verified forecast hashes</b><span>'+esc(String(integrity.verified==null?'N/A':integrity.verified))+'</span></div><div class="om-row"><b>Hash mismatches</b><span>'+esc(String(integrity.failed==null?'N/A':integrity.failed))+'</span></div><div class="om-row"><b>Legacy forecasts without hashes</b><span>'+esc(String(integrity.legacyWithoutHash==null?'N/A':integrity.legacyWithoutHash))+'</span></div><div class="om-row"><b>Verification status</b>'+state(integrity.status||'not_reported')+'</div></div><p class="note">'+esc(integrity.note||'No server-side forecast hash report is available yet.')+'</p><small class="note">Last verification: '+esc(integrity.generatedAt||'Not reported')+'</small></div>';
- return integrityPanel+'<div class="glass panel aw-panel"><h4 class="sub">ANOMALY WATCH · CONSERVATIVE DRIFT DETECTION</h4><p class="note">Operational changes are compared with rolling audit history. Insufficient history is reported as unknown, never as healthy.</p>'+(rows||'<p class="note">No operational anomaly diagnostics are available yet.</p>')+sourcePanel+identityEvidencePanel+marketCoveragePanel+driftPanel+regimePanel+inputPanel+'<div class="aw-performance"><b>Prediction-performance drift</b> '+state(perf.status)+'<p class="note">'+esc(perf.note||'Performance anomaly checks are awaiting sufficient verified history.')+'</p><small class="note">Markets with 100+ distinct settled fixtures: '+esc(String(perf.marketsEligible||0))+' · Market/engine series: '+drift.length+'</small></div><p class="note">ROI, hit rate, Brier and CLV are not treated as betting signals. Alerts are investigation prompts, not proof of model degradation.</p><small class="note">Last evaluated: '+esc(watch.generatedAt||'Not reported')+'</small></div>';
+ const integrityPanel='<div class="glass panel aw-integrity"><h4 class="sub">FORECAST PROVENANCE · SHA-256 VERIFICATION</h4><div class="om-grid"><div class="om-row"><b>Verified forecast hashes</b><span>'+esc(String(integrity.verified==null?'N/A':integrity.verified))+'</span></div><div class="om-row"><b>Hash mismatches</b><span>'+esc(String(integrity.failed==null?'N/A':integrity.failed))+'</span></div><div class="om-row"><b>Legacy forecasts without hashes</b><span>'+esc(String(integrity.legacyWithoutHash==null?'N/A':integrity.legacyWithoutHash))+'</span></div><div class="om-row"><b>Verification status</b>'+state(integrity.status||'not_reported')+'</div></div><p class="note">'+esc(integrity.note||'No server-side forecast hash report is available yet.')+'</p><small class="note">Last verification: '+esc(integrity.generatedAt?eatDateTime(integrity.generatedAt):'Not reported')+'</small></div>';
+ return integrityPanel+'<div class="glass panel aw-panel"><h4 class="sub">ANOMALY WATCH · CONSERVATIVE DRIFT DETECTION</h4><p class="note">Operational changes are compared with rolling audit history. Insufficient history is reported as unknown, never as healthy.</p>'+(rows||'<p class="note">No operational anomaly diagnostics are available yet.</p>')+sourcePanel+identityEvidencePanel+marketCoveragePanel+driftPanel+regimePanel+inputPanel+'<div class="aw-performance"><b>Prediction-performance drift</b> '+state(perf.status)+'<p class="note">'+esc(perf.note||'Performance anomaly checks are awaiting sufficient verified history.')+'</p><small class="note">Markets with 100+ distinct settled fixtures: '+esc(String(perf.marketsEligible||0))+' · Market/engine series: '+drift.length+'</small></div><p class="note">ROI, hit rate, Brier and CLV are not treated as betting signals. Alerts are investigation prompts, not proof of model degradation.</p><small class="note">Last evaluated: '+esc(watch.generatedAt?eatDateTime(watch.generatedAt):'Not reported')+'</small></div>';
 }
 function operationalMonitorHTML(sv){
  const dq=sv.dataQuality||{};
@@ -781,7 +782,7 @@ function operationalMonitorHTML(sv){
  const feedAge=Number.isFinite(fs)?Math.max(0,Math.floor((Date.now()-fs)/60000)):null;
  const state=(v)=>'<span class="om-status" data-state="'+v+'">'+v.toUpperCase()+'</span>';
  const items=[
-  ['Server audit freshness',age===null?'Not reported':age+' min ago',age===null?'unknown':age>1440?'critical':age>480?'warning':'healthy','Audit timestamp: '+(sv.updated||dq.generatedAt||'N/A')],
+  ['Server audit freshness',age===null?'Not reported':age+' min ago',age===null?'unknown':age>1440?'critical':age>480?'warning':'healthy','Audit timestamp: '+(sv.updated||dq.generatedAt?eatDateTime(sv.updated||dq.generatedAt):'N/A')],
   ['ESPN fixture feed',feed?(String(feed.succeeded||0)+'/'+String(feed.attempted||0)+' competitions'):'Not reported',!feed||!feed.attempted?'unknown':feed.failed||(feedAge!==null&&feedAge>30)?'warning':'healthy','Fixtures received: '+(feed?feed.fixtureCount:'N/A')+' · Last update: '+(feed&&feed.updatedAt||'N/A')],
   ['OddFeeds snapshot',odds==='ready'?'Loaded in browser':'Unavailable / not loaded',odds==='ready'?'healthy':'unknown','Loaded does not guarantee complete bookmaker or market coverage'],
   ['Settlement queue',String(dq.completedAwaitingSettlement==null?'N/A':dq.completedAwaitingSettlement),Number(dq.oldUnresolvedResults)>0?'critical':Number(dq.completedAwaitingSettlement)>0?'warning':dq.completedAwaitingSettlement==null?'unknown':'healthy','Older than 24h: '+(dq.oldUnresolvedResults==null?'N/A':dq.oldUnresolvedResults)],
@@ -820,7 +821,7 @@ function marketHistoryHTML(sv){
     ['Completed fixtures awaiting settlement',dq.completedAwaitingSettlement],
     ['Unsettled results older than 24 hours',dq.oldUnresolvedResults]
   ];
-  const dqPanel='<div class="glass panel mh-panel"><h4 class="sub">DATA QUALITY & EVIDENCE MONITOR</h4><p class="note">Counts are scanned from prospective archives. Missing odds or CLV means unavailable evidence, not a failed prediction. Unsettled results are not scored until provider completion and fixture identity are verified.</p><div class="mh-scroll"><table class="tbl"><tr><th>Integrity check</th><th>Count</th><th>Status</th></tr>'+dqRows.map(([label,value])=>{const n=Number(value)||0,missing=/Missing|without|awaiting|Unsettled|stale/i.test(label);return '<tr><td>'+esc(label)+'</td><td class="num">'+(value==null?'—':n)+'</td><td>'+(value==null?'NOT REPORTED':n===0?'CLEAR':missing?'REVIEW':'TRACKED')+'</td></tr>';}).join('')+'</table></div><p class="note">Last scan: '+esc(dq.generatedAt||'Not yet reported')+'. A zero means no issue was detected by this specific check, not that the feed is complete.</p></div>';
+  const dqPanel='<div class="glass panel mh-panel"><h4 class="sub">DATA QUALITY & EVIDENCE MONITOR</h4><p class="note">Counts are scanned from prospective archives. Missing odds or CLV means unavailable evidence, not a failed prediction. Unsettled results are not scored until provider completion and fixture identity are verified.</p><div class="mh-scroll"><table class="tbl"><tr><th>Integrity check</th><th>Count</th><th>Status</th></tr>'+dqRows.map(([label,value])=>{const n=Number(value)||0,missing=/Missing|without|awaiting|Unsettled|stale/i.test(label);return '<tr><td>'+esc(label)+'</td><td class="num">'+(value==null?'—':n)+'</td><td>'+(value==null?'NOT REPORTED':n===0?'CLEAR':missing?'REVIEW':'TRACKED')+'</td></tr>';}).join('')+'</table></div><p class="note">Last scan: '+esc(dq.generatedAt?eatDateTime(dq.generatedAt):'Not yet reported')+'. A zero means no issue was detected by this specific check, not that the feed is complete.</p></div>';
   const raw=Object.entries(sv.marketPicks||{}).flatMap(([date,rows])=>(rows||[]).map(p=>({...p,date}))).filter(p=>p&&p.resolved!=null&&Number.isFinite(Number(p.p)));
   /* Deduplicate only identical forecast snapshots. A later forecast for the same fixture/market is a distinct prospective observation. Legacy rows without forecastAt are scoped to their archive date; within-archive duplicates are rejected by the audit pipeline. */
   const seenForecastMarkets=new Set();
@@ -1100,7 +1101,7 @@ function openMatch(mid){
       + '<div class="heat" style="grid-template-columns:repeat(6,1fr);max-width:340px">'+cells.join('')+'</div>';
   }
   box.innerHTML =
-   '<div class="mhead"><span class="tag cy">'+esc(m.leagueName)+'</span><span class="tag">'+esc(ymd(new Date(m.kickoff)))+' · '+esc(hm(m.kickoff))+'</span>'
+   '<div class="mhead"><span class="tag cy">'+esc(m.leagueName)+'</span><span class="tag">'+esc(ymdEAT(m.kickoff))+' · '+esc(hm(m.kickoff))+'</span>'
    + (m.venue?'<span class="tag">'+esc(m.venue)+'</span>':'')
    + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:13px" onclick="toggleFav(\''+m.home.id+'\')">'+(S.favs[m.home.id]?'★':'☆')+'</button>'
    + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:13px" onclick="toggleFav(\''+m.away.id+'\')">'+(S.favs[m.away.id]?'★':'☆')+'</button>'
