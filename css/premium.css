@@ -120,3 +120,16 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline-offset:
 @media(hover:none){
   .lift:hover,.mcard:hover,#nav button:hover{transform:none}
 }
+
+
+/* Mobile visual safety: keep animated ambience behind, never over, readable content. */
+@media(max-width:760px){
+  .orb,.grid5d{display:none!important}
+  .backdrop{background:#050810!important}
+  body::before{opacity:.28}
+  body::after{opacity:.12}
+  .glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(9,16,29,.96)}
+  .panel,.mcard{background:rgba(9,16,29,.97)}
+  .hero{gap:8px}
+  .hero .glass,.hero .panel{padding:10px}
+}
