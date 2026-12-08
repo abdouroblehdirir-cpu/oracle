@@ -430,7 +430,7 @@ async function auditPast(n=7){
   Object.values(audit.marketPicks).flat().forEach(p=>{if(p&&p.resolved!=null&&p.matchId) (settledByMarket[p.key]||(settledByMarket[p.key]=new Set())).add(String(p.matchId));});
   const performanceEligible=Object.entries(settledByMarket).filter(([,ids])=>ids.size>=100).length;
   audit.anomalyWatch={generatedAt:dq.generatedAt,archive:snapshot,anomalies,
-    performance:{status:performanceEligible?'monitoring':'insufficient_sample',marketsEligible:performanceEligible,
+    performance:{status:'insufficient_sample',marketsEligible:performanceEligible,
       note:'Accuracy, Brier, ROI and CLV alerts are withheld until each exact market has at least 100 distinct settled fixtures and a separate recent evaluation window. Current samples are not sufficient for a defensible drift alert.'}};
   audit.dataQuality=dq;
   fs.writeFileSync(auditPath, JSON.stringify(audit));
