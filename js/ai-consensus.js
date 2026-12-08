@@ -164,6 +164,48 @@ function renderAIModelSelection(){
  }).join('');
  return '<h5 class="sub">MARKET-LEVEL MODEL RANKING & SELECTION</h5><p class="note">Only native browser-origin records are considered here. Imported backup rows are excluded because ORACLE cannot independently authenticate their provenance. Models are ranked only within the same exact market key. Fewer than 30 distinct fixtures: excluded. 30–99: provisional watchlist only. At least 100 distinct settled fixtures: eligible research candidate, ordered by Brier score. This is not proof of future edge; models may still differ in forecast coverage, and observations can be correlated.</p>'+(cards||'<p class="note">No settled native model-market history is available for ranking yet. Archive forecasts before kickoff and revisit after verified final scores.</p>');
 }
+function aiWalkForwardStats(){
+ const native=history.filter(x=>x.importedBackup!==true&&(x.outcome===0||x.outcome===1)&&typeof x.marketKey==='string'&&typeof x.matchId==='string');
+ const baselineByMarket={};
+ native.forEach(x=>{
+  const kickoff=Date.parse(x.kickoff||''),forecast=Date.parse(x.forecastAt||'');
+  if(!Number.isFinite(kickoff)||!Number.isFinite(forecast)||forecast>=kickoff)return;
+  const market=baselineByMarket[x.marketKey]||(baselineByMarket[x.marketKey]=new Map());
+  if(!market.has(x.matchId))market.set(x.matchId,{matchId:x.matchId,kickoff,outcome:x.outcome});
+ });
+ const groups={};
+ native.forEach(x=>{
+  const kickoff=Date.parse(x.kickoff||''),forecast=Date.parse(x.forecastAt||'');
+  if(!Number.isFinite(kickoff)||!Number.isFinite(forecast)||forecast>=kickoff)return;
+  const key=x.marketKey+'|'+x.provider+'|'+x.model;
+  const g=groups[key]||(groups[key]={market:x.market||x.marketKey,marketKey:x.marketKey,provider:x.provider,model:x.model,rows:[]});
+  if(!g.rows.some(r=>r.matchId===x.matchId))g.rows.push({matchId:x.matchId,kickoff,forecast,probability:x.probability,outcome:x.outcome});
+ });
+ const output=[];
+ Object.values(groups).forEach(g=>{
+  g.rows.sort((a,b)=>a.kickoff-b.kickoff||a.forecast-b.forecast);
+  const baseline=[...(baselineByMarket[g.marketKey]||new Map()).values()].sort((a,b)=>a.kickoff-b.kickoff);
+  let n=0,modelBrier=0,modelLog=0,baseBrier=0,baseLog=0,modelHits=0,baseHits=0,skippedWarmup=0;
+  g.rows.forEach(row=>{
+   const priorModel=g.rows.filter(r=>r.kickoff<row.kickoff);
+   const priorBaseline=baseline.filter(r=>r.kickoff<row.kickoff);
+   if(priorModel.length<30||priorBaseline.length<30){skippedWarmup++;return;}
+   const prevalence=priorBaseline.reduce((s,r)=>s+r.outcome,0)/priorBaseline.length;
+   const p=Math.min(1-1e-9,Math.max(1e-9,row.probability)),bp=Math.min(1-1e-9,Math.max(1e-9,prevalence)),y=row.outcome;
+   modelBrier+=(p-y)**2;baseBrier+=(bp-y)**2;
+   modelLog+=-(y*Math.log(p)+(1-y)*Math.log(1-p));
+   baseLog+=-(y*Math.log(bp)+(1-y)*Math.log(1-bp));
+   modelHits+=((p>=0.5?1:0)===y?1:0);baseHits+=((bp>=0.5?1:0)===y?1:0);n++;
+  });
+  if(n)output.push({market:g.market,marketKey:g.marketKey,provider:g.provider,model:g.model,n,skippedWarmup,modelBrier:modelBrier/n,baseBrier:baseBrier/n,skill:baseBrier>0?1-modelBrier/baseBrier:null,modelLog:modelLog/n,baseLog:baseLog/n,modelHit:modelHits/n,baseHit:baseHits/n});
+ });
+ return output.sort((a,b)=>(b.n-a.n)||((b.skill??-Infinity)-(a.skill??-Infinity)));
+}
+function renderAIWalkForward(){
+ const rows=aiWalkForwardStats();
+ const row=x=>'<tr><td>'+escAI(x.market)+'<br><small>'+escAI(x.provider)+' / '+escAI(x.model)+'</small></td><td>'+x.n+'</td><td>'+x.modelBrier.toFixed(3)+'</td><td>'+x.baseBrier.toFixed(3)+'</td><td>'+(x.skill===null?'N/A':(x.skill*100).toFixed(1)+'%')+'</td><td>'+x.modelLog.toFixed(3)+'</td><td>'+x.baseLog.toFixed(3)+'</td><td>'+(x.modelHit*100).toFixed(1)+'%</td><td>'+(x.baseHit*100).toFixed(1)+'%</td></tr>';
+ return '<h5 class="sub">CHRONOLOGICAL WALK-FORWARD BACKTEST</h5><p class="note">Strict prequential test: each forecast is scored only against earlier settled fixtures. The baseline is the historical hit-rate for that exact market, calculated only from distinct earlier fixtures. At least 30 earlier settled model fixtures and 30 earlier baseline fixtures are required before a test observation is admitted. Same-kickoff fixtures are never used to train one another. Imported backups, invalid timestamps and forecasts made at/after kickoff are excluded.</p>'+(rows.length?'<div style="overflow-x:auto"><table class="tbl"><tr><th>Market / model</th><th>Test n</th><th>Model Brier ↓</th><th>Baseline Brier ↓</th><th>Brier skill ↑</th><th>Model log loss ↓</th><th>Baseline log loss ↓</th><th>Model hit rate</th><th>Baseline hit rate</th></tr>'+rows.map(row).join('')+'</table></div><p class="note">Positive Brier skill means lower Brier loss than the expanding historical-prevalence baseline on eligible test fixtures; negative means worse. This is not a guarantee of future edge. Test observations may remain statistically dependent. This is forecast evaluation, not a fitted retraining system.</p>':'<p class="note">Not enough chronological native history yet. Reporting begins only after each model-market series and its market baseline have at least 30 earlier distinct settled fixtures before a later forecast can be tested. Imported history is deliberately excluded.</p>');
+}
 function renderModelPerformance(){
  const stats=aiModelStats();
  if(!stats.length)return '<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">No settled, prospectively archived AI model predictions yet. Run models before kickoff, then revisit after ESPN marks the fixture final.</p>'+renderAIHistoryBackupTools();
@@ -182,7 +224,7 @@ function renderModelPerformance(){
   return '<details class="ai24-calibration"><summary>'+escAI(v.market)+' · '+escAI(v.provider)+' / '+escAI(v.model)+' — n='+v.n+'</summary><div style="overflow-x:auto"><table class="tbl"><tr><th>Predicted band</th><th>n</th><th>Mean predicted</th><th>Observed hit rate</th><th>Flag</th></tr>'+rows+'</table></div></details>';
  }).join('');
  return renderAIHistoryBackupTools()+'<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">Prospectively archived individual model forecasts, scored only after a completed ESPN result is available. Lower Brier/log loss is better. Sample bands: under 30 = very small; 30–99 = preliminary; 100+ = larger, not automatically reliable. Calibration pools binary outcomes across supported markets, so interpret it as a broad diagnostic rather than a market-specific guarantee. Rows from the same fixture are correlated.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Provider / model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th></tr>'+rows+'</table></div><h5 class="sub">MODEL CONFIDENCE CALIBRATION</h5><p class="note">Each band compares average forecast probability with observed hit rate. Sparse bins contain fewer than 20 settled observations; empty bins are omitted.</p>'+calibration
- +'<h5 class="sub">MARKET-BY-MARKET MODEL PERFORMANCE</h5><p class="note">Each row is one model × market combination. Metrics use settled prospective records for that exact market. Models may have different fixture coverage; comparisons are descriptive, not controlled head-to-head trials.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Market</th><th>Model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th><th>Sample</th></tr>'+marketRows+'</table></div><h5 class="sub">MARKET-SPECIFIC CALIBRATION</h5>'+marketCalibration+renderAIModelSelection();
+ +'<h5 class="sub">MARKET-BY-MARKET MODEL PERFORMANCE</h5><p class="note">Each row is one model × market combination. Metrics use settled prospective records for that exact market. Models may have different fixture coverage; comparisons are descriptive, not controlled head-to-head trials.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Market</th><th>Model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th><th>Sample</th></tr>'+marketRows+'</table></div><h5 class="sub">MARKET-SPECIFIC CALIBRATION</h5>'+marketCalibration+renderAIWalkForward()+renderAIModelSelection();
 }
 function renderResults(mid){
  if(typeof S!=='undefined')reconcileAIHistory(S.matches||[]);const result=RESULTS.get(String(mid));if(!result)return '<p class="note">No external AI run has been performed for this match in this browser session.</p>';
