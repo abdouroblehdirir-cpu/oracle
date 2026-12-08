@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/daily.mjs
+      - name: Build cross-date historical research index
+        run: node scripts/research-history.mjs
       - name: Create and verify Evidence Vault manifest
         run: node scripts/vault.mjs
       - name: Publish refreshed archive safely
@@ -41,6 +43,7 @@ jobs:
             git fetch origin main
             git rebase -X theirs origin/main
             node scripts/daily.mjs
+            node scripts/research-history.mjs
             node scripts/vault.mjs
             git add data
             if ! git diff --cached --quiet; then
