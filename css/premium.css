@@ -308,3 +308,15 @@ header{position:sticky;top:0;z-index:1200;display:flex;align-items:center;gap:cl
  .info-card,.workspace-launcher a{transition:none!important}
  .info-card:hover,.workspace-launcher a:hover{transform:none}
 }
+
+
+/* Consistent motion, hierarchy and interaction for evidence workspaces */
+.exec-panel{animation:o5-surface-in .58s cubic-bezier(.2,.7,.2,1) both}
+.exec-kpi,.stat,.verify-stat,.bin{transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.exec-kpi:hover,.stat:hover,.verify-stat:hover,.bin:hover{transform:translateY(-2px);border-color:rgba(100,235,205,.32);background-color:rgba(15,42,48,.72)}
+.cmp .panel,.lab .panel,.verify-card{backdrop-filter:blur(18px) saturate(125%);-webkit-backdrop-filter:blur(18px) saturate(125%)}
+.cmp table tbody tr:hover td,.lab table tbody tr:hover td{background:rgba(85,220,190,.045)}
+.cmp input:focus-visible,.cmp select:focus-visible,.lab select:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.info-actions a{transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.info-actions a:hover{transform:translateY(-2px);border-color:rgba(117,240,210,.55)}
+@media(prefers-reduced-motion:reduce){.exec-panel,.exec-kpi,.stat,.verify-stat,.bin,.info-actions a{animation:none!important;transition:none!important}.exec-kpi:hover,.stat:hover,.verify-stat:hover,.bin:hover,.info-actions a:hover{transform:none}}
