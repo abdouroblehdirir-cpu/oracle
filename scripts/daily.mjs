@@ -193,7 +193,7 @@ async function auditPast(n=7){
         if(seen.has(id)) continue;
         const resolved=resolvePick(saved,result);
         if(resolved==null) continue;
-        rows.push({id,matchId:String(m.id),match:m.home.name+' v '+m.away.name,key:saved.key,label:saved.label,sel:saved.sel,p:saved.p,resolved,odds:saved.odds||null});
+        rows.push({id,matchId:String(m.id),match:m.home.name+' v '+m.away.name,key:saved.key,label:saved.label,sel:saved.sel,p:saved.p,resolved,odds:saved.odds||null,clv:saved.clv||null});
         seen.add(id);
       }
     }
@@ -215,6 +215,9 @@ async function auditPast(n=7){
       s.stake=(s.stake||0)+1;
       s.profit=(s.profit||0)+(y?Number(p.odds.price)-1:-1);
     }
+    if(p.clv && p.clv.provider==='OddFeeds' && p.clv.status==='latest-pre-kickoff-snapshot' && Number.isFinite(Number(p.clv.deltaPp))){
+      s.clvN=(s.clvN||0)+1; s.clvSumPp=(s.clvSumPp||0)+Number(p.clv.deltaPp);
+    }
     const bin=s.bins[Math.min(4,Math.floor(prob*5))]; bin.n++; bin.sumP+=prob; bin.hits+=y;
   }));
   Object.values(marketStats).forEach(s=>{
@@ -225,6 +228,7 @@ async function auditPast(n=7){
     s.brier=s.brier/s.n; s.logLoss=s.logLoss/s.n;
     s.pricedN=s.pricedN||0; s.stake=s.stake||0; s.profit=s.profit||0;
     s.roi=s.stake?s.profit/s.stake:null;
+    s.clvN=s.clvN||0; s.meanClvPp=s.clvN?s.clvSumPp/s.clvN:null; delete s.clvSumPp;
   });
   audit.marketStats = marketStats;
   audit.methodology = 'prospective-market-v1';
