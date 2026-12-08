@@ -22,6 +22,7 @@ const LEAGUES = ['eng.1','eng.2','esp.1','esp.2','ita.1','ita.2','ger.1','ger.2'
   'bra.1','mex.1','arg.1','jpn.1','ksa.1','aus.1','uefa.champions','uefa.europa','uefa.europa.conf'];
 const SB = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const ST = 'https://site.api.espn.com/apis/v2/sports/soccer/';
+const SOURCE_CALLS={espnScoreboard:{attempts:0,successes:0,failures:0,events:0},espnStandings:{attempts:0,successes:0,empty:0,failures:0,seasonFallbacks:0}};
 
 const ymd = d => d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
 const compact = d => ymd(d).replace(/-/g,'');
@@ -40,8 +41,13 @@ async function getJSON(url){
 function seasonYear(){ const n = new Date(); return n.getUTCMonth() >= 6 ? n.getUTCFullYear() : n.getUTCFullYear()-1; }
 
 async function scoreboard(slug, day){
-  const j = await getJSON(`${SB}${slug}/scoreboard?dates=${compact(day)}`);
-  return ((j && j.events) || []).map(ev=>{
+  SOURCE_CALLS.espnScoreboard.attempts++;
+  let j;
+  try{j=await getJSON(`${SB}${slug}/scoreboard?dates=${compact(day)}`);SOURCE_CALLS.espnScoreboard.successes++;}
+  catch(error){SOURCE_CALLS.espnScoreboard.failures++;throw error;}
+  const events=((j && j.events) || []);
+  SOURCE_CALLS.espnScoreboard.events+=events.length;
+  return events.map(ev=>{
     const c = (ev.competitions && ev.competitions[0]) || {};
     const h = (c.competitors||[]).find(x=>x.homeAway==='home') || {};
     const a = (c.competitors||[]).find(x=>x.homeAway==='away') || {};
@@ -70,14 +76,18 @@ function parseStandings(j){
   return out.filter(x=>x.id && x.gp>0);
 }
 async function standings(slug, season){
-  try{ return parseStandings(await getJSON(`${ST}${slug}/standings?season=${season}`)); }
-  catch{ return []; }
+  SOURCE_CALLS.espnStandings.attempts++;
+  try{
+    const rows=parseStandings(await getJSON(`${ST}${slug}/standings?season=${season}`));
+    if(rows.length)SOURCE_CALLS.espnStandings.successes++;else SOURCE_CALLS.espnStandings.empty++;
+    return rows;
+  }catch{SOURCE_CALLS.espnStandings.failures++;return [];}
 }
 async function tablesFor(leagues){
   const season = seasonYear(), tables = {};
   await Promise.all(leagues.map(async lg=>{
     let rows = await standings(lg, season);
-    if(!rows.length) rows = await standings(lg, season-1);
+    if(!rows.length){ rows = await standings(lg, season-1); if(rows.length)SOURCE_CALLS.espnStandings.seasonFallbacks++; }
     tables[lg] = rows;
   }));
   return tables;
@@ -428,6 +438,54 @@ async function auditPast(n=7){
       }
     }catch(error){ console.warn('quality monitor skipped unreadable archive',name,error.message); }
   }
+  /* Provider cross-check: ESPN fixtures are compared with the independently sourced OddFeeds fixture catalogue. This is coverage/identity concordance, not independent result verification. */
+  const buildSourceReliability=()=>{
+    const file=path.join(DATA,'odds.json');let snap=null,snapshotError=null;
+    if(!fs.existsSync(file))snapshotError='snapshot_missing';
+    else try{snap=JSON.parse(fs.readFileSync(file,'utf8'));}catch{snapshotError='snapshot_invalid';}
+    const generated= snap&&Date.parse(snap.generatedAt),age=Number.isFinite(generated)?Math.max(0,(Date.now()-generated)/60000):null;
+    const valid=snap&&snap.provider==='OddFeeds'&&Array.isArray(snap.matches);
+    const current=!!valid&&age!==null&&age<=720;
+    const date=ymd(dayUTC()),archivePath=path.join(DATA,'archive-'+date+'.json');
+    let fixtures=[];
+    if(fs.existsSync(archivePath)){try{const a=JSON.parse(fs.readFileSync(archivePath,'utf8'));if(!a.retro)fixtures=(a.matches||[]).filter(m=>m&&m.kickoff&&Number.isFinite(Date.parse(m.kickoff)));}catch{}}
+    const oddsMatches=valid?snap.matches:[];
+    const start=Number.isFinite(generated)?generated-2*60*60*1000:Date.now()-2*60*60*1000;
+    const end=Number.isFinite(generated)?generated+36*60*60*1000:Date.now()+36*60*60*1000;
+    const eligible=fixtures.filter(m=>{const t=Date.parse(m.kickoff);return t>=start&&t<=end&&m.state==='pre';});
+    const exact=[],reversed=[],nameDisagreement=[],unmatched=[],ambiguous=[];
+    for(const m of eligible){
+      const h=oddsNorm(m.home&&m.home.name),a=oddsNorm(m.away&&m.away.name),kick=Date.parse(m.kickoff);
+      const timed=oddsMatches.map(x=>({x,delta:Math.abs(providerTime(x.start)-kick)})).filter(z=>Number.isFinite(z.delta)&&z.delta<=4*60*60*1000);
+      const same=timed.filter(z=>oddsNorm(z.x.teams&&z.x.teams.home)===h&&oddsNorm(z.x.teams&&z.x.teams.away)===a);
+      const swap=timed.filter(z=>oddsNorm(z.x.teams&&z.x.teams.home)===a&&oddsNorm(z.x.teams&&z.x.teams.away)===h);
+      const candidates=same.sort((x,y)=>x.delta-y.delta);
+      if(candidates.length>1&&Math.abs(candidates[1].delta-candidates[0].delta)<5*60*1000){ambiguous.push(m.id);continue;}
+      if(candidates.length){exact.push({deltaMinutes:candidates[0].delta/60000});continue;}
+      if(swap.length){reversed.push(m.id);continue;}
+      if(timed.length){nameDisagreement.push(m.id);continue;}
+      unmatched.push(m.id);
+    }
+    const rate=eligible.length?exact.length/eligible.length:null;
+    const history=Array.isArray(audit.sourceReliabilityHistory)?audit.sourceReliabilityHistory:[];
+    const record={generatedAt:dq.generatedAt,oddsSnapshotAt:valid?snap.generatedAt:null,oddsSnapshotAgeMinutes:age,
+      oddsSnapshotStatus:!valid?(snapshotError||'provider_or_schema_mismatch'):age>720?'stale_snapshot':'current',
+      oddFeedsCoverage:valid?(snap.coverage||null):null,oddFeedsPricedFixtureRows:oddsMatches.length,
+      eligibleESPNFixtures:eligible.length,exactIdentityMatches:exact.length,reversedHomeAway:reversed.length,
+      kickoffMatchedButNamesDiffer:nameDisagreement.length,unmatchedFixtures:unmatched.length,ambiguousMatches:ambiguous.length,
+      exactMatchRate:rate,medianKickoffDifferenceMinutes:exact.length?exact.map(x=>x.deltaMinutes).sort((a,b)=>a-b)[Math.floor((exact.length-1)/2)]:null,
+      sourceCalls:JSON.parse(JSON.stringify(SOURCE_CALLS)),status:!valid?'unavailable':age>720?'stale_snapshot':eligible.length<5?'low_fixture_sample':rate>=0.7?'measured':'low_concordance'};
+    const comparable=history.filter(x=>x.oddsSnapshotStatus==='current'&&x.eligibleESPNFixtures>=20&&Number.isFinite(x.exactMatchRate)).slice(-14);
+    const mean=comparable.length?comparable.reduce((s,x)=>s+x.exactMatchRate,0)/comparable.length:null;
+    const sd=comparable.length>1?Math.sqrt(comparable.reduce((s,x)=>s+(x.exactMatchRate-mean)**2,0)/(comparable.length-1)):0;
+    record.baseline={comparableSnapshots:comparable.length,meanExactMatchRate:mean};
+    record.coverageAlert=comparable.length>=7&&eligible.length>=20&&rate!==null&&rate<mean-Math.max(.20,3*sd);
+    if(!history.some(x=>x.generatedAt===record.generatedAt))history.push(record);
+    audit.sourceReliabilityHistory=history.slice(-60);
+    return {...record,historyCount:audit.sourceReliabilityHistory.length,
+      note:'ESPN supplies fixtures/results and standings; OddFeeds independently cross-checks fixture identity and supplies odds. Only exact normalized home/away names and kickoff within four hours count as a match. A missing match can mean provider coverage limits, name aliases or scheduling differences; it is not automatically a provider error. No second independent result or standings source is currently integrated. Snapshots older than 12 hours are not treated as current.'};
+  };
+  audit.sourceReliability=buildSourceReliability();
   /* Persist bounded, comparable operations snapshots for conservative anomaly detection. */
   const archiveFiles=fs.readdirSync(DATA).map(name=>name.match(/^archive-(\d{4}-\d{2}-\d{2})\.json$/)).filter(Boolean).map(m=>m[1]).sort();
   const latestDate=archiveFiles.at(-1)||null;
@@ -613,7 +671,7 @@ try{
     const d = ymd(addDays(dayUTC(), -i));
     if(!fs.existsSync(path.join(DATA, `archive-${d}.json`))){ await buildArchive(addDays(dayUTC(), -i), true); console.log('archive', d, '(retro)'); }
   }
-  await auditPast(7); console.log('pending prospective market archives audited (oldest seven dates per run)');
   await buildArchive(dayUTC()); console.log('prospective market archive refreshed', ymd(dayUTC()));
+  await auditPast(7); console.log('pending prospective market archives audited (oldest seven dates per run)');
   await exportStandingsSnapshot();
 }catch(e){ console.error(e); process.exit(1); }
