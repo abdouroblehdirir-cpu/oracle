@@ -739,6 +739,9 @@ function renderModels(){
       + '<div class="consrow" style="border-top:1px solid var(--stroke);padding-top:8px"><span class="cm" style="color:var(--cy)">Σ</span><div class="cb"><i style="width:'+(p.x12.h*100)+'%"></i></div><span class="cv" style="color:var(--cy)">'+pctn(p.x12.h)+'%</span></div></div>';
     }).join('')+'</div>' : (S.loading?skels(4):'<div class="glass empty">'+t('nores')+'</div>'));
 }
+  el.innerHTML += typeof renderAIConsensusPanel==='function' ? renderAIConsensusPanel() : '';
+  el.innerHTML += typeof renderAIConsensusPanel==='function' ? renderAIConsensusPanel() : '';
+}
 
 /* ================= statistics panel ================= */
 async function renderStats(){
@@ -880,6 +883,7 @@ function openMatch(mid){
    + heat
    + (typeof renderOddsPanel==='function' ? renderOddsPanel(m) : '')
    + matchNewsHTML(m)
+   + (typeof renderAIConsensusMatch==='function' ? renderAIConsensusMatch(m,mk) : '')
    + (p? '<h4 class="sub">'+t('cons_title')+'</h4>'+p.models.map(mo=>{
         const pr = mo.M? (()=>{const mt=matrixTotals(mo.M);return {h:mt.h,d:mt.d,a:mt.a};})() : mo.x12;
         return '<div class="consrow"><span class="cm">'+mo.key+' · '+mo.name+'</span><div class="cb"><i style="width:'+(pr.h*100)+'%"></i></div><span class="cv">'+pctn(pr.h)+'%</span>'
