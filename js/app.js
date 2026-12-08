@@ -301,6 +301,37 @@ function tickCountdowns(){
   });
 }
 setInterval(tickCountdowns, 1000);
+function dataHealthHTML(){
+  const fs = typeof O5D_FEED_STATUS!=='undefined' ? O5D_FEED_STATUS : null;
+  const odds = typeof O5D_ODDS_SNAPSHOT!=='undefined' ? O5D_ODDS_SNAPSHOT : null;
+  const attempted = fs ? Number(fs.attempted||0) : 0;
+  const succeeded = fs ? Number(fs.succeeded||0) : 0;
+  const failed = fs ? Number(fs.failed||0) : 0;
+  const feedLabel = attempted ? (succeeded+'/'+attempted+' competition feeds OK · '+failed+' failed') : 'Fixture feed status pending';
+  let oddsLabel = 'Odds snapshot unavailable';
+  let oddsTone = 'var(--rd)';
+  if(odds && odds.generatedAt){
+    const ts = Date.parse(odds.generatedAt);
+    if(Number.isFinite(ts)){
+      const age = Math.max(0,Date.now()-ts);
+      const ageText = typeof oddsAgeText==='function' ? oddsAgeText(age) : Math.floor(age/60000)+'m';
+      const stale = age>60*60*1000;
+      const aging = age>15*60*1000;
+      oddsLabel = 'OddFeeds snapshot '+(stale?'STALE':aging?'AGING':'FRESH')+' · '+ageText+' old';
+      oddsTone = stale?'var(--rd)':aging?'var(--gold)':'var(--gr)';
+    }else{
+      oddsLabel = 'OddFeeds snapshot timestamp invalid';
+    }
+  }
+  const failedNames = fs && Array.isArray(fs.failures) && fs.failures.length
+    ? ' · '+fs.failures.slice(0,3).map(x=>esc(x.league)).join(', ')
+    : '';
+  return '<div class="refresh-row" style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:-6px">'
+    + '<span>FEEDS · '+esc(feedLabel)+esc(failedNames)+'</span>'
+    + '<span style="color:'+oddsTone+'">ODDS · '+esc(oddsLabel)+'</span>'
+    + '<span class="note">Prices are historical snapshots; quote-level timestamps govern EV eligibility.</span>'
+    + '</div>';
+}
 function renderDashboard(){
   const el = document.getElementById('v-dashboard');
   const total = S.matches.length;
@@ -336,6 +367,7 @@ function renderDashboard(){
   + (S.loading?' · <b id="loadProg">'+t('autoscan')+'…</b>':'')
   + (S.standingsHealth && S.standingsHealth.total && S.standingsHealth.ok<S.standingsHealth.total
       ? ' · '+t('st_standings')+': '+S.standingsHealth.ok+'/'+S.standingsHealth.total+(S.standingsHealth.fallback?' · snapshot':'') : '')+'</div>'
+  + dataHealthHTML()
   + (S.loading ? skels(6) :
     (live.length? '<h2 class="sec">'+t('d_live')+'</h2><div class="grid3">'+live.slice(0,6).map(m=>matchCard(m)).join('')+'</div>' : '')
   + '<h2 class="sec">'+t('d_picks')+'</h2>'
