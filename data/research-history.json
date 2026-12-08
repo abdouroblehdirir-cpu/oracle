@@ -1,15 +1,15 @@
 {
   "schema": "oracle-historical-research-v2",
-  "generatedAt": "2026-12-08T21:39:31.041Z",
+  "generatedAt": "2026-12-08T21:43:35.658Z",
   "methodology": "prospective-deduplicated-market-v1",
   "coverage": {
     "archives": 4,
     "fixturesSeen": 122,
     "fixturesWithMarkets": 41,
-    "settledFixtures": 7,
+    "settledFixtures": 10,
     "prospectiveMarkets": 574,
-    "settledMarkets": 98,
-    "unsettledMarkets": 476,
+    "settledMarkets": 140,
+    "unsettledMarkets": 434,
     "duplicatesSkipped": 0,
     "invalidProbabilities": 0,
     "invalidKickoffOrForecastTime": 0,
@@ -18,9 +18,9 @@
     "hashVerified": 22,
     "hashFailed": 0,
     "legacyUnhashed": 266,
-    "missingOdds": 98,
+    "missingOdds": 140,
     "eligiblePricedMarkets": 0,
-    "missingCLV": 98
+    "missingCLV": 140
   },
   "archiveDates": [
     {
@@ -53,16 +53,16 @@
     }
   ],
   "overall": {
-    "n": 98,
-    "fixtures": 7,
-    "hits": 49,
+    "n": 140,
+    "fixtures": 10,
+    "hits": 70,
     "hitRate": 0.5,
-    "brier": 0.19704619744685714,
-    "logLoss": 0.5805090522740849,
+    "brier": 0.21282598118645718,
+    "logLoss": 0.6147843372065709,
     "meanProbability": 0.5,
     "uncertainty": {
       "status": "insufficient_clusters",
-      "clusters": 7,
+      "clusters": 10,
       "iterations": 0,
       "hitRate": null,
       "brier": null,
@@ -71,33 +71,33 @@
     "calibration": [
       {
         "band": "0-20",
-        "n": 9,
-        "meanProbability": 0.15889466666666666,
-        "observedRate": 0.1111111111111111
+        "n": 15,
+        "meanProbability": 0.16104933333333332,
+        "observedRate": 0.2
       },
       {
         "band": "20-40",
-        "n": 27,
-        "meanProbability": 0.2961012592592592,
-        "observedRate": 0.25925925925925924
+        "n": 36,
+        "meanProbability": 0.2999444444444444,
+        "observedRate": 0.3333333333333333
       },
       {
         "band": "40-60",
-        "n": 26,
+        "n": 38,
         "meanProbability": 0.5,
         "observedRate": 0.5
       },
       {
         "band": "60-80",
-        "n": 27,
-        "meanProbability": 0.7038987407407405,
-        "observedRate": 0.7407407407407407
+        "n": 36,
+        "meanProbability": 0.7000555555555554,
+        "observedRate": 0.6666666666666666
       },
       {
         "band": "80-100",
-        "n": 9,
-        "meanProbability": 0.8411053333333333,
-        "observedRate": 0.8888888888888888
+        "n": 15,
+        "meanProbability": 0.8389506666666665,
+        "observedRate": 0.8
       }
     ],
     "pricedN": 0,
@@ -108,16 +108,16 @@
   "byMarket": [
     {
       "key": "12",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 5,
-      "hitRate": 0.7142857142857143,
-      "brier": 0.20593003147428574,
-      "logLoss": 0.6010182571388317,
-      "meanProbability": 0.7738211428571429,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.271432900185,
+      "logLoss": 0.7521026670052763,
+      "meanProbability": 0.7791064000000001,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -144,15 +144,15 @@
         },
         {
           "band": "60-80",
-          "n": 5,
-          "meanProbability": 0.7576494,
-          "observedRate": 0.6
+          "n": 6,
+          "meanProbability": 0.7569753333333332,
+          "observedRate": 0.5
         },
         {
           "band": "80-100",
-          "n": 2,
-          "meanProbability": 0.8142505,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.812303,
+          "observedRate": 0.75
         }
       ],
       "pricedN": 0,
@@ -162,16 +162,16 @@
     },
     {
       "key": "1X",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 6,
-      "hitRate": 0.8571428571428571,
-      "brier": 0.158937123218,
-      "logLoss": 0.4868281731443119,
-      "meanProbability": 0.6723934285714285,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 8,
+      "hitRate": 0.8,
+      "brier": 0.1974029895188,
+      "logLoss": 0.5770206149328772,
+      "meanProbability": 0.6918931999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -192,8 +192,8 @@
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.598418,
+          "n": 2,
+          "meanProbability": 0.5767435000000001,
           "observedRate": 1
         },
         {
@@ -204,9 +204,9 @@
         },
         {
           "band": "80-100",
-          "n": 1,
-          "meanProbability": 0.814688,
-          "observedRate": 1
+          "n": 3,
+          "meanProbability": 0.8239323333333334,
+          "observedRate": 0.6666666666666666
         }
       ],
       "pricedN": 0,
@@ -216,16 +216,16 @@
     },
     {
       "key": "A",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 1,
-      "hitRate": 0.14285714285714285,
-      "brier": 0.158937123218,
-      "logLoss": 0.4868281731443119,
-      "meanProbability": 0.3276065714285714,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 2,
+      "hitRate": 0.2,
+      "brier": 0.19740298951879998,
+      "logLoss": 0.5770206149328769,
+      "meanProbability": 0.30810679999999996,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -234,9 +234,9 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 1,
-          "meanProbability": 0.185312,
-          "observedRate": 0
+          "n": 3,
+          "meanProbability": 0.17606766666666665,
+          "observedRate": 0.3333333333333333
         },
         {
           "band": "20-40",
@@ -246,8 +246,8 @@
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.401582,
+          "n": 2,
+          "meanProbability": 0.42325650000000004,
           "observedRate": 0
         },
         {
@@ -270,16 +270,16 @@
     },
     {
       "key": "BttsN",
-      "n": 7,
-      "fixtures": 7,
+      "n": 10,
+      "fixtures": 10,
       "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.1806134036062857,
-      "logLoss": 0.5473670010447713,
-      "meanProbability": 0.42532085714285717,
+      "hitRate": 0.3,
+      "brier": 0.17297849119140002,
+      "logLoss": 0.5331628683175685,
+      "meanProbability": 0.4155442,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -294,15 +294,15 @@
         },
         {
           "band": "20-40",
-          "n": 3,
-          "meanProbability": 0.30597233333333335,
+          "n": 4,
+          "meanProbability": 0.3172285,
           "observedRate": 0
         },
         {
           "band": "40-60",
-          "n": 4,
-          "meanProbability": 0.51483225,
-          "observedRate": 0.75
+          "n": 6,
+          "meanProbability": 0.48108799999999996,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -324,16 +324,16 @@
     },
     {
       "key": "BttsY",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.1806134036062857,
-      "logLoss": 0.5473670010447713,
-      "meanProbability": 0.5746791428571428,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 7,
+      "hitRate": 0.7,
+      "brier": 0.1729784911914,
+      "logLoss": 0.5331628683175685,
+      "meanProbability": 0.5844558,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -354,14 +354,14 @@
         },
         {
           "band": "40-60",
-          "n": 4,
-          "meanProbability": 0.48516775,
-          "observedRate": 0.25
+          "n": 6,
+          "meanProbability": 0.518912,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 3,
-          "meanProbability": 0.6940276666666666,
+          "n": 4,
+          "meanProbability": 0.6827715,
           "observedRate": 1
         },
         {
@@ -378,16 +378,16 @@
     },
     {
       "key": "D",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 2,
-      "hitRate": 0.2857142857142857,
-      "brier": 0.20593003147428574,
-      "logLoss": 0.6010182571388317,
-      "meanProbability": 0.22617885714285715,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 4,
+      "hitRate": 0.4,
+      "brier": 0.271432900185,
+      "logLoss": 0.7521026670052763,
+      "meanProbability": 0.2208936,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -396,15 +396,15 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 2,
-          "meanProbability": 0.1857495,
-          "observedRate": 0
+          "n": 4,
+          "meanProbability": 0.187697,
+          "observedRate": 0.25
         },
         {
           "band": "20-40",
-          "n": 5,
-          "meanProbability": 0.24235060000000003,
-          "observedRate": 0.4
+          "n": 6,
+          "meanProbability": 0.24302466666666667,
+          "observedRate": 0.5
         },
         {
           "band": "40-60",
@@ -432,16 +432,16 @@
     },
     {
       "key": "H",
-      "n": 7,
-      "fixtures": 7,
+      "n": 10,
+      "fixtures": 10,
       "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.27125541507242856,
-      "logLoss": 0.7699935239325307,
-      "meanProbability": 0.4462141428571429,
+      "hitRate": 0.4,
+      "brier": 0.2812658972225,
+      "logLoss": 0.7804747357263838,
+      "meanProbability": 0.4709992999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -456,8 +456,8 @@
         },
         {
           "band": "20-40",
-          "n": 2,
-          "meanProbability": 0.354772,
+          "n": 3,
+          "meanProbability": 0.33940600000000004,
           "observedRate": 0
         },
         {
@@ -468,9 +468,9 @@
         },
         {
           "band": "60-80",
-          "n": 1,
-          "meanProbability": 0.61402,
-          "observedRate": 1
+          "n": 3,
+          "meanProbability": 0.6306133333333334,
+          "observedRate": 0.3333333333333333
         },
         {
           "band": "80-100",
@@ -486,16 +486,16 @@
     },
     {
       "key": "O1.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 5,
-      "hitRate": 0.7142857142857143,
-      "brier": 0.19469795847299998,
-      "logLoss": 0.5550776873063128,
-      "meanProbability": 0.7970612857142857,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 8,
+      "hitRate": 0.8,
+      "brier": 0.14439036723679996,
+      "logLoss": 0.4410220384411822,
+      "meanProbability": 0.8100926000000002,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -522,14 +522,14 @@
         },
         {
           "band": "60-80",
-          "n": 4,
-          "meanProbability": 0.72691675,
-          "observedRate": 0.5
+          "n": 5,
+          "meanProbability": 0.7385344,
+          "observedRate": 0.6
         },
         {
           "band": "80-100",
-          "n": 3,
-          "meanProbability": 0.8905873333333334,
+          "n": 5,
+          "meanProbability": 0.8816507999999998,
           "observedRate": 1
         }
       ],
@@ -540,16 +540,16 @@
     },
     {
       "key": "O2.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.16718652001414286,
-      "logLoss": 0.5152520610062525,
-      "meanProbability": 0.5865158571428573,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.1916568311256,
+      "logLoss": 0.5682130574910538,
+      "meanProbability": 0.6034824000000001,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -570,15 +570,15 @@
         },
         {
           "band": "40-60",
-          "n": 3,
-          "meanProbability": 0.5056876666666668,
-          "observedRate": 0.3333333333333333
+          "n": 4,
+          "meanProbability": 0.5179352500000001,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 2,
-          "meanProbability": 0.6956145,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.691441,
+          "observedRate": 0.75
         },
         {
           "band": "80-100",
@@ -594,16 +594,16 @@
     },
     {
       "key": "O3.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.2007029302698571,
-      "logLoss": 0.5880266623455822,
-      "meanProbability": 0.3810358571428571,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 5,
+      "hitRate": 0.5,
+      "brier": 0.23065439182509997,
+      "logLoss": 0.6514943785316559,
+      "meanProbability": 0.3959391,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -618,15 +618,15 @@
         },
         {
           "band": "20-40",
-          "n": 3,
-          "meanProbability": 0.28895166666666666,
-          "observedRate": 0.3333333333333333
+          "n": 4,
+          "meanProbability": 0.30035375000000003,
+          "observedRate": 0.5
         },
         {
           "band": "40-60",
-          "n": 2,
-          "meanProbability": 0.48860750000000003,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.48369875,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -648,16 +648,16 @@
     },
     {
       "key": "U1.5",
-      "n": 7,
-      "fixtures": 7,
+      "n": 10,
+      "fixtures": 10,
       "hits": 2,
-      "hitRate": 0.2857142857142857,
-      "brier": 0.19469795847299998,
-      "logLoss": 0.5550776873063128,
-      "meanProbability": 0.20293871428571428,
+      "hitRate": 0.2,
+      "brier": 0.14439036723679996,
+      "logLoss": 0.4410220384411822,
+      "meanProbability": 0.1899074,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -666,15 +666,15 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 3,
-          "meanProbability": 0.10941266666666667,
+          "n": 5,
+          "meanProbability": 0.11834920000000002,
           "observedRate": 0
         },
         {
           "band": "20-40",
-          "n": 4,
-          "meanProbability": 0.27308325,
-          "observedRate": 0.5
+          "n": 5,
+          "meanProbability": 0.2614656,
+          "observedRate": 0.4
         },
         {
           "band": "40-60",
@@ -702,16 +702,16 @@
     },
     {
       "key": "U2.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.16718652001414286,
-      "logLoss": 0.5152520610062525,
-      "meanProbability": 0.41348414285714286,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 4,
+      "hitRate": 0.4,
+      "brier": 0.1916568311256,
+      "logLoss": 0.5682130574910537,
+      "meanProbability": 0.3965176,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -726,15 +726,15 @@
         },
         {
           "band": "20-40",
-          "n": 2,
-          "meanProbability": 0.3043855,
-          "observedRate": 0
+          "n": 4,
+          "meanProbability": 0.308559,
+          "observedRate": 0.25
         },
         {
           "band": "40-60",
-          "n": 3,
-          "meanProbability": 0.4943123333333334,
-          "observedRate": 0.6666666666666666
+          "n": 4,
+          "meanProbability": 0.48206475000000004,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -756,16 +756,16 @@
     },
     {
       "key": "U3.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.2007029302698571,
-      "logLoss": 0.5880266623455822,
-      "meanProbability": 0.6189641428571429,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 5,
+      "hitRate": 0.5,
+      "brier": 0.23065439182509997,
+      "logLoss": 0.6514943785316559,
+      "meanProbability": 0.6040609,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -786,15 +786,15 @@
         },
         {
           "band": "40-60",
-          "n": 2,
-          "meanProbability": 0.5113925,
-          "observedRate": 0
+          "n": 4,
+          "meanProbability": 0.51630125,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 3,
-          "meanProbability": 0.7110483333333333,
-          "observedRate": 0.6666666666666666
+          "n": 4,
+          "meanProbability": 0.69964625,
+          "observedRate": 0.5
         },
         {
           "band": "80-100",
@@ -810,16 +810,16 @@
     },
     {
       "key": "X2",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.27125541507242856,
-      "logLoss": 0.7699935239325307,
-      "meanProbability": 0.5537858571428572,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.2812658972225,
+      "logLoss": 0.7804747357263838,
+      "meanProbability": 0.5290007,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -834,9 +834,9 @@
         },
         {
           "band": "20-40",
-          "n": 1,
-          "meanProbability": 0.38598,
-          "observedRate": 0
+          "n": 3,
+          "meanProbability": 0.3693866666666667,
+          "observedRate": 0.6666666666666666
         },
         {
           "band": "40-60",
@@ -846,8 +846,8 @@
         },
         {
           "band": "60-80",
-          "n": 2,
-          "meanProbability": 0.645228,
+          "n": 3,
+          "meanProbability": 0.660594,
           "observedRate": 1
         },
         {
@@ -866,16 +866,16 @@
   "byCompetitionMarket": [
     {
       "key": "eng.2 | 12",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 2,
-      "hitRate": 0.6666666666666666,
-      "brier": 0.24750615023,
-      "logLoss": 0.7034362118373133,
-      "meanProbability": 0.745536,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 3,
+      "hitRate": 0.5,
+      "brier": 0.3358895387033334,
+      "logLoss": 0.9040345842654801,
+      "meanProbability": 0.7684873333333333,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -902,15 +902,15 @@
         },
         {
           "band": "60-80",
-          "n": 3,
-          "meanProbability": 0.745536,
-          "observedRate": 0.6666666666666666
+          "n": 4,
+          "meanProbability": 0.74755325,
+          "observedRate": 0.5
         },
         {
           "band": "80-100",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
+          "n": 2,
+          "meanProbability": 0.8103555,
+          "observedRate": 0.5
         }
       ],
       "pricedN": 0,
@@ -920,16 +920,16 @@
     },
     {
       "key": "eng.2 | 1X",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 2,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 4,
       "hitRate": 0.6666666666666666,
-      "brier": 0.19525966120966673,
-      "logLoss": 0.5741724545637555,
-      "meanProbability": 0.6485703333333334,
+      "brier": 0.24120816938183332,
+      "logLoss": 0.680821050168309,
+      "meanProbability": 0.6929815,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -950,8 +950,8 @@
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.598418,
+          "n": 2,
+          "meanProbability": 0.5767435000000001,
           "observedRate": 1
         },
         {
@@ -962,9 +962,9 @@
         },
         {
           "band": "80-100",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
+          "n": 2,
+          "meanProbability": 0.8285545,
+          "observedRate": 0.5
         }
       ],
       "pricedN": 0,
@@ -974,16 +974,16 @@
     },
     {
       "key": "eng.2 | A",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 1,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 2,
       "hitRate": 0.3333333333333333,
-      "brier": 0.19525966120966673,
-      "logLoss": 0.5741724545637555,
-      "meanProbability": 0.3514296666666666,
+      "brier": 0.24120816938183334,
+      "logLoss": 0.680821050168309,
+      "meanProbability": 0.3070185,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -992,9 +992,9 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
+          "n": 2,
+          "meanProbability": 0.1714455,
+          "observedRate": 0.5
         },
         {
           "band": "20-40",
@@ -1004,8 +1004,8 @@
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.401582,
+          "n": 2,
+          "meanProbability": 0.42325650000000004,
           "observedRate": 0
         },
         {
@@ -1028,16 +1028,16 @@
     },
     {
       "key": "eng.2 | BttsN",
-      "n": 3,
-      "fixtures": 3,
+      "n": 6,
+      "fixtures": 6,
       "hits": 2,
-      "hitRate": 0.6666666666666666,
-      "brier": 0.1943334809096667,
-      "logLoss": 0.5783194657303465,
-      "meanProbability": 0.45512966666666665,
+      "hitRate": 0.3333333333333333,
+      "brier": 0.17474858823316666,
+      "logLoss": 0.539169678842221,
+      "meanProbability": 0.4239308333333333,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1052,15 +1052,15 @@
         },
         {
           "band": "20-40",
-          "n": 1,
-          "meanProbability": 0.332893,
+          "n": 2,
+          "meanProbability": 0.341945,
           "observedRate": 0
         },
         {
           "band": "40-60",
-          "n": 2,
-          "meanProbability": 0.516248,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.46492375,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -1082,16 +1082,16 @@
     },
     {
       "key": "eng.2 | BttsY",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 1,
-      "hitRate": 0.3333333333333333,
-      "brier": 0.19433348090966665,
-      "logLoss": 0.5783194657303465,
-      "meanProbability": 0.5448703333333333,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 4,
+      "hitRate": 0.6666666666666666,
+      "brier": 0.17474858823316664,
+      "logLoss": 0.539169678842221,
+      "meanProbability": 0.5760691666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1112,14 +1112,14 @@
         },
         {
           "band": "40-60",
-          "n": 2,
-          "meanProbability": 0.48375199999999996,
-          "observedRate": 0
+          "n": 4,
+          "meanProbability": 0.53507625,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 1,
-          "meanProbability": 0.667107,
+          "n": 2,
+          "meanProbability": 0.6580550000000001,
           "observedRate": 1
         },
         {
@@ -1136,16 +1136,16 @@
     },
     {
       "key": "eng.2 | D",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 1,
-      "hitRate": 0.3333333333333333,
-      "brier": 0.24750615023,
-      "logLoss": 0.7034362118373133,
-      "meanProbability": 0.254464,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 3,
+      "hitRate": 0.5,
+      "brier": 0.3358895387033334,
+      "logLoss": 0.9040345842654801,
+      "meanProbability": 0.23151266666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1154,15 +1154,15 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
+          "n": 2,
+          "meanProbability": 0.1896445,
+          "observedRate": 0.5
         },
         {
           "band": "20-40",
-          "n": 3,
-          "meanProbability": 0.254464,
-          "observedRate": 0.3333333333333333
+          "n": 4,
+          "meanProbability": 0.25244675,
+          "observedRate": 0.5
         },
         {
           "band": "40-60",
@@ -1190,16 +1190,16 @@
     },
     {
       "key": "eng.2 | H",
-      "n": 3,
-      "fixtures": 3,
+      "n": 6,
+      "fixtures": 6,
       "hits": 1,
-      "hitRate": 0.3333333333333333,
-      "brier": 0.17676077478066665,
-      "logLoss": 0.5420493962055736,
-      "meanProbability": 0.394106,
+      "hitRate": 0.16666666666666666,
+      "brier": 0.2406922318433333,
+      "logLoss": 0.6734901463921407,
+      "meanProbability": 0.4614686666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1214,8 +1214,8 @@
         },
         {
           "band": "20-40",
-          "n": 2,
-          "meanProbability": 0.354772,
+          "n": 3,
+          "meanProbability": 0.33940600000000004,
           "observedRate": 0
         },
         {
@@ -1226,9 +1226,9 @@
         },
         {
           "band": "60-80",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
+          "n": 2,
+          "meanProbability": 0.63891,
+          "observedRate": 0
         },
         {
           "band": "80-100",
@@ -1244,16 +1244,16 @@
     },
     {
       "key": "eng.2 | O1.5",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 2,
-      "hitRate": 0.6666666666666666,
-      "brier": 0.22630588420699996,
-      "logLoss": 0.6351981678951714,
-      "meanProbability": 0.7501596666666667,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 5,
+      "hitRate": 0.8333333333333334,
+      "brier": 0.12665593594633331,
+      "logLoss": 0.40504517949219127,
+      "meanProbability": 0.7953293333333332,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1280,14 +1280,14 @@
         },
         {
           "band": "60-80",
-          "n": 2,
-          "meanProbability": 0.6979285,
-          "observedRate": 0.5
+          "n": 3,
+          "meanProbability": 0.726954,
+          "observedRate": 0.6666666666666666
         },
         {
           "band": "80-100",
-          "n": 1,
-          "meanProbability": 0.854622,
+          "n": 3,
+          "meanProbability": 0.8637046666666667,
           "observedRate": 1
         }
       ],
@@ -1298,16 +1298,16 @@
     },
     {
       "key": "eng.2 | O2.5",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 1,
-      "hitRate": 0.3333333333333333,
-      "brier": 0.169255690042,
-      "logLoss": 0.5276333806684409,
-      "meanProbability": 0.51603,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 3,
+      "hitRate": 0.5,
+      "brier": 0.2090049568805,
+      "logLoss": 0.6097110483120154,
+      "meanProbability": 0.5795505,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1328,15 +1328,15 @@
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.487877,
-          "observedRate": 0
+          "n": 2,
+          "meanProbability": 0.5212775000000001,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 1,
-          "meanProbability": 0.664094,
-          "observedRate": 1
+          "n": 3,
+          "meanProbability": 0.6795429999999999,
+          "observedRate": 0.6666666666666666
         },
         {
           "band": "80-100",
@@ -1352,16 +1352,16 @@
     },
     {
       "key": "eng.2 | O3.5",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 1,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 2,
       "hitRate": 0.3333333333333333,
-      "brier": 0.13827253204366666,
-      "logLoss": 0.4446588833259442,
-      "meanProbability": 0.30607766666666664,
+      "brier": 0.2194068337488333,
+      "logLoss": 0.6221222998125525,
+      "meanProbability": 0.36839549999999993,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1376,15 +1376,15 @@
         },
         {
           "band": "20-40",
-          "n": 1,
-          "meanProbability": 0.272123,
-          "observedRate": 0
+          "n": 2,
+          "meanProbability": 0.30334150000000004,
+          "observedRate": 0.5
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.450129,
-          "observedRate": 1
+          "n": 3,
+          "meanProbability": 0.46923633333333337,
+          "observedRate": 0.3333333333333333
         },
         {
           "band": "60-80",
@@ -1406,16 +1406,16 @@
     },
     {
       "key": "eng.2 | U1.5",
-      "n": 3,
-      "fixtures": 3,
+      "n": 6,
+      "fixtures": 6,
       "hits": 1,
-      "hitRate": 0.3333333333333333,
-      "brier": 0.22630588420699996,
-      "logLoss": 0.6351981678951714,
-      "meanProbability": 0.24984033333333336,
+      "hitRate": 0.16666666666666666,
+      "brier": 0.12665593594633331,
+      "logLoss": 0.40504517949219127,
+      "meanProbability": 0.20467066666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1424,15 +1424,15 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 1,
-          "meanProbability": 0.145378,
+          "n": 3,
+          "meanProbability": 0.13629533333333332,
           "observedRate": 0
         },
         {
           "band": "20-40",
-          "n": 2,
-          "meanProbability": 0.30207150000000005,
-          "observedRate": 0.5
+          "n": 3,
+          "meanProbability": 0.27304600000000007,
+          "observedRate": 0.3333333333333333
         },
         {
           "band": "40-60",
@@ -1460,16 +1460,16 @@
     },
     {
       "key": "eng.2 | U2.5",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 2,
-      "hitRate": 0.6666666666666666,
-      "brier": 0.169255690042,
-      "logLoss": 0.5276333806684409,
-      "meanProbability": 0.48397,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 3,
+      "hitRate": 0.5,
+      "brier": 0.2090049568805,
+      "logLoss": 0.6097110483120153,
+      "meanProbability": 0.4204495,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1484,15 +1484,15 @@
         },
         {
           "band": "20-40",
-          "n": 1,
-          "meanProbability": 0.335906,
-          "observedRate": 0
+          "n": 3,
+          "meanProbability": 0.320457,
+          "observedRate": 0.3333333333333333
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.512123,
-          "observedRate": 1
+          "n": 2,
+          "meanProbability": 0.4787225,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -1514,16 +1514,16 @@
     },
     {
       "key": "eng.2 | U3.5",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 2,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 4,
       "hitRate": 0.6666666666666666,
-      "brier": 0.13827253204366666,
-      "logLoss": 0.4446588833259442,
-      "meanProbability": 0.6939223333333334,
+      "brier": 0.2194068337488333,
+      "logLoss": 0.6221222998125526,
+      "meanProbability": 0.6316045,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1544,15 +1544,15 @@
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.549871,
-          "observedRate": 0
+          "n": 3,
+          "meanProbability": 0.5307636666666666,
+          "observedRate": 0.6666666666666666
         },
         {
           "band": "60-80",
-          "n": 1,
-          "meanProbability": 0.727877,
-          "observedRate": 1
+          "n": 2,
+          "meanProbability": 0.6966585000000001,
+          "observedRate": 0.5
         },
         {
           "band": "80-100",
@@ -1568,16 +1568,16 @@
     },
     {
       "key": "eng.2 | X2",
-      "n": 3,
-      "fixtures": 3,
-      "hits": 2,
-      "hitRate": 0.6666666666666666,
-      "brier": 0.17676077478066665,
-      "logLoss": 0.5420493962055736,
-      "meanProbability": 0.605894,
+      "n": 6,
+      "fixtures": 6,
+      "hits": 5,
+      "hitRate": 0.8333333333333334,
+      "brier": 0.2406922318433333,
+      "logLoss": 0.6734901463921407,
+      "meanProbability": 0.5385313333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 3,
+        "clusters": 6,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -1592,9 +1592,9 @@
         },
         {
           "band": "20-40",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
+          "n": 2,
+          "meanProbability": 0.36109,
+          "observedRate": 1
         },
         {
           "band": "40-60",
@@ -1604,8 +1604,8 @@
         },
         {
           "band": "60-80",
-          "n": 2,
-          "meanProbability": 0.645228,
+          "n": 3,
+          "meanProbability": 0.660594,
           "observedRate": 1
         },
         {
@@ -3136,16 +3136,16 @@
   "byModelMarket": [
     {
       "key": "oracle5d-24-config-v1 | 12",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 5,
-      "hitRate": 0.7142857142857143,
-      "brier": 0.20593003147428574,
-      "logLoss": 0.6010182571388317,
-      "meanProbability": 0.7738211428571429,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.271432900185,
+      "logLoss": 0.7521026670052763,
+      "meanProbability": 0.7791064000000001,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3172,15 +3172,15 @@
         },
         {
           "band": "60-80",
-          "n": 5,
-          "meanProbability": 0.7576494,
-          "observedRate": 0.6
+          "n": 6,
+          "meanProbability": 0.7569753333333332,
+          "observedRate": 0.5
         },
         {
           "band": "80-100",
-          "n": 2,
-          "meanProbability": 0.8142505,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.812303,
+          "observedRate": 0.75
         }
       ],
       "pricedN": 0,
@@ -3190,16 +3190,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | 1X",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 6,
-      "hitRate": 0.8571428571428571,
-      "brier": 0.158937123218,
-      "logLoss": 0.4868281731443119,
-      "meanProbability": 0.6723934285714285,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 8,
+      "hitRate": 0.8,
+      "brier": 0.1974029895188,
+      "logLoss": 0.5770206149328772,
+      "meanProbability": 0.6918931999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3220,8 +3220,8 @@
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.598418,
+          "n": 2,
+          "meanProbability": 0.5767435000000001,
           "observedRate": 1
         },
         {
@@ -3232,9 +3232,9 @@
         },
         {
           "band": "80-100",
-          "n": 1,
-          "meanProbability": 0.814688,
-          "observedRate": 1
+          "n": 3,
+          "meanProbability": 0.8239323333333334,
+          "observedRate": 0.6666666666666666
         }
       ],
       "pricedN": 0,
@@ -3244,16 +3244,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | A",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 1,
-      "hitRate": 0.14285714285714285,
-      "brier": 0.158937123218,
-      "logLoss": 0.4868281731443119,
-      "meanProbability": 0.3276065714285714,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 2,
+      "hitRate": 0.2,
+      "brier": 0.19740298951879998,
+      "logLoss": 0.5770206149328769,
+      "meanProbability": 0.30810679999999996,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3262,9 +3262,9 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 1,
-          "meanProbability": 0.185312,
-          "observedRate": 0
+          "n": 3,
+          "meanProbability": 0.17606766666666665,
+          "observedRate": 0.3333333333333333
         },
         {
           "band": "20-40",
@@ -3274,8 +3274,8 @@
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.401582,
+          "n": 2,
+          "meanProbability": 0.42325650000000004,
           "observedRate": 0
         },
         {
@@ -3298,16 +3298,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | BttsN",
-      "n": 7,
-      "fixtures": 7,
+      "n": 10,
+      "fixtures": 10,
       "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.1806134036062857,
-      "logLoss": 0.5473670010447713,
-      "meanProbability": 0.42532085714285717,
+      "hitRate": 0.3,
+      "brier": 0.17297849119140002,
+      "logLoss": 0.5331628683175685,
+      "meanProbability": 0.4155442,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3322,15 +3322,15 @@
         },
         {
           "band": "20-40",
-          "n": 3,
-          "meanProbability": 0.30597233333333335,
+          "n": 4,
+          "meanProbability": 0.3172285,
           "observedRate": 0
         },
         {
           "band": "40-60",
-          "n": 4,
-          "meanProbability": 0.51483225,
-          "observedRate": 0.75
+          "n": 6,
+          "meanProbability": 0.48108799999999996,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -3352,16 +3352,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | BttsY",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.1806134036062857,
-      "logLoss": 0.5473670010447713,
-      "meanProbability": 0.5746791428571428,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 7,
+      "hitRate": 0.7,
+      "brier": 0.1729784911914,
+      "logLoss": 0.5331628683175685,
+      "meanProbability": 0.5844558,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3382,14 +3382,14 @@
         },
         {
           "band": "40-60",
-          "n": 4,
-          "meanProbability": 0.48516775,
-          "observedRate": 0.25
+          "n": 6,
+          "meanProbability": 0.518912,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 3,
-          "meanProbability": 0.6940276666666666,
+          "n": 4,
+          "meanProbability": 0.6827715,
           "observedRate": 1
         },
         {
@@ -3406,16 +3406,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | D",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 2,
-      "hitRate": 0.2857142857142857,
-      "brier": 0.20593003147428574,
-      "logLoss": 0.6010182571388317,
-      "meanProbability": 0.22617885714285715,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 4,
+      "hitRate": 0.4,
+      "brier": 0.271432900185,
+      "logLoss": 0.7521026670052763,
+      "meanProbability": 0.2208936,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3424,15 +3424,15 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 2,
-          "meanProbability": 0.1857495,
-          "observedRate": 0
+          "n": 4,
+          "meanProbability": 0.187697,
+          "observedRate": 0.25
         },
         {
           "band": "20-40",
-          "n": 5,
-          "meanProbability": 0.24235060000000003,
-          "observedRate": 0.4
+          "n": 6,
+          "meanProbability": 0.24302466666666667,
+          "observedRate": 0.5
         },
         {
           "band": "40-60",
@@ -3460,16 +3460,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | H",
-      "n": 7,
-      "fixtures": 7,
+      "n": 10,
+      "fixtures": 10,
       "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.27125541507242856,
-      "logLoss": 0.7699935239325307,
-      "meanProbability": 0.4462141428571429,
+      "hitRate": 0.4,
+      "brier": 0.2812658972225,
+      "logLoss": 0.7804747357263838,
+      "meanProbability": 0.4709992999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3484,8 +3484,8 @@
         },
         {
           "band": "20-40",
-          "n": 2,
-          "meanProbability": 0.354772,
+          "n": 3,
+          "meanProbability": 0.33940600000000004,
           "observedRate": 0
         },
         {
@@ -3496,9 +3496,9 @@
         },
         {
           "band": "60-80",
-          "n": 1,
-          "meanProbability": 0.61402,
-          "observedRate": 1
+          "n": 3,
+          "meanProbability": 0.6306133333333334,
+          "observedRate": 0.3333333333333333
         },
         {
           "band": "80-100",
@@ -3514,16 +3514,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | O1.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 5,
-      "hitRate": 0.7142857142857143,
-      "brier": 0.19469795847299998,
-      "logLoss": 0.5550776873063128,
-      "meanProbability": 0.7970612857142857,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 8,
+      "hitRate": 0.8,
+      "brier": 0.14439036723679996,
+      "logLoss": 0.4410220384411822,
+      "meanProbability": 0.8100926000000002,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3550,14 +3550,14 @@
         },
         {
           "band": "60-80",
-          "n": 4,
-          "meanProbability": 0.72691675,
-          "observedRate": 0.5
+          "n": 5,
+          "meanProbability": 0.7385344,
+          "observedRate": 0.6
         },
         {
           "band": "80-100",
-          "n": 3,
-          "meanProbability": 0.8905873333333334,
+          "n": 5,
+          "meanProbability": 0.8816507999999998,
           "observedRate": 1
         }
       ],
@@ -3568,16 +3568,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | O2.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.16718652001414286,
-      "logLoss": 0.5152520610062525,
-      "meanProbability": 0.5865158571428573,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.1916568311256,
+      "logLoss": 0.5682130574910538,
+      "meanProbability": 0.6034824000000001,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3598,15 +3598,15 @@
         },
         {
           "band": "40-60",
-          "n": 3,
-          "meanProbability": 0.5056876666666668,
-          "observedRate": 0.3333333333333333
+          "n": 4,
+          "meanProbability": 0.5179352500000001,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 2,
-          "meanProbability": 0.6956145,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.691441,
+          "observedRate": 0.75
         },
         {
           "band": "80-100",
@@ -3622,16 +3622,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | O3.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.2007029302698571,
-      "logLoss": 0.5880266623455822,
-      "meanProbability": 0.3810358571428571,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 5,
+      "hitRate": 0.5,
+      "brier": 0.23065439182509997,
+      "logLoss": 0.6514943785316559,
+      "meanProbability": 0.3959391,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3646,15 +3646,15 @@
         },
         {
           "band": "20-40",
-          "n": 3,
-          "meanProbability": 0.28895166666666666,
-          "observedRate": 0.3333333333333333
+          "n": 4,
+          "meanProbability": 0.30035375000000003,
+          "observedRate": 0.5
         },
         {
           "band": "40-60",
-          "n": 2,
-          "meanProbability": 0.48860750000000003,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.48369875,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -3676,16 +3676,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | U1.5",
-      "n": 7,
-      "fixtures": 7,
+      "n": 10,
+      "fixtures": 10,
       "hits": 2,
-      "hitRate": 0.2857142857142857,
-      "brier": 0.19469795847299998,
-      "logLoss": 0.5550776873063128,
-      "meanProbability": 0.20293871428571428,
+      "hitRate": 0.2,
+      "brier": 0.14439036723679996,
+      "logLoss": 0.4410220384411822,
+      "meanProbability": 0.1899074,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3694,15 +3694,15 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 3,
-          "meanProbability": 0.10941266666666667,
+          "n": 5,
+          "meanProbability": 0.11834920000000002,
           "observedRate": 0
         },
         {
           "band": "20-40",
-          "n": 4,
-          "meanProbability": 0.27308325,
-          "observedRate": 0.5
+          "n": 5,
+          "meanProbability": 0.2614656,
+          "observedRate": 0.4
         },
         {
           "band": "40-60",
@@ -3730,16 +3730,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | U2.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.16718652001414286,
-      "logLoss": 0.5152520610062525,
-      "meanProbability": 0.41348414285714286,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 4,
+      "hitRate": 0.4,
+      "brier": 0.1916568311256,
+      "logLoss": 0.5682130574910537,
+      "meanProbability": 0.3965176,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3754,15 +3754,15 @@
         },
         {
           "band": "20-40",
-          "n": 2,
-          "meanProbability": 0.3043855,
-          "observedRate": 0
+          "n": 4,
+          "meanProbability": 0.308559,
+          "observedRate": 0.25
         },
         {
           "band": "40-60",
-          "n": 3,
-          "meanProbability": 0.4943123333333334,
-          "observedRate": 0.6666666666666666
+          "n": 4,
+          "meanProbability": 0.48206475000000004,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -3784,16 +3784,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | U3.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.2007029302698571,
-      "logLoss": 0.5880266623455822,
-      "meanProbability": 0.6189641428571429,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 5,
+      "hitRate": 0.5,
+      "brier": 0.23065439182509997,
+      "logLoss": 0.6514943785316559,
+      "meanProbability": 0.6040609,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3814,15 +3814,15 @@
         },
         {
           "band": "40-60",
-          "n": 2,
-          "meanProbability": 0.5113925,
-          "observedRate": 0
+          "n": 4,
+          "meanProbability": 0.51630125,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 3,
-          "meanProbability": 0.7110483333333333,
-          "observedRate": 0.6666666666666666
+          "n": 4,
+          "meanProbability": 0.69964625,
+          "observedRate": 0.5
         },
         {
           "band": "80-100",
@@ -3838,16 +3838,16 @@
     },
     {
       "key": "oracle5d-24-config-v1 | X2",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.27125541507242856,
-      "logLoss": 0.7699935239325307,
-      "meanProbability": 0.5537858571428572,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.2812658972225,
+      "logLoss": 0.7804747357263838,
+      "meanProbability": 0.5290007,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3862,9 +3862,9 @@
         },
         {
           "band": "20-40",
-          "n": 1,
-          "meanProbability": 0.38598,
-          "observedRate": 0
+          "n": 3,
+          "meanProbability": 0.3693866666666667,
+          "observedRate": 0.6666666666666666
         },
         {
           "band": "40-60",
@@ -3874,8 +3874,8 @@
         },
         {
           "band": "60-80",
-          "n": 2,
-          "meanProbability": 0.645228,
+          "n": 3,
+          "meanProbability": 0.660594,
           "observedRate": 1
         },
         {
@@ -3894,16 +3894,16 @@
   "byDateMarket": [
     {
       "key": "2026-12-08 | 12",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 5,
-      "hitRate": 0.7142857142857143,
-      "brier": 0.20593003147428574,
-      "logLoss": 0.6010182571388317,
-      "meanProbability": 0.7738211428571429,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.271432900185,
+      "logLoss": 0.7521026670052763,
+      "meanProbability": 0.7791064000000001,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3930,15 +3930,15 @@
         },
         {
           "band": "60-80",
-          "n": 5,
-          "meanProbability": 0.7576494,
-          "observedRate": 0.6
+          "n": 6,
+          "meanProbability": 0.7569753333333332,
+          "observedRate": 0.5
         },
         {
           "band": "80-100",
-          "n": 2,
-          "meanProbability": 0.8142505,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.812303,
+          "observedRate": 0.75
         }
       ],
       "pricedN": 0,
@@ -3948,16 +3948,16 @@
     },
     {
       "key": "2026-12-08 | 1X",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 6,
-      "hitRate": 0.8571428571428571,
-      "brier": 0.158937123218,
-      "logLoss": 0.4868281731443119,
-      "meanProbability": 0.6723934285714285,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 8,
+      "hitRate": 0.8,
+      "brier": 0.1974029895188,
+      "logLoss": 0.5770206149328772,
+      "meanProbability": 0.6918931999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -3978,8 +3978,8 @@
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.598418,
+          "n": 2,
+          "meanProbability": 0.5767435000000001,
           "observedRate": 1
         },
         {
@@ -3990,9 +3990,9 @@
         },
         {
           "band": "80-100",
-          "n": 1,
-          "meanProbability": 0.814688,
-          "observedRate": 1
+          "n": 3,
+          "meanProbability": 0.8239323333333334,
+          "observedRate": 0.6666666666666666
         }
       ],
       "pricedN": 0,
@@ -4002,16 +4002,16 @@
     },
     {
       "key": "2026-12-08 | A",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 1,
-      "hitRate": 0.14285714285714285,
-      "brier": 0.158937123218,
-      "logLoss": 0.4868281731443119,
-      "meanProbability": 0.3276065714285714,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 2,
+      "hitRate": 0.2,
+      "brier": 0.19740298951879998,
+      "logLoss": 0.5770206149328769,
+      "meanProbability": 0.30810679999999996,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -4020,9 +4020,9 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 1,
-          "meanProbability": 0.185312,
-          "observedRate": 0
+          "n": 3,
+          "meanProbability": 0.17606766666666665,
+          "observedRate": 0.3333333333333333
         },
         {
           "band": "20-40",
@@ -4032,8 +4032,8 @@
         },
         {
           "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.401582,
+          "n": 2,
+          "meanProbability": 0.42325650000000004,
           "observedRate": 0
         },
         {
@@ -4056,16 +4056,16 @@
     },
     {
       "key": "2026-12-08 | BttsN",
-      "n": 7,
-      "fixtures": 7,
+      "n": 10,
+      "fixtures": 10,
       "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.1806134036062857,
-      "logLoss": 0.5473670010447713,
-      "meanProbability": 0.42532085714285717,
+      "hitRate": 0.3,
+      "brier": 0.17297849119140002,
+      "logLoss": 0.5331628683175685,
+      "meanProbability": 0.4155442,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -4080,15 +4080,15 @@
         },
         {
           "band": "20-40",
-          "n": 3,
-          "meanProbability": 0.30597233333333335,
+          "n": 4,
+          "meanProbability": 0.3172285,
           "observedRate": 0
         },
         {
           "band": "40-60",
-          "n": 4,
-          "meanProbability": 0.51483225,
-          "observedRate": 0.75
+          "n": 6,
+          "meanProbability": 0.48108799999999996,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -4110,16 +4110,16 @@
     },
     {
       "key": "2026-12-08 | BttsY",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.1806134036062857,
-      "logLoss": 0.5473670010447713,
-      "meanProbability": 0.5746791428571428,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 7,
+      "hitRate": 0.7,
+      "brier": 0.1729784911914,
+      "logLoss": 0.5331628683175685,
+      "meanProbability": 0.5844558,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -4140,14 +4140,14 @@
         },
         {
           "band": "40-60",
-          "n": 4,
-          "meanProbability": 0.48516775,
-          "observedRate": 0.25
+          "n": 6,
+          "meanProbability": 0.518912,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 3,
-          "meanProbability": 0.6940276666666666,
+          "n": 4,
+          "meanProbability": 0.6827715,
           "observedRate": 1
         },
         {
@@ -4164,16 +4164,16 @@
     },
     {
       "key": "2026-12-08 | D",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 2,
-      "hitRate": 0.2857142857142857,
-      "brier": 0.20593003147428574,
-      "logLoss": 0.6010182571388317,
-      "meanProbability": 0.22617885714285715,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 4,
+      "hitRate": 0.4,
+      "brier": 0.271432900185,
+      "logLoss": 0.7521026670052763,
+      "meanProbability": 0.2208936,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -4182,15 +4182,15 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 2,
-          "meanProbability": 0.1857495,
-          "observedRate": 0
+          "n": 4,
+          "meanProbability": 0.187697,
+          "observedRate": 0.25
         },
         {
           "band": "20-40",
-          "n": 5,
-          "meanProbability": 0.24235060000000003,
-          "observedRate": 0.4
+          "n": 6,
+          "meanProbability": 0.24302466666666667,
+          "observedRate": 0.5
         },
         {
           "band": "40-60",
@@ -4218,16 +4218,16 @@
     },
     {
       "key": "2026-12-08 | H",
-      "n": 7,
-      "fixtures": 7,
+      "n": 10,
+      "fixtures": 10,
       "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.27125541507242856,
-      "logLoss": 0.7699935239325307,
-      "meanProbability": 0.4462141428571429,
+      "hitRate": 0.4,
+      "brier": 0.2812658972225,
+      "logLoss": 0.7804747357263838,
+      "meanProbability": 0.4709992999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -4242,8 +4242,8 @@
         },
         {
           "band": "20-40",
-          "n": 2,
-          "meanProbability": 0.354772,
+          "n": 3,
+          "meanProbability": 0.33940600000000004,
           "observedRate": 0
         },
         {
@@ -4254,9 +4254,9 @@
         },
         {
           "band": "60-80",
-          "n": 1,
-          "meanProbability": 0.61402,
-          "observedRate": 1
+          "n": 3,
+          "meanProbability": 0.6306133333333334,
+          "observedRate": 0.3333333333333333
         },
         {
           "band": "80-100",
@@ -4272,16 +4272,16 @@
     },
     {
       "key": "2026-12-08 | O1.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 5,
-      "hitRate": 0.7142857142857143,
-      "brier": 0.19469795847299998,
-      "logLoss": 0.5550776873063128,
-      "meanProbability": 0.7970612857142857,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 8,
+      "hitRate": 0.8,
+      "brier": 0.14439036723679996,
+      "logLoss": 0.4410220384411822,
+      "meanProbability": 0.8100926000000002,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -4308,14 +4308,14 @@
         },
         {
           "band": "60-80",
-          "n": 4,
-          "meanProbability": 0.72691675,
-          "observedRate": 0.5
+          "n": 5,
+          "meanProbability": 0.7385344,
+          "observedRate": 0.6
         },
         {
           "band": "80-100",
-          "n": 3,
-          "meanProbability": 0.8905873333333334,
+          "n": 5,
+          "meanProbability": 0.8816507999999998,
           "observedRate": 1
         }
       ],
@@ -4326,16 +4326,16 @@
     },
     {
       "key": "2026-12-08 | O2.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.16718652001414286,
-      "logLoss": 0.5152520610062525,
-      "meanProbability": 0.5865158571428573,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.1916568311256,
+      "logLoss": 0.5682130574910538,
+      "meanProbability": 0.6034824000000001,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -4356,15 +4356,15 @@
         },
         {
           "band": "40-60",
-          "n": 3,
-          "meanProbability": 0.5056876666666668,
-          "observedRate": 0.3333333333333333
+          "n": 4,
+          "meanProbability": 0.5179352500000001,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 2,
-          "meanProbability": 0.6956145,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.691441,
+          "observedRate": 0.75
         },
         {
           "band": "80-100",
@@ -4380,16 +4380,16 @@
     },
     {
       "key": "2026-12-08 | O3.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.2007029302698571,
-      "logLoss": 0.5880266623455822,
-      "meanProbability": 0.3810358571428571,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 5,
+      "hitRate": 0.5,
+      "brier": 0.23065439182509997,
+      "logLoss": 0.6514943785316559,
+      "meanProbability": 0.3959391,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -4404,15 +4404,15 @@
         },
         {
           "band": "20-40",
-          "n": 3,
-          "meanProbability": 0.28895166666666666,
-          "observedRate": 0.3333333333333333
+          "n": 4,
+          "meanProbability": 0.30035375000000003,
+          "observedRate": 0.5
         },
         {
           "band": "40-60",
-          "n": 2,
-          "meanProbability": 0.48860750000000003,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.48369875,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -4434,16 +4434,16 @@
     },
     {
       "key": "2026-12-08 | U1.5",
-      "n": 7,
-      "fixtures": 7,
+      "n": 10,
+      "fixtures": 10,
       "hits": 2,
-      "hitRate": 0.2857142857142857,
-      "brier": 0.19469795847299998,
-      "logLoss": 0.5550776873063128,
-      "meanProbability": 0.20293871428571428,
+      "hitRate": 0.2,
+      "brier": 0.14439036723679996,
+      "logLoss": 0.4410220384411822,
+      "meanProbability": 0.1899074,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -4452,502 +4452,14 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 3,
-          "meanProbability": 0.10941266666666667,
-          "observedRate": 0
-        },
-        {
-          "band": "20-40",
-          "n": 4,
-          "meanProbability": 0.27308325,
-          "observedRate": 0.5
-        },
-        {
-          "band": "40-60",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "60-80",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "80-100",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        }
-      ],
-      "pricedN": 0,
-      "roi": null,
-      "clvN": 0,
-      "meanClvPp": null
-    },
-    {
-      "key": "2026-12-08 | U2.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.16718652001414286,
-      "logLoss": 0.5152520610062525,
-      "meanProbability": 0.41348414285714286,
-      "uncertainty": {
-        "status": "insufficient_clusters",
-        "clusters": 7,
-        "iterations": 0,
-        "hitRate": null,
-        "brier": null,
-        "roi": null
-      },
-      "calibration": [
-        {
-          "band": "0-20",
-          "n": 1,
-          "meanProbability": 0.1988,
-          "observedRate": 0
-        },
-        {
-          "band": "20-40",
-          "n": 2,
-          "meanProbability": 0.3043855,
-          "observedRate": 0
-        },
-        {
-          "band": "40-60",
-          "n": 3,
-          "meanProbability": 0.4943123333333334,
-          "observedRate": 0.6666666666666666
-        },
-        {
-          "band": "60-80",
-          "n": 1,
-          "meanProbability": 0.603881,
-          "observedRate": 1
-        },
-        {
-          "band": "80-100",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        }
-      ],
-      "pricedN": 0,
-      "roi": null,
-      "clvN": 0,
-      "meanClvPp": null
-    },
-    {
-      "key": "2026-12-08 | U3.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.2007029302698571,
-      "logLoss": 0.5880266623455822,
-      "meanProbability": 0.6189641428571429,
-      "uncertainty": {
-        "status": "insufficient_clusters",
-        "clusters": 7,
-        "iterations": 0,
-        "hitRate": null,
-        "brier": null,
-        "roi": null
-      },
-      "calibration": [
-        {
-          "band": "0-20",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "20-40",
-          "n": 1,
-          "meanProbability": 0.3728,
-          "observedRate": 0
-        },
-        {
-          "band": "40-60",
-          "n": 2,
-          "meanProbability": 0.5113925,
-          "observedRate": 0
-        },
-        {
-          "band": "60-80",
-          "n": 3,
-          "meanProbability": 0.7110483333333333,
-          "observedRate": 0.6666666666666666
-        },
-        {
-          "band": "80-100",
-          "n": 1,
-          "meanProbability": 0.804019,
-          "observedRate": 1
-        }
-      ],
-      "pricedN": 0,
-      "roi": null,
-      "clvN": 0,
-      "meanClvPp": null
-    },
-    {
-      "key": "2026-12-08 | X2",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.27125541507242856,
-      "logLoss": 0.7699935239325307,
-      "meanProbability": 0.5537858571428572,
-      "uncertainty": {
-        "status": "insufficient_clusters",
-        "clusters": 7,
-        "iterations": 0,
-        "hitRate": null,
-        "brier": null,
-        "roi": null
-      },
-      "calibration": [
-        {
-          "band": "0-20",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "20-40",
-          "n": 1,
-          "meanProbability": 0.38598,
-          "observedRate": 0
-        },
-        {
-          "band": "40-60",
-          "n": 3,
-          "meanProbability": 0.45009566666666667,
-          "observedRate": 0.3333333333333333
-        },
-        {
-          "band": "60-80",
-          "n": 2,
-          "meanProbability": 0.645228,
-          "observedRate": 1
-        },
-        {
-          "band": "80-100",
-          "n": 1,
-          "meanProbability": 0.849778,
-          "observedRate": 0
-        }
-      ],
-      "pricedN": 0,
-      "roi": null,
-      "clvN": 0,
-      "meanClvPp": null
-    }
-  ],
-  "byMonthMarket": [
-    {
-      "key": "2026-12 | 12",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 5,
-      "hitRate": 0.7142857142857143,
-      "brier": 0.20593003147428574,
-      "logLoss": 0.6010182571388317,
-      "meanProbability": 0.7738211428571429,
-      "uncertainty": {
-        "status": "insufficient_clusters",
-        "clusters": 7,
-        "iterations": 0,
-        "hitRate": null,
-        "brier": null,
-        "roi": null
-      },
-      "calibration": [
-        {
-          "band": "0-20",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "20-40",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "40-60",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "60-80",
           "n": 5,
-          "meanProbability": 0.7576494,
-          "observedRate": 0.6
-        },
-        {
-          "band": "80-100",
-          "n": 2,
-          "meanProbability": 0.8142505,
-          "observedRate": 1
-        }
-      ],
-      "pricedN": 0,
-      "roi": null,
-      "clvN": 0,
-      "meanClvPp": null
-    },
-    {
-      "key": "2026-12 | 1X",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 6,
-      "hitRate": 0.8571428571428571,
-      "brier": 0.158937123218,
-      "logLoss": 0.4868281731443119,
-      "meanProbability": 0.6723934285714285,
-      "uncertainty": {
-        "status": "insufficient_clusters",
-        "clusters": 7,
-        "iterations": 0,
-        "hitRate": null,
-        "brier": null,
-        "roi": null
-      },
-      "calibration": [
-        {
-          "band": "0-20",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "20-40",
-          "n": 1,
-          "meanProbability": 0.363155,
-          "observedRate": 1
-        },
-        {
-          "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.598418,
-          "observedRate": 1
-        },
-        {
-          "band": "60-80",
-          "n": 4,
-          "meanProbability": 0.73262325,
-          "observedRate": 0.75
-        },
-        {
-          "band": "80-100",
-          "n": 1,
-          "meanProbability": 0.814688,
-          "observedRate": 1
-        }
-      ],
-      "pricedN": 0,
-      "roi": null,
-      "clvN": 0,
-      "meanClvPp": null
-    },
-    {
-      "key": "2026-12 | A",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 1,
-      "hitRate": 0.14285714285714285,
-      "brier": 0.158937123218,
-      "logLoss": 0.4868281731443119,
-      "meanProbability": 0.3276065714285714,
-      "uncertainty": {
-        "status": "insufficient_clusters",
-        "clusters": 7,
-        "iterations": 0,
-        "hitRate": null,
-        "brier": null,
-        "roi": null
-      },
-      "calibration": [
-        {
-          "band": "0-20",
-          "n": 1,
-          "meanProbability": 0.185312,
-          "observedRate": 0
-        },
-        {
-          "band": "20-40",
-          "n": 4,
-          "meanProbability": 0.26737675,
-          "observedRate": 0.25
-        },
-        {
-          "band": "40-60",
-          "n": 1,
-          "meanProbability": 0.401582,
-          "observedRate": 0
-        },
-        {
-          "band": "60-80",
-          "n": 1,
-          "meanProbability": 0.636845,
-          "observedRate": 0
-        },
-        {
-          "band": "80-100",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        }
-      ],
-      "pricedN": 0,
-      "roi": null,
-      "clvN": 0,
-      "meanClvPp": null
-    },
-    {
-      "key": "2026-12 | BttsN",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.1806134036062857,
-      "logLoss": 0.5473670010447713,
-      "meanProbability": 0.42532085714285717,
-      "uncertainty": {
-        "status": "insufficient_clusters",
-        "clusters": 7,
-        "iterations": 0,
-        "hitRate": null,
-        "brier": null,
-        "roi": null
-      },
-      "calibration": [
-        {
-          "band": "0-20",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "20-40",
-          "n": 3,
-          "meanProbability": 0.30597233333333335,
-          "observedRate": 0
-        },
-        {
-          "band": "40-60",
-          "n": 4,
-          "meanProbability": 0.51483225,
-          "observedRate": 0.75
-        },
-        {
-          "band": "60-80",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "80-100",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        }
-      ],
-      "pricedN": 0,
-      "roi": null,
-      "clvN": 0,
-      "meanClvPp": null
-    },
-    {
-      "key": "2026-12 | BttsY",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.1806134036062857,
-      "logLoss": 0.5473670010447713,
-      "meanProbability": 0.5746791428571428,
-      "uncertainty": {
-        "status": "insufficient_clusters",
-        "clusters": 7,
-        "iterations": 0,
-        "hitRate": null,
-        "brier": null,
-        "roi": null
-      },
-      "calibration": [
-        {
-          "band": "0-20",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "20-40",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        },
-        {
-          "band": "40-60",
-          "n": 4,
-          "meanProbability": 0.48516775,
-          "observedRate": 0.25
-        },
-        {
-          "band": "60-80",
-          "n": 3,
-          "meanProbability": 0.6940276666666666,
-          "observedRate": 1
-        },
-        {
-          "band": "80-100",
-          "n": 0,
-          "meanProbability": null,
-          "observedRate": null
-        }
-      ],
-      "pricedN": 0,
-      "roi": null,
-      "clvN": 0,
-      "meanClvPp": null
-    },
-    {
-      "key": "2026-12 | D",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 2,
-      "hitRate": 0.2857142857142857,
-      "brier": 0.20593003147428574,
-      "logLoss": 0.6010182571388317,
-      "meanProbability": 0.22617885714285715,
-      "uncertainty": {
-        "status": "insufficient_clusters",
-        "clusters": 7,
-        "iterations": 0,
-        "hitRate": null,
-        "brier": null,
-        "roi": null
-      },
-      "calibration": [
-        {
-          "band": "0-20",
-          "n": 2,
-          "meanProbability": 0.1857495,
+          "meanProbability": 0.11834920000000002,
           "observedRate": 0
         },
         {
           "band": "20-40",
           "n": 5,
-          "meanProbability": 0.24235060000000003,
+          "meanProbability": 0.2614656,
           "observedRate": 0.4
         },
         {
@@ -4975,17 +4487,505 @@
       "meanClvPp": null
     },
     {
-      "key": "2026-12 | H",
-      "n": 7,
-      "fixtures": 7,
+      "key": "2026-12-08 | U2.5",
+      "n": 10,
+      "fixtures": 10,
       "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.27125541507242856,
-      "logLoss": 0.7699935239325307,
-      "meanProbability": 0.4462141428571429,
+      "hitRate": 0.4,
+      "brier": 0.1916568311256,
+      "logLoss": 0.5682130574910537,
+      "meanProbability": 0.3965176,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
+        "iterations": 0,
+        "hitRate": null,
+        "brier": null,
+        "roi": null
+      },
+      "calibration": [
+        {
+          "band": "0-20",
+          "n": 1,
+          "meanProbability": 0.1988,
+          "observedRate": 0
+        },
+        {
+          "band": "20-40",
+          "n": 4,
+          "meanProbability": 0.308559,
+          "observedRate": 0.25
+        },
+        {
+          "band": "40-60",
+          "n": 4,
+          "meanProbability": 0.48206475000000004,
+          "observedRate": 0.5
+        },
+        {
+          "band": "60-80",
+          "n": 1,
+          "meanProbability": 0.603881,
+          "observedRate": 1
+        },
+        {
+          "band": "80-100",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        }
+      ],
+      "pricedN": 0,
+      "roi": null,
+      "clvN": 0,
+      "meanClvPp": null
+    },
+    {
+      "key": "2026-12-08 | U3.5",
+      "n": 10,
+      "fixtures": 10,
+      "hits": 5,
+      "hitRate": 0.5,
+      "brier": 0.23065439182509997,
+      "logLoss": 0.6514943785316559,
+      "meanProbability": 0.6040609,
+      "uncertainty": {
+        "status": "insufficient_clusters",
+        "clusters": 10,
+        "iterations": 0,
+        "hitRate": null,
+        "brier": null,
+        "roi": null
+      },
+      "calibration": [
+        {
+          "band": "0-20",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "20-40",
+          "n": 1,
+          "meanProbability": 0.3728,
+          "observedRate": 0
+        },
+        {
+          "band": "40-60",
+          "n": 4,
+          "meanProbability": 0.51630125,
+          "observedRate": 0.5
+        },
+        {
+          "band": "60-80",
+          "n": 4,
+          "meanProbability": 0.69964625,
+          "observedRate": 0.5
+        },
+        {
+          "band": "80-100",
+          "n": 1,
+          "meanProbability": 0.804019,
+          "observedRate": 1
+        }
+      ],
+      "pricedN": 0,
+      "roi": null,
+      "clvN": 0,
+      "meanClvPp": null
+    },
+    {
+      "key": "2026-12-08 | X2",
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.2812658972225,
+      "logLoss": 0.7804747357263838,
+      "meanProbability": 0.5290007,
+      "uncertainty": {
+        "status": "insufficient_clusters",
+        "clusters": 10,
+        "iterations": 0,
+        "hitRate": null,
+        "brier": null,
+        "roi": null
+      },
+      "calibration": [
+        {
+          "band": "0-20",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "20-40",
+          "n": 3,
+          "meanProbability": 0.3693866666666667,
+          "observedRate": 0.6666666666666666
+        },
+        {
+          "band": "40-60",
+          "n": 3,
+          "meanProbability": 0.45009566666666667,
+          "observedRate": 0.3333333333333333
+        },
+        {
+          "band": "60-80",
+          "n": 3,
+          "meanProbability": 0.660594,
+          "observedRate": 1
+        },
+        {
+          "band": "80-100",
+          "n": 1,
+          "meanProbability": 0.849778,
+          "observedRate": 0
+        }
+      ],
+      "pricedN": 0,
+      "roi": null,
+      "clvN": 0,
+      "meanClvPp": null
+    }
+  ],
+  "byMonthMarket": [
+    {
+      "key": "2026-12 | 12",
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.271432900185,
+      "logLoss": 0.7521026670052763,
+      "meanProbability": 0.7791064000000001,
+      "uncertainty": {
+        "status": "insufficient_clusters",
+        "clusters": 10,
+        "iterations": 0,
+        "hitRate": null,
+        "brier": null,
+        "roi": null
+      },
+      "calibration": [
+        {
+          "band": "0-20",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "20-40",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "40-60",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "60-80",
+          "n": 6,
+          "meanProbability": 0.7569753333333332,
+          "observedRate": 0.5
+        },
+        {
+          "band": "80-100",
+          "n": 4,
+          "meanProbability": 0.812303,
+          "observedRate": 0.75
+        }
+      ],
+      "pricedN": 0,
+      "roi": null,
+      "clvN": 0,
+      "meanClvPp": null
+    },
+    {
+      "key": "2026-12 | 1X",
+      "n": 10,
+      "fixtures": 10,
+      "hits": 8,
+      "hitRate": 0.8,
+      "brier": 0.1974029895188,
+      "logLoss": 0.5770206149328772,
+      "meanProbability": 0.6918931999999999,
+      "uncertainty": {
+        "status": "insufficient_clusters",
+        "clusters": 10,
+        "iterations": 0,
+        "hitRate": null,
+        "brier": null,
+        "roi": null
+      },
+      "calibration": [
+        {
+          "band": "0-20",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "20-40",
+          "n": 1,
+          "meanProbability": 0.363155,
+          "observedRate": 1
+        },
+        {
+          "band": "40-60",
+          "n": 2,
+          "meanProbability": 0.5767435000000001,
+          "observedRate": 1
+        },
+        {
+          "band": "60-80",
+          "n": 4,
+          "meanProbability": 0.73262325,
+          "observedRate": 0.75
+        },
+        {
+          "band": "80-100",
+          "n": 3,
+          "meanProbability": 0.8239323333333334,
+          "observedRate": 0.6666666666666666
+        }
+      ],
+      "pricedN": 0,
+      "roi": null,
+      "clvN": 0,
+      "meanClvPp": null
+    },
+    {
+      "key": "2026-12 | A",
+      "n": 10,
+      "fixtures": 10,
+      "hits": 2,
+      "hitRate": 0.2,
+      "brier": 0.19740298951879998,
+      "logLoss": 0.5770206149328769,
+      "meanProbability": 0.30810679999999996,
+      "uncertainty": {
+        "status": "insufficient_clusters",
+        "clusters": 10,
+        "iterations": 0,
+        "hitRate": null,
+        "brier": null,
+        "roi": null
+      },
+      "calibration": [
+        {
+          "band": "0-20",
+          "n": 3,
+          "meanProbability": 0.17606766666666665,
+          "observedRate": 0.3333333333333333
+        },
+        {
+          "band": "20-40",
+          "n": 4,
+          "meanProbability": 0.26737675,
+          "observedRate": 0.25
+        },
+        {
+          "band": "40-60",
+          "n": 2,
+          "meanProbability": 0.42325650000000004,
+          "observedRate": 0
+        },
+        {
+          "band": "60-80",
+          "n": 1,
+          "meanProbability": 0.636845,
+          "observedRate": 0
+        },
+        {
+          "band": "80-100",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        }
+      ],
+      "pricedN": 0,
+      "roi": null,
+      "clvN": 0,
+      "meanClvPp": null
+    },
+    {
+      "key": "2026-12 | BttsN",
+      "n": 10,
+      "fixtures": 10,
+      "hits": 3,
+      "hitRate": 0.3,
+      "brier": 0.17297849119140002,
+      "logLoss": 0.5331628683175685,
+      "meanProbability": 0.4155442,
+      "uncertainty": {
+        "status": "insufficient_clusters",
+        "clusters": 10,
+        "iterations": 0,
+        "hitRate": null,
+        "brier": null,
+        "roi": null
+      },
+      "calibration": [
+        {
+          "band": "0-20",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "20-40",
+          "n": 4,
+          "meanProbability": 0.3172285,
+          "observedRate": 0
+        },
+        {
+          "band": "40-60",
+          "n": 6,
+          "meanProbability": 0.48108799999999996,
+          "observedRate": 0.5
+        },
+        {
+          "band": "60-80",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "80-100",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        }
+      ],
+      "pricedN": 0,
+      "roi": null,
+      "clvN": 0,
+      "meanClvPp": null
+    },
+    {
+      "key": "2026-12 | BttsY",
+      "n": 10,
+      "fixtures": 10,
+      "hits": 7,
+      "hitRate": 0.7,
+      "brier": 0.1729784911914,
+      "logLoss": 0.5331628683175685,
+      "meanProbability": 0.5844558,
+      "uncertainty": {
+        "status": "insufficient_clusters",
+        "clusters": 10,
+        "iterations": 0,
+        "hitRate": null,
+        "brier": null,
+        "roi": null
+      },
+      "calibration": [
+        {
+          "band": "0-20",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "20-40",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "40-60",
+          "n": 6,
+          "meanProbability": 0.518912,
+          "observedRate": 0.5
+        },
+        {
+          "band": "60-80",
+          "n": 4,
+          "meanProbability": 0.6827715,
+          "observedRate": 1
+        },
+        {
+          "band": "80-100",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        }
+      ],
+      "pricedN": 0,
+      "roi": null,
+      "clvN": 0,
+      "meanClvPp": null
+    },
+    {
+      "key": "2026-12 | D",
+      "n": 10,
+      "fixtures": 10,
+      "hits": 4,
+      "hitRate": 0.4,
+      "brier": 0.271432900185,
+      "logLoss": 0.7521026670052763,
+      "meanProbability": 0.2208936,
+      "uncertainty": {
+        "status": "insufficient_clusters",
+        "clusters": 10,
+        "iterations": 0,
+        "hitRate": null,
+        "brier": null,
+        "roi": null
+      },
+      "calibration": [
+        {
+          "band": "0-20",
+          "n": 4,
+          "meanProbability": 0.187697,
+          "observedRate": 0.25
+        },
+        {
+          "band": "20-40",
+          "n": 6,
+          "meanProbability": 0.24302466666666667,
+          "observedRate": 0.5
+        },
+        {
+          "band": "40-60",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "60-80",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        },
+        {
+          "band": "80-100",
+          "n": 0,
+          "meanProbability": null,
+          "observedRate": null
+        }
+      ],
+      "pricedN": 0,
+      "roi": null,
+      "clvN": 0,
+      "meanClvPp": null
+    },
+    {
+      "key": "2026-12 | H",
+      "n": 10,
+      "fixtures": 10,
+      "hits": 4,
+      "hitRate": 0.4,
+      "brier": 0.2812658972225,
+      "logLoss": 0.7804747357263838,
+      "meanProbability": 0.4709992999999999,
+      "uncertainty": {
+        "status": "insufficient_clusters",
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -5000,8 +5000,8 @@
         },
         {
           "band": "20-40",
-          "n": 2,
-          "meanProbability": 0.354772,
+          "n": 3,
+          "meanProbability": 0.33940600000000004,
           "observedRate": 0
         },
         {
@@ -5012,9 +5012,9 @@
         },
         {
           "band": "60-80",
-          "n": 1,
-          "meanProbability": 0.61402,
-          "observedRate": 1
+          "n": 3,
+          "meanProbability": 0.6306133333333334,
+          "observedRate": 0.3333333333333333
         },
         {
           "band": "80-100",
@@ -5030,16 +5030,16 @@
     },
     {
       "key": "2026-12 | O1.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 5,
-      "hitRate": 0.7142857142857143,
-      "brier": 0.19469795847299998,
-      "logLoss": 0.5550776873063128,
-      "meanProbability": 0.7970612857142857,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 8,
+      "hitRate": 0.8,
+      "brier": 0.14439036723679996,
+      "logLoss": 0.4410220384411822,
+      "meanProbability": 0.8100926000000002,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -5066,14 +5066,14 @@
         },
         {
           "band": "60-80",
-          "n": 4,
-          "meanProbability": 0.72691675,
-          "observedRate": 0.5
+          "n": 5,
+          "meanProbability": 0.7385344,
+          "observedRate": 0.6
         },
         {
           "band": "80-100",
-          "n": 3,
-          "meanProbability": 0.8905873333333334,
+          "n": 5,
+          "meanProbability": 0.8816507999999998,
           "observedRate": 1
         }
       ],
@@ -5084,16 +5084,16 @@
     },
     {
       "key": "2026-12 | O2.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.16718652001414286,
-      "logLoss": 0.5152520610062525,
-      "meanProbability": 0.5865158571428573,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.1916568311256,
+      "logLoss": 0.5682130574910538,
+      "meanProbability": 0.6034824000000001,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -5114,15 +5114,15 @@
         },
         {
           "band": "40-60",
-          "n": 3,
-          "meanProbability": 0.5056876666666668,
-          "observedRate": 0.3333333333333333
+          "n": 4,
+          "meanProbability": 0.5179352500000001,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 2,
-          "meanProbability": 0.6956145,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.691441,
+          "observedRate": 0.75
         },
         {
           "band": "80-100",
@@ -5138,16 +5138,16 @@
     },
     {
       "key": "2026-12 | O3.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 4,
-      "hitRate": 0.5714285714285714,
-      "brier": 0.2007029302698571,
-      "logLoss": 0.5880266623455822,
-      "meanProbability": 0.3810358571428571,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 5,
+      "hitRate": 0.5,
+      "brier": 0.23065439182509997,
+      "logLoss": 0.6514943785316559,
+      "meanProbability": 0.3959391,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -5162,15 +5162,15 @@
         },
         {
           "band": "20-40",
-          "n": 3,
-          "meanProbability": 0.28895166666666666,
-          "observedRate": 0.3333333333333333
+          "n": 4,
+          "meanProbability": 0.30035375000000003,
+          "observedRate": 0.5
         },
         {
           "band": "40-60",
-          "n": 2,
-          "meanProbability": 0.48860750000000003,
-          "observedRate": 1
+          "n": 4,
+          "meanProbability": 0.48369875,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -5192,16 +5192,16 @@
     },
     {
       "key": "2026-12 | U1.5",
-      "n": 7,
-      "fixtures": 7,
+      "n": 10,
+      "fixtures": 10,
       "hits": 2,
-      "hitRate": 0.2857142857142857,
-      "brier": 0.19469795847299998,
-      "logLoss": 0.5550776873063128,
-      "meanProbability": 0.20293871428571428,
+      "hitRate": 0.2,
+      "brier": 0.14439036723679996,
+      "logLoss": 0.4410220384411822,
+      "meanProbability": 0.1899074,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -5210,15 +5210,15 @@
       "calibration": [
         {
           "band": "0-20",
-          "n": 3,
-          "meanProbability": 0.10941266666666667,
+          "n": 5,
+          "meanProbability": 0.11834920000000002,
           "observedRate": 0
         },
         {
           "band": "20-40",
-          "n": 4,
-          "meanProbability": 0.27308325,
-          "observedRate": 0.5
+          "n": 5,
+          "meanProbability": 0.2614656,
+          "observedRate": 0.4
         },
         {
           "band": "40-60",
@@ -5246,16 +5246,16 @@
     },
     {
       "key": "2026-12 | U2.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.16718652001414286,
-      "logLoss": 0.5152520610062525,
-      "meanProbability": 0.41348414285714286,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 4,
+      "hitRate": 0.4,
+      "brier": 0.1916568311256,
+      "logLoss": 0.5682130574910537,
+      "meanProbability": 0.3965176,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -5270,15 +5270,15 @@
         },
         {
           "band": "20-40",
-          "n": 2,
-          "meanProbability": 0.3043855,
-          "observedRate": 0
+          "n": 4,
+          "meanProbability": 0.308559,
+          "observedRate": 0.25
         },
         {
           "band": "40-60",
-          "n": 3,
-          "meanProbability": 0.4943123333333334,
-          "observedRate": 0.6666666666666666
+          "n": 4,
+          "meanProbability": 0.48206475000000004,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
@@ -5300,16 +5300,16 @@
     },
     {
       "key": "2026-12 | U3.5",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.2007029302698571,
-      "logLoss": 0.5880266623455822,
-      "meanProbability": 0.6189641428571429,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 5,
+      "hitRate": 0.5,
+      "brier": 0.23065439182509997,
+      "logLoss": 0.6514943785316559,
+      "meanProbability": 0.6040609,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -5330,15 +5330,15 @@
         },
         {
           "band": "40-60",
-          "n": 2,
-          "meanProbability": 0.5113925,
-          "observedRate": 0
+          "n": 4,
+          "meanProbability": 0.51630125,
+          "observedRate": 0.5
         },
         {
           "band": "60-80",
-          "n": 3,
-          "meanProbability": 0.7110483333333333,
-          "observedRate": 0.6666666666666666
+          "n": 4,
+          "meanProbability": 0.69964625,
+          "observedRate": 0.5
         },
         {
           "band": "80-100",
@@ -5354,16 +5354,16 @@
     },
     {
       "key": "2026-12 | X2",
-      "n": 7,
-      "fixtures": 7,
-      "hits": 3,
-      "hitRate": 0.42857142857142855,
-      "brier": 0.27125541507242856,
-      "logLoss": 0.7699935239325307,
-      "meanProbability": 0.5537858571428572,
+      "n": 10,
+      "fixtures": 10,
+      "hits": 6,
+      "hitRate": 0.6,
+      "brier": 0.2812658972225,
+      "logLoss": 0.7804747357263838,
+      "meanProbability": 0.5290007,
       "uncertainty": {
         "status": "insufficient_clusters",
-        "clusters": 7,
+        "clusters": 10,
         "iterations": 0,
         "hitRate": null,
         "brier": null,
@@ -5378,9 +5378,9 @@
         },
         {
           "band": "20-40",
-          "n": 1,
-          "meanProbability": 0.38598,
-          "observedRate": 0
+          "n": 3,
+          "meanProbability": 0.3693866666666667,
+          "observedRate": 0.6666666666666666
         },
         {
           "band": "40-60",
@@ -5390,8 +5390,8 @@
         },
         {
           "band": "60-80",
-          "n": 2,
-          "meanProbability": 0.645228,
+          "n": 3,
+          "meanProbability": 0.660594,
           "observedRate": 1
         },
         {
@@ -5412,7 +5412,7 @@
       "key": "oracle5d-24-config-v1 | 12",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5422,7 +5422,7 @@
       "key": "oracle5d-24-config-v1 | 1X",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5432,7 +5432,7 @@
       "key": "oracle5d-24-config-v1 | A",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5442,7 +5442,7 @@
       "key": "oracle5d-24-config-v1 | BttsN",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5452,7 +5452,7 @@
       "key": "oracle5d-24-config-v1 | BttsY",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5462,7 +5462,7 @@
       "key": "oracle5d-24-config-v1 | D",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5472,7 +5472,7 @@
       "key": "oracle5d-24-config-v1 | H",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5482,7 +5482,7 @@
       "key": "oracle5d-24-config-v1 | O1.5",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5492,7 +5492,7 @@
       "key": "oracle5d-24-config-v1 | O2.5",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5502,7 +5502,7 @@
       "key": "oracle5d-24-config-v1 | O3.5",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5512,7 +5512,7 @@
       "key": "oracle5d-24-config-v1 | U1.5",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5522,7 +5522,7 @@
       "key": "oracle5d-24-config-v1 | U2.5",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5532,7 +5532,7 @@
       "key": "oracle5d-24-config-v1 | U3.5",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -5542,7 +5542,7 @@
       "key": "oracle5d-24-config-v1 | X2",
       "minimumPriorFixtures": 30,
       "tested": 0,
-      "skippedWarmup": 7,
+      "skippedWarmup": 10,
       "modelBrier": null,
       "baselineBrier": null,
       "brierSkill": null,
@@ -7099,7 +7099,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "12",
       "label": "mk_dc12",
       "probability": 0.816447,
@@ -7107,7 +7107,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7121,7 +7121,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "1X",
       "label": "mk_dc1x",
       "probability": 0.855474,
@@ -7129,7 +7129,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7143,7 +7143,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "A",
       "label": "mk_away",
       "probability": 0.144526,
@@ -7151,7 +7151,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7165,7 +7165,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "BttsN",
       "label": "mk_bttsn",
       "probability": 0.404569,
@@ -7173,7 +7173,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7187,7 +7187,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "BttsY",
       "label": "mk_bttsy",
       "probability": 0.595431,
@@ -7195,7 +7195,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7209,7 +7209,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "D",
       "label": "mk_draw",
       "probability": 0.183553,
@@ -7217,7 +7217,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7231,7 +7231,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "H",
       "label": "mk_home",
       "probability": 0.671921,
@@ -7239,7 +7239,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7253,7 +7253,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "O1.5",
       "label": "mk_o15",
       "probability": 0.862046,
@@ -7261,7 +7261,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7275,7 +7275,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "O2.5",
       "label": "mk_o25",
       "probability": 0.676048,
@@ -7283,7 +7283,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7297,7 +7297,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "O3.5",
       "label": "mk_o35",
       "probability": 0.465881,
@@ -7305,7 +7305,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7319,7 +7319,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "U1.5",
       "label": "mk_u15",
       "probability": 0.137954,
@@ -7327,7 +7327,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7341,7 +7341,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "U2.5",
       "label": "mk_u25",
       "probability": 0.323952,
@@ -7349,7 +7349,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7363,7 +7363,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "U3.5",
       "label": "mk_u35",
       "probability": 0.534119,
@@ -7371,7 +7371,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7385,7 +7385,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "West Bromwich Albion",
       "away": "Cardiff City",
-      "score": null,
+      "score": "1:1",
       "market": "X2",
       "label": "mk_dcx2",
       "probability": 0.328079,
@@ -7393,7 +7393,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7407,7 +7407,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "12",
       "label": "mk_dc12",
       "probability": 0.804264,
@@ -7415,7 +7415,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7429,7 +7429,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "1X",
       "label": "mk_dc1x",
       "probability": 0.801635,
@@ -7437,7 +7437,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7451,7 +7451,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "A",
       "label": "mk_away",
       "probability": 0.198365,
@@ -7459,7 +7459,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7473,7 +7473,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "BttsN",
       "label": "mk_bttsn",
       "probability": 0.350997,
@@ -7481,7 +7481,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7495,7 +7495,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "BttsY",
       "label": "mk_bttsy",
       "probability": 0.649003,
@@ -7503,7 +7503,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7517,7 +7517,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "D",
       "label": "mk_draw",
       "probability": 0.195736,
@@ -7525,7 +7525,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7539,7 +7539,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "H",
       "label": "mk_home",
       "probability": 0.605899,
@@ -7547,7 +7547,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7561,7 +7561,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "O1.5",
       "label": "mk_o15",
       "probability": 0.874446,
@@ -7569,7 +7569,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7583,7 +7583,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "O2.5",
       "label": "mk_o25",
       "probability": 0.698487,
@@ -7591,7 +7591,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7605,7 +7605,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "O3.5",
       "label": "mk_o35",
       "probability": 0.491699,
@@ -7613,7 +7613,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7627,7 +7627,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "U1.5",
       "label": "mk_u15",
       "probability": 0.125554,
@@ -7635,7 +7635,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7649,7 +7649,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "U2.5",
       "label": "mk_u25",
       "probability": 0.301513,
@@ -7657,7 +7657,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7671,7 +7671,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "U3.5",
       "label": "mk_u35",
       "probability": 0.508301,
@@ -7679,7 +7679,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -7693,7 +7693,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Swansea City",
       "away": "Bolton Wanderers",
-      "score": null,
+      "score": "1:2",
       "market": "X2",
       "label": "mk_dcx2",
       "probability": 0.394101,
@@ -7701,7 +7701,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8023,7 +8023,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "12",
       "label": "mk_dc12",
       "probability": 0.753605,
@@ -8031,7 +8031,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8045,7 +8045,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "1X",
       "label": "mk_dc1x",
       "probability": 0.555069,
@@ -8053,7 +8053,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8067,7 +8067,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "A",
       "label": "mk_away",
       "probability": 0.444931,
@@ -8075,7 +8075,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8089,7 +8089,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "BttsN",
       "label": "mk_bttsn",
       "probability": 0.42263,
@@ -8097,7 +8097,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8111,7 +8111,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "BttsY",
       "label": "mk_bttsy",
       "probability": 0.57737,
@@ -8119,7 +8119,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8133,7 +8133,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "D",
       "label": "mk_draw",
       "probability": 0.246395,
@@ -8141,7 +8141,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8155,7 +8155,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "H",
       "label": "mk_home",
       "probability": 0.308674,
@@ -8163,7 +8163,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8177,7 +8177,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "O1.5",
       "label": "mk_o15",
       "probability": 0.785005,
@@ -8185,7 +8185,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8199,7 +8199,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "O2.5",
       "label": "mk_o25",
       "probability": 0.554678,
@@ -8207,7 +8207,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8221,7 +8221,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "O3.5",
       "label": "mk_o35",
       "probability": 0.33456,
@@ -8229,7 +8229,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8243,7 +8243,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "U1.5",
       "label": "mk_u15",
       "probability": 0.214995,
@@ -8251,7 +8251,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8265,7 +8265,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "U2.5",
       "label": "mk_u25",
       "probability": 0.445322,
@@ -8273,7 +8273,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8287,7 +8287,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "U3.5",
       "label": "mk_u35",
       "probability": 0.66544,
@@ -8295,7 +8295,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 0,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
@@ -8309,7 +8309,7 @@
       "forecastAt": "2026-12-08T16:13:44.065Z",
       "home": "Millwall",
       "away": "Sheffield United",
-      "score": null,
+      "score": "2:2",
       "market": "X2",
       "label": "mk_dcx2",
       "probability": 0.691326,
@@ -8317,7 +8317,7 @@
       "marketVersion": "prospective-market-v1",
       "source": "unattributed",
       "integrity": "legacy",
-      "outcome": null,
+      "outcome": 1,
       "oddsEligible": false,
       "oddsPrice": null,
       "clvPp": null
