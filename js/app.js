@@ -824,6 +824,15 @@ function marketHistoryHTML(sv){
   const seenForecastMarkets=new Set();
   const all=raw.filter(p=>{const snapshot=String(p.forecastAt||p.date||'legacy-date-missing');const id=String(p.matchId||p.id)+'|'+String(p.key||'')+'|'+snapshot;if(seenForecastMarkets.has(id))return false;seenForecastMarkets.add(id);return true;});
   const uniqueFixtures=new Set(all.map(p=>String(p.matchId||p.id))).size;
+  /* Model-level evaluation uses one latest prospective forecast per model/fixture/market.
+     This is separate from market trend history, which intentionally retains later forecast snapshots. */
+  const latestModelRows=new Map();
+  raw.slice().sort((a,b)=>String(b.forecastAt||b.date||'').localeCompare(String(a.forecastAt||a.date||''))).forEach(p=>{
+    const model=String(p.modelVersion||'legacy-unattributed'),fixture=String(p.matchId||p.id),market=String(p.key||'');
+    const id=model+'|'+fixture+'|'+market;
+    if(!latestModelRows.has(id))latestModelRows.set(id,p);
+  });
+  const modelEvaluationRows=Array.from(latestModelRows.values());
   if(!all.length)return operationalMonitorHTML(sv)+dqPanel+'<div class="glass panel"><h4 class="sub">HISTORICAL MARKET TRENDS</h4><p class="note">No independently settled prospective market records yet. Trends appear after archived pre-kickoff forecasts receive verified final results.</p></div>';
   const keys=[...new Set(all.map(p=>p.key))].sort(),bins=[];
   keys.forEach(key=>{const rows=all.filter(p=>p.key===key);for(let b=0;b<5;b++){const lo=b*.2,hi=(b+1)*.2,g=rows.filter(p=>Number(p.p)>=lo&&(b===4?Number(p.p)<=1:Number(p.p)<hi));if(!g.length)continue;const n=g.length,h=g.filter(p=>p.resolved===true).length,mean=g.reduce((s,p)=>s+Number(p.p),0)/n;bins.push({key,lo,hi,n,h,mean,rate:h/n,ci:wilsonInterval(h,n)});}});
@@ -847,22 +856,29 @@ function marketHistoryHTML(sv){
   const modelGroups={};
   all.forEach(p=>{const model=String(p.modelVersion||'legacy-unattributed'),g=modelGroups[model]||(modelGroups[model]={model,n:0,h:0,sumP:0,brier:0,fixtures:new Set()});const prob=Math.min(1,Math.max(0,Number(p.p))),y=p.resolved?1:0;g.n++;g.h+=y;g.sumP+=prob;g.brier+=(prob-y)**2;g.fixtures.add(String(p.matchId||p.id));});
   const modelRows=Object.values(modelGroups).sort((a,b)=>a.model.localeCompare(b.model)).map(r=>'<tr><td>'+esc(r.model)+'</td><td class="num">'+r.n+'</td><td class="num">'+r.fixtures.size+'</td><td class="num">'+(r.h/r.n*100).toFixed(1)+'%</td><td class="num">'+(r.sumP/r.n*100).toFixed(1)+'%</td><td class="num">'+(r.brier/r.n).toFixed(3)+'</td><td>'+(r.fixtures.size<30?'VERY SMALL':r.fixtures.size<100?'LIMITED':'DEVELOPING')+'</td></tr>').join('');
-  /* Paired model evaluation: compare versions only on the same fixture + market outcome.
-     Keep the latest pre-kickoff forecast per version/fixture/market; never compare unmatched samples. */
-  const latestByModelFixtureMarket=new Map();
-  all.slice().sort((a,b)=>String(b.forecastAt||'').localeCompare(String(a.forecastAt||''))).forEach(p=>{
-    const model=String(p.modelVersion||'legacy-unattributed'),fixture=String(p.matchId||p.id),key=String(p.key||'');
-    const id=model+'|'+fixture+'|'+key;
-    if(!latestByModelFixtureMarket.has(id))latestByModelFixtureMarket.set(id,{model,fixture,key,p});
+  /* Reliability diagnostics and paired model evaluation use latest per-model fixture-market forecasts only. */
+  const modelReliability={};
+  modelEvaluationRows.forEach(p=>{
+    const model=String(p.modelVersion||'legacy-unattributed'),g=modelReliability[model]||(modelReliability[model]={model,n:0,h:0,sumP:0,brier:0,logLoss:0,fixtures:new Set(),bins:Array.from({length:10},()=>({n:0,p:0,y:0}))});
+    const prob=Math.min(1-1e-12,Math.max(1e-12,Number(p.p))),y=p.resolved===true?1:0,bin=Math.min(9,Math.floor(prob*10));
+    g.n++;g.h+=y;g.sumP+=prob;g.brier+=(prob-y)**2;g.logLoss+=-(y*Math.log(prob)+(1-y)*Math.log(1-prob));g.fixtures.add(String(p.matchId||p.id));
+    g.bins[bin].n++;g.bins[bin].p+=prob;g.bins[bin].y+=y;
   });
+  const reliabilityRows=Object.values(modelReliability).sort((a,b)=>a.model.localeCompare(b.model)).map(g=>{
+    const ece=g.bins.reduce((sum,b)=>sum+(b.n/g.n)*(b.n?Math.abs(b.y/b.n-b.p/b.n):0),0);
+    const tier=g.fixtures.size<30?'VERY SMALL':g.fixtures.size<100?'LIMITED':'LARGER SAMPLE';
+    return '<tr><td>'+esc(g.model)+'</td><td class="num">'+g.n+'</td><td class="num">'+g.fixtures.size+'</td><td class="num">'+(g.brier/g.n).toFixed(4)+'</td><td class="num">'+(g.logLoss/g.n).toFixed(4)+'</td><td class="num">'+(ece*100).toFixed(2)+' pp</td><td class="num">'+(g.sumP/g.n*100).toFixed(1)+'%</td><td class="num">'+(g.h/g.n*100).toFixed(1)+'%</td><td><span class="tag">'+tier+'</span></td></tr>';
+  }).join('');
   const pairedBuckets=new Map();
-  latestByModelFixtureMarket.forEach(item=>{
-    const id=item.fixture+'|'+item.key,group=pairedBuckets.get(id)||[];
-    group.push(item);pairedBuckets.set(id,group);
+  modelEvaluationRows.forEach(p=>{
+    const fixture=String(p.matchId||p.id),key=String(p.key||''),id=fixture+'|'+key,group=pairedBuckets.get(id)||[];
+    group.push({model:String(p.modelVersion||'legacy-unattributed'),fixture,key,p});pairedBuckets.set(id,group);
   });
-  const pairedComparisons=new Map();
+  const pairedComparisons=new Map();let pairedOutcomeMismatches=0;
   pairedBuckets.forEach(group=>{
     if(group.length<2)return;
+    const outcomes=new Set(group.map(x=>x.p.resolved===true?1:0));
+    if(outcomes.size!==1){pairedOutcomeMismatches++;return;}
     group.sort((a,b)=>a.model.localeCompare(b.model));
     for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++){
       const a=group[i],b=group[j],probA=Math.min(1,Math.max(0,Number(a.p.p))),probB=Math.min(1,Math.max(0,Number(b.p.p))),y=a.p.resolved===true?1:0;
@@ -875,7 +891,7 @@ function marketHistoryHTML(sv){
   const pairedRows=Array.from(pairedComparisons.values()).sort((a,b)=>a.key.localeCompare(b.key)||a.modelA.localeCompare(b.modelA)||a.modelB.localeCompare(b.modelB)).map(r=>{
     const mean=r.sum/r.n,variance=r.n>1?Math.max(0,(r.sumSq-r.sum*r.sum/r.n)/(r.n-1)):0,se=r.n>1?Math.sqrt(variance/r.n):0,lo=mean-1.96*se,hi=mean+1.96*se;
     const tier=r.n<30?'VERY SMALL':r.n<100?'LIMITED':'LARGER SAMPLE';
-    return '<tr><td>'+esc(t((all.find(p=>p.key===r.key)||{}).label||r.key))+'</td><td>'+esc(r.modelA)+'</td><td>'+esc(r.modelB)+'</td><td class="num">'+r.n+'</td><td class="num">'+mean.toFixed(4)+'</td><td class="num">'+lo.toFixed(4)+' to '+hi.toFixed(4)+'</td><td>'+(r.n<30?'<span class="tag">VERY SMALL</span>':r.n<100?'<span class="tag">LIMITED</span>':'<span class="tag">LARGER SAMPLE</span>')+'</td></tr>';
+    return '<tr><td>'+esc(t((all.find(p=>p.key===r.key)||{}).label||r.key))+'</td><td>'+esc(r.modelA)+'</td><td>'+esc(r.modelB)+'</td><td class="num">'+r.n+'</td><td class="num">'+mean.toFixed(4)+'</td><td class="num">'+lo.toFixed(4)+' to '+hi.toFixed(4)+'</td><td><span class="tag">'+tier+'</span></td></tr>';
   }).join('');
 
   return operationalMonitorHTML(sv)+dqPanel+'<div class="glass panel mh-panel"><h4 class="sub">MARKET-BY-MARKET PERFORMANCE & UNCERTAINTY</h4><p class="note">Settled unique fixtures: '+uniqueFixtures+' · settled fixture/market observations: '+all.length+'. Hit-rate intervals are 95% Wilson intervals. Forecast, ROI and CLV evidence tiers use their own distinct-fixture denominators: fewer than 30 = VERY SMALL, 30–99 = LIMITED, 100+ = LARGER SAMPLE. Price metrics include only eligible archived OddFeeds full-time pre-match quotes above 1.50; ROI is gross flat-stake 1u before fees. CLV is a same-bookmaker raw implied-probability movement proxy, not de-vigged closing-line value. Tiers quantify sample size only and do not correct for model selection, league shifts or correlated markets. Duplicate fixture/market snapshots are removed before scoring.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Selections</th><th>Fixtures</th><th>Hit rate</th><th>95% interval</th><th>Mean forecast</th><th>Brier</th><th>Forecast evidence</th><th>Priced bets / fixtures</th><th>Gross ROI (1u)</th><th>ROI evidence</th><th>CLV observations / fixtures</th><th>Mean CLV proxy</th><th>CLV evidence</th></tr>'+marketSummary+'</table></div></div>'
@@ -884,7 +900,8 @@ function marketHistoryHTML(sv){
 
   +'<div class="glass panel mh-panel"><h4 class="sub">LEAGUE × MARKET PERFORMANCE</h4><p class="note">Grouped by competition code stored with the original prospective forecast. Fixture count is shown separately because multiple markets from one match are correlated. Legacy records without provenance remain unattributed.</p><div class="mh-scroll"><table class="tbl"><tr><th>League code</th><th>Market</th><th>Market n</th><th>Fixtures</th><th>Hit rate</th><th>Mean forecast</th><th>Brier</th><th>Evidence</th></tr>'+leagueTable+'</table></div></div>'
   +'<div class="glass panel mh-panel"><h4 class="sub">PREDICTION ENGINE VERSION TRACKING</h4><p class="note">Version labels come from immutable forecast provenance captured before kickoff. Older rows are marked legacy/unattributed rather than guessed. These are recorded engine-version labels, not proof of independently trained models.</p><div class="mh-scroll"><table class="tbl"><tr><th>Engine version</th><th>Market n</th><th>Fixtures</th><th>Hit rate</th><th>Mean forecast</th><th>Brier</th><th>Evidence</th></tr>'+modelRows+'</table></div></div>'
-  +'<div class="glass panel mh-panel"><h4 class="sub">PAIRED MODEL-VERSION COMPARISON</h4><p class="note">Brier-score differences use only the same settled fixture and market predicted by both recorded versions. The latest archived forecast per version/fixture/market is retained. Δ Brier = Version A minus Version B: negative favours A; positive favours B. Intervals are approximate paired 95% normal intervals and remain descriptive, especially at small sample sizes. No pair is fabricated when versions do not overlap.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Version A</th><th>Version B</th><th>Paired fixtures</th><th>Δ Brier (A−B)</th><th>Approx. 95% interval</th><th>Evidence</th></tr>'+(pairedRows||'<tr><td colspan="7">NO PAIRED MODEL-VERSION FIXTURES YET — comparison requires two recorded versions on the same settled fixture and market.</td></tr>')+'</table></div></div>';
+  +'<div class="glass panel mh-panel"><h4 class="sub">MODEL RELIABILITY & CALIBRATION CENTRE</h4><p class="note">One latest archived prospective forecast per model, fixture and market is evaluated. Brier and log-loss are proper scoring rules (lower is better). ECE is the 10-bin expected calibration error; lower is better but binning-sensitive. Mean forecast and observed rate expose systematic over- or under-confidence. Sample tiers use distinct fixtures, not raw snapshots.</p><div class="mh-scroll"><table class="tbl"><tr><th>Engine version</th><th>Market n</th><th>Fixtures</th><th>Brier ↓</th><th>Log-loss ↓</th><th>ECE ↓</th><th>Mean forecast</th><th>Observed</th><th>Evidence</th></tr>'+(reliabilityRows||'<tr><td colspan="9">NO SETTLED MODEL-VERSION FORECASTS AVAILABLE.</td></tr>')+'</table></div></div>'
+  +'<div class="glass panel mh-panel"><h4 class="sub">PAIRED MODEL-VERSION COMPARISON</h4><p class="note">Brier-score differences use only the same settled fixture and market predicted by both recorded versions, with one latest forecast per model/fixture/market. Δ Brier = Version A minus Version B: negative favours A; positive favours B. Intervals are approximate paired 95% normal intervals and remain descriptive, especially at small sample sizes. Pairs with conflicting settled outcomes are excluded ('+pairedOutcomeMismatches+' excluded groups). No pair is fabricated when versions do not overlap.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Version A</th><th>Version B</th><th>Paired fixtures</th><th>Δ Brier (A−B)</th><th>Approx. 95% interval</th><th>Evidence</th></tr>'+(pairedRows||'<tr><td colspan="7">NO PAIRED MODEL-VERSION FIXTURES YET — comparison requires two recorded versions on the same settled fixture and market.</td></tr>')+'</table></div></div>';
 }
 function btPanel(bt){
   return '<div class="glass panel" style="margin-top:14px"><p class="note">Prospective-only evaluation: forecasts must be archived before kickoff. Retrospective archives are excluded. Valid resolved sample: '+bt.n+' · retrospective archives skipped: '+(bt.skippedRetro||0)+'</p>'
