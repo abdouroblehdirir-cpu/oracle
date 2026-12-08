@@ -83,3 +83,14 @@ The audit stores the latest available pre-kickoff snapshot quote and calculates 
 `CLV (pp) = (1 / latest_pre_kickoff_price - 1 / forecast_price) × 100`
 
 Positive values mean the same bookmaker's implied probability shortened after the forecast price; negative values mean it drifted. This is not de-vigged and is **not a guaranteed true closing line**: OddFeeds is polled every six hours, so the value is explicitly labelled “latest pre-kickoff snapshot”. Missing, mismatched, stale-at-entry, in-play, or post-kickoff quotes are not imputed. Existing forecast probabilities and timestamps remain immutable. The audit refreshes CLV metadata without rewriting settled outcomes.
+
+
+## 12-engine external AI market consensus
+
+The match-detail panel now includes an optional 12-model external AI consensus runner. It calls 12 separately configured model IDs through Google Gemini API, Groq, OpenRouter and NVIDIA NIM (three model slots per provider by default). A model vote is counted only when that distinct model returns a valid probability for every supported non-correct-score market. The panel shows per-market mean, median, valid vote count and each model's response/error. A full consensus is labelled complete only at 12/12; partial output is never presented as a 12-model consensus.
+
+This is an optional browser-side integration, not an active 12-model service out of the box. The owner must create provider accounts, obtain API keys and enter exact model IDs in Intelligence → Models. The code does not provision keys, guarantee provider availability, or bypass quotas. Provider free tiers, model availability, geographic access, rate limits and CORS policies can change. A provider may reject browser-origin requests; if so, that provider cannot be counted until a secure server-side integration is configured.
+
+**Strict cost limitation:** ORACLE never intentionally routes to a paid fallback, but it cannot inspect or control billing settings on external provider accounts. To keep usage at $0, use only models explicitly included in each provider's standing free tier, disable billing/auto top-ups where the provider allows it, and stop when free quotas are exhausted. Do not use paid-only models or enter keys attached to an account that can automatically charge for overages. No software can guarantee that a third-party provider will preserve a free tier forever.
+
+API keys are stored in the current browser's local storage and are not committed to GitHub. Anyone with access to that browser profile may be able to inspect them; do not use a shared device. AI responses are kept in the current page session only. They are uncalibrated model opinions and must not be described as verified accuracy or betting certainty. The original six-family quantitative ensemble remains separate and is not counted among the 12 external AI votes.
