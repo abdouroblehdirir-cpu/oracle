@@ -208,6 +208,13 @@ async function auditPast(n=7){
     const q = Math.min(1-1e-15,Math.max(1e-15,prob));
     s.n++; s.hits+=y; s.sumP+=prob; s.brier+=(prob-y)**2;
     s.logLoss += -(y*Math.log(q)+(1-y)*Math.log(1-q));
+    /* Flat 1-unit ROI only for exact FT quotes >1.50, fresh at forecast time. */
+    if(p.odds && p.odds.provider==='OddFeeds' && p.odds.period==='FT' && !p.odds.inplay
+      && p.odds.freshAtForecast===true && Number(p.odds.price)>1.5){
+      s.pricedN=(s.pricedN||0)+1;
+      s.stake=(s.stake||0)+1;
+      s.profit=(s.profit||0)+(y?Number(p.odds.price)-1:-1);
+    }
     const bin=s.bins[Math.min(4,Math.floor(prob*5))]; bin.n++; bin.sumP+=prob; bin.hits+=y;
   }));
   Object.values(marketStats).forEach(s=>{
@@ -216,6 +223,8 @@ async function auditPast(n=7){
     s.ece=ece; delete s.bins;
     s.meanP=s.sumP/s.n; s.hitRate=s.hits/s.n;
     s.brier=s.brier/s.n; s.logLoss=s.logLoss/s.n;
+    s.pricedN=s.pricedN||0; s.stake=s.stake||0; s.profit=s.profit||0;
+    s.roi=s.stake?s.profit/s.stake:null;
   });
   audit.marketStats = marketStats;
   audit.methodology = 'prospective-market-v1';
