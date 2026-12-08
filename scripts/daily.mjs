@@ -323,7 +323,9 @@ async function auditPast(n=7){
         const unresolved=!resolvedIds.has(id);
         const savedAt=saved.clv&&Date.parse(saved.clv.observedAt), rowAt=row&&row.clv&&Date.parse(row.clv.observedAt);
         const newerClv=Number.isFinite(savedAt)&&(!Number.isFinite(rowAt)||savedAt>rowAt);
-        return unresolved||newerClv;
+        const missingOddsAudit=!!(row&&!row.oddsAudit&&saved.oddsAudit);
+        const missingOdds=!!(row&&row.odds==null&&saved.odds);
+        return unresolved||newerClv||missingOddsAudit||missingOdds;
       }));
     }catch{return false;}
   }).slice(0,Math.max(1,n));
@@ -341,6 +343,9 @@ async function auditPast(n=7){
     for(const fixture of arch.matches||[]) for(const saved of fixture.markets||[]){
       const row=rowById.get(String(fixture.id)+'-'+saved.key);
       const savedAt=saved.clv&&Date.parse(saved.clv.observedAt), rowAt=row&&row.clv&&Date.parse(row.clv.observedAt);
+      /* Backfill quote provenance from the immutable archive; never invent a price or replace an existing entry quote. */
+      if(row && !row.oddsAudit && saved.oddsAudit) row.oddsAudit=saved.oddsAudit;
+      if(row && row.odds==null && saved.odds) row.odds=saved.odds;
       if(row && Number.isFinite(savedAt) && (!Number.isFinite(rowAt)||savedAt>rowAt)) row.clv=saved.clv;
     }
     for(const m of arch.matches||[]){
@@ -366,7 +371,7 @@ async function auditPast(n=7){
         const resolved=resolvePick(saved,result);
         if(resolved==null) continue;
         const provenance=m.forecastIntegrity||{};
-        rows.push({id,matchId:String(m.id),match:m.home.name+' v '+m.away.name,league:String(m.league||''),modelVersion:String(provenance.model||arch.engine||'legacy-unattributed'),marketsVersion:String(provenance.marketsVersion||arch.marketsVersion||'legacy-unattributed'),forecastAt:m.forecastAt||provenance.capturedAt||null,quality:provenance.quality||null,key:saved.key,label:saved.label,sel:saved.sel,p:saved.p,resolved,odds:saved.odds||null,clv:saved.clv||null});
+        rows.push({id,matchId:String(m.id),match:m.home.name+' v '+m.away.name,league:String(m.league||''),modelVersion:String(provenance.model||arch.engine||'legacy-unattributed'),marketsVersion:String(provenance.marketsVersion||arch.marketsVersion||'legacy-unattributed'),forecastAt:m.forecastAt||provenance.capturedAt||null,quality:provenance.quality||null,key:saved.key,label:saved.label,sel:saved.sel,p:saved.p,resolved,odds:saved.odds||null,oddsAudit:saved.oddsAudit||null,clv:saved.clv||null});
         seen.add(id);
       }
     }
