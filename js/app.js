@@ -543,7 +543,7 @@ function srvPanel(sv){
       +stat(t('mkt_count'),rows.length,'—')+stat(t('mkt_observations'),total,'—')+'</div>'
       +'<div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('market')+'</th><th>'+t('mkt_samples')+'</th><th>'+t('hits')+'</th><th>'+t('mkt_rate')+'</th><th>'+t('mkt_meanp')+'</th><th>'+t('mm_brier')+'</th><th>'+t('mm_logloss')+'</th><th>'+t('mkt_ece')+'</th><th>Priced</th><th>ROI (1u)</th><th>CLV (pp)</th></tr>'
         +(rows.length?rows.map(r=>'<tr><td><b>'+esc(t(r.label||r.key))+'</b></td><td class="num">'+r.n+'</td><td class="num">'+r.hits+'</td><td class="num">'+(r.hitRate*100).toFixed(1)+'%</td><td class="num">'+(r.meanP*100).toFixed(1)+'%</td><td class="num">'+r.brier.toFixed(3)+'</td><td class="num">'+r.logLoss.toFixed(3)+'</td><td class="num">'+r.ece.toFixed(3)+'</td><td class="num">'+(r.pricedN||0)+'</td><td class="num">'+(r.roi==null?'—':(r.roi*100).toFixed(1)+'%')+'</td><td class="num">'+(r.meanClvPp==null?'—':(r.meanClvPp>0?'+':'')+r.meanClvPp.toFixed(2)+' pp')+'</td></tr>').join(''):'<tr><td colspan="11">'+t('mkt_empty')+'</td></tr>')
-        +'</table></div>
+        +'</table></div>'
       +'</div>'
       +(recent.length?'<div class="glass panel"><h4 class="sub">'+t('mkt_recent')+'</h4><div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('day')+'</th><th>'+t('match')+'</th><th>'+t('market')+'</th><th>'+t('pick')+'</th><th>'+t('pred')+'</th><th>'+t('act')+'</th></tr>'
         +recent.map(p=>'<tr><td>'+p.d.slice(5)+'</td><td>'+esc(p.match)+'</td><td>'+esc(t(p.label||p.key))+'</td><td>'+esc(p.sel)+'</td><td class="num">'+(p.p*100).toFixed(1)+'%</td><td>'+(p.resolved?'<span class="hit">✓</span>':'<span class="miss">✗</span>')+'</td></tr>').join('')
