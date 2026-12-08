@@ -446,7 +446,7 @@ async function auditPast(n=7){
     const generated= snap&&Date.parse(snap.generatedAt),age=Number.isFinite(generated)?Math.max(0,(Date.now()-generated)/60000):null;
     const valid=snap&&snap.provider==='OddFeeds'&&Array.isArray(snap.matches);
     const current=!!valid&&age!==null&&age<=720;
-    const archiveNames=fs.readdirSync(DATA).filter(name=>/^archive-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(name)).sort();
+    const archiveNames=fs.readdirSync(DATA).filter(name=>/^archive-\d{4}-\d{2}-\d{2}\.json$/.test(name)).sort();
     const fixtures=[];
     for(const name of archiveNames){try{const a=JSON.parse(fs.readFileSync(path.join(DATA,name),'utf8'));if(a.retro)continue;
       for(const m of a.matches||[])if(m&&m.state==='pre'&&m.kickoff&&Number.isFinite(Date.parse(m.kickoff)))fixtures.push(m);
