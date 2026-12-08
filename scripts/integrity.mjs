@@ -45,35 +45,84 @@ const attachedStale=attached.filter(p=>{
 }).length;
 
 const quoteRows=snapshot.matches.flatMap(match=>(Array.isArray(match.quotes)?match.quotes:[]).map(q=>({matchId:String(match.id||''),q})));
-const exactRows=new Map(),priceVariants=new Map(),bookmakers=new Set(),marketGroups=new Map();
+const exactRows=new Map(),priceVariants=new Map(),bookmakers=new Set(),marketGroups=new Map(),bookmakerGroups=new Map();
+const freshness={freshWithin15m:0,aged15to60m:0,staleOver60m:0,unknownTimestamp:0,futureDated:0};
+const marketNames={2:'Home win',3:'Draw',4:'Away win',5:'Double chance 1X',6:'Double chance 12',7:'Double chance X2',8:'Totals over',9:'Totals under',10:'BTTS yes',11:'BTTS no',29:'Corners over',30:'Corners under',46:'Cards over',47:'Cards under'};
+const familyNames={result:'1X2 result',doubleChance:'Double chance',goals:'Goals totals',btts:'Both teams to score',corners:'Corners',cards:'Cards'};
+const familyForType=type=>({2:'result',3:'result',4:'result',5:'doubleChance',6:'doubleChance',7:'doubleChance',8:'goals',9:'goals',10:'btts',11:'btts',29:'corners',30:'corners',46:'cards',47:'cards'}[Number(type)]||'other');
+const periodName=id=>({0:'1st half',1:'Full time',6:'2nd half'}[Number(id)]||('Period '+id));
+const now=Date.now(),snapshotTime=timestamp(snapshot.generatedAt);
 let validTimestamps=0,invalidTimestamps=0,prematch=0,inplay=0,unknownState=0,invalidPrices=0,missingBookmakers=0;
+let fullTimePrematchQuotes=0,fullTimeFreshQuotes=0,fullTimeAbove150Quotes=0,fullTimeFreshAbove150Quotes=0;
+const fullTimeMarkets=new Set(),fullTimeFreshMarkets=new Set(),fullTimeBooks=new Set(),fullTimeFreshBooks=new Set();
 for(const {matchId,q} of quoteRows){
-  const quoteTime=timestamp(q.datetime);
+  const quoteTime=timestamp(q.datetime),price=Number(q.price);
   if(quoteTime===null)invalidTimestamps++;else validTimestamps++;
   if(q.inplay===false)prematch++;else if(q.inplay===true)inplay++;else unknownState++;
-  if(!(Number(q.price)>1))invalidPrices++;
+  if(!(price>1))invalidPrices++;
   const book=String(q.bookmaker&&q.bookmaker.name||'').trim();
   if(!book||book==='Unknown')missingBookmakers++;else bookmakers.add(book);
+  const quoteAge=snapshotTime!==null&&quoteTime!==null?snapshotTime-quoteTime:null;
+  let freshnessClass='unknown';
+  if(quoteAge===null){freshness.unknownTimestamp++;}
+  else if(quoteAge<0){freshness.futureDated++;freshnessClass='future';}
+  else if(quoteAge<=15*60*1000){freshness.freshWithin15m++;freshnessClass='fresh';}
+  else if(quoteAge<=60*60*1000){freshness.aged15to60m++;freshnessClass='aging';}
+  else{freshness.staleOver60m++;freshnessClass='stale';}
   const base=[matchId,book,q.period_id,q.type_id,q.hc,q.inplay,q.datetime].join('|');
   const full=base+'|'+String(q.price);
   exactRows.set(full,(exactRows.get(full)||0)+1);
   const variants=priceVariants.get(base)||new Set();variants.add(String(q.price));priceVariants.set(base,variants);
-  const marketKey=[q.period_id,q.type_id,Number(q.hc||0)].join('|');
-  const market=marketGroups.get(marketKey)||{periodId:Number(q.period_id),typeId:Number(q.type_id),handicap:Number(q.hc||0),quotes:0,prematch:0,inplay:0,bookmakers:new Set(),validTimestamps:0};
+  const periodId=Number(q.period_id),typeId=Number(q.type_id),handicap=Number(q.hc||0);
+  const marketKey=[periodId,typeId,handicap].join('|');
+  const market=marketGroups.get(marketKey)||{periodId,typeId,handicap,quotes:0,prematch:0,inplay:0,bookmakers:new Set(),validTimestamps:0,minPrice:null,maxPrice:null,fullTimePrematchQuotes:0,freshFullTimeQuotes:0,freshAbove150Quotes:0,bestFreshPrice:null,bestFreshBook:null};
   market.quotes++;if(q.inplay===false)market.prematch++;if(q.inplay===true)market.inplay++;
   if(book&&book!=='Unknown')market.bookmakers.add(book);if(quoteTime!==null)market.validTimestamps++;
+  if(price>1){market.minPrice=market.minPrice===null?price:Math.min(market.minPrice,price);market.maxPrice=market.maxPrice===null?price:Math.max(market.maxPrice,price);}
+  if(periodId===1&&q.inplay===false){
+    market.fullTimePrematchQuotes++;
+    fullTimePrematchQuotes++;
+    fullTimeMarkets.add(marketKey);
+    if(price>1.5)fullTimeAbove150Quotes++;
+    if(book&&book!=='Unknown')fullTimeBooks.add(book);
+    if(freshnessClass==='fresh'&&price>1){
+      market.freshFullTimeQuotes++;fullTimeFreshQuotes++;fullTimeFreshMarkets.add(marketKey);
+      if(book&&book!=='Unknown')fullTimeFreshBooks.add(book);
+      if(price>1.5)market.freshAbove150Quotes++,fullTimeFreshAbove150Quotes++;
+      if(market.bestFreshPrice===null||price>market.bestFreshPrice){market.bestFreshPrice=price;market.bestFreshBook=book||'Unknown';}
+    }
+  }
   marketGroups.set(marketKey,market);
+  if(book&&book!=='Unknown'){
+    const bg=bookmakerGroups.get(book)||{bookmaker:book,quotes:0,prematch:0,inplay:0,marketKeys:new Set(),fullTimePrematchQuotes:0,freshFullTimeQuotes:0,freshAbove150Quotes:0,freshWithin15m:0,aged15to60m:0,staleOver60m:0,unknownTimestamp:0};
+    bg.quotes++;if(q.inplay===false)bg.prematch++;if(q.inplay===true)bg.inplay++;
+    bg.marketKeys.add(marketKey);
+    if(freshnessClass==='fresh')bg.freshWithin15m++;
+    else if(freshnessClass==='aging')bg.aged15to60m++;
+    else if(freshnessClass==='stale')bg.staleOver60m++;
+    else bg.unknownTimestamp++;
+    if(periodId===1&&q.inplay===false){bg.fullTimePrematchQuotes++;if(freshnessClass==='fresh'&&price>1){bg.freshFullTimeQuotes++;if(price>1.5)bg.freshAbove150Quotes++;}}
+    bookmakerGroups.set(book,bg);
+  }
 }
 const links=snapshot.matches.filter(m=>m.oracleTargetMatch&&m.oracleTargetMatch.fixtureId!=null);
 const linkedIds=new Set(links.map(m=>String(m.oracleTargetMatch.fixtureId)));
 const overlap=[...linkedIds].filter(id=>fixtureIds.has(id)).length;
 const coverage=snapshot.coverage||{};
-const now=Date.now(),snapshotTime=timestamp(snapshot.generatedAt);
-const marketNames={2:'Home win',3:'Draw',4:'Away win',5:'Double chance 1X',6:'Double chance 12',7:'Double chance X2',8:'Totals over',9:'Totals under',10:'BTTS yes',11:'BTTS no',29:'Corners over',30:'Corners under',46:'Cards over',47:'Cards under'};
 const marketCoverage=[...marketGroups.values()].map(m=>({
-  periodId:m.periodId,typeId:m.typeId,market:marketNames[m.typeId]||('Type '+m.typeId),handicap:m.handicap,
-  quotes:m.quotes,prematch:m.prematch,inplay:m.inplay,bookmakers:m.bookmakers.size,validTimestamps:m.validTimestamps
+  periodId:m.periodId,periodLabel:periodName(m.periodId),typeId:m.typeId,market:marketNames[m.typeId]||('Type '+m.typeId),
+  marketFamily:familyForType(m.typeId),familyLabel:familyNames[familyForType(m.typeId)]||'Other',
+  handicap:m.handicap,quotes:m.quotes,prematch:m.prematch,inplay:m.inplay,bookmakers:m.bookmakers.size,
+  validTimestamps:m.validTimestamps,fullTimePrematchQuotes:m.fullTimePrematchQuotes,
+  freshFullTimeQuotes:m.freshFullTimeQuotes,freshAbove150Quotes:m.freshAbove150Quotes,
+  bestFreshPrice:m.bestFreshPrice,bestFreshBook:m.bestFreshBook,minPrice:m.minPrice,maxPrice:m.maxPrice
 })).sort((a,b)=>a.periodId-b.periodId||a.typeId-b.typeId||a.handicap-b.handicap);
+const bookmakerCoverage=[...bookmakerGroups.values()].map(b=>({
+  bookmaker:b.bookmaker,quotes:b.quotes,prematch:b.prematch,inplay:b.inplay,marketKeys:b.marketKeys.size,
+  fullTimePrematchQuotes:b.fullTimePrematchQuotes,freshFullTimeQuotes:b.freshFullTimeQuotes,
+  freshAbove150Quotes:b.freshAbove150Quotes,freshWithin15m:b.freshWithin15m,
+  aged15to60m:b.aged15to60m,staleOver60m:b.staleOver60m,unknownTimestamp:b.unknownTimestamp
+})).sort((a,b)=>b.quotes-a.quotes||a.bookmaker.localeCompare(b.bookmaker));
 const report={
   schema:'oracle-forecast-integrity-v1',
   generatedAt:new Date(now).toISOString(),
