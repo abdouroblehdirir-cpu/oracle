@@ -21,12 +21,12 @@ const save=()=>{localStorage.setItem(STORE,JSON.stringify(config));localStorage.
 const providers=()=>Object.keys(PROVIDERS);
 window.saveAI12Config=function(){
  const keyInputs=[...document.querySelectorAll('[data-ai-key]')];
- keyInputs.forEach(el=>{keys[el.dataset.aiKey]=el.value.trim();});
+ keyInputs.forEach(el=>{if(el.value.trim())keys[el.dataset.aiKey]=el.value.trim();});
  for(let i=0;i<12;i++){
   const p=document.getElementById('ai12-provider-'+i),m=document.getElementById('ai12-model-'+i);
   if(p&&m)config[i]={provider:p.value,model:m.value.trim()};
  }
- save();renderAIConsensusPanel();if(typeof toast==='function')toast('AI configuration saved in this browser.'); 
+ save();const panel=document.querySelector('.ai12-panel');if(panel)panel.outerHTML=renderAIConsensusPanel();if(typeof toast==='function')toast('AI configuration saved in this browser.'); 
 };
 function modelReady(){
  const active=config.filter(x=>x&&PROVIDERS[x.provider]&&x.model&&keys[x.provider]);
@@ -78,7 +78,7 @@ window.runAI12ForMatch=async function(mid){
  const tasks=config.map(async(slot,i)=>{
   try{
    const rows=await requestModel(slot,prompt),byKey=new Map(rows.map(x=>[String(x.key),x]));
-   const clean=markets.map(x=>{const r=byKey.get(x.key),v=Number(r&&r.probability);return {key:x.key,probability:Number.isFinite(v)&&v>=0&&v<=1?v:null,reason:String(r&&r.reason||'').slice(0,240)};});
+   const clean=markets.map(x=>{const r=byKey.get(x.key),raw=r&&r.probability,v=Number(raw);return {key:x.key,probability:raw!==null&&raw!==undefined&&raw!==''&&Number.isFinite(v)&&v>=0&&v<=1?v:null,reason:String(r&&r.reason||'').slice(0,240)};});
    if(clean.some(x=>x.probability===null))throw Error('One or more market probabilities missing/invalid');
    return {slot:i+1,provider:slot.provider,model:slot.model,ok:true,predictions:clean};
   }catch(e){return {slot:i+1,provider:slot.provider,model:slot.model,ok:false,error:String(e.message||e)};}
