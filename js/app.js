@@ -181,7 +181,7 @@ async function runBacktest(){
 /* ================= render: shell ================= */
 function renderClock(){
   const el = document.getElementById('utcClock');
-  if(el){ const d=new Date(); el.textContent = String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC'; }
+  if(el){ const p=eatParts(new Date()); el.textContent=p.hour+':'+p.minute+' EAT · UTC+3'; }
 }
 function riskChip(r){ return '<span class="riskchip risk '+r+'">'+t('r_'+ (r==='low'?'low':r==='med'?'med':'high'))+'</span>'; }
 function skels(n){ let s=''; for(let i=0;i<n;i++) s+='<div class="skel"></div>'; return s; }
@@ -293,7 +293,9 @@ function stLabel(m){
   if(m.state==='post') return t('status_post')+' · '+m.detail;
   return hm(m.kickoff);
 }
-function hm(d){ return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }
+function eatParts(d){return Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Djibouti',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(d)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));}
+function eatDateTime(d){const p=eatParts(d);return p.year+'-'+p.month+'-'+p.day+' '+p.hour+':'+p.minute+':'+p.second+' EAT';}
+function hm(d){return new Intl.DateTimeFormat(undefined,{timeZone:'Africa/Djibouti',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(d));}
 function cdText(ts){
   let s = Math.floor((ts - Date.now())/1000);
   if(s <= 0) return null;
@@ -390,7 +392,7 @@ function renderDashboard(){
   + '</div>'
   + tickerHTML()
   + '<div class="refresh-row"><span class="pulse-dot"></span>'+t('s_autoref')+': 60s '+t('nav_tracker').toLowerCase()+' / 5min fixtures'
-  + ' · '+t('v_upd')+': '+(S.lastUpdate?S.lastUpdate.toLocaleTimeString():t('c_never'))
+  + ' · '+t('v_upd')+': '+(S.lastUpdate?hm(S.lastUpdate):t('c_never'))
   + (S.loading?' · <b id="loadProg">'+t('autoscan')+'…</b>':'')
   + (S.standingsHealth && S.standingsHealth.total && S.standingsHealth.ok<S.standingsHealth.total
       ? ' · '+t('st_standings')+': '+S.standingsHealth.ok+'/'+S.standingsHealth.total+(S.standingsHealth.fallback?' · snapshot':'') : '')+'</div>'
@@ -1170,8 +1172,8 @@ function copyPick(mid){
   if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('✓ '+t('copied')));
 }
 function exportCSV(){
-  const rows = [['date','league','utc_kickoff','home','away','pick','probability_pct','risk','fair_odds']];
-  S.matches.forEach(m=>{ const b=bestPick(m.id); if(b) rows.push([ymd(S.date), m.leagueName, m.kickoff.toISOString(), m.home.name, m.away.name, b.sel, Math.round(b.p*(S.calib||1)*100), b.risk, b.fair.toFixed(2)]); });
+  const rows = [['date_eat','league','kickoff_eat','home','away','pick','probability_pct','risk','fair_odds']];
+  S.matches.forEach(m=>{ const b=bestPick(m.id); if(b) rows.push([ymd(S.date), m.leagueName, eatDateTime(m.kickoff), m.home.name, m.away.name, b.sel, Math.round(b.p*(S.calib||1)*100), b.risk, b.fair.toFixed(2)]); });
   const csv = rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
