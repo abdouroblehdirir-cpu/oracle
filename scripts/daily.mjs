@@ -379,7 +379,7 @@ async function auditPast(n=7){
     }catch(error){ console.warn('quality monitor skipped unreadable archive',name,error.message); }
   }
   /* Persist bounded, comparable operations snapshots for conservative anomaly detection. */
-  const archiveFiles=fs.readdirSync(DATA).map(name=>name.match(/^archive-(\\d{4}-\\d{2}-\\d{2})\\.json$/)).filter(Boolean).map(m=>m[1]).sort();
+  const archiveFiles=fs.readdirSync(DATA).map(name=>name.match(/^archive-(\d{4}-\d{2}-\d{2})\.json$/)).filter(Boolean).map(m=>m[1]).sort();
   const latestDate=archiveFiles.at(-1)||null;
   let latest={date:latestDate,selections:0,missingOdds:0,missingClv:0,staleOdds:0,duplicateFixtureIds:0,duplicateMarketKeys:0};
   if(latestDate){
