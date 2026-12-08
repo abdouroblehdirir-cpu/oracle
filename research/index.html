@@ -6,10 +6,15 @@
 <style>
 html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;background:#050810}
 .workspace-frame{display:block;width:100%;height:100dvh;min-height:100vh;border:0;background:#050810;animation:o5-workspace-enter .65s cubic-bezier(.2,.7,.2,1) both}
+.workspace-loader{position:fixed;z-index:10;inset:0;display:grid;place-content:center;justify-items:center;gap:13px;background:radial-gradient(ellipse at center,rgba(14,49,45,.8),rgba(5,8,16,.98) 62%);color:#b9e9dc;font:700 10px var(--mono);letter-spacing:.16em;transition:opacity .35s ease,visibility .35s ease}
+.workspace-loader.loaded{opacity:0;visibility:hidden;pointer-events:none}
+.workspace-spinner{width:38px;height:38px;border-radius:50%;border:2px solid rgba(89,220,185,.15);border-top-color:#64e3c0;border-right-color:#36a9d5;box-shadow:0 0 24px rgba(36,221,177,.15);animation:o5-workspace-spin .9s linear infinite}
+.workspace-fallback{color:#8ea9b4;font:10px var(--mono);letter-spacing:0;text-decoration:underline;text-underline-offset:3px}
+@keyframes o5-workspace-spin{to{transform:rotate(360deg)}}
 @keyframes o5-workspace-enter{from{opacity:0;transform:translateY(8px) scale(.997);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-.workspace-fallback{position:fixed;z-index:5;inset:auto 12px 12px auto;padding:8px 12px;border:1px solid rgba(117,228,202,.3);border-radius:9px;background:rgba(5,8,16,.9);color:#a8f2df;font:10px var(--mono);text-decoration:none;backdrop-filter:blur(12px)}
-@media(prefers-reduced-motion:reduce){.workspace-frame{animation:none}}
+@media(prefers-reduced-motion:reduce){.workspace-frame,.workspace-spinner{animation:none}.workspace-loader{transition:none}}
 </style></head><body>
-<iframe class="workspace-frame" title="ORACLE · Research & Governance" src="../?view=research" loading="eager" referrerpolicy="same-origin"></iframe>
-<a class="workspace-fallback" href="../?view=research">OPEN RESEARCH & GOVERNANCE DIRECTLY ↗</a>
+<iframe class="workspace-frame" title="ORACLE Research & Governance" src="../?view=research" loading="eager" referrerpolicy="same-origin"></iframe>
+<div class="workspace-loader" id="loader" role="status" aria-live="polite"><span class="workspace-spinner" aria-hidden="true"></span><span>INITIALIZING RESEARCH & GOVERNANCE</span><a class="workspace-fallback" href="../?view=research">Open workspace directly if it does not load</a></div>
+<script>document.querySelector('.workspace-frame').addEventListener('load',()=>{const loader=document.getElementById('loader');loader.classList.add('loaded');setTimeout(()=>loader.remove(),500);});</script>
 </body></html>
