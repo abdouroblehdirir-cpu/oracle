@@ -6,8 +6,8 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: odds-snapshot
-  cancel-in-progress: true
+  group: oracle-data-publish
+  cancel-in-progress: false
 jobs:
   collect:
     runs-on: ubuntu-latest
