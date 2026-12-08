@@ -711,6 +711,13 @@ function wilsonInterval(hits,n){
   return [Math.max(0,center-half),Math.min(1,center+half)];
 }
 
+function anomalyWatchHTML(sv){
+ const watch=sv.anomalyWatch||{},items=Array.isArray(watch.anomalies)?watch.anomalies:[];
+ const state=(v)=>'<span class="om-status" data-state="'+(v==='alert'?'warning':v==='no_signal'?'healthy':'unknown')+'">'+String(v||'unknown').replace(/_/g,' ').toUpperCase()+'</span>';
+ const rows=items.map(x=>'<div class="aw-row"><div><b>'+esc(String(x.id||'').replace(/_/g,' '))+'</b>'+state(x.status)+'</div><p class="note">'+esc(x.message||'No diagnostic message')+'</p><small class="note">Evidence n: '+esc(x.sample==null?'N/A':String(x.sample))+(x.baselineN==null?'':' · baseline scans: '+esc(String(x.baselineN)))+(Number.isFinite(x.currentRate)?' · current missing rate: '+(x.currentRate*100).toFixed(1)+'%':'')+(Number.isFinite(x.baselineRate)?' · baseline: '+(x.baselineRate*100).toFixed(1)+'%':'')+'</small></div>').join('');
+ const perf=watch.performance||{};
+ return '<div class="glass panel aw-panel"><h4 class="sub">ANOMALY WATCH · CONSERVATIVE DRIFT DETECTION</h4><p class="note">Operational changes are compared with repeated scans of the same archive. Insufficient history is reported as unknown, never as healthy.</p>'+(rows||'<p class="note">No anomaly diagnostics are available yet.</p>')+'<div class="aw-performance"><b>Prediction-performance drift</b> '+state(perf.status==='monitoring'?'no_signal':'insufficient_baseline')+'<p class="note">'+esc(perf.note||'Performance anomaly checks are awaiting sufficient verified history.')+'</p></div><p class="note">ROI, hit rate, Brier and CLV are not flagged from tiny or correlated samples. Operational alerts are investigation signals, not proof of model degradation.</p><small class="note">Last evaluated: '+esc(watch.generatedAt||'Not reported')+'</small></div>';
+}
 function operationalMonitorHTML(sv){
  const dq=sv.dataQuality||{};
  const feed=(typeof O5D_FEED_STATUS!=='undefined')?O5D_FEED_STATUS:null;
@@ -731,7 +738,7 @@ function operationalMonitorHTML(sv){
  const rows=items.map(x=>'<div class="om-row"><div class="om-main"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'+state(x[2])+'<p class="note">'+esc(x[3])+'</p></div>').join('');
  const reasons=Object.entries(dq.oddsMissingReasons||{}).sort((x,y)=>y[1]-x[1]);
  const reasonHTML=reasons.length?'<div class="om-reasons"><b>ODDS COVERAGE DIAGNOSTICS</b>'+reasons.map(x=>'<span>'+esc(x[0].replace(/_/g,' '))+' <strong>'+Number(x[1])+'</strong></span>').join('')+'</div>':'';
- return '<div class="glass panel om-panel"><h4 class="sub">ORACLE OPERATIONS & INTEGRITY CENTRE</h4><p class="note">Live browser status and latest server-audit evidence. These checks do not certify provider completeness or prediction quality.</p><div class="om-grid">'+rows+'</div>'+reasonHTML+'<p class="note">Healthy means the basic check passed. Unknown means no measurement was supplied. Warnings require inspection; they do not mean a prediction lost.</p></div>';
+ return anomalyWatchHTML(sv)+'<div class="glass panel om-panel"><h4 class="sub">ORACLE OPERATIONS & INTEGRITY CENTRE</h4><p class="note">Live browser status and latest server-audit evidence. These checks do not certify provider completeness or prediction quality.</p><div class="om-grid">'+rows+'</div>'+reasonHTML+'<p class="note">Healthy means the basic check passed. Unknown means no measurement was supplied. Warnings require inspection; they do not mean a prediction lost.</p></div>';
 }
 function marketHistoryHTML(sv){
   const dq=sv.dataQuality||{};
