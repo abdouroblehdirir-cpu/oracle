@@ -429,6 +429,38 @@ async function auditPast(n=7){
   const settledByMarket={};
   Object.values(audit.marketPicks).flat().forEach(p=>{if(p&&p.resolved!=null&&p.matchId) (settledByMarket[p.key]||(settledByMarket[p.key]=new Set())).add(String(p.matchId));});
   const performanceEligible=Object.entries(settledByMarket).filter(([,ids])=>ids.size>=100).length;
+  /* Exact-market, exact-engine chronological drift checks. One outcome per fixture/key. */
+  const driftGroups={};
+  Object.values(audit.marketPicks).flat().forEach(p=>{
+    if(!p||p.resolved==null||!p.matchId||!Number.isFinite(Number(p.p))) return;
+    const market=String(p.key||''),engine=String(p.modelVersion||'legacy-unattributed'),version=String(p.marketsVersion||'legacy-unattributed');
+    const id=engine+'|'+version+'|'+market;
+    (driftGroups[id]||(driftGroups[id]={market,engine,version,rows:[]})).rows.push(p);
+  });
+  const meanOf=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
+  const varianceOf=xs=>{if(xs.length<2)return 0;const m=meanOf(xs);return xs.reduce((a,b)=>a+(b-m)**2,0)/(xs.length-1);};
+  const performanceDrift=Object.values(driftGroups).map(g=>{
+    const seen=new Set(),ordered=g.rows.filter(p=>!seen.has(String(p.matchId))&&seen.add(String(p.matchId)))
+      .sort((a,b)=>String(a.forecastAt||'').localeCompare(String(b.forecastAt||'')));
+    const prior=ordered.slice(-60,-30),recent=ordered.slice(-30);
+    const brier=xs=>xs.map(p=>(Number(p.p)-(p.resolved?1:0))**2);
+    const oldB=brier(prior),newB=brier(recent),oldMean=meanOf(oldB),newMean=meanOf(newB);
+    const se=oldB.length&&newB.length?Math.sqrt(varianceOf(oldB)/oldB.length+varianceOf(newB)/newB.length):null;
+    const threshold=se==null?null:Math.max(0.05,2*se);
+    const oldPriced=prior.filter(p=>p.odds&&p.odds.provider==='OddFeeds'&&p.odds.period==='FT'&&!p.odds.inplay&&p.odds.freshAtForecast===true&&Number(p.odds.price)>1.5);
+    const newPriced=recent.filter(p=>p.odds&&p.odds.provider==='OddFeeds'&&p.odds.period==='FT'&&!p.odds.inplay&&p.odds.freshAtForecast===true&&Number(p.odds.price)>1.5);
+    const roi=xs=>xs.length?xs.reduce((sum,p)=>sum+(p.resolved?Number(p.odds.price)-1:-1),0)/xs.length:null;
+    const oldClv=prior.filter(p=>p.clv&&p.clv.provider==='OddFeeds'&&p.clv.status==='latest-pre-kickoff-snapshot'&&Number.isFinite(Number(p.clv.deltaPp)));
+    const newClv=recent.filter(p=>p.clv&&p.clv.provider==='OddFeeds'&&p.clv.status==='latest-pre-kickoff-snapshot'&&Number.isFinite(Number(p.clv.deltaPp)));
+    const oldRoi=roi(oldPriced),newRoi=roi(newPriced),oldClvMean=meanOf(oldClv.map(p=>Number(p.clv.deltaPp))),newClvMean=meanOf(newClv.map(p=>Number(p.clv.deltaPp)));
+    const brierStatus=prior.length<30||recent.length<30?'insufficient_sample':newMean-oldMean>threshold?'degradation_signal':'no_degradation_signal';
+    return {market:g.market,engine:g.engine,marketsVersion:g.version,totalFixtures:ordered.length,
+      baseline:{n:prior.length,brier:oldMean},recent:{n:recent.length,brier:newMean},
+      brierDelta:oldMean==null||newMean==null?null:newMean-oldMean,brierThreshold:threshold,brierStatus,
+      roi:{baselineN:oldPriced.length,recentN:newPriced.length,baseline:oldRoi,recent:newRoi,status:oldPriced.length<100||newPriced.length<100?'insufficient_sample':newRoi<oldRoi-0.10?'review_signal':'no_large_change'},
+      clv:{baselineN:oldClv.length,recentN:newClv.length,baseline:oldClvMean,recent:newClvMean,status:oldClv.length<100||newClv.length<100?'insufficient_sample':newClvMean<oldClvMean-0.25?'review_signal':'no_large_change'}};
+  }).sort((a,b)=>a.market.localeCompare(b.market)||a.engine.localeCompare(b.engine));
+  const eligibleDrift=performanceDrift.filter(x=>x.brierStatus!=='insufficient_sample');
   audit.anomalyWatch={generatedAt:dq.generatedAt,archive:snapshot,anomalies,
     performance:{status:'insufficient_sample',marketsEligible:performanceEligible,
       note:'Accuracy, Brier, ROI and CLV alerts are withheld until each exact market has at least 100 distinct settled fixtures and a separate recent evaluation window. Current samples are not sufficient for a defensible drift alert.'}};
