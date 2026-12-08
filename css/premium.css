@@ -274,3 +274,5 @@ header{position:sticky;top:0;z-index:1200;display:flex;align-items:center;gap:cl
 .fingerprint-row code{color:#bfeee2;overflow-wrap:anywhere;white-space:normal}
 .integrity-warnings{margin:12px 0 0;padding-left:20px;color:#f2c989;font-size:12px;line-height:1.65}
 @media(max-width:600px){.fingerprint-row{grid-template-columns:1fr;gap:3px}}
+
+.integrity-audit .tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
