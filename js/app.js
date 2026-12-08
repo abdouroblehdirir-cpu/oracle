@@ -710,6 +710,29 @@ function wilsonInterval(hits,n){
   const z=1.96,p=hits/n,den=1+z*z/n,center=(p+z*z/(2*n))/den,half=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/den;
   return [Math.max(0,center-half),Math.min(1,center+half)];
 }
+
+function operationalMonitorHTML(sv){
+ const dq=sv.dataQuality||{};
+ const feed=(typeof O5D_FEED_STATUS!=='undefined')?O5D_FEED_STATUS:null;
+ const odds=(typeof O5D_ODDS_STATUS!=='undefined')?O5D_ODDS_STATUS:'unknown';
+ const stamp=Date.parse(sv.updated||dq.generatedAt||'');
+ const age=Number.isFinite(stamp)?Math.max(0,Math.floor((Date.now()-stamp)/60000)):null;
+ const fs=feed&&feed.updatedAt?Date.parse(feed.updatedAt):NaN;
+ const feedAge=Number.isFinite(fs)?Math.max(0,Math.floor((Date.now()-fs)/60000)):null;
+ const state=(v)=>'<span class="om-status" data-state="'+v+'">'+v.toUpperCase()+'</span>';
+ const items=[
+  ['Server audit freshness',age===null?'Not reported':age+' min ago',age===null?'unknown':age>1440?'critical':age>480?'warning':'healthy','Audit timestamp: '+(sv.updated||dq.generatedAt||'N/A')],
+  ['ESPN fixture feed',feed?(String(feed.succeeded||0)+'/'+String(feed.attempted||0)+' competitions'):'Not reported',!feed||!feed.attempted?'unknown':feed.failed||(feedAge!==null&&feedAge>30)?'warning':'healthy','Fixtures received: '+(feed?feed.fixtureCount:'N/A')+' · Last update: '+(feed&&feed.updatedAt||'N/A')],
+  ['OddFeeds snapshot',odds==='ready'?'Loaded in browser':'Unavailable / not loaded',odds==='ready'?'healthy':'unknown','Loaded does not guarantee complete bookmaker or market coverage'],
+  ['Settlement queue',String(dq.completedAwaitingSettlement==null?'N/A':dq.completedAwaitingSettlement),Number(dq.oldUnresolvedResults)>0?'critical':Number(dq.completedAwaitingSettlement)>0?'warning':dq.completedAwaitingSettlement==null?'unknown':'healthy','Older than 24h: '+(dq.oldUnresolvedResults==null?'N/A':dq.oldUnresolvedResults)],
+  ['Missing forecast-time odds',String(dq.selectionsMissingOdds==null?'N/A':dq.selectionsMissingOdds),dq.selectionsMissingOdds==null?'unknown':Number(dq.selectionsMissingOdds)>0?'warning':'healthy','Never backfill with post-forecast prices'],
+  ['Duplicate archive records',String(dq.duplicateFixtureIds==null?'N/A':dq.duplicateFixtureIds)+' fixtures / '+String(dq.duplicateMarketKeys==null?'N/A':dq.duplicateMarketKeys)+' markets',(Number(dq.duplicateFixtureIds)||Number(dq.duplicateMarketKeys))?'critical':dq.duplicateFixtureIds==null?'unknown':'healthy','Measured within each prospective archive file']
+ ];
+ const rows=items.map(x=>'<div class="om-row"><div class="om-main"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'+state(x[2])+'<p class="note">'+esc(x[3])+'</p></div>').join('');
+ const reasons=Object.entries(dq.oddsMissingReasons||{}).sort((x,y)=>y[1]-x[1]);
+ const reasonHTML=reasons.length?'<div class="om-reasons"><b>ODDS COVERAGE DIAGNOSTICS</b>'+reasons.map(x=>'<span>'+esc(x[0].replace(/_/g,' '))+' <strong>'+Number(x[1])+'</strong></span>').join('')+'</div>':'';
+ return '<div class="glass panel om-panel"><h4 class="sub">ORACLE OPERATIONS & INTEGRITY CENTRE</h4><p class="note">Live browser status and latest server-audit evidence. These checks do not certify provider completeness or prediction quality.</p><div class="om-grid">'+rows+'</div>'+reasonHTML+'<p class="note">Healthy means the basic check passed. Unknown means no measurement was supplied. Warnings require inspection; they do not mean a prediction lost.</p></div>';
+}
 function marketHistoryHTML(sv){
   const dq=sv.dataQuality||{};
   const dqRows=[
@@ -754,7 +777,7 @@ function marketHistoryHTML(sv){
   all.forEach(p=>{const model=String(p.modelVersion||'legacy-unattributed'),g=modelGroups[model]||(modelGroups[model]={model,n:0,h:0,sumP:0,brier:0,fixtures:new Set()});const prob=Math.min(1,Math.max(0,Number(p.p))),y=p.resolved?1:0;g.n++;g.h+=y;g.sumP+=prob;g.brier+=(prob-y)**2;g.fixtures.add(String(p.matchId||p.id));});
   const modelRows=Object.values(modelGroups).sort((a,b)=>a.model.localeCompare(b.model)).map(r=>'<tr><td>'+esc(r.model)+'</td><td class="num">'+r.n+'</td><td class="num">'+r.fixtures.size+'</td><td class="num">'+(r.h/r.n*100).toFixed(1)+'%</td><td class="num">'+(r.sumP/r.n*100).toFixed(1)+'%</td><td class="num">'+(r.brier/r.n).toFixed(3)+'</td><td>'+(r.n<30?'VERY SMALL':r.n<100?'LIMITED':'DEVELOPING')+'</td></tr>').join('');
 
-  return dqPanel+'<div class="glass panel mh-panel"><h4 class="sub">MARKET-BY-MARKET PERFORMANCE & UNCERTAINTY</h4><p class="note">Settled unique fixtures: '+uniqueFixtures+' · settled fixture/market observations: '+all.length+'. Hit-rate intervals are 95% Wilson intervals. They quantify sampling uncertainty only; they do not correct for model selection, changing leagues or correlated markets. Duplicate fixture/market rows are removed before scoring. The fixture count is shown separately; confidence intervals are calculated over distinct fixture/market outcomes, not across different correlated markets.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Selections</th><th>Fixtures</th><th>Hit rate</th><th>95% interval</th><th>Mean forecast</th><th>Brier</th><th>Priced bets</th><th>ROI (1u)</th><th>CLV n</th><th>Mean CLV proxy</th></tr>'+marketSummary+'</table></div></div>'
+  return operationalMonitorHTML(sv)+dqPanel+'<div class="glass panel mh-panel"><h4 class="sub">MARKET-BY-MARKET PERFORMANCE & UNCERTAINTY</h4><p class="note">Settled unique fixtures: '+uniqueFixtures+' · settled fixture/market observations: '+all.length+'. Hit-rate intervals are 95% Wilson intervals. They quantify sampling uncertainty only; they do not correct for model selection, changing leagues or correlated markets. Duplicate fixture/market rows are removed before scoring. The fixture count is shown separately; confidence intervals are calculated over distinct fixture/market outcomes, not across different correlated markets.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Selections</th><th>Fixtures</th><th>Hit rate</th><th>95% interval</th><th>Mean forecast</th><th>Brier</th><th>Priced bets</th><th>ROI (1u)</th><th>CLV n</th><th>Mean CLV proxy</th></tr>'+marketSummary+'</table></div></div>'
   +'<div class="glass panel mh-panel"><h4 class="sub">CONFIDENCE CALIBRATION BY MARKET</h4><p class="note">Observed hit frequency is compared with mean forecast probability in 20-point confidence bands. Bins with fewer than 20 observations are marked sparse; do not interpret them as stable calibration estimates.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Forecast band</th><th>n</th><th>Mean forecast</th><th>Observed</th><th>95% observed interval</th><th>Gap</th><th>Evidence</th></tr>'+calibration+'</table></div></div>'
   +'<div class="glass panel mh-panel"><h4 class="sub">HISTORICAL MONTHLY TRENDS</h4><p class="note">Only prospective forecasts settled against verified provider results are included. ROI uses a flat one-unit stake at the archived, fresh, pre-match quote above 1.50. CLV is a same-bookmaker raw implied-probability movement proxy from the latest captured pre-kickoff quote—not a de-vigged official closing line.</p><div class="mh-scroll"><table class="tbl"><tr><th>Month</th><th>Market</th><th>n</th><th>Hit rate</th><th>Mean forecast</th><th>Brier</th><th>Priced n</th><th>ROI</th><th>CLV n</th><th>Mean CLV proxy</th></tr>'+trend+'</table></div></div>'
 
