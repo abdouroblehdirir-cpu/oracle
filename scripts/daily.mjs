@@ -103,6 +103,15 @@ async function exportStandingsSnapshot(){
   return tables;
 }
 function oddsNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|cf|afc|sc|club|deportivo|football|soccer)\b/g,'').replace(/[^a-z0-9]/g,'');}
+function oddsNameSimilarity(left,right){
+  const x=oddsNorm(left),y=oddsNorm(right);
+  if(!x||!y)return 0;
+  if(x===y)return 1;
+  if(x.includes(y)||y.includes(x))return Math.min(0.96,Math.min(x.length,y.length)/Math.max(x.length,y.length)+0.12);
+  const grams=v=>{const out=new Set();for(let i=0;i<v.length-1;i++)out.add(v.slice(i,i+2));return out;};
+  const gx=grams(x),gy=grams(y),common=[...gx].filter(v=>gy.has(v)).length;
+  return gx.size+gy.size?2*common/(gx.size+gy.size):0;
+}
 function providerTime(value){
   const raw=String(value||'').trim();
   if(!raw) return NaN;
@@ -116,14 +125,22 @@ function archivedOddsFor(match, market, forecastAt){
   if(snap.provider!=='OddFeeds'||!Array.isArray(snap.matches)) return {odds:null,reason:'provider_or_schema_mismatch'};
   const h=oddsNorm(match.home.name), a=oddsNorm(match.away.name), kick=Date.parse(match.kickoff);
   if(!h||!a||!Number.isFinite(kick)) return {odds:null,reason:'fixture_identity_invalid'};
-  const candidates=snap.matches.map(x=>({item:x,delta:Math.abs(providerTime(x.start)-kick)}))
-    .filter(x=>oddsNorm(x.item.teams&&x.item.teams.home)===h&&oddsNorm(x.item.teams&&x.item.teams.away)===a
-      &&Number.isFinite(x.delta)&&x.delta<=4*60*60*1000)
-    .sort((x,y)=>x.delta-y.delta);
+  const candidates=snap.matches.map(x=>{
+    const providerHome=x.teams&&x.teams.home,providerAway=x.teams&&x.teams.away;
+    const homeScore=oddsNameSimilarity(match.home.name,providerHome);
+    const awayScore=oddsNameSimilarity(match.away.name,providerAway);
+    return {item:x,delta:Math.abs(providerTime(x.start)-kick),homeScore,awayScore,
+      exact:homeScore===1&&awayScore===1,alias:homeScore>=0.92&&awayScore>=0.92};
+  }).filter(x=>Number.isFinite(x.delta)&&x.delta<=4*60*60*1000&&(x.exact||x.alias))
+    .sort((x,y)=>Number(y.exact)-Number(x.exact)||Math.min(y.homeScore,y.awayScore)-Math.min(x.homeScore,x.awayScore)||x.delta-y.delta);
   if(!candidates.length) return {odds:null,reason:'fixture_not_in_snapshot'};
-  if(candidates[1]&&Math.abs(candidates[1].delta-candidates[0].delta)<60*1000)
+  if(candidates[1]&&Math.abs(candidates[1].delta-candidates[0].delta)<60*1000&&
+     Math.abs(Math.min(candidates[1].homeScore,candidates[1].awayScore)-Math.min(candidates[0].homeScore,candidates[0].awayScore))<0.02)
     return {odds:null,reason:'ambiguous_fixture_match'};
   const item=candidates[0].item;
+  const identity={matchType:candidates[0].exact?'exact':'high_confidence_alias',
+    homeSimilarity:+candidates[0].homeScore.toFixed(3),awaySimilarity:+candidates[0].awayScore.toFixed(3),
+    kickoffDifferenceMinutes:+(candidates[0].delta/60000).toFixed(1)};
   const map={H:[2,0],D:[3,0],A:[4,0],'1X':[5,0],'12':[6,0],X2:[7,0],BttsY:[10,0],BttsN:[11,0],
     'O1.5':[8,1.5],'U1.5':[9,1.5],'O2.5':[8,2.5],'U2.5':[9,2.5],'O3.5':[8,3.5],'U3.5':[9,3.5]};
   const spec=map[market.key]; if(!spec) return {odds:null,reason:'market_not_mapped'};
@@ -142,7 +159,7 @@ function archivedOddsFor(match, market, forecastAt){
     return {odds:null,reason:'quote_after_forecast'};
   }
   const quoteTs=q._ts, forecastTs=Date.parse(forecastAt);
-  return {reason:'matched',odds:{provider:'OddFeeds',bookmaker:q.bookmaker&&q.bookmaker.name||'Unknown',
+  return {reason:'matched',identity,odds:{provider:'OddFeeds',bookmaker:q.bookmaker&&q.bookmaker.name||'Unknown',
     price:Number(q.price),datetime:q.datetime,snapshotAt:snap.generatedAt,
     ageAtForecastMs:Math.max(0,forecastTs-quoteTs),freshAtForecast:forecastTs-quoteTs<=15*60*1000,
     period:'FT',inplay:false}};
@@ -474,15 +491,7 @@ async function auditPast(n=7){
     const end=Number.isFinite(generated)?generated+36*60*60*1000:Date.now()+36*60*60*1000;
     const eligible=fixtures.filter(m=>{const t=Date.parse(m.kickoff);return t>=start&&t<=end&&m.state==='pre';});
     const exact=[],probableAliases=[],partialNameMatches=[],unmatched=[],ambiguous=[],aliasExamples=[];
-    const nameSimilarity=(left,right)=>{
-      const x=oddsNorm(left),y=oddsNorm(right);
-      if(!x||!y)return 0;
-      if(x===y)return 1;
-      if(x.includes(y)||y.includes(x))return Math.min(0.96,Math.min(x.length,y.length)/Math.max(x.length,y.length)+0.12);
-      const grams=s=>{const out=new Set();for(let i=0;i<s.length-1;i++)out.add(s.slice(i,i+2));return out;};
-      const gx=grams(x),gy=grams(y),common=[...gx].filter(v=>gy.has(v)).length;
-      return gx.size+gy.size?2*common/(gx.size+gy.size):0;
-    };
+    const nameSimilarity=oddsNameSimilarity;
     for(const m of eligible){
       const h=m.home&&m.home.name,a=m.away&&m.away.name,kick=Date.parse(m.kickoff);
       const timed=oddsMatches.map(x=>({x,delta:Math.abs(providerTime(x.start)-kick)}))
