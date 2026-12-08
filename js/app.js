@@ -683,7 +683,7 @@ function srvPanel(sv){
     const maxMarketFixtures = rows.reduce((n,r)=>Math.max(n,(fixturesByMarket[r.key]||new Set()).size),0);
     const sampleTier = n => n < 30 ? 'VERY SMALL' : n < 100 ? 'LIMITED' : n < 500 ? 'DEVELOPING' : 'LARGER SAMPLE';
     const evidenceNote = maxMarketFixtures < 30
-      ? '<p class="note" role="note" style="border-left:3px solid var(--warn);padding:10px 12px;margin:0 0 12px">LOW-SAMPLE WARNING: every market has fewer than 30 settled observations. Hit rates and calibration metrics are exploratory only; they are not reliable evidence of long-run predictive performance.</p>'
+      ? '<p class="note" role="note" style="border-left:3px solid var(--warn);padding:10px 12px;margin:0 0 12px">LOW-SAMPLE WARNING: every market has fewer than 30 distinct settled fixtures. Multiple observations from one fixture do not increase the fixture sample. Hit rates and calibration metrics are exploratory only; they are not reliable evidence of long-run predictive performance.</p>'
       : '<p class="note" role="note" style="margin:0 0 12px">Observation counts include multiple markets from the same fixture. Evidence tiers use distinct fixtures per market, not raw observation totals. Review each market separately.</p>';
     return '<h2 class="sec">'+t('mktperf_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('mktperf_note')
       +(sv.updated?' · '+t('v_upd')+': '+sv.updated.slice(0,16).replace('T',' '):'')+'</p>'
