@@ -302,6 +302,8 @@ async function auditPast(n=7){
       /* New forecasts carry immutable provenance; reject any archive/forecast identity drift. */
       const provenance=m.forecastIntegrity;
       if(provenance){
+        /* Hashed forecasts must verify before any result can be attached to them. */
+        if(provenance.digest && (provenance.hashAlgorithm!=='SHA-256'||forecastDigest(m)!==provenance.digest)) continue;
         const f=provenance.fixture||{};
         if(provenance.id!==m.league+':'+m.id+':'+m.kickoff
           ||String(f.id)!==String(m.id)||String(f.league)!==String(m.league)
