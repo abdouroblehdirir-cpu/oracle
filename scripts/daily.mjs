@@ -512,7 +512,7 @@ async function auditPast(n=7){
         exact.push({id:m.id,competition:m.league,deltaMinutes:best.delta/60000,providerMatch:best.x});continue;
       }
       const sideA=best.reversed?best.reverseHome:best.directHome,sideB=best.reversed?best.reverseAway:best.directAway;
-      if(sideA>=0.80&&sideB>=0.80){
+      if(sideA>=0.92&&sideB>=0.92){
         probableAliases.push({id:m.id,competition:m.league,deltaMinutes:best.delta/60000,providerMatch:best.x});
         if(aliasExamples.length<5)aliasExamples.push({espnHome:h,espnAway:a,oddFeedsHome:best.x.teams.home,oddFeedsAway:best.x.teams.away,similarity:+best.score.toFixed(3),kickoffDifferenceMinutes:+(best.delta/60000).toFixed(1),orientation:best.reversed?'reversed':'same'});
       }else if(Math.max(sideA,sideB)>=0.55){
@@ -558,7 +558,7 @@ async function auditPast(n=7){
       }
     }
     const history=Array.isArray(audit.sourceReliabilityHistory)?audit.sourceReliabilityHistory:[];
-    const record={generatedAt:dq.generatedAt,oddsSnapshotAt:valid?snap.generatedAt:null,oddsSnapshotAgeMinutes:age,
+    const record={generatedAt:dq.generatedAt,identityThresholdVersion:'strict-0.92-v1',oddsSnapshotAt:valid?snap.generatedAt:null,oddsSnapshotAgeMinutes:age,
       oddsSnapshotStatus:!valid?(snapshotError||'provider_or_schema_mismatch'):age>720?'stale_snapshot':'current',
       oddFeedsCoverage:valid?(snap.coverage||null):null,oddFeedsCatalogueFixtureRows:oddsMatches.length,
       oddFeedsPricedFixtureRows:oddsMatches.filter(x=>Array.isArray(x.quotes)&&x.quotes.length>0).length,
@@ -606,7 +606,7 @@ async function auditPast(n=7){
     record.marketCoverageArchiveDays=archiveDates.length;
     record.marketCoverageSnapshots=coverageSeen.size;
     record.marketCoverageNote='Forecast-market observations from up to 14 archive dates; exact fixture + kickoff + forecast timestamp + market key duplicates are counted once. Priced does not imply fresh or independently verified.';
-    const comparable=history.filter(x=>x.oddsSnapshotStatus==='current'&&x.eligibleESPNFixtures>=20&&Number.isFinite(x.identityMatchRate??x.exactMatchRate)).slice(-14);
+    const comparable=history.filter(x=>x.identityThresholdVersion==='strict-0.92-v1'&&x.oddsSnapshotStatus==='current'&&x.eligibleESPNFixtures>=20&&Number.isFinite(x.identityMatchRate??x.exactMatchRate)).slice(-14);
     const baselineRates=comparable.map(x=>Number.isFinite(x.identityMatchRate)?x.identityMatchRate:x.exactMatchRate);
     const mean=baselineRates.length?baselineRates.reduce((s,x)=>s+x,0)/baselineRates.length:null;
     const sd=baselineRates.length>1?Math.sqrt(baselineRates.reduce((s,x)=>s+(x-mean)**2,0)/(baselineRates.length-1)):0;
@@ -638,7 +638,7 @@ async function auditPast(n=7){
     });
     audit.sourceReliabilityHistory=history.slice(-60);
     return {...record,historyCount:audit.sourceReliabilityHistory.length,
-      note:'ESPN supplies fixtures/results and standings; OddFeeds independently cross-checks fixture identity and supplies odds. Exact normalized names count as exact matches; probable aliases require both team-name similarity scores >=0.80 and kickoff within four hours. Merely sharing a kickoff window is never counted as a name disagreement. No second independent result or standings source is currently integrated. Snapshots older than 12 hours are not treated as current.'};
+      note:'ESPN supplies fixtures/results and standings; OddFeeds independently cross-checks fixture identity and supplies odds. Exact normalized names count as exact matches; probable aliases require both team-name similarity scores >=0.92 and kickoff within four hours. Merely sharing a kickoff window is never counted as a name disagreement. No second independent result or standings source is currently integrated. Snapshots older than 12 hours are not treated as current.'};
   };
   audit.sourceReliability=buildSourceReliability();
   /* Persist bounded, comparable operations snapshots for conservative anomaly detection. */
