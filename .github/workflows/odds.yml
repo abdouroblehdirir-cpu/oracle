@@ -20,9 +20,11 @@ jobs:
         env:
           ODDFEEDS_API_KEY: ${{ secrets.ODDFEEDS_API_KEY }}
         run: node scripts/odds.mjs
-      - name: Publish snapshot
+      - name: Update same-bookmaker pre-kickoff price movement
+        run: node scripts/clv.mjs
+      - name: Publish odds and archive updates
         run: |
           git config user.name "oracle5d-bot"
           git config user.email "bot@users.noreply.github.com"
-          if [ -f data/odds.json ]; then git add data/odds.json; fi
-          git diff --cached --quiet || (git commit -m "Refresh verified bookmaker odds snapshot [skip ci]" && git pull --rebase origin main && git push)
+          git add data
+          git diff --cached --quiet || (git commit -m "Refresh OddFeeds snapshot and CLV observations [skip ci]" && git pull --rebase origin main && git push)
