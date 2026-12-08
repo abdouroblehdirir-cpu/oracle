@@ -41,3 +41,19 @@ The daily archive workflow runs every six hours and can also be started manually
 ## Prospective evaluation integrity
 
 The daily workflow archives predictions on the day they are generated. Retrospective archives are marked and excluded from evaluation because applying current standings to past matches would introduce look-ahead leakage. The evaluation panel scores only picks saved before kickoff and later matched to retrieved final scores. A zero resolved sample is displayed as zero rather than being padded with reconstructed historical predictions.
+
+## Verified bookmaker odds integration (OddFeeds)
+
+The optional odds collector is in scripts/odds.mjs and runs through .github/workflows/odds.yml. It uses the OddFeeds API from GitHub Actions only; the API key is never placed in browser JavaScript or committed to the repository. The free key currently advertises all covered football bookmakers and pre-match/in-play prices, 1,000 requests/month, 10 requests/minute, and permission to display prices in your own software. Raw-feed redistribution/resale is not permitted without written consent.
+
+The collector selects up to 100 covered matches starting within its rolling time window, fetches full-time 1X2, double-chance, goals, corners and cards market quotes, and publishes a static data/odds.json snapshot. It is scheduled twice daily to remain within the free quota; this is not a real-time odds stream. Prices are displayed only when the home/away team names match exactly after normalization and kickoff is within four hours. The model EV display is model probability × best listed decimal odds − 1, and is explicitly an estimate, not a guarantee. A missing price remains missing; the app must not substitute model-implied fair odds for bookmaker odds.
+
+### Enable the free odds feed
+
+1. Create a free account at https://oddfeeds.com/ and confirm your email.
+2. Copy the API key shown in your OddFeeds account.
+3. In GitHub, open this repository → Settings → Secrets and variables → Actions → New repository secret.
+4. Set the secret name to ODDFEEDS_API_KEY and paste the key into the secret value. Do not paste the key into chat, source files, or a public issue.
+5. Open Actions → Odds snapshot (OddFeeds) → Run workflow once. The scheduled workflow then runs twice daily.
+
+Without that secret, the workflow safely skips collection and the site continues using its existing ESPN feed. The first successful run is required before bookmaker prices can appear. The free tier is capped at 1,000 monthly requests; the collector caps each run at 100 matches and estimates request usage in its output. Match and market availability still depends on OddFeeds coverage.
