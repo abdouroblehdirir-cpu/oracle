@@ -266,7 +266,7 @@ async function buildArchive(day, retro=false){
       const p = predictMatch(m, tables[m.league]||[]);
       if(p){
         const mk = buildMarkets(p, m).filter(x=>!x.key.startsWith('CS'));
-        base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), odds:oddsResult.odds, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,checkedAt:generatedAt.toISOString()} }; });
+        base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), odds:oddsResult.odds, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,identity:oddsResult.identity||null,checkedAt:generatedAt.toISOString()} }; });
         if(mk[0] && mk[0].p >= 0.5) base.pick = { key:mk[0].key, label:mk[0].label, sel:mk[0].sel, p:+mk[0].p.toFixed(6), risk:mk[0].risk };
         base.x12 = { h:+p.x12.h.toFixed(6), d:+p.x12.d.toFixed(6), a:+p.x12.a.toFixed(6) };
         base.forecastAt = generatedAt.toISOString();
@@ -490,7 +490,7 @@ async function auditPast(n=7){
     const start=Number.isFinite(generated)?generated-2*60*60*1000:Date.now()-2*60*60*1000;
     const end=Number.isFinite(generated)?generated+36*60*60*1000:Date.now()+36*60*60*1000;
     const eligible=fixtures.filter(m=>{const t=Date.parse(m.kickoff);return t>=start&&t<=end&&m.state==='pre';});
-    const exact=[],probableAliases=[],partialNameMatches=[],unmatched=[],ambiguous=[],aliasExamples=[];
+    const exact=[],probableAliases=[],partialNameMatches=[],unmatched=[],ambiguous=[],aliasExamples=[],partialNameExamples=[],unmatchedExamples=[];
     const nameSimilarity=oddsNameSimilarity;
     for(const m of eligible){
       const h=m.home&&m.home.name,a=m.away&&m.away.name,kick=Date.parse(m.kickoff);
@@ -517,10 +517,28 @@ async function auditPast(n=7){
         if(aliasExamples.length<5)aliasExamples.push({espnHome:h,espnAway:a,oddFeedsHome:best.x.teams.home,oddFeedsAway:best.x.teams.away,similarity:+best.score.toFixed(3),kickoffDifferenceMinutes:+(best.delta/60000).toFixed(1),orientation:best.reversed?'reversed':'same'});
       }else if(Math.max(sideA,sideB)>=0.55){
         partialNameMatches.push(m.id);
-      }else unmatched.push(m.id);
+        if(partialNameExamples.length<8)partialNameExamples.push({fixtureId:m.id,competition:m.league,espnHome:h,espnAway:a,oddFeedsHome:best.x.teams.home,oddFeedsAway:best.x.teams.away,homeSimilarity:+sideA.toFixed(3),awaySimilarity:+sideB.toFixed(3),kickoffDifferenceMinutes:+(best.delta/60000).toFixed(1),orientation:best.reversed?'reversed':'same'});
+      }else{
+        unmatched.push(m.id);
+        if(unmatchedExamples.length<8)unmatchedExamples.push({fixtureId:m.id,competition:m.league,espnHome:h,espnAway:a,bestCandidateHome:best.x.teams.home,bestCandidateAway:best.x.teams.away,similarity:+best.score.toFixed(3),kickoffDifferenceMinutes:+(best.delta/60000).toFixed(1)});
+      }
     }
     const exactRate=eligible.length?exact.length/eligible.length:null;
     const identityRate=eligible.length?(exact.length+probableAliases.length)/eligible.length:null;
+    const identityStatusById=new Map();
+    exact.forEach(x=>identityStatusById.set(String(x.id),'exact'));
+    probableAliases.forEach(x=>identityStatusById.set(String(x.id),'alias'));
+    partialNameMatches.forEach(id=>identityStatusById.set(String(id),'partial'));
+    unmatched.forEach(id=>identityStatusById.set(String(id),'unmatched'));
+    ambiguous.forEach(id=>identityStatusById.set(String(id),'ambiguous'));
+    const identityByCompetition={};
+    for(const fixture of eligible){
+      const competition=String(fixture.league||'unknown');
+      const row=identityByCompetition[competition]||(identityByCompetition[competition]={competition,fixtures:0,exact:0,aliases:0,partial:0,unmatched:0,ambiguous:0});
+      row.fixtures++;
+      const status=identityStatusById.get(String(fixture.id))||'unmatched';
+      row[status==='alias'?'aliases':status]=(row[status==='alias'?'aliases':status]||0)+1;
+    }
     const history=Array.isArray(audit.sourceReliabilityHistory)?audit.sourceReliabilityHistory:[];
     const record={generatedAt:dq.generatedAt,oddsSnapshotAt:valid?snap.generatedAt:null,oddsSnapshotAgeMinutes:age,
       oddsSnapshotStatus:!valid?(snapshotError||'provider_or_schema_mismatch'):age>720?'stale_snapshot':'current',
@@ -528,7 +546,8 @@ async function auditPast(n=7){
       oddFeedsPricedFixtureRows:oddsMatches.filter(x=>Array.isArray(x.quotes)&&x.quotes.length>0).length,
       eligibleESPNFixtures:eligible.length,exactIdentityMatches:exact.length,probableAliasMatches:probableAliases.length,
       partialNameMatches:partialNameMatches.length,unmatchedFixtures:unmatched.length,ambiguousMatches:ambiguous.length,
-      exactMatchRate:exactRate,identityMatchRate:identityRate,aliasExamples,
+      exactMatchRate:exactRate,identityMatchRate:identityRate,aliasExamples,partialNameExamples,unmatchedExamples,
+      identityByCompetition:Object.values(identityByCompetition).sort((x,y)=>y.fixtures-x.fixtures||x.competition.localeCompare(y.competition)),
       medianKickoffDifferenceMinutes:[...exact,...probableAliases].length?[...exact,...probableAliases].map(x=>x.deltaMinutes).sort((a,b)=>a-b)[Math.floor(([...exact,...probableAliases].length-1)/2)]:null,
       sourceCalls:JSON.parse(JSON.stringify(SOURCE_CALLS)),
       status:!valid?'unavailable':age>720?'stale_snapshot':eligible.length<5?'low_fixture_sample':identityRate===0?'no_overlap':identityRate>=0.7?'current':identityRate>0?'partial_overlap':'no_overlap'};
