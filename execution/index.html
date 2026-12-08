@@ -30,6 +30,13 @@
 .exec-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .exec-actions button{padding:9px 14px;border:1px solid rgba(117,228,202,.28);border-radius:9px;background:rgba(32,226,190,.07);color:#a8f2df;font:700 10px var(--mono);cursor:pointer}
 .exec-muted{color:#8ca6b8;font-size:11px;line-height:1.6}
+.exec-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.exec-filters select,.exec-filters input{min-height:38px;min-width:145px;max-width:100%;padding:8px 10px;border:1px solid rgba(117,228,202,.22);border-radius:8px;background:#08131d;color:#e8f7ff;font:11px var(--mono)}
+.exec-filters input{flex:1 1 180px}
+.exec-gate{padding:14px 16px;border:1px solid rgba(255,190,90,.28);border-radius:12px;background:rgba(48,34,17,.32);color:#f0d4a2;font-size:12px;line-height:1.65}
+.exec-gate strong{color:#ffd08b}
+.exec-table td .exec-muted{display:block;margin-top:3px}
+@media(max-width:760px){.exec-filters{display:grid;grid-template-columns:1fr}.exec-filters select,.exec-filters input{width:100%}}
 @media(max-width:760px){.exec-grid{grid-template-columns:1fr}.exec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.exec-fingerprint{grid-template-columns:1fr;gap:3px}.exec-table{min-width:560px}}
 .info-footer{padding:22px 10px;text-align:center;color:#788da1;font:10px var(--mono)}
 </style></head><body>
@@ -46,7 +53,7 @@
   const num=v=>Number(v||0).toLocaleString('en-US');
   const eat=v=>{if(!v)return 'N/A';const d=new Date(v);if(!Number.isFinite(d.getTime()))return 'N/A';return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Djibouti',dateStyle:'medium',timeStyle:'short'}).format(d)+' EAT';};
   const kpi=(label,value,sub)=>'<div class="exec-kpi"><small>'+esc(label)+'</small><b>'+esc(value)+'</b><span>'+esc(sub)+'</span></div>';
-  const rows=(items)=>items.map(x=>'<tr><td>'+esc(x.market)+'</td><td class="num">'+esc(x.periodId)+'</td><td class="num">'+esc(x.handicap)+'</td><td class="num">'+num(x.quotes)+'</td><td class="num">'+num(x.prematch)+'</td><td class="num">'+num(x.bookmakers)+'</td><td class="num">'+num(x.validTimestamps)+'</td></tr>').join('');
+  const price=v=>v==null?'N/A':Number.isFinite(Number(v))?Number(v).toFixed(2):'N/A';
   async function load(){
     status.textContent='CHECKING SOURCE REPORT';status.className='exec-state';root.innerHTML='<section class="glass panel exec-panel"><p class="note">Refreshing the audit report…</p></section>';
     try{
@@ -58,7 +65,9 @@
       const ageText=age==null?'Unknown':(age/3600000).toFixed(1)+' h';
       const stale=age==null||age>21600000;
       const warnings=Array.isArray(report.warnings)?report.warnings:[];
-      const marketRows=(s.marketCoverage||[]).slice().sort((x,y)=>y.quotes-x.quotes).slice(0,30);
+      const marketRows=(s.marketCoverage||[]).slice().sort((x,y)=>(y.freshFullTimeQuotes||0)-(x.freshFullTimeQuotes||0)||y.quotes-x.quotes);
+      const bookmakerRows=(s.bookmakerCoverage||[]).slice().sort((x,y)=>y.quotes-x.quotes);
+      const quoteFreshness=s.quoteFreshness||{},fullTime=s.fullTimePrematch||{};
       const warningHtml=warnings.length?'<ul class="exec-warnings">'+warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul>':'<p class="exec-muted">No automated warning was emitted for this report. This is not a guarantee of source correctness.</p>';
       const digest=report.sourceDigests||{};
       root.innerHTML=
@@ -69,6 +78,10 @@
         +kpi('Missing archived quotes',num(a.missingOddsRecords),'No retrospective price reconstruction')
         +kpi('Provider fixture links',num(s.linkedOracleFixtures)+' / '+num(s.targetOracleFixtures),num(s.exactLinks)+' exact · '+num(s.highConfidenceAliases)+' aliases')
         +kpi('Snapshot quote rows',num(s.quoteRows),num(s.uniqueBookmakers)+' named bookmakers')
+        +kpi('Full-time pre-match quotes',num(fullTime.quoteRows),'Period 1 · pre-match only')
+        +kpi('Fresh full-time quotes',num(fullTime.freshQuotes),'≤15 minutes at snapshot time')
+        +kpi('Fresh market lines',num(fullTime.freshMarketLines),num(fullTime.uniqueMarketLines)+' full-time lines observed')
+        +kpi('Fresh bookmakers',num(fullTime.freshBookmakers),num(fullTime.bookmakers)+' with FT pre-match coverage')
         +'</div>'
         +'<div class="exec-grid">'
         +'<section class="glass panel exec-panel"><h2 class="sub">01 / IMMUTABLE FORECAST LEDGER</h2><div class="exec-table-wrap"><table class="exec-table"><tbody>'
@@ -96,10 +109,25 @@
         +kpi('Identical duplicate rows',num(s.identicalDuplicateRows),'Exact repeated signatures including price')
         +kpi('Potential conflicting keys',num(s.potentialConflictingQuoteKeys),'Same fixture/book/market/time key, multiple prices')
         +'</div><p class="exec-muted">Potential conflicting keys are flagged for provider-level review, not silently resolved. Duplicate and conflict counts describe the latest snapshot only.</p></section>'
-        +'<section class="glass panel exec-panel"><h2 class="sub">04 / MARKET COVERAGE BY PROVIDER TYPE</h2><div class="exec-table-wrap"><table class="exec-table"><thead><tr><th>Market</th><th>Period</th><th>Line</th><th>Quote rows</th><th>Prematch</th><th>Books</th><th>Valid times</th></tr></thead><tbody>'+(marketRows.length?rows(marketRows):'<tr><td colspan="7">No market coverage rows available.</td></tr>')+'</tbody></table></div><p class="exec-muted">Provider period IDs are preserved exactly. ORACLE&#39;s forecast-time mapping only treats period 1 as full-time; other period IDs are shown for coverage inspection, not reclassified.</p></section>'
-        +'<section class="glass panel exec-panel"><h2 class="sub">05 / SOURCE FINGERPRINTS &amp; AUTOMATED FLAGS</h2><p class="exec-muted">SHA-256 digests identify the exact source files used by this report. They support reproducibility but do not independently certify the upstream provider.</p>'
+        +'<section class="glass panel exec-panel"><h2 class="sub">04 / MARKET-BY-MARKET EXECUTION MATRIX</h2><p class="exec-muted">Every provider market line is listed separately. “Fresh” means the quote timestamp was no more than 15 minutes before the snapshot generation time. The best fresh price is a recorded observation, not a guarantee that a bookmaker will accept a stake at that price.</p>'
+        +'<div class="exec-filters"><select id="marketPeriod" aria-label="Filter by period"><option value="all">All periods</option><option value="1">Full time</option><option value="0">First half</option><option value="6">Second half</option></select><select id="marketFamily" aria-label="Filter by market family"><option value="all">All market families</option><option value="result">1X2 result</option><option value="doubleChance">Double chance</option><option value="goals">Goals totals</option><option value="btts">Both teams to score</option><option value="corners">Corners</option><option value="cards">Cards</option><option value="other">Other</option></select><input id="marketSearch" type="search" placeholder="Search market or line…" aria-label="Search market or line"><span class="exec-muted" id="marketMatrixCount"></span></div>'
+        +'<div class="exec-table-wrap"><table class="exec-table"><thead><tr><th>Market / family</th><th>Period</th><th>Line</th><th>Quotes</th><th>Books</th><th>FT fresh</th><th>Fresh &gt;1.50</th><th>Best fresh price / book</th></tr></thead><tbody id="marketCoverageBody"><tr><td colspan="8">Loading market matrix…</td></tr></tbody></table></div></section>'
+        +'<section class="glass panel exec-panel"><h2 class="sub">05 / BOOKMAKER COVERAGE &amp; QUOTE DEPTH</h2><p class="exec-muted">Coverage volume and quote freshness are descriptive provider diagnostics, not a ranking of bookmaker reliability, payout quality or execution success.</p><div class="exec-table-wrap"><table class="exec-table"><thead><tr><th>Bookmaker</th><th>All quotes</th><th>FT pre-match</th><th>FT fresh</th><th>FT fresh &gt;1.50</th><th>Market lines</th></tr></thead><tbody>'+(bookmakerRows.length?bookmakerRows.map(b=>'<tr><td>'+esc(b.bookmaker)+'</td><td class="num">'+num(b.quotes)+'</td><td class="num">'+num(b.fullTimePrematchQuotes)+'</td><td class="num">'+num(b.freshFullTimeQuotes)+'</td><td class="num">'+num(b.freshAbove150Quotes)+'</td><td class="num">'+num(b.marketKeys)+'</td></tr>').join(''):'<tr><td colspan="6">Bookmaker-level coverage is not available in this report version.</td></tr>')+'</tbody></table></div></section>'
+        +'<section class="glass panel exec-panel"><h2 class="sub">06 / FRESHNESS DISTRIBUTION &amp; HISTORICAL EXECUTION GATE</h2><div class="exec-grid"><div><div class="exec-table-wrap"><table class="exec-table"><tbody>'
+        +'<tr><td>Fresh ≤15 minutes</td><td class="num">'+num(quoteFreshness.freshWithin15m)+'</td></tr><tr><td>Aging 15–60 minutes</td><td class="num">'+num(quoteFreshness.aged15to60m)+'</td></tr><tr><td>Stale &gt;60 minutes</td><td class="num">'+num(quoteFreshness.staleOver60m)+'</td></tr><tr><td>Missing / invalid timestamp</td><td class="num">'+num(quoteFreshness.unknownTimestamp)+'</td></tr><tr><td>Later than snapshot timestamp</td><td class="num">'+num(quoteFreshness.futureDated)+'</td></tr></tbody></table></div><p class="exec-muted">Freshness is measured against the OddFeeds snapshot generation timestamp—not against forecast time or the visitor’s device clock.</p></div>'
+        +'<div class="exec-gate"><strong>'+(a.eligibleForecastTimeQuotes>0?'HISTORICAL PRICE EVIDENCE PRESENT':'HISTORICAL EXECUTION NOT VERIFIED')+'</strong><p>Archived forecast records with eligible attached prices: <b>'+num(a.eligibleForecastTimeQuotes)+' / '+num(a.records)+'</b>.</p><p>Attached bookmaker quote records: '+num(a.recordsWithAttachedOdds)+'. Missing quote records: '+num(a.missingOddsRecords)+'.</p><p>Until eligible pre-forecast prices are stored with immutable forecast records, historical ROI and CLV must remain unavailable. The latest snapshot cannot be backfilled into old forecasts.</p></div></div></section>'
+        +'<section class="glass panel exec-panel"><h2 class="sub">07 / SOURCE FINGERPRINTS &amp; AUTOMATED FLAGS</h2><p class="exec-muted">SHA-256 digests identify the exact source files used by this report. They support reproducibility but do not independently certify the upstream provider.</p>'
         +'<div class="exec-fingerprint"><span>audit.json</span><code>'+esc(digest.auditSha256||'NOT RECORDED')+'</code></div>'
         +'<div class="exec-fingerprint"><span>odds.json</span><code>'+esc(digest.oddsSnapshotSha256||'NOT RECORDED')+'</code></div>'+warningHtml+'</section>';
+      const marketBody=document.getElementById('marketCoverageBody');
+      const renderMarketMatrix=()=>{
+        const period=document.getElementById('marketPeriod').value,family=document.getElementById('marketFamily').value,query=document.getElementById('marketSearch').value.trim().toLowerCase();
+        const filtered=marketRows.filter(x=>(period==='all'||String(x.periodId)===period)&&(family==='all'||x.marketFamily===family)&&(!query||(String(x.market||'')+' '+String(x.handicap??'')+' '+String(x.periodLabel||'')).toLowerCase().includes(query)));
+        marketBody.innerHTML=filtered.map(x=>'<tr><td>'+esc(x.market)+'<span class="exec-muted">'+esc(x.familyLabel||x.marketFamily||'Other')+'</span></td><td>'+esc(x.periodLabel||x.periodId)+'</td><td class="num">'+esc(x.handicap)+'</td><td class="num">'+num(x.quotes)+'</td><td class="num">'+num(x.bookmakers)+'</td><td class="num">'+num(x.freshFullTimeQuotes)+'</td><td class="num">'+num(x.freshAbove150Quotes)+'</td><td class="num">'+price(x.bestFreshPrice)+'<span class="exec-muted">'+esc(x.bestFreshBook||'No fresh quote')+'</span></td></tr>').join('')||'<tr><td colspan="8">No market lines match these filters.</td></tr>';
+        document.getElementById('marketMatrixCount').textContent=filtered.length+' / '+marketRows.length+' market lines';
+      };
+      ['marketPeriod','marketFamily','marketSearch'].forEach(id=>document.getElementById(id).addEventListener(id==='marketSearch'?'input':'change',renderMarketMatrix));
+      renderMarketMatrix();
       status.textContent=a.eligibleForecastTimeQuotes>0?'AUDIT REPORT LOADED':'NO ELIGIBLE FORECAST-TIME QUOTES';
       status.className='exec-state'+(a.eligibleForecastTimeQuotes>0?' good':'');
       updated.textContent='Report generated '+eat(report.generatedAt)+' · Snapshot age '+ageText;
