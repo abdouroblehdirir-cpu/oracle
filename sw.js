@@ -1,6 +1,6 @@
 /* ORACLE 5D — service worker: versioned shell, network-first app updates. */
-const V='o5d-v6';
-const SHELL=['./','index.html','css/style.css','css/premium.css','js/i18n.js','js/api.js','js/models.js','js/app.js','js/quality.js','manifest.json','icon.svg'];
+const V='o5d-v7';
+const SHELL=['./','index.html','css/style.css','css/premium.css','js/i18n.js','js/api.js','js/models.js','js/odds.js','js/app.js','js/quality.js','manifest.json','icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(V).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
