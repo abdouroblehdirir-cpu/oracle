@@ -95,7 +95,7 @@ function oddsNorm(s){return String(s||'').normalize('NFD').replace(/[\\u0300-\\u
 function providerTime(value){
   const raw=String(value||'').trim();
   if(!raw) return NaN;
-  const zoned=/(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(raw);
+  const zoned=/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
   return Date.parse(zoned?raw:raw+'Z');
 }
 function archivedOddsFor(match, market, forecastAt){
@@ -332,7 +332,7 @@ async function auditPast(n=7){
   const settled = new Set(Object.values(audit.marketPicks).flatMap(rows=>(rows||[]).map(p=>p.id)));
   const nowMs=Date.now();
   for(const name of fs.readdirSync(DATA)){
-    const match=name.match(/^archive-(\\d{4}-\\d{2}-\\d{2})\\.json$/);
+    const match=name.match(/^archive-(\d{4}-\d{2}-\d{2})\.json$/);
     if(!match) continue;
     try{
       const archive=JSON.parse(fs.readFileSync(path.join(DATA,name),'utf8'));
