@@ -7,7 +7,7 @@ const S = {
   audit: o5dStorageJSON('o5d.audit',{picks:{},stats:{n:0,hits:0,sumP:0,brier:0}}),
   calib: parseFloat(o5dStorageGet('o5d.calib','1')) || 1,
   news:[], bt:null, filters:{league:'all',risk:'all',fav:false}, newsLoaded:false,
-  serverAudit:null, _arch:{},
+  serverAudit:null, serverVault:null, _arch:{},
   statsReady:false, statsLeague:'all', statSort:{key:'pts',dir:-1},
   mxLeague:'all', mxSort:'H', intelTab:'models', _autoAccas:[],
   favs: o5dStorageJSON('o5d.favs',{})
@@ -44,6 +44,7 @@ async function loadServerAudit(){
     const r = await fetch('data/audit.json');
     if(r.ok) S.serverAudit = await r.json();
   }catch(e){ /* no server archive yet */ }
+  try{ const v=await fetch('data/vault/latest-verification.json',{cache:'no-store'}); if(v.ok) S.serverVault=await v.json(); }catch(e){ /* evidence vault report unavailable */ }
   const dates = [...new Set(S.savedAccas.flatMap(a=>a.legs.map(l=>l.date)))];
   await Promise.all(dates.map(async d=>{
     if(S._arch[d]) return;
@@ -725,6 +726,8 @@ function anomalyWatchHTML(sv){
 }
 function operationalMonitorHTML(sv){
  const dq=sv.dataQuality||{};
+ const vault=S.serverVault||null;
+ const vaultPanel='<div class="glass panel om-panel"><h4 class="sub">EVIDENCE VAULT · HASH-CHAIN VERIFICATION</h4><div class="om-grid">'+[['Manifest chain',vault?vault.chainStatus.toUpperCase():'Not reported'],['Manifest count',vault?String(vault.manifests):'N/A'],['Latest manifest',vault?vault.latestManifest||'N/A'],['Current-file drift',vault?vault.driftStatus||'N/A'],['Evidence files checked',vault?String(vault.currentEvidenceFiles):'N/A']].map(x=>'<div class="om-row"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join('')+'</div><p class="note">'+esc(vault&&vault.note||'The Evidence Vault has not published a verification report yet.')+'</p><p class="note">This chain detects broken links and changes against the latest manifest. Git history is the revision timeline; neither is an externally anchored signature or WORM storage.</p></div>';
  const feed=(typeof O5D_FEED_STATUS!=='undefined')?O5D_FEED_STATUS:null;
  const odds=(typeof O5D_ODDS_STATUS!=='undefined')?O5D_ODDS_STATUS:'unknown';
  const stamp=Date.parse(sv.updated||dq.generatedAt||'');
@@ -743,7 +746,7 @@ function operationalMonitorHTML(sv){
  const rows=items.map(x=>'<div class="om-row"><div class="om-main"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'+state(x[2])+'<p class="note">'+esc(x[3])+'</p></div>').join('');
  const reasons=Object.entries(dq.oddsMissingReasons||{}).sort((x,y)=>y[1]-x[1]);
  const reasonHTML=reasons.length?'<div class="om-reasons"><b>ODDS COVERAGE DIAGNOSTICS</b>'+reasons.map(x=>'<span>'+esc(x[0].replace(/_/g,' '))+' <strong>'+Number(x[1])+'</strong></span>').join('')+'</div>':'';
- return anomalyWatchHTML(sv)+'<div class="glass panel om-panel"><h4 class="sub">ORACLE OPERATIONS & INTEGRITY CENTRE</h4><p class="note">Live browser status and latest server-audit evidence. These checks do not certify provider completeness or prediction quality.</p><div class="om-grid">'+rows+'</div>'+reasonHTML+'<p class="note">Healthy means the basic check passed. Unknown means no measurement was supplied. Warnings require inspection; they do not mean a prediction lost.</p></div>';
+ return vaultPanel+anomalyWatchHTML(sv)+'<div class="glass panel om-panel"><h4 class="sub">ORACLE OPERATIONS & INTEGRITY CENTRE</h4><p class="note">Live browser status and latest server-audit evidence. These checks do not certify provider completeness or prediction quality.</p><div class="om-grid">'+rows+'</div>'+reasonHTML+'<p class="note">Healthy means the basic check passed. Unknown means no measurement was supplied. Warnings require inspection; they do not mean a prediction lost.</p></div>';
 }
 function marketHistoryHTML(sv){
   const dq=sv.dataQuality||{};
