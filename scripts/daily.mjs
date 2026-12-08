@@ -446,9 +446,11 @@ async function auditPast(n=7){
     const generated= snap&&Date.parse(snap.generatedAt),age=Number.isFinite(generated)?Math.max(0,(Date.now()-generated)/60000):null;
     const valid=snap&&snap.provider==='OddFeeds'&&Array.isArray(snap.matches);
     const current=!!valid&&age!==null&&age<=720;
-    const date=ymd(dayUTC()),archivePath=path.join(DATA,'archive-'+date+'.json');
-    let fixtures=[];
-    if(fs.existsSync(archivePath)){try{const a=JSON.parse(fs.readFileSync(archivePath,'utf8'));if(!a.retro)fixtures=(a.matches||[]).filter(m=>m&&m.kickoff&&Number.isFinite(Date.parse(m.kickoff)));}catch{}}
+    const archiveNames=fs.readdirSync(DATA).filter(name=>/^archive-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(name)).sort();
+    const fixtures=[];
+    for(const name of archiveNames){try{const a=JSON.parse(fs.readFileSync(path.join(DATA,name),'utf8'));if(a.retro)continue;
+      for(const m of a.matches||[])if(m&&m.state==='pre'&&m.kickoff&&Number.isFinite(Date.parse(m.kickoff)))fixtures.push(m);
+    }catch{}}
     const oddsMatches=valid?snap.matches:[];
     const start=Number.isFinite(generated)?generated-2*60*60*1000:Date.now()-2*60*60*1000;
     const end=Number.isFinite(generated)?generated+36*60*60*1000:Date.now()+36*60*60*1000;
@@ -672,6 +674,7 @@ try{
     if(!fs.existsSync(path.join(DATA, `archive-${d}.json`))){ await buildArchive(addDays(dayUTC(), -i), true); console.log('archive', d, '(retro)'); }
   }
   await buildArchive(dayUTC()); console.log('prospective market archive refreshed', ymd(dayUTC()));
+  await buildArchive(addDays(dayUTC(),1)); console.log('next-day prospective archive refreshed', ymd(addDays(dayUTC(),1)));
   await auditPast(7); console.log('pending prospective market archives audited (oldest seven dates per run)');
   await exportStandingsSnapshot();
 }catch(e){ console.error(e); process.exit(1); }
