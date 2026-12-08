@@ -75,13 +75,24 @@ for (const q of quoteRows) {
   const target = byMatch.get(String(q.match_id));
   if (!target || q.active !== 1 || !Number.isFinite(Number(q.price)) || Number(q.price) <= 1) continue;
   target.quotes.push({
-    bookmaker: { id: q.bookmaker && q.bookmaker.id, name: q.bookmaker && q.bookmaker.name || 'Unknown' },
+    bookmaker: { name: q.bookmaker && q.bookmaker.name || 'Unknown' },
     datetime: q.datetime || null, period_id: q.period_id, type_id: q.type_id,
     hc: q.hc == null ? 0 : Number(q.hc), price: Number(q.price),
     inplay: !!q.runtime
   });
 }
-const matches = [...byMatch.values()].filter(m => m.quotes.length);
+/* Publish only the best display quote per market/period/mode, not the raw multi-book feed. */
+for (const match of byMatch.values()) {
+  const best = new Map();
+  for (const q of match.quotes) {
+    const key = [q.period_id, q.type_id, q.hc, q.inplay ? 1 : 0].join('|');
+    const old = best.get(key);
+    if (!old || q.price > old.price) best.set(key, q);
+  }
+  match.quotes = [...best.values()];
+}
+const matches = [...byMatch.values()].filter(m => m.quotes.length)
+  .map(m => ({ teams: m.teams, start: m.start, quotes: m.quotes }));
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 const snapshot = {
   provider: 'OddFeeds', generatedAt: new Date().toISOString(),
