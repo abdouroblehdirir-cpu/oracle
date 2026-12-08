@@ -533,23 +533,33 @@ function renderAudit(){
   + (S.serverAudit? srvPanel(S.serverAudit) : '');
 }
 function srvPanel(sv){
+  if(sv.marketStats){
+    const rows=Object.values(sv.marketStats).sort((a,b)=>a.key.localeCompare(b.key));
+    const total=rows.reduce((n,r)=>n+r.n,0);
+    const recent=(sv.dates||[]).slice(-5).reverse().flatMap(d=>(sv.marketPicks[d]||[]).map(p=>({d,...p}))).slice(0,30);
+    return '<h2 class="sec">'+t('mktperf_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('mktperf_note')
+      +(sv.updated?' · '+t('v_upd')+': '+sv.updated.slice(0,16).replace('T',' '):'')+'</p>'
+      +'<div class="glass panel" style="margin-bottom:14px"><div class="hero" style="margin-bottom:12px">'
+      +stat(t('mkt_count'),rows.length,'—')+stat(t('mkt_observations'),total,'—')+'</div>'
+      +(rows.length?'<div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('market')+'</th><th>'+t('mkt_samples')+'</th><th>'+t('hits')+'</th><th>'+t('mkt_rate')+'</th><th>'+t('mkt_meanp')+'</th><th>'+t('mm_brier')+'</th><th>'+t('mm_logloss')+'</th><th>'+t('mkt_ece')+'</th></tr>'
+        +rows.map(r=>'<tr><td><b>'+esc(t(r.label||r.key))+'</b></td><td class="num">'+r.n+'</td><td class="num">'+r.hits+'</td><td class="num">'+(r.hitRate*100).toFixed(1)+'%</td><td class="num">'+(r.meanP*100).toFixed(1)+'%</td><td class="num">'+r.brier.toFixed(3)+'</td><td class="num">'+r.logLoss.toFixed(3)+'</td><td class="num">'+r.ece.toFixed(3)+'</td></tr>').join('')
+        +'</table></div>':'<p class="note">'+t('mkt_empty')+'</p>')
+      +'</div>'
+      +(recent.length?'<div class="glass panel"><h4 class="sub">'+t('mkt_recent')+'</h4><div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('day')+'</th><th>'+t('match')+'</th><th>'+t('market')+'</th><th>'+t('pick')+'</th><th>'+t('pred')+'</th><th>'+t('act')+'</th></tr>'
+        +recent.map(p=>'<tr><td>'+p.d.slice(5)+'</td><td>'+esc(p.match)+'</td><td>'+esc(t(p.label||p.key))+'</td><td>'+esc(p.sel)+'</td><td class="num">'+(p.p*100).toFixed(1)+'%</td><td>'+(p.resolved?'<span class="hit">✓</span>':'<span class="miss">✗</span>')+'</td></tr>').join('')
+        +'</table></div></div>':'');
+  }
+  /* Backward-compatible display for an older server audit file. */
   const s = sv.stats;
   return '<h2 class="sec">'+t('srv_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('srv_sub')
   + (sv.updated?' · '+t('v_upd')+': '+sv.updated.slice(0,16).replace('T',' '):'')+'</p>'
-  + '<div class="glass panel" style="margin-bottom:14px">'
-  + '<div class="hero" style="margin-bottom:12px">'
-  + stat(t('mm_n'), s.n, t('srv_auto'))
-  + stat(t('hits'), s.hits, '—')
+  + '<div class="glass panel" style="margin-bottom:14px"><div class="hero" style="margin-bottom:12px">'
+  + stat(t('mm_n'), s.n, t('srv_auto')) + stat(t('hits'), s.hits, '—')
   + stat(t('rate'), s.n?(s.hits/s.n*100).toFixed(1)+'%':'—', t('mm_hitr'))
-  + stat(t('mm_brier'), s.n?(s.brier/s.n).toFixed(3):'—', '—')
-  + '</div>'
+  + stat(t('mm_brier'), s.n?(s.brier/s.n).toFixed(3):'—', '—')+'</div>'
   + '<table class="tbl"><tr><th>'+t('market')+'</th><th>'+t('results')+'</th><th>'+t('hits')+'</th><th>'+t('rate')+'</th></tr>'
-  + Object.entries(sv.byMarket||{}).map(([k,v])=>'<tr><td><b>'+esc(k)+'</b></td><td class="num">'+v.n+'</td><td class="num">'+v.h+'</td><td class="num '+(v.h/v.n>=0.5?'hit':'miss')+'">'+((v.h/v.n)*100).toFixed(1)+'%</td></tr>').join('')
-  + '</table>'
-  + (function(){ const recent = (sv.dates||[]).slice(-4).reverse().flatMap(d=>(sv.picks[d]||[]).map(p=>({d,...p}))).slice(0,25);
-      return recent.length? '<h4 class="sub">'+t('day')+'-by-'+t('day')+'</h4><table class="tbl"><tr><th>'+t('day')+'</th><th>'+t('match')+'</th><th>'+t('pick')+'</th><th>'+t('pred')+'</th><th>'+t('act')+'</th></tr>'
-      + recent.map(p=>'<tr><td>'+p.d.slice(5)+'</td><td>'+esc(p.match)+'</td><td>'+esc(p.sel)+'</td><td class="num">'+Math.round(p.p*100)+'%</td><td>'+(p.resolved?'<span class="hit">✓</span>':'<span class="miss">✗</span>')+'</td></tr>').join('')+'</table>' : ''; })()
-  + '</div>';
+  + Object.entries(sv.byMarket||{}).map(([k,v])=>'<tr><td><b>'+esc(k)+'</b></td><td class="num">'+v.n+'</td><td class="num">'+v.h+'</td><td class="num">'+((v.h/v.n)*100).toFixed(1)+'%</td></tr>').join('')
+  + '</table></div>';
 }
 function btPanel(bt){
   return '<div class="glass panel" style="margin-top:14px"><p class="note">Prospective-only evaluation: forecasts must be archived before kickoff. Retrospective archives are excluded. Valid resolved sample: '+bt.n+' · retrospective archives skipped: '+(bt.skippedRetro||0)+'</p>'
