@@ -181,7 +181,7 @@ function resolvePick(pick, m){
   if(isNaN(h)||isNaN(a)) return null;
   const tot = h+a, k = pick.key;
   if(k==='H') return h>a; if(k==='A') return a>h; if(k==='D') return h===a;
-  if(k==='1X') return h>=a; if(k==='X2') return a>=h; if(k==='12') return true;
+  if(k==='1X') return h>=a; if(k==='X2') return a>=h; if(k==='12') return h!==a;
   if(k==='O1.5') return tot>1.5; if(k==='U1.5') return tot<1.5;
   if(k==='O2.5') return tot>2.5; if(k==='U2.5') return tot<2.5;
   if(k==='O3.5') return tot>3.5; if(k==='U3.5') return tot<3.5;
