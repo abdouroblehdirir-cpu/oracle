@@ -112,12 +112,15 @@ const selected = (allMatches || [])
   .filter(m => m && m.id && m.teams && m.teams.home && m.teams.away && m.start)
   .filter(m => {
     const t = Date.parse(m.start);
-    return Number.isFinite(t) && t >= from && t <= to &&
-      ((m.active && m.active.prematch === 1) || (m.active && m.active.inplay === 1));
+    return Number.isFinite(t) && t >= from && t <= to;
   })
+  .map(m=>({...m,oracleTargetMatch:targetMatchFor(m)}))
+  /* Keep a target fixture in the catalogue even when OddFeeds currently has no
+     active market for it. This distinguishes fixture coverage from quote coverage.
+     Non-target matches still require an active pre-match or in-play market. */
+  .filter(m=>(m.active&&((m.active.prematch===1)||(m.active.inplay===1)))||m.oracleTargetMatch)
   /* Upcoming fixtures are the primary evidence for pre-kickoff forecasts.
      Live fixtures use capacity left after all available prematch fixtures. */
-  .map(m=>({...m,oracleTargetMatch:targetMatchFor(m)}))
   .sort((a,b) => {
     const priority=x=>x.oracleTargetMatch?(x.oracleTargetMatch.matchType==='exact'?0:1):2;
     const targetPriority=priority(a)-priority(b);
