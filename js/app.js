@@ -266,7 +266,7 @@ function matchCard(m, compact){
     + trow(m.home, live||m.completed)
     + trow(m.away, live||m.completed)
     + '</div>'
-    + '<div class="meta"><span class="tm">'+hm(m.kickoff)+'</span>'
+    + '<div class="meta"><span class="tm">'+hm(m.kickoff)+'</span>'+cdSpan(m)
     + '<span class="st '+m.state+'">'+stLabel(m)+'</span></div>'
     + (b ? '<div class="pickbar"><span class="lab">'+t('m_pick')+'</span><span class="sel">'+esc(b.sel)+'</span>'
         + '<span class="pp">'+pct(b.p,true)+'</span>'+riskChip(b.risk)+'</div>' : '')
@@ -283,6 +283,24 @@ function stLabel(m){
   return hm(m.kickoff);
 }
 function hm(d){ return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }
+function cdText(ts){
+  let s = Math.floor((ts - Date.now())/1000);
+  if(s <= 0) return null;
+  const d = Math.floor(s/86400); s -= d*86400;
+  const h = Math.floor(s/3600); s -= h*3600;
+  const m = Math.floor(s/60); s -= m*60;
+  if(d) return d+'d '+String(h).padStart(2,'0')+'h';
+  if(h) return String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m';
+  return String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s';
+}
+function cdSpan(m){ return m.state==='pre' && m.kickoff ? '<span class="mcd" data-cd="'+m.kickoff.getTime()+'">'+(cdText(m.kickoff.getTime())||'')+'</span>' : ''; }
+function tickCountdowns(){
+  document.querySelectorAll('[data-cd]').forEach(el=>{
+    const txt = cdText(+el.dataset.cd);
+    if(!txt) el.classList.add('gone'); else el.textContent = txt;
+  });
+}
+setInterval(tickCountdowns, 1000);
 function renderDashboard(){
   const el = document.getElementById('v-dashboard');
   const total = S.matches.length;
@@ -312,6 +330,7 @@ function renderDashboard(){
   + stat(t('mm_brier'), auditMetrics().n?auditMetrics().brier.toFixed(3):'—', t('mm_n')+': '+auditMetrics().n)
   + stat(t('mm_logloss'), auditMetrics().n?auditMetrics().logLoss.toFixed(3):'—', t('mm_ece')+': '+(auditMetrics().n?auditMetrics().ece.toFixed(3):'—'))
   + '</div>'
+  + tickerHTML()
   + '<div class="refresh-row"><span class="pulse-dot"></span>'+t('s_autoref')+': 60s '+t('nav_tracker').toLowerCase()+' / 5min fixtures'
   + ' · '+t('v_upd')+': '+(S.lastUpdate?S.lastUpdate.toLocaleTimeString():t('c_never'))
   + (S.loading?' · <b id="loadProg">'+t('autoscan')+'…</b>':'')
@@ -328,7 +347,7 @@ function renderDashboard(){
   +   '<div class="glass panel"><h4 class="sub">'+t('d_riskdist')+'</h4><canvas class="chart" id="riskDonut"></canvas>'
   +     '<div class="legend"><span><b>'+t('r_low')+'</b> ≥70%</span><span><b>'+t('r_med')+'</b> 55–69%</span><span><b>'+t('r_high')+'</b> &lt;55%</span></div></div>'
   +   '<div class="glass panel"><h4 class="sub">'+t('soon')+'</h4>'
-  +     (upcoming.length? upcoming.map(m=>'<div class="mrow" style="cursor:pointer" onclick="openMatch(\''+m.id+'\')"><span class="mn">'+esc(hm(m.kickoff))+' · '+esc(m.leagueName)+'</span><span class="msel">'+esc(m.home.name)+' — '+esc(m.away.name)+'</span>'+(bestPick(m.id)?'<span class="mpc">'+pct(bestPick(m.id).p,true)+'</span>':'')+'</div>').join('') : '<div class="empty"><div class="ic">🗓️</div>—</div>')
+  +     (upcoming.length? upcoming.map(m=>'<div class="mrow" style="cursor:pointer" onclick="openMatch(\''+m.id+'\')"><span class="mn">'+esc(hm(m.kickoff))+' · '+esc(m.leagueName)+'</span><span class="msel">'+esc(m.home.name)+' — '+esc(m.away.name)+'</span>'+cdSpan(m)+(bestPick(m.id)?'<span class="mpc">'+pct(bestPick(m.id).p,true)+'</span>':'')+'</div>').join('') : '<div class="empty"><div class="ic">🗓️</div>—</div>')
   +   '</div>'
   + '</div>'
   + '<h2 class="sec" style="display:flex;align-items:center;gap:10px">'+t('news_title')+'<button class="btn ghost" style="font-size:12px;padding:2px 10px" onclick="go(\'news\')">'+t('view_all')+' →</button></h2><div id="dashNews">'+(S.news.length? newsList(4) : skels(3))+'</div>'
@@ -339,6 +358,20 @@ function renderDashboard(){
     fetchNews().then(arts=>{ S.news=arts; S.newsLoaded=true;
       if(S.view==='dashboard'){ const dn=document.getElementById('dashNews'); if(dn) dn.innerHTML = newsList(4); } }).catch(()=>{});
   }
+}
+function tickerHTML(){
+  const picks = S.matches.filter(m=>m.state!=='post')
+    .map(m=>({m, b:bestPick(m.id)}))
+    .filter(x=>x.b && x.b.p>=0.55)
+    .sort((a,b)=>b.b.p-a.b.p).slice(0,14);
+  if(!picks.length) return '';
+  const chip = x=>'<span class="tk-chip" onclick="openMatch(\''+x.m.id+'\')">'
+    + '<b>'+esc(x.m.home.abbr||x.m.home.name)+' v '+esc(x.m.away.abbr||x.m.away.name)+'</b> '
+    + esc(x.b.sel)+' <i>'+pct(x.b.p,true)+'</i></span>';
+  const run = picks.map(chip).join('<span class="tk-sep">◆</span>') + '<span class="tk-sep">◆</span>';
+  return '<div class="ticker"><div class="tk-track">'
+    + '<span class="tk-lab">'+t('tk_title')+'</span><span class="tk-sep">◆</span>'+run+run
+    + '</div></div>';
 }
 function newsList(n){
   return S.news.slice(0,n).map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
@@ -932,6 +965,15 @@ loadAll();
 loadServerAudit();
 buildCmdk();
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+(function scrollProgress(){
+  const bar = document.createElement('div'); bar.id='sprog'; document.body.appendChild(bar);
+  const sync = ()=>{
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = 'scaleX('+(max>0 ? Math.min(1, window.scrollY/max) : 0)+')';
+  };
+  window.addEventListener('scroll', sync, {passive:true});
+  window.addEventListener('resize', sync); sync();
+})();
 (function backToTop(){
   const b = document.createElement('button');
   b.id='totop'; b.className='totop'; b.title='Back to top';
