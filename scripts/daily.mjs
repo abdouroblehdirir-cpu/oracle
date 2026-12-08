@@ -97,7 +97,14 @@ async function buildArchive(day, retro=false){
       away:{ id:m.away.id, name:m.away.name, form:m.away.form, score:m.away.score }, pick:null, markets:[] };
     /* Existing forecasts are immutable; update only the real match status/score fields. */
     if(prior && ((Array.isArray(prior.markets)&&prior.markets.length) || prior.pick)){
-      return { ...prior, state:m.state, completed:m.completed,
+      /* Repair display-only selection text for the 12 market; probabilities and forecast time stay immutable. */
+      const fixedSel = m.home.name+' or '+m.away.name;
+      const priorMarkets = (prior.markets||[]).map(saved =>
+        saved.key==='12' ? { ...saved, sel:fixedSel } : saved);
+      const priorPick = prior.pick
+        ? { ...prior.pick, sel:prior.pick.key==='12' ? fixedSel : prior.pick.sel }
+        : null;
+      return { ...prior, pick:priorPick, markets:priorMarkets, state:m.state, completed:m.completed,
         home:{ ...prior.home, score:m.home.score }, away:{ ...prior.away, score:m.away.score } };
     }
     const kickoffMs = Date.parse(m.kickoff);
