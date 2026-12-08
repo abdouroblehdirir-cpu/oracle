@@ -190,6 +190,19 @@ function forecastInputQuality(match, standings, retrievedAt){
     completeness:{available:Object.values(required).filter(Boolean).length,total:Object.keys(required).length},
     standings:{provider:'ESPN standings',retrievedAt,sourceUpdatedAt:null,sourceFreshness:'UNVERIFIED',
       validTeamRows:validRows.length,homeGames:home&&Number(home.gp)||null,awayGames:away&&Number(away.gp)||null},
+    featureVector:{
+      homeGoalsForPerGame:validTeam(home)?Number(home.gf)/Number(home.gp):null,
+      homeGoalsAgainstPerGame:validTeam(home)?Number(home.ga)/Number(home.gp):null,
+      homePointsPerGame:validTeam(home)?Number(home.pts)/Number(home.gp):null,
+      awayGoalsForPerGame:validTeam(away)?Number(away.gf)/Number(away.gp):null,
+      awayGoalsAgainstPerGame:validTeam(away)?Number(away.ga)/Number(away.gp):null,
+      awayPointsPerGame:validTeam(away)?Number(away.pts)/Number(away.gp):null,
+      homeGamesPlayed:validTeam(home)?Number(home.gp):null,
+      awayGamesPlayed:validTeam(away)?Number(away.gp):null,
+      leagueGoalsPerTeamGame:totalGp>0?totalGoals/(2*totalGp):null,
+      standingsCoverage:validRows.length,
+      formCoverage:(formAvailable.home?1:0)+(formAvailable.away?1:0)
+    },
     formAvailable
   };
 }
@@ -543,6 +556,48 @@ async function auditPast(n=7){
       status:regimeAlerts.length?'review_signal':regimeEligible.length?'no_large_change':'insufficient_sample'},
     note:'Compares the latest 30 distinct settled fixtures with the preceding 30, ordered by prospective forecast timestamp. PSI uses five fixed probability bands; values at or above 0.25 trigger review. Calibration review requires recent absolute mean-probability minus outcome-rate gap of at least 0.10 and worsening by at least 0.08. Signals are descriptive heuristics, not formal hypothesis tests or proof of model failure. Competition-specific cohorts are evaluated separately.'};
   audit.regimeWatch=regimeWatch;
+  /* Input-data drift: inspect archived pre-kickoff feature snapshots only; never reconstruct missing historical inputs. */
+  const inputRows=[],inputCoverage={archivesScanned:0,forecasts:0,legacyWithoutFeatureVector:0,invalidFeatureVectors:0,eligibility:{},formComplete:0,formPartial:0};
+  for(const name of fs.readdirSync(DATA)){
+    const m=name.match(/^archive-(\d{4}-\d{2}-\d{2})\.json$/);if(!m)continue;
+    try{
+      const arch=JSON.parse(fs.readFileSync(path.join(DATA,name),'utf8'));if(arch.retro)continue;
+      inputCoverage.archivesScanned++;
+      for(const fixture of arch.matches||[]){
+        if(!fixture.forecastAt||!Number.isFinite(Date.parse(fixture.forecastAt))||Date.parse(fixture.forecastAt)>=Date.parse(fixture.kickoff||''))continue;
+        if(!Array.isArray(fixture.markets)||!fixture.markets.length)continue;
+        const q=fixture.forecastIntegrity&&fixture.forecastIntegrity.quality;
+        if(!q||!q.featureVector){inputCoverage.legacyWithoutFeatureVector++;continue;}
+        const v=q.featureVector,keys=['homeGoalsForPerGame','homeGoalsAgainstPerGame','homePointsPerGame','awayGoalsForPerGame','awayGoalsAgainstPerGame','awayPointsPerGame','homeGamesPlayed','awayGamesPlayed','leagueGoalsPerTeamGame','standingsCoverage','formCoverage'];
+        if(keys.some(k=>v[k]!=null&&!Number.isFinite(Number(v[k])))){inputCoverage.invalidFeatureVectors++;continue;}
+        inputCoverage.forecasts++;
+        inputCoverage.eligibility[q.eligibility]=(inputCoverage.eligibility[q.eligibility]||0)+1;
+        if(Number(v.formCoverage)===2)inputCoverage.formComplete++;else inputCoverage.formPartial++;
+        inputRows.push({fixture:String(fixture.league)+'|'+String(fixture.id),league:String(fixture.league||'unknown'),at:Date.parse(fixture.forecastAt),v});
+      }
+    }catch(error){console.warn('input drift scan skipped',name,error.message);}
+  }
+  const featureKeys=['homeGoalsForPerGame','homeGoalsAgainstPerGame','homePointsPerGame','awayGoalsForPerGame','awayGoalsAgainstPerGame','awayPointsPerGame','homeGamesPlayed','awayGamesPlayed','leagueGoalsPerTeamGame','standingsCoverage','formCoverage'];
+  const inputDriftGroups=[];
+  for(const scope of ['global',...new Set(inputRows.map(x=>x.league))]){
+    const unique=new Map();
+    inputRows.filter(x=>scope==='global'||x.league===scope).sort((a,b)=>a.at-b.at).forEach(x=>{if(!unique.has(x.fixture))unique.set(x.fixture,x);});
+    const ordered=[...unique.values()],prior=ordered.slice(-60,-30),recent=ordered.slice(-30);
+    const enough=prior.length>=30&&recent.length>=30;
+    const features=featureKeys.map(key=>{
+      const vals=xs=>xs.map(x=>Number(x.v[key])).filter(Number.isFinite);
+      const a=vals(prior),b=vals(recent);
+      if(!enough||a.length<25||b.length<25)return {key,baselineN:a.length,recentN:b.length,status:'insufficient_sample'};
+      const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)**2,0)/Math.max(1,x.length-1));};
+      const am=mean(a),bm=mean(b),as=sd(a),z=as>1e-9?(bm-am)/as:(Math.abs(bm-am)<1e-9?0:Math.sign(bm-am)*Infinity);
+      return {key,baselineN:a.length,recentN:b.length,baselineMean:am,recentMean:bm,delta:bm-am,baselineSd:as,standardizedShift:z,status:Math.abs(z)>=1.5?'review_signal':'no_large_shift'};
+    });
+    inputDriftGroups.push({scope,fixtures:ordered.length,baselineFixtures:prior.length,recentFixtures:recent.length,status:!enough?'insufficient_sample':features.some(x=>x.status==='review_signal')?'review_signal':'no_large_shift',features});
+  }
+  const inputDrift={generatedAt:dq.generatedAt,coverage:inputCoverage,groups:inputDriftGroups,
+    summary:{status:inputDriftGroups.some(x=>x.status==='review_signal')?'review_signal':inputDriftGroups.some(x=>x.status==='no_large_shift')?'no_large_shift':'insufficient_sample',featureCount:featureKeys.length,cohorts:inputDriftGroups.length,reviewSignals:inputDriftGroups.filter(x=>x.status==='review_signal').length},
+    note:'Uses only immutable pre-kickoff forecast-time feature snapshots. Numerical feature shifts compare the latest 30 distinct fixtures with the preceding 30; at least 30 fixtures per window and 25 non-missing values per feature are required. A shift of 1.5 baseline standard deviations is an investigation prompt, not proof of a source error or model failure. Legacy records without feature vectors are never backfilled.'};
+  audit.inputDrift=inputDrift;
   audit.anomalyWatch={generatedAt:dq.generatedAt,archive:snapshot,anomalies,
     performance:{status:eligibleDrift.some(x=>x.brierStatus==='degradation_signal')?'review_signal':'insufficient_sample',marketsEligible:performanceEligible,drift:performanceDrift,
       note:'Chronological comparisons use the latest 30 distinct settled fixtures against the preceding 30 for each exact market and engine/version. Brier alerts require worsening greater than max(0.05, 2 standard errors). ROI and CLV comparisons require at least 100 eligible observations in each window. Signals require human review and are not proof of causation or future losses.'}};
