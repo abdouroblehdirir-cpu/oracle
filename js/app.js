@@ -674,11 +674,17 @@ function srvPanel(sv){
     const total=rows.reduce((n,r)=>n+r.n,0);
     const uniqueFixtures=new Set(Object.values(sv.marketPicks||{}).flat().map(p=>String(p.matchId||p.id||''))).size;
     const recent=(sv.dates||[]).slice(-5).reverse().flatMap(d=>(sv.marketPicks[d]||[]).map(p=>({d,...p}))).slice(0,30);
-    const fixturesByMarket = {};
+    const fixturesByMarket = {}, pricedFixturesByMarket = {}, clvFixturesByMarket = {};
     Object.values(sv.marketPicks||{}).flat().forEach(p=>{
       if(!p||!p.key) return;
       const key=String(p.key),id=String(p.matchId||p.id||'');
       (fixturesByMarket[key]||(fixturesByMarket[key]=new Set())).add(id);
+      if(p.odds&&p.odds.provider==='OddFeeds'&&p.odds.period==='FT'&&!p.odds.inplay
+        &&p.odds.freshAtForecast===true&&Number(p.odds.price)>1.5)
+        (pricedFixturesByMarket[key]||(pricedFixturesByMarket[key]=new Set())).add(id);
+      if(p.clv&&p.clv.provider==='OddFeeds'&&p.clv.status==='latest-pre-kickoff-snapshot'
+        &&Number.isFinite(Number(p.clv.deltaPp)))
+        (clvFixturesByMarket[key]||(clvFixturesByMarket[key]=new Set())).add(id);
     });
     const maxMarketFixtures = rows.reduce((n,r)=>Math.max(n,(fixturesByMarket[r.key]||new Set()).size),0);
     const sampleTier = n => n < 30 ? 'VERY SMALL' : n < 100 ? 'LIMITED' : n < 500 ? 'DEVELOPING' : 'LARGER SAMPLE';
@@ -688,10 +694,11 @@ function srvPanel(sv){
     return '<h2 class="sec">'+t('mktperf_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('mktperf_note')
       +(sv.updated?' · '+t('v_upd')+': '+sv.updated.slice(0,16).replace('T',' '):'')+'</p>'
       +evidenceNote
+      +'<p class="note">ROI and CLV evidence tiers are based on distinct fixtures with eligible price records, not on total market observations. A displayed metric without a meaningful priced-fixture sample is exploratory only.</p>'
       +'<div class="glass panel" style="margin-bottom:14px"><div class="hero" style="margin-bottom:12px">'
       +stat(t('mkt_count'),rows.length,'—')+stat(t('mkt_observations'),total,'Settled market outcomes')+stat('Distinct fixtures',uniqueFixtures,'Across all markets')+'</div>'
-      +'<div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('market')+'</th><th>Observations / fixtures</th><th>Evidence</th><th>'+t('hits')+'</th><th>'+t('mkt_rate')+'</th><th>'+t('mkt_meanp')+'</th><th>'+t('mm_brier')+'</th><th>'+t('mm_logloss')+'</th><th>'+t('mkt_ece')+'</th><th>Priced</th><th>Gross ROI (1u)</th><th>CLV proxy (pp; n)</th></tr>'
-        +(rows.length?rows.map(r=>{const fixtureN=(fixturesByMarket[r.key]||new Set()).size;return '<tr><td><b>'+esc(t(r.label||r.key))+'</b></td><td class="num">'+r.n+' / '+fixtureN+'</td><td><span class="tag">'+sampleTier(fixtureN)+'</span></td><td class="num">'+r.hits+'</td><td class="num">'+(r.hitRate*100).toFixed(1)+'%</td><td class="num">'+(r.meanP*100).toFixed(1)+'%</td><td class="num">'+r.brier.toFixed(3)+'</td><td class="num">'+r.logLoss.toFixed(3)+'</td><td class="num">'+r.ece.toFixed(3)+'</td><td class="num">'+(r.pricedN||0)+'</td><td class="num">'+(r.roi==null?'—':(r.roi*100).toFixed(1)+'%')+'</td><td class="num">'+(r.meanClvPp==null?'—':(r.meanClvPp>0?'+':'')+r.meanClvPp.toFixed(2)+' pp · n='+(r.clvN||0))+'</td></tr>';}).join(''):'<tr><td colspan="12">'+t('mkt_empty')+'</td></tr>')
+      +'<div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('market')+'</th><th>Observations / fixtures</th><th>Evidence</th><th>'+t('hits')+'</th><th>'+t('mkt_rate')+'</th><th>'+t('mkt_meanp')+'</th><th>'+t('mm_brier')+'</th><th>'+t('mm_logloss')+'</th><th>'+t('mkt_ece')+'</th><th>Priced n / fixtures</th><th>Gross ROI (1u)</th><th>ROI evidence</th><th>CLV proxy (pp; n)</th><th>CLV evidence</th></tr>'
+        +(rows.length?rows.map(r=>{const fixtureN=(fixturesByMarket[r.key]||new Set()).size,pricedFixtureN=(pricedFixturesByMarket[r.key]||new Set()).size,clvFixtureN=(clvFixturesByMarket[r.key]||new Set()).size,pricedN=Number(r.pricedN||0),clvN=Number(r.clvN||0);return '<tr><td><b>'+esc(t(r.label||r.key))+'</b></td><td class="num">'+r.n+' / '+fixtureN+'</td><td><span class="tag">'+sampleTier(fixtureN)+'</span></td><td class="num">'+r.hits+'</td><td class="num">'+(r.hitRate*100).toFixed(1)+'%</td><td class="num">'+(r.meanP*100).toFixed(1)+'%</td><td class="num">'+r.brier.toFixed(3)+'</td><td class="num">'+r.logLoss.toFixed(3)+'</td><td class="num">'+r.ece.toFixed(3)+'</td><td class="num">'+pricedN+' / '+pricedFixtureN+'</td><td class="num">'+(r.roi==null?'—':(r.roi*100).toFixed(1)+'%')+'</td><td><span class="tag">'+(pricedN?sampleTier(pricedFixtureN):'NO DATA')+'</span></td><td class="num">'+(r.meanClvPp==null?'—':(r.meanClvPp>0?'+':'')+r.meanClvPp.toFixed(2)+' pp · n='+clvN)+'</td><td><span class="tag">'+(clvN?sampleTier(clvFixtureN):'NO DATA')+'</span></td></tr>';}).join(''):'<tr><td colspan="14">'+t('mkt_empty')+'</td></tr>')
         +'</table></div>'
       +'</div>'
       +(recent.length?'<div class="glass panel"><h4 class="sub">'+t('mkt_recent')+'</h4><div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('day')+'</th><th>'+t('match')+'</th><th>'+t('market')+'</th><th>'+t('pick')+'</th><th>'+t('pred')+'</th><th>'+t('act')+'</th></tr>'
