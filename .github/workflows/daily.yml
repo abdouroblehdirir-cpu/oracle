@@ -29,17 +29,27 @@ jobs:
         run: node scripts/vault.mjs
       - name: Publish refreshed archive safely
         run: |
+          set -e
           git config user.name "oracle5d-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data
           if ! git diff --cached --quiet; then
             git commit -m "Daily engine archive & audit [skip ci]"
-            # If another scheduled writer updated the same archive, prefer its base,
-            # then regenerate against the latest main branch instead of merging stale data.
-            git pull --rebase -X theirs origin main
+          fi
+          # Retry if an independent repository update lands during publication.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase -X theirs origin/main
             node scripts/daily.mjs
             node scripts/vault.mjs
             git add data
-            git diff --cached --quiet || git commit -m "Rebuild daily archive on latest main [skip ci]"
-            git push
-          fi
+            if ! git diff --cached --quiet; then
+              git commit -m "Rebuild daily archive on latest main [skip ci]"
+            fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push race on attempt $attempt; rebasing and regenerating."
+          done
+          echo "Could not publish after three retries." >&2
+          exit 1
