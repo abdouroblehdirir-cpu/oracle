@@ -701,12 +701,27 @@ function wilsonInterval(hits,n){
   return [Math.max(0,center-half),Math.min(1,center+half)];
 }
 function marketHistoryHTML(sv){
+  const dq=sv.dataQuality||{};
+  const dqRows=[
+    ['Prospective archives scanned',dq.archives],
+    ['Fixtures with archived markets',dq.fixtures],
+    ['Missing competition IDs',dq.fixturesMissingLeague],
+    ['Missing/invalid kickoff timestamps',dq.fixturesMissingKickoff],
+    ['Missing forecast timestamps',dq.fixturesMissingForecastAt],
+    ['Missing engine identifiers',dq.fixturesMissingEngine],
+    ['Selections without verified odds',dq.selectionsMissingOdds],
+    ['Selections explicitly marked stale odds',dq.selectionsMarkedStaleOdds],
+    ['Selections without CLV snapshots',dq.selectionsMissingCLV],
+    ['Completed fixtures awaiting settlement',dq.completedAwaitingSettlement],
+    ['Unsettled results older than 24 hours',dq.oldUnresolvedResults]
+  ];
+  const dqPanel='<div class="glass panel mh-panel"><h4 class="sub">DATA QUALITY & EVIDENCE MONITOR</h4><p class="note">Counts are scanned from prospective archives. Missing odds or CLV means unavailable evidence, not a failed prediction. Unsettled results are not scored until provider completion and fixture identity are verified.</p><div class="mh-scroll"><table class="tbl"><tr><th>Integrity check</th><th>Count</th><th>Status</th></tr>'+dqRows.map(([label,value])=>{const n=Number(value)||0,missing=/Missing|without|awaiting|Unsettled|stale/i.test(label);return '<tr><td>'+esc(label)+'</td><td class="num">'+(value==null?'—':n)+'</td><td>'+(value==null?'NOT REPORTED':n===0?'CLEAR':missing?'REVIEW':'TRACKED')+'</td></tr>';}).join('')+'</table></div><p class="note">Last scan: '+esc(dq.generatedAt||'Not yet reported')+'. A zero means no issue was detected by this specific check, not that the feed is complete.</p></div>';
   const raw=Object.entries(sv.marketPicks||{}).flatMap(([date,rows])=>(rows||[]).map(p=>({...p,date}))).filter(p=>p&&p.resolved!=null&&Number.isFinite(Number(p.p)));
   /* A fixture/market pair contributes once, even if an audit archive is accidentally duplicated. */
   const seenFixtureMarkets=new Set();
   const all=raw.filter(p=>{const id=String(p.matchId||p.id)+'|'+String(p.key||'');if(seenFixtureMarkets.has(id))return false;seenFixtureMarkets.add(id);return true;});
   const uniqueFixtures=new Set(all.map(p=>String(p.matchId||p.id))).size;
-  if(!all.length)return '<div class="glass panel"><h4 class="sub">HISTORICAL MARKET TRENDS</h4><p class="note">No independently settled prospective market records yet. Trends appear after archived pre-kickoff forecasts receive verified final results.</p></div>';
+  if(!all.length)return dqPanel+'<div class="glass panel"><h4 class="sub">HISTORICAL MARKET TRENDS</h4><p class="note">No independently settled prospective market records yet. Trends appear after archived pre-kickoff forecasts receive verified final results.</p></div>';
   const keys=[...new Set(all.map(p=>p.key))].sort(),bins=[];
   keys.forEach(key=>{const rows=all.filter(p=>p.key===key);for(let b=0;b<5;b++){const lo=b*.2,hi=(b+1)*.2,g=rows.filter(p=>Number(p.p)>=lo&&(b===4?Number(p.p)<=1:Number(p.p)<hi));if(!g.length)continue;const n=g.length,h=g.filter(p=>p.resolved===true).length,mean=g.reduce((s,p)=>s+Number(p.p),0)/n;bins.push({key,lo,hi,n,h,mean,rate:h/n,ci:wilsonInterval(h,n)});}});
   const months={};
@@ -729,7 +744,7 @@ function marketHistoryHTML(sv){
   all.forEach(p=>{const model=String(p.modelVersion||'legacy-unattributed'),g=modelGroups[model]||(modelGroups[model]={model,n:0,h:0,sumP:0,brier:0,fixtures:new Set()});const prob=Math.min(1,Math.max(0,Number(p.p))),y=p.resolved?1:0;g.n++;g.h+=y;g.sumP+=prob;g.brier+=(prob-y)**2;g.fixtures.add(String(p.matchId||p.id));});
   const modelRows=Object.values(modelGroups).sort((a,b)=>a.model.localeCompare(b.model)).map(r=>'<tr><td>'+esc(r.model)+'</td><td class="num">'+r.n+'</td><td class="num">'+r.fixtures.size+'</td><td class="num">'+(r.h/r.n*100).toFixed(1)+'%</td><td class="num">'+(r.sumP/r.n*100).toFixed(1)+'%</td><td class="num">'+(r.brier/r.n).toFixed(3)+'</td><td>'+(r.n<30?'VERY SMALL':r.n<100?'LIMITED':'DEVELOPING')+'</td></tr>').join('');
 
-  return '<div class="glass panel mh-panel"><h4 class="sub">MARKET-BY-MARKET PERFORMANCE & UNCERTAINTY</h4><p class="note">Settled unique fixtures: '+uniqueFixtures+' · settled fixture/market observations: '+all.length+'. Hit-rate intervals are 95% Wilson intervals. They quantify sampling uncertainty only; they do not correct for model selection, changing leagues or correlated markets. Duplicate fixture/market rows are removed before scoring. The fixture count is shown separately; confidence intervals are calculated over distinct fixture/market outcomes, not across different correlated markets.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Selections</th><th>Fixtures</th><th>Hit rate</th><th>95% interval</th><th>Mean forecast</th><th>Brier</th><th>Priced bets</th><th>ROI (1u)</th><th>CLV n</th><th>Mean CLV proxy</th></tr>'+marketSummary+'</table></div></div>'
+  return dqPanel+'<div class="glass panel mh-panel"><h4 class="sub">MARKET-BY-MARKET PERFORMANCE & UNCERTAINTY</h4><p class="note">Settled unique fixtures: '+uniqueFixtures+' · settled fixture/market observations: '+all.length+'. Hit-rate intervals are 95% Wilson intervals. They quantify sampling uncertainty only; they do not correct for model selection, changing leagues or correlated markets. Duplicate fixture/market rows are removed before scoring. The fixture count is shown separately; confidence intervals are calculated over distinct fixture/market outcomes, not across different correlated markets.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Selections</th><th>Fixtures</th><th>Hit rate</th><th>95% interval</th><th>Mean forecast</th><th>Brier</th><th>Priced bets</th><th>ROI (1u)</th><th>CLV n</th><th>Mean CLV proxy</th></tr>'+marketSummary+'</table></div></div>'
   +'<div class="glass panel mh-panel"><h4 class="sub">CONFIDENCE CALIBRATION BY MARKET</h4><p class="note">Observed hit frequency is compared with mean forecast probability in 20-point confidence bands. Bins with fewer than 20 observations are marked sparse; do not interpret them as stable calibration estimates.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Forecast band</th><th>n</th><th>Mean forecast</th><th>Observed</th><th>95% observed interval</th><th>Gap</th><th>Evidence</th></tr>'+calibration+'</table></div></div>'
   +'<div class="glass panel mh-panel"><h4 class="sub">HISTORICAL MONTHLY TRENDS</h4><p class="note">Only prospective forecasts settled against verified provider results are included. ROI uses a flat one-unit stake at the archived, fresh, pre-match quote above 1.50. CLV is a same-bookmaker raw implied-probability movement proxy from the latest captured pre-kickoff quote—not a de-vigged official closing line.</p><div class="mh-scroll"><table class="tbl"><tr><th>Month</th><th>Market</th><th>n</th><th>Hit rate</th><th>Mean forecast</th><th>Brier</th><th>Priced n</th><th>ROI</th><th>CLV n</th><th>Mean CLV proxy</th></tr>'+trend+'</table></div></div>'
 
