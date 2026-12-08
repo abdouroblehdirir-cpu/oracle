@@ -525,7 +525,7 @@ async function auditPast(n=7){
       status:!valid?'unavailable':age>720?'stale_snapshot':eligible.length<5?'low_fixture_sample':identityRate===0?'no_overlap':identityRate>=0.7?'current':identityRate>0?'partial_overlap':'no_overlap'};
     /* Aggregate forecast-time odds coverage by market across the latest 14 archive dates.
        Deduplicate exact forecast snapshots so copied archives do not inflate the denominator. */
-    const archiveDates=fs.readdirSync(DATA).map(n=>n.match(/^archive-(\\d{4}-\\d{2}-\\d{2})\\.json$/)).filter(Boolean).map(x=>x[1]).sort().slice(-14);
+    const archiveDates=fs.readdirSync(DATA).map(n=>n.match(/^archive-(\d{4}-\d{2}-\d{2})\.json$/)).filter(Boolean).map(x=>x[1]).sort().slice(-14);
     const coverageSeen=new Set(),coverageByMarket={};
     for(const date of archiveDates){
       try{
