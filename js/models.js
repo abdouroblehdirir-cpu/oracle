@@ -132,7 +132,7 @@ const MARKETS = [
   {key:'A',   label:'mk_away',  get:T=>T.x.a, sel:(m)=>m.away.name},
   {key:'1X',  label:'mk_dc1x',  get:T=>T.x.h+T.x.d, sel:(m)=>m.home.name+' / Draw'},
   {key:'X2',  label:'mk_dcx2',  get:T=>T.x.d+T.x.a, sel:(m)=>'Draw / '+m.away.name},
-  {key:'12',  label:'mk_dc12',  get:T=>T.x.h+T.x.a, sel:(m)=>m.home.abbr+' or '+m.away.abbr},
+  {key:'12',  label:'mk_dc12',  get:T=>T.x.h+T.x.a, sel:(m)=>m.home.name+' or '+m.away.name},
   {key:'O1.5',label:'mk_o15',   get:T=>T.o15, sel:()=>'Over 1.5'},
   {key:'U1.5',label:'mk_u15',   get:T=>T.u15, sel:()=>'Under 1.5'},
   {key:'O2.5',label:'mk_o25',   get:T=>T.o25, sel:()=>'Over 2.5'},
