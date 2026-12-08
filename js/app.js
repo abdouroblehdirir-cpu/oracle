@@ -530,7 +530,7 @@ function renderAudit(){
   + '<h2 class="sec">'+t('bt_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('bt_sub')+' — '+t('bt_note')+'</p>'
   + '<button class="btn" onclick="runBacktest()">▶ '+t('bt_title')+'</button>'
   + (S.bt? btPanel(S.bt) : '')
-  + (S.serverAudit? srvPanel(S.serverAudit) : '');
+  + srvPanel(S.serverAudit || {methodology:'prospective-market-v1',marketStats:{},marketPicks:{},dates:[]});
 }
 function srvPanel(sv){
   if(sv.marketStats){
