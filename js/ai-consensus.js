@@ -99,8 +99,14 @@ window.runAI24ForMatch=async function(mid){
 function renderModelPerformance(){
  const stats=aiModelStats();
  if(!stats.length)return '<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">No settled, prospectively archived AI model predictions yet. Run models before kickoff, then revisit after ESPN marks the fixture final.</p>';
- const rows=stats.map(v=>'<tr><td>'+escAI(v.provider)+'<br>'+escAI(v.model)+'</td><td>'+v.n+'</td><td>'+((v.brier).toFixed(3))+'</td><td>'+((v.logLoss).toFixed(3))+'</td><td>'+((v.hitRate*100).toFixed(1))+'%</td><td>'+((v.meanP*100).toFixed(1))+'%</td></tr>').join('');
- return '<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">Prospectively archived individual model forecasts, scored only after a completed ESPN result is available. Lower Brier/log loss is better. Small samples are descriptive, not reliable rankings.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Provider / model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th></tr>'+rows+'</table></div>';
+ const sampleLabel=n=>n<30?'VERY SMALL SAMPLE':n<100?'PRELIMINARY SAMPLE':'LARGER SAMPLE — STILL MONITOR';
+ const rows=stats.map(v=>'<tr><td>'+escAI(v.provider)+'<br>'+escAI(v.model)+'<br><small class="note">'+sampleLabel(v.n)+'</small></td><td>'+v.n+'</td><td>'+v.brier.toFixed(3)+'</td><td>'+v.logLoss.toFixed(3)+'</td><td>'+(v.hitRate*100).toFixed(1)+'%</td><td>'+(v.meanP*100).toFixed(1)+'%</td></tr>').join('');
+ const calibration=stats.map(v=>{
+  const bins=v.calibration.map((b,i)=>({range:(i*20)+'–'+((i+1)*20)+'%',n:b.n,p:b.n?b.p/b.n:null,h:b.n?b.h/b.n:null})).filter(b=>b.n>0);
+  const binRows=bins.map(b=>'<tr><td>'+b.range+'</td><td>'+b.n+'</td><td>'+(b.p*100).toFixed(1)+'%</td><td>'+(b.h*100).toFixed(1)+'%</td><td>'+(b.n<20?'SPARSE':'—')+'</td></tr>').join('');
+  return '<details class="ai24-calibration"><summary>'+escAI(v.provider)+' · '+escAI(v.model)+' — '+v.n+' settled observations</summary><div style="overflow-x:auto"><table class="tbl"><tr><th>Predicted band</th><th>n</th><th>Mean predicted</th><th>Observed hit rate</th><th>Sample flag</th></tr>'+binRows+'</table></div></details>';
+ }).join('');
+ return '<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">Prospectively archived individual model forecasts, scored only after a completed ESPN result is available. Lower Brier/log loss is better. Sample bands: under 30 = very small; 30–99 = preliminary; 100+ = larger, not automatically reliable. Calibration pools binary outcomes across supported markets, so interpret it as a broad diagnostic rather than a market-specific guarantee. Rows from the same fixture are correlated.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Provider / model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th></tr>'+rows+'</table></div><h5 class="sub">MODEL CONFIDENCE CALIBRATION</h5><p class="note">Each band compares average forecast probability with observed hit rate. Sparse bins contain fewer than 20 settled observations; empty bins are omitted.</p>'+calibration;
 }
 function renderResults(mid){
  if(typeof S!=='undefined')reconcileAIHistory(S.matches||[]);const result=RESULTS.get(String(mid));if(!result)return '<p class="note">No external AI run has been performed for this match in this browser session.</p>';
