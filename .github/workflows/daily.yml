@@ -1,7 +1,7 @@
 name: Daily archive & audit
 on:
   schedule:
-    - cron: '5 5 * * *'
+    - cron: '5 */6 * * *'
   workflow_dispatch:
 permissions:
   contents: write
