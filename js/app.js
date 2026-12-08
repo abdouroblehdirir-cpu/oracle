@@ -756,7 +756,9 @@ function operationalMonitorHTML(sv){
   ['Invalid market probabilities',String(dq.selectionsInvalidProbability==null?'N/A':dq.selectionsInvalidProbability),dq.selectionsInvalidProbability==null?'unknown':Number(dq.selectionsInvalidProbability)>0?'critical':'healthy','Every stored market probability must be numeric and within 0–1'],
   ['Missing odds-source audit',String(dq.selectionsMissingOddsAudit==null?'N/A':dq.selectionsMissingOddsAudit),dq.selectionsMissingOddsAudit==null?'unknown':Number(dq.selectionsMissingOddsAudit)>0?'warning':'healthy','A missing quote must have an explicit provider coverage / reason record'],
   ['Missing forecast-time odds',String(dq.selectionsMissingOdds==null?'N/A':dq.selectionsMissingOdds),dq.selectionsMissingOdds==null?'unknown':Number(dq.selectionsMissingOdds)>0?'warning':'healthy','Never backfill with post-forecast prices'],
-  ['Duplicate archive records',String(dq.duplicateFixtureIds==null?'N/A':dq.duplicateFixtureIds)+' fixtures / '+String(dq.duplicateMarketKeys==null?'N/A':dq.duplicateMarketKeys)+' markets',(Number(dq.duplicateFixtureIds)||Number(dq.duplicateMarketKeys))?'critical':dq.duplicateFixtureIds==null?'unknown':'healthy','Measured within each prospective archive file']
+  ['Duplicate archive records',String(dq.duplicateFixtureIds==null?'N/A':dq.duplicateFixtureIds)+' fixtures / '+String(dq.duplicateMarketKeys==null?'N/A':dq.duplicateMarketKeys)+' markets',(Number(dq.duplicateFixtureIds)||Number(dq.duplicateMarketKeys))?'critical':dq.duplicateFixtureIds==null?'unknown':'healthy','Measured within each prospective archive file'],
+  ['Fixture repeats across archives',String(dq.crossArchiveFixtureRepeats==null?'N/A':dq.crossArchiveFixtureRepeats),dq.crossArchiveFixtureRepeats==null?'unknown':Number(dq.crossArchiveFixtureRepeats)>0?'warning':'healthy','Repeated fixture identity is informational; forecasts at different timestamps remain valid separate snapshots'],
+  ['Identical forecast-market snapshots across archives',String(dq.crossArchiveDuplicateForecastMarkets==null?'N/A':dq.crossArchiveDuplicateForecastMarkets),dq.crossArchiveDuplicateForecastMarkets==null?'unknown':Number(dq.crossArchiveDuplicateForecastMarkets)>0?'critical':'healthy','Same fixture, kickoff, forecast timestamp and market key repeated across archive files']
  ];
  const rows=items.map(x=>'<div class="om-row"><div class="om-main"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'+state(x[2])+'<p class="note">'+esc(x[3])+'</p></div>').join('');
  const reasons=Object.entries(dq.oddsMissingReasons||{}).sort((x,y)=>y[1]-x[1]);
@@ -780,6 +782,8 @@ function marketHistoryHTML(sv){
     ['Selections without verified odds',dq.selectionsMissingOdds],
     ['Selections explicitly marked stale odds',dq.selectionsMarkedStaleOdds],
     ['Selections without CLV snapshots',dq.selectionsMissingCLV],
+    ['Cross-archive repeated fixture identities',dq.crossArchiveFixtureRepeats],
+    ['Identical cross-archive forecast-market snapshots',dq.crossArchiveDuplicateForecastMarkets],
     ['Completed fixtures awaiting settlement',dq.completedAwaitingSettlement],
     ['Unsettled results older than 24 hours',dq.oldUnresolvedResults]
   ];
