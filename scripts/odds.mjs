@@ -65,7 +65,8 @@ const quoteRows = [];
 for (let i = 0; i < selected.length; i += 100) {
   const ids = selected.slice(i, i + 100).map(m => m.id);
   const odds = await api({ scope: 'odds', match_ids: ids, odd_type_ids: TYPE_IDS, odd_period_ids: PERIOD_IDS, prematch: true, inplay: true });
-  quoteRows.push(...((odds && odds.prematch) || []), ...((odds && odds.inplay) || []));
+  for (const q of ((odds && odds.prematch) || [])) quoteRows.push(q);
+  for (const q of ((odds && odds.inplay) || [])) quoteRows.push(q);
 }
 const byMatch = new Map(selected.map(m => [String(m.id), {
   id: String(m.id), teams: m.teams, start: m.start, league_id: m.league_id,
