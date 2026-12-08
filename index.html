@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/premium.css">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="backdrop"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid5d"></div>
 <header>
   <div class="logo" onclick="go('dashboard')" role="button" tabindex="0" aria-label="ORACLE 5D dashboard">
@@ -44,7 +45,7 @@
     <button class="lang-btn" id="langBtn" onclick="toggleLang()" aria-label="Change language">EN</button>
   </div>
 </header>
-<main>
+<main id="main-content">
   <section class="page on" id="pg-dashboard" aria-label="Dashboard"><div id="v-dashboard"></div></section>
   <section class="page" id="pg-picks" aria-label="Fixtures and picks"><div id="v-accas"></div><div id="v-matches"></div><div id="v-acca"></div></section>
   <section class="page" id="pg-performance" aria-label="Performance and audit"><div id="v-audit"></div></section>
