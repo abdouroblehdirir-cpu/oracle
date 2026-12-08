@@ -149,12 +149,41 @@ function currentSeasonYear(){
   const y = now.getUTCFullYear();
   return now.getUTCMonth() >= 6 ? y : y-1;   // European season: Aug–Jul
 }
-async function fetchNews(){
-  try{
-    const j = await fetchJSON(NEWS_URL, 5*60*1000);
-    return (Array.isArray(j.articles)?j.articles:[]).filter(a=>a&&a.headline).slice(0,14).map(a=>({
-      headline:a.headline||'', desc:a.description||'', published:a.published||a.lastModified||'',
-      link:(a.links&&a.links.web&&a.links.web.href)||'#', img:(a.images&&a.images[0]&&a.images[0].url)||''
-    }));
-  }catch(e){ return []; }
+async function fetchNews(dailyMatches){
+  const matches = Array.isArray(dailyMatches) ? dailyMatches : [];
+  const targets = matches.filter(m=>m && m.state!=='post').slice(0,40);
+  if(!targets.length) return [];
+  const leagues = [...new Set(targets.map(m=>m.league).filter(Boolean))].slice(0,10);
+  const feeds = await Promise.all(leagues.map(async slug=>{
+    try{
+      const j = await fetchJSON(SB_BASE+encodeURIComponent(slug)+'/news?limit=50',5*60*1000);
+      return Array.isArray(j.articles)?j.articles:[];
+    }catch(e){ return []; }
+  }));
+  const targetTeams = new Map();
+  targets.forEach(m=>[m.home,m.away].forEach(team=>{
+    if(team&&team.id!=null) targetTeams.set(String(team.id),{id:String(team.id),name:team.name||team.displayName||''});
+  }));
+  const seen=new Set(), ranked=[];
+  feeds.flat().forEach(a=>{
+    if(!a||!a.headline) return;
+    const id=String(a.id||a.headline); if(seen.has(id)) return; seen.add(id);
+    const cats=Array.isArray(a.categories)?a.categories:[];
+    const articleTeamIds=new Set(cats.filter(c=>c&&c.type==='team'&&c.teamId!=null).map(c=>String(c.teamId)));
+    const hay=(a.headline+' '+(a.description||'')).toLowerCase();
+    const related=[];
+    targetTeams.forEach(team=>{
+      const name=String(team.name||'').toLowerCase().trim();
+      if(articleTeamIds.has(team.id)||(name.length>2&&hay.includes(name))) related.push(team.name);
+    });
+    if(!related.length) return;
+    const published=a.published||a.lastModified||'', stamp=Date.parse(published);
+    const age=Number.isFinite(stamp)?Math.max(0,Date.now()-stamp):Infinity;
+    const recency=Number.isFinite(age)?Math.max(0,72-age/3600000):0;
+    ranked.push({headline:a.headline,desc:a.description||'',published,
+      link:(a.links&&a.links.web&&a.links.web.href)||'#',
+      img:(a.images&&a.images[0]&&a.images[0].url)||'',
+      relatedTeams:[...new Set(related)],relevance:related.length*10+recency/100});
+  });
+  return ranked.sort((a,b)=>b.relevance-a.relevance).slice(0,24);
 }
