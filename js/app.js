@@ -387,7 +387,7 @@ function renderDashboard(){
   + '<canvas id="dashTrigger" hidden></canvas>';
   drawDonut('riskDonut', [{label:t('r_low'),v:riskDist.low,c:'#00ff88'},{label:t('r_med'),v:riskDist.med,c:'#ffd700'},{label:t('r_high'),v:riskDist.high,c:'#ff3355'}]);
   if(!S.newsLoaded){
-    fetchNews().then(arts=>{ S.news=arts; S.newsLoaded=true;
+    fetchNews(S.matches.filter(m=>m.state!=='post' && bestPick(m.id))).then(arts=>{ S.news=arts; S.newsLoaded=true;
       if(S.view==='dashboard'){ const dn=document.getElementById('dashNews'); if(dn) dn.innerHTML = newsList(4); } }).catch(()=>{});
   }
 }
@@ -408,7 +408,7 @@ function tickerHTML(){
 function newsList(n){
   return S.news.slice(0,n).map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
     + (a.img?'<img src="'+esc(a.img)+'" loading="lazy">':'')
-    + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div><div class="nt">'+esc(a.published?a.published.slice(0,16).replace('T',' \u00b7 '):'')+'</div></div></a></div>').join('')
+    + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div><div class="nt">'+(a.relatedTeams&&a.relatedTeams.length?'<b>DAILY PICKS · '+esc(a.relatedTeams.join(', '))+'</b> · ':'')+esc(a.published?a.published.slice(0,16).replace('T',' \u00b7 '):'')+'</div></div></a></div>').join('')
     || '<div class="glass empty"><div class="ic">\ud83d\udcf0</div>\u2014</div>';
 }
 function stat(k,v,s){ return '<div class="glass panel stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; }
@@ -788,7 +788,7 @@ async function renderNews(){
   if(!el) return;
   if(!S.newsLoaded){
     el.innerHTML = '<h2 class="sec">'+t('news_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('news_sub')+'</p>'+skels(4);
-    try{ S.news = await fetchNews(); }catch(e){}
+    try{ S.news = await fetchNews(S.matches.filter(m=>m.state!=='post' && bestPick(m.id))); }catch(e){}
     S.newsLoaded = true;
   }
   const q = (S.newsQ||'').toLowerCase();
