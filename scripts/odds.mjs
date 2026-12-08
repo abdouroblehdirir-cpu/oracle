@@ -20,17 +20,27 @@ const TYPE_IDS = [2,3,4,5,6,7,8,9,10,11,29,30,46,47];
 const PERIOD_IDS = [0, 1, 6];
 
 async function api(body) {
-  const response = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(30000)
-  });
-  const json = await response.json();
-  if (!response.ok || json.status === 'error') {
-    throw new Error('OddFeeds HTTP ' + response.status + ': ' + (json.error || 'request failed'));
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const response = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(30000)
+    });
+    const json = await response.json();
+    if (response.status === 429 && attempt < 2) {
+      const retryAfter = Number(response.headers.get('retry-after')) * 1000;
+      const waitMs = Math.max(65000, Number.isFinite(retryAfter) ? retryAfter : 0);
+      console.warn('OddFeeds rate limit reached; retrying after', Math.ceil(waitMs / 1000), 'seconds.');
+      await new Promise(resolve => setTimeout(resolve, waitMs));
+      continue;
+    }
+    if (!response.ok || json.status === 'error') {
+      throw new Error('OddFeeds HTTP ' + response.status + ': ' + (json.error || 'request failed'));
+    }
+    return json.data;
   }
-  return json.data;
+  throw new Error('OddFeeds rate limit persisted after two backoff retries.');
 }
 const now = Date.now();
 const from = now - 2 * 60 * 60 * 1000;
