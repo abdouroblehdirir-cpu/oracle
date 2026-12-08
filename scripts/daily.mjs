@@ -472,7 +472,8 @@ async function auditPast(n=7){
     const history=Array.isArray(audit.sourceReliabilityHistory)?audit.sourceReliabilityHistory:[];
     const record={generatedAt:dq.generatedAt,oddsSnapshotAt:valid?snap.generatedAt:null,oddsSnapshotAgeMinutes:age,
       oddsSnapshotStatus:!valid?(snapshotError||'provider_or_schema_mismatch'):age>720?'stale_snapshot':'current',
-      oddFeedsCoverage:valid?(snap.coverage||null):null,oddFeedsPricedFixtureRows:oddsMatches.length,
+      oddFeedsCoverage:valid?(snap.coverage||null):null,oddFeedsCatalogueFixtureRows:oddsMatches.length,
+      oddFeedsPricedFixtureRows:oddsMatches.filter(x=>Array.isArray(x.quotes)&&x.quotes.length>0).length,
       eligibleESPNFixtures:eligible.length,exactIdentityMatches:exact.length,reversedHomeAway:reversed.length,
       kickoffMatchedButNamesDiffer:nameDisagreement.length,unmatchedFixtures:unmatched.length,ambiguousMatches:ambiguous.length,
       exactMatchRate:rate,medianKickoffDifferenceMinutes:exact.length?exact.map(x=>x.deltaMinutes).sort((a,b)=>a-b)[Math.floor((exact.length-1)/2)]:null,
