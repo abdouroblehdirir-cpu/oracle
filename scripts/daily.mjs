@@ -613,7 +613,7 @@ async function auditPast(n=7){
     record.baseline={comparableSnapshots:comparable.length,meanIdentityMatchRate:mean};
     record.coverageAlert=comparable.length>=7&&eligible.length>=20&&identityRate!==null&&identityRate<mean-Math.max(.20,3*sd);
     if(!history.some(x=>x.generatedAt===record.generatedAt))history.push(record);
-    const historyForWindows=[...history,record];
+    const historyForWindows=history;
     record.competitionCoverageWindows=Object.values(identityByCompetition).map(current=>{
       const windows={};
       for(const days of [7,14,30]){
