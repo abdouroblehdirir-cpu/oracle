@@ -102,7 +102,7 @@ async function exportStandingsSnapshot(){
   console.log('standings snapshot:', withRows.length+'/'+LEAGUES.length, 'leagues');
   return tables;
 }
-function oddsNorm(s){return String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\b(fc|cf|afc|sc|club|deportivo|football|soccer)\\b/g,'').replace(/[^a-z0-9]/g,'');}
+function oddsNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|cf|afc|sc|club|deportivo|football|soccer)\b/g,'').replace(/[^a-z0-9]/g,'');}
 function providerTime(value){
   const raw=String(value||'').trim();
   if(!raw) return NaN;
