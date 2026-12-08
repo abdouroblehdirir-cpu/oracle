@@ -283,7 +283,7 @@ function renderDashboard(){
   + '<div class="hero">'
   + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
   + stat(t('s_live'), S.liveCount, t('v_liveok')+' · ESPN')
-  + stat(t('s_models'), 6, t('s_markets').replace(/^\D*/,MARKETS.length))
+  + stat(t('s_models'), 24, t('s_markets').replace(/^\D*/,MARKETS.length))
   + stat(t('s_hit'), hitRate, stats.n?stats.n+' '+t('mm_n') : (S.serverAudit&&S.serverAudit.stats.n?S.serverAudit.stats.n+' '+t('srv_auto'):t('c_never')))
   + stat(t('s_calib'), S.calib.toFixed(3), 'Brier '+(stats.n?(stats.brier/stats.n).toFixed(3):'—'))
   + '</div>'
