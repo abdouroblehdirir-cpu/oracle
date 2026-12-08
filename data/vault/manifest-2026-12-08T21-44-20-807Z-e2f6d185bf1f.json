@@ -1,0 +1,49 @@
+{
+  "schema": "oracle-evidence-manifest-v1",
+  "sequence": 46,
+  "createdAt": "2026-12-08T21:44:20.807Z",
+  "previousManifestSha256": "e9ecedd81e22ace408c9205b75db30060ca9a527e24a3d367c4bae70ef0d9a3a",
+  "evidence": [
+    {
+      "path": "data/archive-2026-12-06.json",
+      "bytes": 17381,
+      "sha256": "524e3f560f042a6228df1d22bbb86be045c356e9e99781ef2952b20b312e38c9"
+    },
+    {
+      "path": "data/archive-2026-12-07.json",
+      "bytes": 3277,
+      "sha256": "0de59f29440ad623cf1d72c24dcf58bf941c00f8d628e3d522ee4bf028611379"
+    },
+    {
+      "path": "data/archive-2026-12-08.json",
+      "bytes": 26508,
+      "sha256": "bde543603b1d778c411b9feefd88d78ffed719961ce7268613ac717524f08d83"
+    },
+    {
+      "path": "data/archive-2026-12-09.json",
+      "bytes": 94447,
+      "sha256": "f2a9051f91dc2c2f9f748d5b2b1f902f8ac289e67a781603c355ee0e672e5a00"
+    },
+    {
+      "path": "data/audit.json",
+      "bytes": 169579,
+      "sha256": "aa450ec996543de439431e3d6b05e91c86f8361063bd36ade3dd7fbd22c397a3"
+    },
+    {
+      "path": "data/odds.json",
+      "bytes": 6322430,
+      "sha256": "26d1b66fe0bbae065dfb1a6073921263aaa3524fbe1945b56dd830825a604b0c"
+    },
+    {
+      "path": "data/research-history.json",
+      "bytes": 491555,
+      "sha256": "41f701de76ca14641d94ce6272632104547176f589e06830a09e20fd38206c1a"
+    },
+    {
+      "path": "data/standings.json",
+      "bytes": 57119,
+      "sha256": "b25831460cb089737baf2d1b792ad102148397fa0878621729e233ace189c7ec"
+    }
+  ],
+  "manifestSha256": "e2f6d185bf1fa5be86570bde10a5c989a7263a6e5996a62e51b86dfb2ef2ba21"
+}
