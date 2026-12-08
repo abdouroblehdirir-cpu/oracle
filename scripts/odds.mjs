@@ -47,7 +47,7 @@ const from = now - 2 * 60 * 60 * 1000;
 const to = now + 36 * 60 * 60 * 1000;
 /* Read ORACLE's latest prospective archive so the capped provider catalogue
    reserves capacity for fixtures the prediction engine is actually evaluating. */
-function oddsNorm(s){return String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\b(fc|cf|afc|sc|club|deportivo|football|soccer)\\b/g,'').replace(/[^a-z0-9]/g,'');}
+function oddsNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|cf|afc|sc|club|deportivo|football|soccer)\b/g,'').replace(/[^a-z0-9]/g,'');}
 function oddsNameSimilarity(left,right){
   const x=oddsNorm(left),y=oddsNorm(right);
   if(!x||!y)return 0;
@@ -57,7 +57,7 @@ function oddsNameSimilarity(left,right){
   const gx=grams(x),gy=grams(y),common=[...gx].filter(v=>gy.has(v)).length;
   return gx.size+gy.size?2*common/(gx.size+gy.size):0;
 }
-const archiveFiles=fs.readdirSync(path.join(ROOT,'data')).filter(n=>/^archive-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(n)).sort();
+const archiveFiles=fs.readdirSync(path.join(ROOT,'data')).filter(n=>/^archive-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort();
 let targetFixtures=[];
 if(archiveFiles.length){
   try{
