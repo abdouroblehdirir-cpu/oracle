@@ -18,7 +18,7 @@ const O5D_LEAGUES = [
 ];
 const SB_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const ST_BASE = 'https://site.api.espn.com/apis/v2/sports/soccer/';
-const NEWS_URL = 'https://site.api.espn.com/apis/site/v2/sports/soccer/news';
+const NEWS_URL = 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news';
 
 const _cache = new Map();
 async function fetchJSON(url, ttlMs){
@@ -152,8 +152,8 @@ function currentSeasonYear(){
 async function fetchNews(){
   try{
     const j = await fetchJSON(NEWS_URL, 5*60*1000);
-    return (j.articles||[]).slice(0,14).map(a=>({
-      headline:a.headline||'', desc:a.description||'', published:a.published||'',
+    return (Array.isArray(j.articles)?j.articles:[]).filter(a=>a&&a.headline).slice(0,14).map(a=>({
+      headline:a.headline||'', desc:a.description||'', published:a.published||a.lastModified||'',
       link:(a.links&&a.links.web&&a.links.web.href)||'#', img:(a.images&&a.images[0]&&a.images[0].url)||''
     }));
   }catch(e){ return []; }
