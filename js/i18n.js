@@ -64,7 +64,7 @@ en: {
   mx_sort:"Sorted by", no_matrix:"No predictions available for this selection.",
   nav_intel:"Intelligence",
   aod_title:"Accumulators of the Day", aod_sub:"Three safe \u22655-leg accumulators generated fresh every day by the consensus engine \u2014 load one into the builder in one click.",
-  aod_safest:"Safest 5", aod_balanced:"Balanced 5", aod_value:"Value 5",
+  aod_safest:"Highest-Probability 5", aod_balanced:"Balanced 5", aod_value:"Model-Price 5",
   aod_load:"Load into builder", aod_loaded:"Accumulator loaded",
 },
 fr: {
