@@ -25,4 +25,4 @@ jobs:
           git config user.name "oracle5d-bot"
           git config user.email "bot@users.noreply.github.com"
           if [ -f data/odds.json ]; then git add data/odds.json; fi
-          git diff --cached --quiet || (git commit -m "Refresh verified bookmaker odds snapshot [skip ci]" && git push)
+          git diff --cached --quiet || (git commit -m "Refresh verified bookmaker odds snapshot [skip ci]" && git pull --rebase origin main && git push)
