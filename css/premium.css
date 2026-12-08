@@ -350,8 +350,9 @@ body{min-width:320px;padding-left:env(safe-area-inset-left);padding-right:env(sa
 @media(max-width:760px){
   html{scroll-padding-top:120px}
   header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
-  #nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:4px;margin:0;order:3}
-  #nav button{min-width:0;min-height:42px;padding:8px 3px;font-size:clamp(9px,2.6vw,11px);letter-spacing:0;white-space:normal}
+  #nav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;width:100%;gap:5px;margin:0;order:3;justify-content:flex-start}
+  #nav::-webkit-scrollbar{display:none}
+  #nav button{flex:0 0 auto;min-width:72px;min-height:42px;padding:9px 10px;font-size:10px;letter-spacing:.02em;white-space:nowrap}
   .hdr-right{min-width:0;flex:1;flex-wrap:wrap}
   .clockchip{font-size:10px}
   .research-subnav{align-items:center;gap:8px}
