@@ -144,11 +144,7 @@ async function fetchStandings(slug, season){
     return rows;
   }catch(e){ return []; }
 }
-function currentSeasonYear(){
-  const now = new Date();
-  const y = now.getUTCFullYear();
-  return now.getUTCMonth() >= 6 ? y : y-1;   // European season: Aug–Jul
-}
+function currentSeasonYear(){ const now=todayUTC(),y=now.getUTCFullYear(); return now.getUTCMonth()>=6?y:y-1; // European season: Aug–Jul, EAT calendar }
 async function fetchNews(dailyMatches){
   const matches = Array.isArray(dailyMatches) ? dailyMatches : [];
   const targets = matches.filter(m=>m && m.state!=='post').slice(0,40);
