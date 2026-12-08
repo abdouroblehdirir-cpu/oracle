@@ -487,7 +487,7 @@ function auditMetrics(){
     rows.push({p:prob,y:p.resolved?1:0});
   }));
   const n=rows.length;
-  if(!n) return {n:0,brier:null,logLoss:null,ece:null,bins:[]};
+  if(!n) return {n:0,hits:0,brier:null,logLoss:null,ece:null,bins:[]};
   let brier=0,logLoss=0;
   const bins=Array.from({length:5},(_,i)=>({lo:i*0.2,hi:(i+1)*0.2,n:0,sumP:0,hits:0}));
   rows.forEach(r=>{
@@ -499,7 +499,7 @@ function auditMetrics(){
   });
   let ece=0;
   bins.forEach(b=>{if(b.n){b.meanP=b.sumP/b.n;b.rate=b.hits/b.n;ece+=(b.n/n)*Math.abs(b.meanP-b.rate);}});
-  return {n,brier:brier/n,logLoss:logLoss/n,ece,bins:bins.filter(b=>b.n)};
+  return {n,hits:rows.reduce((sum,r)=>sum+r.y,0),brier:brier/n,logLoss:logLoss/n,ece,bins:bins.filter(b=>b.n)};
 }
 
 /* ================= audit & backtest ================= */
@@ -510,7 +510,7 @@ function renderAudit(){
   el.innerHTML = '<h2 class="sec">'+t('audit_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('audit_sub')+'</p>'
   + '<div class="hero" style="margin-bottom:16px">'
   + stat(t('mm_n'), auditMetrics().n, '—')
-  + stat(t('hits'), auditMetrics().n?stats.hits:'—', t('ft_aud'))
+  + stat(t('hits'), auditMetrics().n?auditMetrics().hits:'—', t('ft_aud'))
   + stat(t('mm_brier'), auditMetrics().n?auditMetrics().brier.toFixed(3):'—', '—')
   + stat(t('mm_logloss'), auditMetrics().n?auditMetrics().logLoss.toFixed(3):'—', t('mm_ece')+': '+(auditMetrics().n?auditMetrics().ece.toFixed(3):'—'))
   + '</div>'
