@@ -476,7 +476,7 @@ async function auditPast(n=7){
       eligibleESPNFixtures:eligible.length,exactIdentityMatches:exact.length,reversedHomeAway:reversed.length,
       kickoffMatchedButNamesDiffer:nameDisagreement.length,unmatchedFixtures:unmatched.length,ambiguousMatches:ambiguous.length,
       exactMatchRate:rate,medianKickoffDifferenceMinutes:exact.length?exact.map(x=>x.deltaMinutes).sort((a,b)=>a-b)[Math.floor((exact.length-1)/2)]:null,
-      sourceCalls:JSON.parse(JSON.stringify(SOURCE_CALLS)),status:!valid?'unavailable':age>720?'stale_snapshot':eligible.length<5?'low_fixture_sample':rate>=0.7?'measured':'low_concordance'};
+      sourceCalls:JSON.parse(JSON.stringify(SOURCE_CALLS)),status:!valid?'unavailable':age>720?'stale_snapshot':eligible.length<5?'low_fixture_sample':exact.length===0?'no_overlap':rate>=0.7?'current':'partial_overlap'};
     const comparable=history.filter(x=>x.oddsSnapshotStatus==='current'&&x.eligibleESPNFixtures>=20&&Number.isFinite(x.exactMatchRate)).slice(-14);
     const mean=comparable.length?comparable.reduce((s,x)=>s+x.exactMatchRate,0)/comparable.length:null;
     const sd=comparable.length>1?Math.sqrt(comparable.reduce((s,x)=>s+(x.exactMatchRate-mean)**2,0)/(comparable.length-1)):0;
