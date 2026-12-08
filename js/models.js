@@ -162,7 +162,7 @@ const MARKETS = [
   {key:'BttsN',label:'mk_bttsn',get:T=>T.noBtts, sel:()=>'BTTS — No'},
 ];
 function riskOf(p, calib){
-  const c = p * (calib||1);
+  const c = Math.min(1, Math.max(0, p * (calib||1)));
   if(c>=0.70) return 'low';
   if(c>=0.55) return 'med';
   return 'high';
