@@ -2,7 +2,7 @@
 /* ORACLE 5D — daily automation (GitHub Actions or local):
    1. Ensures engine-pick archives exist for D-2, D-1 and today (real ESPN fixtures).
    2. Scores the previous days' archived picks against the real final results.
-   3. Writes data/archive-<date>.json + data/audit.json (all-time stats the site reads). */
+   3. Writes data/archive-<date>.json + data/audit.json (all-time stats and source-concordance diagnostics the site reads). */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
