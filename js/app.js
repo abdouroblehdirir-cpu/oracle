@@ -206,7 +206,7 @@ async function renderIntegrityAudit(force=false){
     S.integrityLoading=true;
     el.innerHTML='<div class="glass panel"><p class="eyebrow">INTEGRITY CONTROL / LOADING</p><p class="note">Reading the archived forecast ledger and latest bookmaker snapshot…</p></div>';
     try{
-      const savedResponse=await fetch('data/integrity.json?ts='+Date.now(),{cache:'no-store'});
+      const savedResponse=await fetch('data/integrity.json',{cache:'no-store'});
       if(savedResponse.ok){
         const saved=await savedResponse.json();
         if(saved.schema==='oracle-forecast-integrity-v1'&&saved.audit&&saved.snapshot){
