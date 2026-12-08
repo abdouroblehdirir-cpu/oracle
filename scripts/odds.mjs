@@ -45,6 +45,45 @@ async function api(body) {
 const now = Date.now();
 const from = now - 2 * 60 * 60 * 1000;
 const to = now + 36 * 60 * 60 * 1000;
+/* Read ORACLE's latest prospective archive so the capped provider catalogue
+   reserves capacity for fixtures the prediction engine is actually evaluating. */
+function oddsNorm(s){return String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\b(fc|cf|afc|sc|club|deportivo|football|soccer)\\b/g,'').replace(/[^a-z0-9]/g,'');}
+function oddsNameSimilarity(left,right){
+  const x=oddsNorm(left),y=oddsNorm(right);
+  if(!x||!y)return 0;
+  if(x===y)return 1;
+  if(x.includes(y)||y.includes(x))return Math.min(0.96,Math.min(x.length,y.length)/Math.max(x.length,y.length)+0.12);
+  const grams=v=>{const out=new Set();for(let i=0;i<v.length-1;i++)out.add(v.slice(i,i+2));return out;};
+  const gx=grams(x),gy=grams(y),common=[...gx].filter(v=>gy.has(v)).length;
+  return gx.size+gy.size?2*common/(gx.size+gy.size):0;
+}
+const archiveFiles=fs.readdirSync(path.join(ROOT,'data')).filter(n=>/^archive-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(n)).sort();
+let targetFixtures=[];
+if(archiveFiles.length){
+  try{
+    const latestArchive=JSON.parse(fs.readFileSync(path.join(ROOT,'data',archiveFiles[archiveFiles.length-1]),'utf8'));
+    if(!latestArchive.retro) targetFixtures=(latestArchive.matches||[]).filter(m=>{
+      const t=Date.parse(m.kickoff);
+      return m&&m.state==='pre'&&m.forecastAt&&Number.isFinite(t)&&t>=from&&t<=to&&m.home&&m.away;
+    });
+  }catch(error){console.warn('Could not read latest ORACLE archive for provider prioritization:',error.message);}
+}
+function targetMatchFor(providerMatch){
+  const ph=providerMatch.teams&&providerMatch.teams.home,pa=providerMatch.teams&&providerMatch.teams.away,pt=Date.parse(providerMatch.start);
+  if(!ph||!pa||!Number.isFinite(pt))return null;
+  const candidates=targetFixtures.map(f=>{
+    const fh=oddsNameSimilarity(f.home.name,ph),fa=oddsNameSimilarity(f.away.name,pa);
+    const delta=Math.abs(Date.parse(f.kickoff)-pt);
+    return {fixture:f,homeSimilarity:fh,awaySimilarity:fa,delta,exact:fh===1&&fa===1,alias:fh>=0.92&&fa>=0.92};
+  }).filter(x=>Number.isFinite(x.delta)&&x.delta<=4*60*60*1000&&(x.exact||x.alias))
+    .sort((a,b)=>Number(b.exact)-Number(a.exact)||Math.min(b.homeSimilarity,b.awaySimilarity)-Math.min(a.homeSimilarity,a.awaySimilarity)||a.delta-b.delta);
+  const best=candidates[0];
+  if(!best)return null;
+  if(candidates[1]&&Math.abs(candidates[1].delta-best.delta)<60000&&
+    Math.abs(Math.min(candidates[1].homeSimilarity,candidates[1].awaySimilarity)-Math.min(best.homeSimilarity,best.awaySimilarity))<0.02)return null;
+  return {matchType:best.exact?'exact':'high_confidence_alias',fixtureId:String(best.fixture.id),competition:String(best.fixture.league||'unknown'),
+    homeSimilarity:+best.homeSimilarity.toFixed(3),awaySimilarity:+best.awaySimilarity.toFixed(3),kickoffDifferenceMinutes:+(best.delta/60000).toFixed(1)};
+}
 const tournaments = await api({ prematch: true, inplay: true });
 const tournamentIds = (tournaments || [])
   .filter(x => (x.prematch_leagues_cnt || 0) + (x.inplay_leagues_cnt || 0) > 0)
@@ -67,7 +106,11 @@ const selected = (allMatches || [])
   })
   /* Upcoming fixtures are the primary evidence for pre-kickoff forecasts.
      Live fixtures use capacity left after all available prematch fixtures. */
+  .map(m=>({...m,oracleTargetMatch:targetMatchFor(m)}))
   .sort((a,b) => {
+    const priority=x=>x.oracleTargetMatch?(x.oracleTargetMatch.matchType==='exact'?0:1):2;
+    const targetPriority=priority(a)-priority(b);
+    if(targetPriority)return targetPriority;
     const ap = a.active && a.active.prematch === 1 ? 0 : 1;
     const bp = b.active && b.active.prematch === 1 ? 0 : 1;
     return ap - bp || Date.parse(a.start) - Date.parse(b.start);
@@ -120,15 +163,20 @@ for (const match of byMatch.values()) {
 /* Retain the selected fixture catalogue even when no market quote is returned.
    This lets source-concordance distinguish "fixture covered, price missing"
    from "fixture absent from this provider snapshot". */
+const selectedById=new Map(selected.map(m=>[String(m.id),m]));
 const matches = [...byMatch.values()]
-  .map(m => ({ teams: m.teams, start: m.start, quotes: m.quotes }));
+  .map(m => ({ teams: m.teams, start: m.start, quotes: m.quotes,
+    oracleTargetMatch:(selectedById.get(String(m.id))||{}).oracleTargetMatch||null }));
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 const snapshot = {
   provider: 'OddFeeds', generatedAt: new Date().toISOString(),
   coverage: { tournaments: tournamentIds.length, leagues: leagueIds.length, selectedMatches: selected.length,
     prematchSelected: selected.filter(m=>m.active&&m.active.prematch===1).length,
     liveSelected: selected.filter(m=>m.active&&m.active.inplay===1).length,
-    pricedMatches: matches.filter(m=>m.quotes.length).length },
+    oracleTargetExactMatches:selected.filter(m=>m.oracleTargetMatch&&m.oracleTargetMatch.matchType==='exact').length,
+    oracleTargetAliasMatches:selected.filter(m=>m.oracleTargetMatch&&m.oracleTargetMatch.matchType==='high_confidence_alias').length,
+    oracleTargetFixtureCount:targetFixtures.length,
+    pricedMatches: matches.filter(m => m.quotes.length).length },
   requestBudgetEstimate: 3 + Math.ceil(selected.length / 25),
   freeTierMonthlyLimit: 1000,
   matches
