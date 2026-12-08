@@ -498,6 +498,51 @@ async function auditPast(n=7){
       clv:{baselineN:oldClv.length,recentN:newClv.length,baseline:oldClvMean,recent:newClvMean,status:oldClv.length<100||newClv.length<100?'insufficient_sample':newClvMean<oldClvMean-0.25?'review_signal':'no_large_change'}};
   }).sort((a,b)=>a.market.localeCompare(b.market)||a.engine.localeCompare(b.engine));
   const eligibleDrift=performanceDrift.filter(x=>x.brierStatus!=='insufficient_sample');
+  /* Market-regime diagnostics: compare probability distributions and calibration in chronological, fixture-deduplicated windows. */
+  const regimeGroups=new Map();
+  Object.values(audit.marketPicks).flat().forEach(p=>{
+    if(!p||p.resolved==null||!p.matchId||!Number.isFinite(Number(p.p))||!Number.isFinite(Date.parse(p.forecastAt||''))) return;
+    const market=String(p.key||''),engine=String(p.modelVersion||'legacy-unattributed'),version=String(p.marketsVersion||'legacy-unattributed'),league=String(p.league||'unattributed');
+    const fixture=league+'|'+String(p.matchId);
+    for(const [scope,key] of [['market_engine',engine+'|'+version+'|'+market],['competition_market_engine',league+'|'+engine+'|'+version+'|'+market]]){
+      const id=scope+'|'+key;
+      if(!regimeGroups.has(id))regimeGroups.set(id,{scope,key,market,engine,version,league:scope==='competition_market_engine'?league:null,rows:[]});
+      regimeGroups.get(id).rows.push({...p,_fixture:fixture,_prob:Math.max(0,Math.min(1,Number(p.p))),_y:p.resolved?1:0});
+    }
+  });
+  const regimeMetrics=rows=>{
+    const bins=Array.from({length:5},()=>({n:0,sumP:0,hits:0}));
+    let sumP=0,sumY=0,brier=0;
+    for(const r of rows){sumP+=r._prob;sumY+=r._y;brier+=(r._prob-r._y)**2;const b=bins[Math.min(4,Math.floor(r._prob*5))];b.n++;b.sumP+=r._prob;b.hits+=r._y;}
+    const n=rows.length,meanP=sumP/n,outcomeRate=sumY/n,calibrationGap=meanP-outcomeRate;
+    const ece=bins.reduce((s,b)=>s+(b.n/n)*(b.n?Math.abs(b.sumP/b.n-b.hits/b.n):0),0);
+    return {n,fixtures:new Set(rows.map(x=>x._fixture)).size,meanProbability:meanP,outcomeRate,calibrationGap,ece,brier:brier/n,distribution:bins.map(b=>b.n/n)};
+  };
+  const psi=(base,recent)=>base.reduce((s,b,i)=>{const a=Math.max(.005,b),r=Math.max(.005,recent[i]);return s+(r-a)*Math.log(r/a);},0);
+  const regimeDrift=[...regimeGroups.values()].map(g=>{
+    const unique=new Map();
+    g.rows.sort((a,b)=>Date.parse(a.forecastAt)-Date.parse(b.forecastAt)).forEach(r=>{if(!unique.has(r._fixture))unique.set(r._fixture,r);});
+    const ordered=[...unique.values()],prior=ordered.slice(-60,-30),recent=ordered.slice(-30);
+    const enough=prior.length>=30&&recent.length>=30;
+    const baseline=enough?regimeMetrics(prior):null,current=enough?regimeMetrics(recent):null;
+    const distributionPSI=enough?psi(baseline.distribution,current.distribution):null;
+    const calibrationGapChange=enough?Math.abs(current.calibrationGap)-Math.abs(baseline.calibrationGap):null;
+    const status=!enough?'insufficient_sample':distributionPSI>=.25?'review_signal':Math.abs(current.calibrationGap)>=.10&&calibrationGapChange>=.08?'review_signal':'no_large_change';
+    return {scope:g.scope,key:g.key,market:g.market,engine:g.engine,marketsVersion:g.version,league:g.league,totalFixtures:ordered.length,
+      baseline:baseline?{n:baseline.n,fixtures:baseline.fixtures,meanProbability:baseline.meanProbability,outcomeRate:baseline.outcomeRate,calibrationGap:baseline.calibrationGap,ece:baseline.ece,brier:baseline.brier,distribution:baseline.distribution}:null,
+      recent:current?{n:current.n,fixtures:current.fixtures,meanProbability:current.meanProbability,outcomeRate:current.outcomeRate,calibrationGap:current.calibrationGap,ece:current.ece,brier:current.brier,distribution:current.distribution}:null,
+      meanProbabilityDelta:enough?current.meanProbability-baseline.meanProbability:null,
+      outcomeRateDelta:enough?current.outcomeRate-baseline.outcomeRate:null,
+      distributionPSI,calibrationGapChange,status};
+  }).sort((a,b)=>a.scope.localeCompare(b.scope)||a.key.localeCompare(b.key));
+  const regimeEligible=regimeDrift.filter(x=>x.status!=='insufficient_sample');
+  const regimeAlerts=regimeEligible.filter(x=>x.status==='review_signal');
+  const regimeWatch={generatedAt:dq.generatedAt,minimumFixturesPerWindow:30,windowFixtures:30,distributionPSIReviewThreshold:.25,
+    calibrationGapReviewThreshold:.10,calibrationGapWorseningThreshold:.08,groups:regimeDrift,
+    summary:{groups:regimeDrift.length,eligible:regimeEligible.length,reviewSignals:regimeAlerts.length,
+      status:regimeAlerts.length?'review_signal':regimeEligible.length?'no_large_change':'insufficient_sample'},
+    note:'Compares the latest 30 distinct settled fixtures with the preceding 30, ordered by prospective forecast timestamp. PSI uses five fixed probability bands; values at or above 0.25 trigger review. Calibration review requires recent absolute mean-probability minus outcome-rate gap of at least 0.10 and worsening by at least 0.08. Signals are descriptive heuristics, not formal hypothesis tests or proof of model failure. Competition-specific cohorts are evaluated separately.'};
+  audit.regimeWatch=regimeWatch;
   audit.anomalyWatch={generatedAt:dq.generatedAt,archive:snapshot,anomalies,
     performance:{status:eligibleDrift.some(x=>x.brierStatus==='degradation_signal')?'review_signal':'insufficient_sample',marketsEligible:performanceEligible,drift:performanceDrift,
       note:'Chronological comparisons use the latest 30 distinct settled fixtures against the preceding 30 for each exact market and engine/version. Brier alerts require worsening greater than max(0.05, 2 standard errors). ROI and CLV comparisons require at least 100 eligible observations in each window. Signals require human review and are not proof of causation or future losses.'}};
