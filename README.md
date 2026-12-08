@@ -46,6 +46,12 @@ When the same fixture is later available in the browser with ESPN status marked 
 
 This evaluation is **browser-local and incremental**: the browser must revisit the fixture after its final result is available for settlement. Clearing browser storage, changing devices or using private browsing can remove or separate the history. These are retrospective diagnostics, not proof of future performance; correlated markets from the same match are not independent observations. Model scores are not mixed into ORACLE's statistical engine or treated as verified betting value.
 
+## Chronological walk-forward evaluation
+
+The browser-local AI panel includes a strict prequential walk-forward diagnostic for each exact model-market series. A forecast is tested only against earlier settled fixtures; the baseline is the exact market's historical outcome prevalence computed from distinct earlier fixtures only. At least 30 prior settled model fixtures and 30 prior market-baseline fixtures are required before an observation enters the test sample. Fixtures with the same kickoff timestamp are not allowed to train one another. Imported backups, missing/invalid timestamps and forecasts recorded at or after kickoff are excluded.
+
+The panel reports model and baseline Brier score and log loss, Brier skill score, and hit rates over eligible later observations. Positive Brier skill means the model's Brier loss was lower than the expanding historical-prevalence baseline on this test subset; negative means it was worse. This is a chronological evaluation of already-recorded forecasts, not a model-training or retraining pipeline. Small test samples and correlated football outcomes can make results unstable. Because history is browser-local and only reconciled when the fixture is revisited after completion, this panel may remain empty until enough prospective forecasts have been settled in that browser.
+
 ## Probability diagnostics
 
 The browser audit calculates Brier score, log loss, and expected calibration error (ECE) from archived binary picks that have a resolved outcome. It also groups predictions into five probability bands and compares each band's mean forecast probability with its observed hit rate. These are retrospective diagnostics over the available prospective archive, not a recalibration procedure or proof of future accuracy. Results can be unstable with small samples; always inspect the resolved-pick count and the band-level sample sizes. Unresolved picks and retrospective archives are excluded.
