@@ -46,3 +46,36 @@
     ].filter(a=>a.legs.length>=5);
   };
 })();
+
+
+/* Live feed observability: report provider coverage instead of implying full-world coverage. */
+(function(){
+  function syncFeedHealth(){
+    const clock=document.getElementById('utcClock');
+    if(!clock || typeof O5D_FEED_STATUS==='undefined') return;
+    let chip=document.getElementById('feedHealth');
+    if(!chip){
+      chip=document.createElement('span');
+      chip.id='feedHealth';
+      chip.className='feed-health';
+      chip.setAttribute('role','status');
+      chip.setAttribute('aria-live','polite');
+      clock.insertAdjacentElement('afterend',chip);
+    }
+    const f=O5D_FEED_STATUS;
+    if(!f.attempted){
+      chip.textContent=LANG==='fr'?'FLUX · CONNEXION':'FEED · CONNECTING';
+      chip.dataset.state='pending';
+      chip.title=LANG==='fr'?'En attente du premier relevé ESPN':'Waiting for the first ESPN data scan';
+      return;
+    }
+    const ok=f.succeeded, total=f.attempted, failed=f.failed;
+    const updated=f.updatedAt?new Date(f.updatedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'—';
+    chip.textContent=(failed? (LANG==='fr'?'PARTIEL':'PARTIAL'):(LANG==='fr'?'EN LIGNE':'ONLINE'))+' · '+ok+'/'+total+' · '+f.fixtureCount;
+    chip.dataset.state=failed?'partial':'online';
+    chip.title=(LANG==='fr'?'Compétitions avec réponse valide':'Competitions with valid response')+': '+ok+'/'+total+' | '+(LANG==='fr'?'Matchs reçus':'Fixtures received')+': '+f.fixtureCount+' | '+(LANG==='fr'?'Dernière mise à jour':'Last update')+': '+updated+(failed?' | '+f.failures.map(x=>x.league+': '+x.error).join('; '):'');
+  }
+  syncFeedHealth();
+  setInterval(syncFeedHealth,8000);
+  window.addEventListener('focus',syncFeedHealth);
+})();
