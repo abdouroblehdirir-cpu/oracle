@@ -95,6 +95,7 @@ async function loadAll(){
   });
   try{ archiveTodayPicks(); }catch(e){}
   if(S.date.getTime()===todayUTC().getTime()){ try{ auditPast(2); }catch(e){} }
+  S.newsLoaded = false; // Rebuild the news shortlist against the refreshed daily picks.
   renderAll();
 }
 function bestPick(mid){
@@ -409,7 +410,7 @@ function newsList(n){
   return S.news.slice(0,n).map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
     + (a.img?'<img src="'+esc(a.img)+'" loading="lazy">':'')
     + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div><div class="nt">'+(a.relatedTeams&&a.relatedTeams.length?'<b>DAILY PICKS · '+esc(a.relatedTeams.join(', '))+'</b> · ':'')+esc(a.published?a.published.slice(0,16).replace('T',' \u00b7 '):'')+'</div></div></a></div>').join('')
-    || '<div class="glass empty"><div class="ic">\ud83d\udcf0</div>\u2014</div>';
+    || '<div class="glass empty"><div class="ic">\ud83d\udcf0</div>No verified news directly related to today\'s picks yet</div>';
 }
 function stat(k,v,s){ return '<div class="glass panel stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; }
 function panelBoard(title, arr, cls){
