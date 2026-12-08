@@ -63,7 +63,7 @@
       if(!response.ok)throw new Error('Integrity report unavailable (HTTP '+response.status+').');
       const report=await response.json();
       if(report.schema!=='oracle-forecast-integrity-v1'||!report.audit||!report.snapshot)throw new Error('Integrity report schema is not recognized.');
-      const a=report.audit,s=report.snapshot,age=s.generatedAt?Math.max(0,Date.now()-new Date(s.generatedAt).getTime()):null;
+      const a=report.audit,s=report.snapshot,p=report.prospectiveArchive||{},age=s.generatedAt?Math.max(0,Date.now()-new Date(s.generatedAt).getTime()):null;
       const ageText=age==null?'Unknown':(age/3600000).toFixed(1)+' h';
       const stale=age==null||age>21600000;
       const warnings=Array.isArray(report.warnings)?report.warnings:[];
@@ -76,10 +76,11 @@
       const digest=report.sourceDigests||{};
       root.innerHTML=
         '<div class="exec-kpis">'
-        +kpi('Archived market rows',num(a.records),num(a.distinctFixtures)+' distinct fixtures')
-        +kpi('Forecast timestamps',num(a.forecastTimestamped),num(Math.max(0,a.records-a.forecastTimestamped))+' without a parseable timestamp')
-        +kpi('Quotes attached to forecasts',num(a.recordsWithAttachedOdds),num(a.eligibleForecastTimeQuotes)+' eligible and fresh')
-        +kpi('Missing archived quotes',num(a.missingOddsRecords),'No retrospective price reconstruction')
+        +kpi('Settled audit market rows',num(a.records),num(a.distinctFixtures)+' distinct fixtures')
+        +kpi('All archived forecast markets',num(p.marketRows),num(p.distinctFixtures)+' distinct fixtures')
+        +kpi('Forecast-time quotes attached',num(p.recordsWithAttachedOdds),num(p.eligibleForecastTimeQuotes)+' eligible and fresh')
+        +kpi('Missing archive quotes',num(p.missingOddsRecords),'Later snapshots are never backfilled')
+        +kpi('Settled quotes eligible',num(a.eligibleForecastTimeQuotes),num(a.records)+' historical audit rows')
         +kpi('Provider fixture links',num(s.linkedOracleFixtures)+' / '+num(s.targetOracleFixtures),num(s.exactLinks)+' exact · '+num(s.highConfidenceAliases)+' aliases')
         +kpi('Snapshot quote rows',num(s.quoteRows),num(s.uniqueBookmakers)+' named bookmakers')
         +kpi('Full-time pre-match quotes',metric(fullTime.quoteRows),'Period 1 · pre-match only')
@@ -88,14 +89,16 @@
         +kpi('Fresh bookmakers',metric(fullTime.freshBookmakers),metric(fullTime.bookmakers)+' with FT pre-match coverage')
         +'</div>'
         +'<div class="exec-grid">'
-        +'<section class="glass panel exec-panel"><h2 class="sub">01 / PUBLISHED FORECAST ARCHIVE</h2><div class="exec-table-wrap"><table class="exec-table"><tbody>'
-        +'<tr><td>Archive updated</td><td class="num">'+esc(eat(a.updated))+'</td></tr>'
-        +'<tr><td>Attached quote records</td><td class="num">'+num(a.recordsWithAttachedOdds)+' / '+num(a.records)+'</td></tr>'
-        +'<tr><td>Eligible forecast-time quotes</td><td class="num">'+num(a.eligibleForecastTimeQuotes)+'</td></tr>'
-        +'<tr><td>Quotes after forecast time</td><td class="num">'+num(a.quotesAfterForecast)+'</td></tr>'
-        +'<tr><td>Stale before forecast (&gt;15 min)</td><td class="num">'+num(a.staleBeforeForecast)+'</td></tr>'
-        +'<tr><td>Invalid attached quote records</td><td class="num">'+num(a.invalidAttachedQuotes)+'</td></tr>'
-        +'</tbody></table></div><p class="exec-muted">Eligibility requires a named bookmaker, valid decimal price greater than 1.00, full-time pre-match status, a valid quote timestamp no later than the forecast, and a maximum age of 15 minutes.</p></section>'
+        +'<section class="glass panel exec-panel"><h2 class="sub">01 / ALL PUBLISHED FORECAST ARCHIVES</h2><div class="exec-table-wrap"><table class="exec-table"><tbody>'
+        +'<tr><td>Archive files / distinct fixtures</td><td class="num">'+num(p.archiveFiles)+' / '+num(p.distinctFixtures)+'</td></tr>'
+        +'<tr><td>Archived market records</td><td class="num">'+num(p.marketRows)+'</td></tr>'
+        +'<tr><td>Fixtures with parseable forecast timestamps</td><td class="num">'+num(p.forecastTimestampedFixtures)+' / '+num(p.distinctFixtures)+'</td></tr>'
+        +'<tr><td>Attached quote records</td><td class="num">'+num(p.recordsWithAttachedOdds)+' / '+num(p.marketRows)+'</td></tr>'
+        +'<tr><td>Eligible forecast-time quotes</td><td class="num">'+num(p.eligibleForecastTimeQuotes)+'</td></tr>'
+        +'<tr><td>Quotes after forecast time</td><td class="num">'+num(p.quotesAfterForecast)+'</td></tr>'
+        +'<tr><td>Stale before forecast (&gt;15 min)</td><td class="num">'+num(p.staleBeforeForecast)+'</td></tr>'
+        +'<tr><td>Invalid attached quote records</td><td class="num">'+num(p.invalidAttachedQuotes)+'</td></tr>'
+        +'</tbody></table></div><p class="exec-muted">This section covers every market in every non-retrospective archive, including upcoming fixtures that have not settled. Eligibility requires a named bookmaker, valid decimal price greater than 1.00, full-time pre-match status, a valid quote timestamp no later than the forecast, and a maximum age of 15 minutes.</p><p class="exec-muted">Quote audit reasons: '+esc(Object.entries(p.oddsAuditReasons||{}).sort((x,y)=>y[1]-x[1]).map(([k,v])=>k+': '+v).join(' · ')||'No reason metadata')+'</p></section>'
         +'<section class="glass panel exec-panel"><h2 class="sub">02 / PROVIDER SNAPSHOT COVERAGE</h2><div class="exec-table-wrap"><table class="exec-table"><tbody>'
         +'<tr><td>Snapshot generated</td><td class="num">'+esc(eat(s.generatedAt))+'</td></tr>'
         +'<tr><td>Snapshot age</td><td class="num">'+esc(ageText)+(stale?' · STALE':' · RECENT')+'</td></tr>'
@@ -128,7 +131,7 @@
         +'<section class="glass panel exec-panel"><h2 class="sub">07 / BOOKMAKER COVERAGE &amp; QUOTE DEPTH</h2><p class="exec-muted">Coverage volume and quote freshness are descriptive provider diagnostics, not a ranking of bookmaker reliability, payout quality or execution success.</p><div class="exec-table-wrap"><table class="exec-table"><thead><tr><th>Bookmaker</th><th>All quotes</th><th>FT pre-match</th><th>FT fresh</th><th>FT fresh &gt;1.50</th><th>Market lines</th></tr></thead><tbody>'+(bookmakerRows.length?bookmakerRows.map(b=>'<tr><td>'+esc(b.bookmaker)+'</td><td class="num">'+num(b.quotes)+'</td><td class="num">'+num(b.fullTimePrematchQuotes)+'</td><td class="num">'+num(b.freshFullTimeQuotes)+'</td><td class="num">'+num(b.freshAbove150Quotes)+'</td><td class="num">'+num(b.marketKeys)+'</td></tr>').join(''):'<tr><td colspan="6">Bookmaker-level coverage is not available in this report version.</td></tr>')+'</tbody></table></div></section>'
         +'<section class="glass panel exec-panel"><h2 class="sub">08 / FRESHNESS DISTRIBUTION &amp; HISTORICAL EXECUTION GATE</h2><div class="exec-grid"><div><div class="exec-table-wrap"><table class="exec-table"><tbody>'
         +'<tr><td>Fresh ≤15 minutes</td><td class="num">'+metric(quoteFreshness.freshWithin15m)+'</td></tr><tr><td>Aging 15–60 minutes</td><td class="num">'+num(quoteFreshness.aged15to60m)+'</td></tr><tr><td>Stale &gt;60 minutes</td><td class="num">'+num(quoteFreshness.staleOver60m)+'</td></tr><tr><td>Missing / invalid timestamp</td><td class="num">'+num(quoteFreshness.unknownTimestamp)+'</td></tr><tr><td>Later than snapshot timestamp</td><td class="num">'+num(quoteFreshness.futureDated)+'</td></tr></tbody></table></div><p class="exec-muted">Freshness is measured against the OddFeeds snapshot generation timestamp—not against forecast time or the visitor’s device clock.</p></div>'
-        +'<div class="exec-gate"><strong>'+(a.eligibleForecastTimeQuotes>0?'HISTORICAL PRICE EVIDENCE PRESENT':'HISTORICAL EXECUTION NOT VERIFIED')+'</strong><p>Archived forecast records with eligible attached prices: <b>'+num(a.eligibleForecastTimeQuotes)+' / '+num(a.records)+'</b>.</p><p>Attached bookmaker quote records: '+num(a.recordsWithAttachedOdds)+'. Missing quote records: '+num(a.missingOddsRecords)+'.</p><p>Until eligible pre-forecast prices are stored with published forecast records, historical ROI and CLV must remain unavailable. The latest snapshot cannot be backfilled into old forecasts.</p></div></div></section>'
+        +'<div class="exec-gate"><strong>'+(a.eligibleForecastTimeQuotes>0?'HISTORICAL PRICE EVIDENCE PRESENT':'HISTORICAL EXECUTION NOT VERIFIED')+'</strong><p>Settled historical market records with eligible attached prices: <b>'+num(a.eligibleForecastTimeQuotes)+' / '+num(a.records)+'</b>.</p><p>Attached bookmaker quote records: '+num(a.recordsWithAttachedOdds)+'. Missing quote records: '+num(a.missingOddsRecords)+'.</p><p>Until eligible pre-forecast prices are stored with published forecast records, historical ROI and CLV must remain unavailable. The latest snapshot cannot be backfilled into old forecasts.</p></div></div></section>'
         +'<section class="glass panel exec-panel"><h2 class="sub">09 / SOURCE FINGERPRINTS &amp; AUTOMATED FLAGS</h2><p class="exec-muted">SHA-256 digests identify the exact source files used by this report. They support reproducibility but do not independently certify the upstream provider.</p>'
         +'<div class="exec-fingerprint"><span>audit.json</span><code>'+esc(digest.auditSha256||'NOT RECORDED')+'</code></div>'
         +'<div class="exec-fingerprint"><span>odds.json</span><code>'+esc(digest.oddsSnapshotSha256||'NOT RECORDED')+'</code></div>'+warningHtml+'</section>';
@@ -149,9 +152,9 @@
       ['fixtureMarketFamily','fixtureMarketSearch'].forEach(id=>document.getElementById(id).addEventListener(id==='fixtureMarketSearch'?'input':'change',renderFixtureMarkets));
       ['coveragePeriod','coverageFamily'].forEach(id=>document.getElementById(id).addEventListener('change',renderCoverage));
       renderFixtureMarkets();renderCoverage();
-      status.textContent=a.eligibleForecastTimeQuotes>0?'AUDIT REPORT LOADED':'NO ELIGIBLE FORECAST-TIME QUOTES';
-      status.className='exec-state'+(a.eligibleForecastTimeQuotes>0?' good':'');
-      updated.textContent='Report generated '+eat(report.generatedAt)+' · Snapshot age '+ageText;
+      status.textContent=Number(p.eligibleForecastTimeQuotes)>0?'PROSPECTIVE QUOTE CAPTURE VERIFIED':Number(p.recordsWithAttachedOdds)>0?'QUOTES ATTACHED · ELIGIBILITY REVIEW REQUIRED':'NO ELIGIBLE FORECAST-TIME QUOTES';
+      status.className='exec-state'+(Number(p.eligibleForecastTimeQuotes)>0?' good':'');
+      updated.textContent='Report generated '+eat(report.generatedAt)+' · Snapshot age '+ageText+' · Archive markets '+num(p.marketRows);
     }catch(error){
       status.textContent='AUDIT UNAVAILABLE';status.className='exec-state';
       root.innerHTML='<section class="glass panel exec-panel"><h2 class="sub">Audit report unavailable</h2><p class="exec-muted">'+esc(error.message||error)+'</p><p class="exec-muted">The audit report is regenerated by the daily archive and odds snapshot workflows. Retry after the next successful publication.</p></section>';
