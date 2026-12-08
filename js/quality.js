@@ -106,3 +106,33 @@
   setInterval(syncIntegrityNotice,5000);
   window.addEventListener('focus',syncIntegrityNotice);
 })();
+
+
+/* Boot resilience: never leave the primary dashboard silently blank after a render exception. */
+(function(){
+  const originalRenderView=window.renderView;
+  function showBootError(error){
+    const target=document.getElementById(S.view==='picks'?'v-matches':S.view==='intel'?'v-models':'v-dashboard');
+    if(!target)return;
+    const message=error&&error.message?String(error.message):'Unexpected application error';
+    target.innerHTML='<section class="glass panel" role="alert" style="margin:18px 0;padding:22px;border:1px solid rgba(255,90,110,.45)">'
+      +'<h2 class="sec" style="color:#ff7b8c">ORACLE could not finish rendering this view</h2>'
+      +'<p class="note">The website is online, but part of the application did not initialize correctly. Your saved selections have not intentionally been cleared.</p>'
+      +'<details style="margin:12px 0"><summary>Technical detail</summary><code style="display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px">'+esc(message)+'</code></details>'
+      +'<button class="btn" onclick="loadAll()">Retry data and dashboard</button></section>';
+  }
+  window.renderView=function(){
+    try{return originalRenderView();}
+    catch(error){console.error('[ORACLE render]',error);showBootError(error);}
+  };
+  window.addEventListener('error',event=>{
+    console.error('[ORACLE runtime]',event.error||event.message);
+    if(!document.getElementById('v-dashboard')?.textContent?.trim())showBootError(event.error||new Error(event.message));
+  });
+  window.addEventListener('unhandledrejection',event=>{
+    console.error('[ORACLE async]',event.reason);
+    if(!document.getElementById('v-dashboard')?.textContent?.trim())showBootError(event.reason||new Error('Unhandled asynchronous error'));
+  });
+  /* Re-render once every script has loaded, including this resilience layer. */
+  try{renderAll();}catch(error){showBootError(error);}
+})();
