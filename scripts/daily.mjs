@@ -172,7 +172,15 @@ async function auditPast(n=7){
   const pendingDates = fs.readdirSync(DATA).map(name=>name.match(/^archive-(\d{4}-\d{2}-\d{2})\.json$/)).filter(Boolean).map(m=>m[1]).sort().filter(d=>{
     try{
       const arch=JSON.parse(fs.readFileSync(path.join(DATA,'archive-'+d+'.json'),'utf8'));
-      return !arch.retro && (arch.matches||[]).some(m=>(m.markets||[]).some(saved=>!resolvedIds.has(String(m.id)+'-'+saved.key)));
+      if(arch.retro) return false;
+      const existingRows = new Map((audit.marketPicks[d]||[]).map(p=>[p.id,p]));
+      return (arch.matches||[]).some(m=>(m.markets||[]).some(saved=>{
+        const id=String(m.id)+'-'+saved.key, row=existingRows.get(id);
+        const unresolved=!resolvedIds.has(id);
+        const savedAt=saved.clv&&Date.parse(saved.clv.observedAt), rowAt=row&&row.clv&&Date.parse(row.clv.observedAt);
+        const newerClv=Number.isFinite(savedAt)&&(!Number.isFinite(rowAt)||savedAt>rowAt);
+        return unresolved||newerClv;
+      }));
     }catch{return false;}
   }).slice(0,Math.max(1,n));
   for(const d of pendingDates){
@@ -184,6 +192,13 @@ async function auditPast(n=7){
     await Promise.all(archiveLeagues.map(async s=>{ try{ (await scoreboard(s,day)).forEach(m=>{results[m.id]=m;}); }catch{} }));
     const rows = audit.marketPicks[d] || [];
     const seen = new Set(rows.map(x=>x.id));
+    const rowById = new Map(rows.map(x=>[x.id,x]));
+    /* Pull forward newer CLV snapshots without changing archived forecasts or settled outcomes. */
+    for(const fixture of arch.matches||[]) for(const saved of fixture.markets||[]){
+      const row=rowById.get(String(fixture.id)+'-'+saved.key);
+      const savedAt=saved.clv&&Date.parse(saved.clv.observedAt), rowAt=row&&row.clv&&Date.parse(row.clv.observedAt);
+      if(row && Number.isFinite(savedAt) && (!Number.isFinite(rowAt)||savedAt>rowAt)) row.clv=saved.clv;
+    }
     for(const m of arch.matches||[]){
       if(!Array.isArray(m.markets)||!m.markets.length) continue;
       const result=results[m.id];
