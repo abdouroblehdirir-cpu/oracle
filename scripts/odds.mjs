@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* ORACLE — OddFeeds snapshot collector.
+/* ORACLE — OddFeeds snapshot collector. Pre-match fixtures are selected before live fixtures so the capped snapshot serves prospective forecasts first.
    Requires ODDFEEDS_API_KEY in the GitHub Actions environment.
    Free-tier budget: max 100 matches per run; odds requests are charged per 25 IDs.
    Six-hour scheduled runs stay within the configured request budget; verify the provider's current quota before increasing frequency. */
