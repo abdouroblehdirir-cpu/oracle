@@ -470,6 +470,15 @@ function saveAcca(){
 }
 
 /* Prospective binary-pick diagnostics. These describe archived picks only; they do not recalibrate predictions. */
+function calibrationTable(){
+  const m=auditMetrics();
+  if(!m.n) return '<p class="note">'+t('calib_empty')+'</p>';
+  return '<h4 class="sub">'+t('calib_title')+'</h4><p class="note">'+t('calib_note')+'</p>'
+    + '<table class="tbl"><tr><th>'+t('calib_bin')+'</th><th>'+t('mm_n')+'</th><th>'+t('calib_pred')+'</th><th>'+t('calib_actual')+'</th></tr>'
+    + m.bins.map(b=>'<tr><td>'+Math.round(b.lo*100)+'–'+Math.round(b.hi*100)+'%</td><td class="num">'+b.n+'</td><td class="num">'+(b.meanP*100).toFixed(1)+'%</td><td class="num">'+(b.rate*100).toFixed(1)+'%</td></tr>').join('')
+    + '</table>';
+}
+
 function auditMetrics(){
   const rows=[];
   Object.values(S.audit.picks||{}).forEach(day=>(day||[]).forEach(p=>{
@@ -505,6 +514,7 @@ function renderAudit(){
   + stat(t('rate'), stats.n?(stats.hits/stats.n*100).toFixed(1)+'%':'—', t('mm_hitr'))
   + stat(t('s_calib'), S.calib.toFixed(3), 'Brier '+(stats.n?(stats.brier/stats.n).toFixed(3):'—'))
   + '</div>'
+  + '<div class="glass panel" style="margin-bottom:16px">'+calibrationTable()+'</div>'
   + (dates.length? dates.map(d=>{
       const picks = S.audit.picks[d];
       const done = picks.filter(p=>p.resolved!=null);
