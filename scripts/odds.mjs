@@ -64,22 +64,14 @@ const candidates = (allMatches || [])
     const t = Date.parse(m.start);
     return Number.isFinite(t) && t >= from && t <= to &&
       ((m.active && m.active.prematch === 1) || (m.active && m.active.inplay === 1));
-  });
-const byKickoff=(a,b)=>Date.parse(a.start)-Date.parse(b.start);
-const prematchCandidates=candidates.filter(m=>m.active&&m.active.prematch===1).sort(byKickoff);
-const liveCandidates=candidates.filter(m=>m.active&&m.active.inplay===1).sort(byKickoff);
-/* Reserve up to 80 slots for upcoming fixtures and 20 for live fixtures.
-   If either pool is short, fill the remaining capacity from the other pool. */
-const selected=[
-  ...prematchCandidates.slice(0,80),
-  ...liveCandidates.slice(0,20)
-];
-if(selected.length<MAX_MATCHES){
-  const selectedIds=new Set(selected.map(m=>String(m.id)));
-  const fill=[...prematchCandidates.slice(80),...liveCandidates.slice(20)]
-    .filter(m=>!selectedIds.has(String(m.id)));
-  selected.push(...fill.slice(0,MAX_MATCHES-selected.length));
-}
+  })
+  /* Upcoming fixtures are the primary evidence for pre-kickoff forecasts.
+     Live fixtures use capacity left after all available prematch fixtures. */
+  .sort((a,b) => {
+    const ap = a.active && a.active.prematch === 1 ? 0 : 1;
+    const bp = b.active && b.active.prematch === 1 ? 0 : 1;
+    return ap - bp || Date.parse(a.start) - Date.parse(b.start);
+  }).slice(0, MAX_MATCHES);
 
 const quoteRows = [];
 for (let i = 0; i < selected.length; i += 100) {
