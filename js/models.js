@@ -12,7 +12,7 @@ function pois(l,k){ return Math.exp(-l)*Math.pow(l,k)/FACT[k]; }
 function scoreMatrix(lh, la, max){
   const M=[];
   for(let h=0;h<=max;h++){ M.push([]); for(let a=0;a<=max;a++) M[h][a]=pois(lh,h)*pois(la,a); }
-  return M;
+  return normMatrix(M);
 }
 function dcAdjust(M, rho, lh, la){
   const max=M.length-1, N=[];
@@ -63,10 +63,10 @@ function formFactor(form){
   const x = pts/Math.max(form.length*3,1);              // 0..1
   return 0.94 + 0.12*x;                                  // 0.94..1.06
 }
-function eloProbs(sh, sa, homeAdv=110){
-  const dH = (sh.ppg - sa.ppg)*260 + homeAdv;
+function eloProbs(sh, sa, homeAdv=110, scale=260){
+  const dH = (sh.ppg - sa.ppg)*scale + homeAdv;
   const eH = 1/(1+Math.pow(10,-dH/400));
-  const dA = (sa.ppg - sh.ppg)*260;
+  const dA = (sa.ppg - sh.ppg)*scale;
   const eA = 1/(1+Math.pow(10,-dA/400));
   const pD = Math.max(0.16, 0.30 - 0.16*Math.abs(eH-0.5));
   let pH = eH - pD/2, pA = eA - pD/2;
@@ -84,51 +84,32 @@ function negBinMatrix(lh, la, r){
   return normMatrix(M);
 }
 /* Build full ensemble for one match; returns null when real inputs are missing */
-function predictMatch(match, standings){
-  const th = teamFromStandings(standings, match.home.id);
-  const ta = teamFromStandings(standings, match.away.id);
-  const ctx = leagueContext(standings);
-  if(!th || !ta || !ctx || ctx.avgGoals<=0) return null;
-  const sh = strengths(th, ctx), sa = strengths(ta, ctx);
-  const fh = formFactor(match.home.form), fa = formFactor(match.away.form);
-  const ADV_H = 1.13, ADV_A = 0.95;
-  const lamH = sh.atk * sa.def * ctx.avgGoals * ADV_H * Math.sqrt(fh/fa);
-  const lamA = sa.atk * sh.def * ctx.avgGoals * ADV_A * Math.sqrt(fa/fh);
-  const models = [];
-  const M1 = scoreMatrix(lamH, lamA, MAXG);
-  models.push({key:'M1', name:'Poisson Bivariate', weight:0.22, M:M1});
-  const M2 = dcAdjust(M1, -0.06, lamH, lamA);
-  models.push({key:'M2', name:'Dixon-Coles Adj.', weight:0.18, M:M2});
-  const elo = eloProbs(sh, sa);
-  models.push({key:'M3', name:'Elo-Proxy Logistic', weight:0.12, M:null, x12:elo});
-  const M4 = negBinMatrix(lamH, lamA, 9);
-  models.push({key:'M4', name:'Neg-Binomial r=9', weight:0.14, M:M4});
-  const lamHf = lamH * (fh/fa), lamAf = lamA * (fa/fh);
-  const M5 = scoreMatrix(lamHf, lamAf, MAXG);
-  models.push({key:'M5', name:'Form-Weighted Poisson', weight:0.18, M:M5});
-  const M6 = scoreMatrix(lamH*0.94+0.08, lamA*0.94+0.08, MAXG);
-  models.push({key:'M6', name:'Bayesian Shrinkage', weight:0.16, M:M6});
-  const C = models.length;
-  const E = [];
-  for(let h=0;h<=MAXG;h++){ E.push([]); for(let a=0;a<=MAXG;a++){
-    let v=0; models.forEach(m=>{ v += (m.M ? m.M[h][a] : 0); });
-    E[h][a] = v / (C - 1);                                  // matrix-capable models only
-  } }
-  const EM = normMatrix(E);
-  const tot = matrixTotals(EM);
-  const wSum = models.reduce((s,m)=>s+m.weight,0);
-  const x12 = { h:0, d:0, a:0 };
-  models.forEach(m=>{
-    const p = m.M ? (()=>{const mt=matrixTotals(m.M);return {h:mt.h,d:mt.d,a:mt.a};})() : m.x12;
-    x12.h += m.weight*p.h/wSum; x12.d += m.weight*p.d/wSum; x12.a += m.weight*p.a/wSum;
-  });
-  const consensus12 = norm3(x12);
-  const blended = blendMatrixWithX12(EM, consensus12);
-  const T = matrixTotals(blended.M);
-  return {
-    lamH, lamA, models, matrix: blended.M, totals: T, x12: consensus12,
-    inputs: { th, ta, sh, sa, ctx, fh, fa, elo }
-  };
+function predictMatch(match,standings){
+ const th=teamFromStandings(standings,match.home.id),ta=teamFromStandings(standings,match.away.id),ctx=leagueContext(standings);
+ if(!th||!ta||!ctx||ctx.avgGoals<=0)return null;
+ const sh=strengths(th,ctx),sa=strengths(ta,ctx),fh=formFactor(match.home.form),fa=formFactor(match.away.form);
+ const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa),baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh);
+ const models=[],familyWeights={POI:.22,DC:.18,ELO:.12,NB:.14,FORM:.18,BAY:.16};
+ const add=(family,index,name,M,x12=null)=>models.push({key:family+String(index).padStart(2,'0'),family,name,weight:familyWeights[family]/4,M,x12});
+ /* 24 parameterized specifications in six correlated statistical families, not 24 independent agents. */
+ const hf=[1.08,1.11,1.15,1.18],af=[.97,.95,.93,.91];
+ for(let i=0;i<4;i++)add('POI',i+1,'Poisson · home/away prior '+(i+1),scoreMatrix(baseH*hf[i]/1.13,baseA*af[i]/.95,MAXG));
+ const rho=[-.02,-.04,-.06,-.08],baseM=scoreMatrix(baseH,baseA,MAXG);
+ for(let i=0;i<4;i++)add('DC',i+1,'Dixon–Coles · ρ '+rho[i].toFixed(2),dcAdjust(baseM,rho[i],baseH,baseA));
+ const es=[[70,220],[90,240],[110,260],[130,280]];
+ for(let i=0;i<4;i++)add('ELO',i+1,'Elo proxy · HA '+es[i][0]+' / scale '+es[i][1],null,eloProbs(sh,sa,es[i][0],es[i][1]));
+ const rs=[5,7,9,12];
+ for(let i=0;i<4;i++)add('NB',i+1,'Negative binomial · r '+rs[i],negBinMatrix(baseH,baseA,rs[i]));
+ const fs=[.5,.75,1,1.25];
+ for(let i=0;i<4;i++){const s=fs[i];add('FORM',i+1,'Form-weighted Poisson · sensitivity '+s.toFixed(2),scoreMatrix(baseH*(1+(fh/fa-1)*s),baseA*(1+(fa/fh-1)*s),MAXG));}
+ const ws=[.75,.85,.92,.97];
+ for(let i=0;i<4;i++){const w=ws[i];add('BAY',i+1,'Bayesian shrinkage · prior weight '+w.toFixed(2),scoreMatrix(baseH*w+ctx.avgGoals*(1-w),baseA*w+ctx.avgGoals*(1-w),MAXG));}
+ const mm=models.filter(m=>m.M),mw=mm.reduce((s,m)=>s+m.weight,0),E=[];
+ for(let h=0;h<=MAXG;h++){E.push([]);for(let a=0;a<=MAXG;a++)E[h][a]=mm.reduce((s,m)=>s+m.weight*m.M[h][a],0)/mw;}
+ const EM=normMatrix(E),sumW=models.reduce((s,m)=>s+m.weight,0),x12={h:0,d:0,a:0};
+ models.forEach(m=>{const p=m.M?(()=>{const z=matrixTotals(m.M);return {h:z.h,d:z.d,a:z.a};})():m.x12;x12.h+=m.weight*p.h/sumW;x12.d+=m.weight*p.d/sumW;x12.a+=m.weight*p.a/sumW;});
+ const x=norm3(x12),blended=blendMatrixWithX12(EM,x),totals=matrixTotals(blended.M);
+ return {lamH:baseH,lamA:baseA,models,modelCount:24,familyCount:6,matrix:blended.M,totals,x12:x,inputs:{th,ta,sh,sa,ctx,fh,fa}};
 }
 function norm3(o){ const s=o.h+o.d+o.a; return {h:o.h/s, d:o.d/s, a:o.a/s}; }
 function blendMatrixWithX12(M, x12){
