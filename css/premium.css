@@ -183,3 +183,53 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline-offset:
 .aw-table-wrap{overflow-x:auto;max-width:100%}
 .aw-table-wrap .tbl{min-width:900px}
 .aw-drift td small{display:block;margin-top:4px}
+
+/* 2026 information architecture + responsive navigation */
+header{position:sticky;top:0;z-index:1200;display:flex;align-items:center;gap:clamp(12px,2vw,28px);background:rgba(5,9,18,.88);box-shadow:0 10px 32px rgba(0,0,0,.2)}
+#nav{display:flex;align-items:center;gap:5px;min-width:0;flex:1;justify-content:center}
+#nav button{border:1px solid transparent;background:transparent;color:var(--dim);border-radius:10px;padding:10px clamp(9px,1.2vw,17px);font:700 11px/1.1 var(--mono);letter-spacing:.045em;white-space:nowrap;min-height:42px}
+#nav button:hover{color:var(--txt);background:rgba(100,220,210,.06)}
+#nav button.on{color:#bfffee;border-color:rgba(73,237,194,.25);background:linear-gradient(135deg,rgba(29,224,182,.13),rgba(55,149,255,.07));box-shadow:inset 0 0 18px rgba(32,226,190,.045),0 0 20px rgba(32,226,190,.055)}
+.page{display:none;animation:o5-page-in .32s ease both}.page.on{display:block}
+@keyframes o5-page-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.itabs{position:sticky;top:78px;z-index:20;display:flex;gap:7px;overflow-x:auto;padding:9px 0 12px;margin:0 0 12px;background:linear-gradient(180deg,rgba(5,8,16,.96),rgba(5,8,16,.76));scrollbar-width:thin}
+.itabs .itab{flex:0 0 auto;border-radius:9px;padding:9px 14px;min-height:38px}
+.research-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:10px 0 18px}
+.eyebrow,.research-kicker{font:700 10px/1.4 var(--mono);letter-spacing:.14em;color:#75e4ca}
+.research-head .sec{margin:5px 0}
+.research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.research-card{position:relative;display:flex;flex-direction:column;min-height:220px;padding:20px;text-decoration:none;color:var(--txt);overflow:hidden}
+.research-card:after{content:"";position:absolute;inset:auto -25% -65% 25%;height:150px;background:radial-gradient(ellipse,rgba(32,226,190,.12),transparent 70%);pointer-events:none}
+.research-icon{font:28px/1 var(--mono);color:#79ead1;margin-bottom:20px}
+.research-card h3{font:700 clamp(15px,1.3vw,18px)/1.3 var(--disp);margin:9px 0;color:#eef9ff}
+.research-card p{font-size:13px;line-height:1.6;color:var(--dim);margin:0 0 18px;max-width:42ch}
+.research-link{margin-top:auto;font:700 10px/1.4 var(--mono);letter-spacing:.08em;color:#8cebd4}
+.research-card-next{border-style:dashed;background:linear-gradient(145deg,rgba(24,35,53,.68),rgba(8,14,27,.64))}
+.research-card-next .research-link{color:#f4c987}
+.research-method{margin-top:16px;padding:20px}
+.research-method h3{margin-bottom:9px}
+.research-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.resource-rail{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 12px;border-top:1px solid rgba(132,210,255,.1);font:600 10px/1.4 var(--mono);letter-spacing:.06em}
+.resource-rail span{color:var(--dim);letter-spacing:.13em}
+.resource-rail a,.resource-rail button{color:#85e6d1;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}
+.resource-rail a:hover,.resource-rail button:hover{text-decoration:underline}
+@media(max-width:900px){
+ header{gap:10px}
+ #nav{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+ #nav::-webkit-scrollbar{display:none}
+ #nav button{padding:9px 10px;font-size:10px}
+ .research-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ header{position:sticky;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding:8px 12px;background:rgba(5,9,18,.94)}
+ .logo{grid-column:1;grid-row:1;min-width:0}
+ .hdr-right{grid-column:2;grid-row:1;flex:0 0 auto;justify-content:flex-end;align-items:center}
+ #nav{grid-column:1/-1;grid-row:2;display:flex;width:100%;overflow-x:auto;gap:5px;margin:0;padding:2px 0 4px}
+ #nav button{flex:1 0 auto;min-width:0;padding:9px 11px;min-height:40px;font-size:9px;letter-spacing:.025em}
+ .itabs{top:116px;margin-inline:-2px}
+ .research-head{align-items:flex-start;flex-direction:column}
+ .research-grid{grid-template-columns:1fr}
+ .research-card{min-height:185px;padding:17px}
+ .resource-rail{gap:12px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.page{animation:none}}
