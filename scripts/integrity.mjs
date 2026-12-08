@@ -44,6 +44,55 @@ const attachedStale=attached.filter(p=>{
   return forecast!==null&&quote!==null&&quote<=forecast&&forecast-quote>15*60*1000;
 }).length;
 
+/* Audit every market row in every non-retrospective archive separately from
+   settled performance rows. This makes prospective quote capture visible
+   before fixtures settle, without backfilling later prices into old forecasts. */
+const archiveNames=fs.readdirSync(DATA).filter(name=>/^archive-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(name)).sort();
+const archivedFixtures=[],archivedMarkets=[];
+const archiveReasonCounts={};
+for(const name of archiveNames){
+  let archive;
+  try{archive=JSON.parse(fs.readFileSync(path.join(DATA,name),'utf8'));}
+  catch(error){console.warn('Skipping invalid archive in forecast-integrity report:',name,error.message);continue;}
+  if(archive.retro||!Array.isArray(archive.matches))continue;
+  for(const fixture of archive.matches){
+    const markets=Array.isArray(fixture.markets)?fixture.markets:[];
+    if(!markets.length)continue;
+    const forecastAt=timestamp(fixture.forecastAt||(fixture.forecastIntegrity||{}).capturedAt);
+    const fixtureKey=String(fixture.id||'')+'|'+String(fixture.kickoff||'');
+    archivedFixtures.push({key:fixtureKey,forecastAt});
+    for(const market of markets){
+      const q=market.odds&&typeof market.odds==='object'?market.odds:null;
+      const quoteAt=timestamp(q&&q.datetime);
+      const hasQuote=!!q;
+      const valid=q&&q.provider==='OddFeeds'&&q.period==='FT'&&q.inplay===false&&
+        quoteAt!==null&&Number(q.price)>1&&String(q.bookmaker||'').trim()!==''&&q.bookmaker!=='Unknown';
+      const eligible=!!(valid&&forecastAt!==null&&quoteAt<=forecastAt&&forecastAt-quoteAt<=15*60*1000);
+      const after=!!(hasQuote&&forecastAt!==null&&quoteAt!==null&&quoteAt>forecastAt);
+      const stale=!!(hasQuote&&forecastAt!==null&&quoteAt!==null&&quoteAt<=forecastAt&&forecastAt-quoteAt>15*60*1000);
+      const invalid=!!(hasQuote&&!valid);
+      const reason=String(market.oddsAudit&&market.oddsAudit.reason||(hasQuote?'attached_without_audit':'legacy_unclassified'));
+      archiveReasonCounts[reason]=(archiveReasonCounts[reason]||0)+1;
+      archivedMarkets.push({hasQuote,eligible,after,stale,invalid,forecastAt:forecastAt!==null,reason});
+    }
+  }
+}
+const distinctArchivedFixtures=new Set(archivedFixtures.map(x=>x.key)).size;
+const prospectiveArchive={
+  archiveFiles:archiveNames.length,
+  distinctFixtures:distinctArchivedFixtures,
+  forecastTimestampedFixtures:archivedFixtures.filter(x=>x.forecastAt!==null).length,
+  fixturesMissingForecastAt:archivedFixtures.filter(x=>x.forecastAt===null).length,
+  marketRows:archivedMarkets.length,
+  recordsWithAttachedOdds:archivedMarkets.filter(x=>x.hasQuote).length,
+  eligibleForecastTimeQuotes:archivedMarkets.filter(x=>x.eligible).length,
+  missingOddsRecords:archivedMarkets.filter(x=>!x.hasQuote).length,
+  quotesAfterForecast:archivedMarkets.filter(x=>x.after).length,
+  staleBeforeForecast:archivedMarkets.filter(x=>x.stale).length,
+  invalidAttachedQuotes:archivedMarkets.filter(x=>x.invalid).length,
+  oddsAuditReasons:archiveReasonCounts
+};
+
 const quoteRows=snapshot.matches.flatMap(match=>(Array.isArray(match.quotes)?match.quotes:[]).map(q=>({matchId:String(match.id||''),q})));
 const exactRows=new Map(),priceVariants=new Map(),bookmakers=new Set(),marketGroups=new Map(),bookmakerGroups=new Map(),fixtureMarketGroups=new Map();
 const matchById=new Map(snapshot.matches.map(m=>[String(m.id||''),m]));
@@ -170,6 +219,7 @@ const report={
     missingOddsRecords:picks.length-attached.length,quotesAfterForecast:attachedAfterForecast,
     staleBeforeForecast:attachedStale,invalidAttachedQuotes:invalidAttached
   },
+  prospectiveArchive,
   snapshot:{
     provider:snapshot.provider,generatedAt:snapshot.generatedAt||null,
     ageMs:snapshotTime===null?null:Math.max(0,now-snapshotTime),
@@ -191,8 +241,9 @@ const report={
   },
   warnings:[]
 };
-if(!report.audit.recordsWithAttachedOdds)report.warnings.push('No bookmaker prices are attached to the archived forecast records.');
-if(!report.audit.forecastTimestamped||report.audit.forecastTimestamped<report.audit.records)report.warnings.push('Some archived market records do not have a parseable forecast timestamp.');
+if(!report.prospectiveArchive.eligibleForecastTimeQuotes)report.warnings.push('No eligible forecast-time bookmaker quotes are attached to archived forecast markets.');
+if(!report.audit.eligibleForecastTimeQuotes)report.warnings.push('No eligible forecast-time prices are attached to settled audit records; historical ROI and CLV remain unavailable.');
+if(report.prospectiveArchive.fixturesMissingForecastAt)report.warnings.push('Some archived forecast fixtures do not have a parseable forecast timestamp.');
 if(report.snapshot.ageMs===null||report.snapshot.ageMs>6*60*60*1000)report.warnings.push('The latest bookmaker snapshot is older than six hours or has no valid generation timestamp.');
 if(report.snapshot.linkedOracleFixtures<report.snapshot.targetOracleFixtures)report.warnings.push('Some target ORACLE fixtures are not linked to a provider match in the latest snapshot.');
 if(!report.snapshot.fullTimePrematch.freshQuotes)report.warnings.push('The latest snapshot contains no full-time pre-match quotes fresh within 15 minutes of snapshot generation.');
