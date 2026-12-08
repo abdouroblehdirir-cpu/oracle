@@ -462,8 +462,8 @@ async function auditPast(n=7){
   }).sort((a,b)=>a.market.localeCompare(b.market)||a.engine.localeCompare(b.engine));
   const eligibleDrift=performanceDrift.filter(x=>x.brierStatus!=='insufficient_sample');
   audit.anomalyWatch={generatedAt:dq.generatedAt,archive:snapshot,anomalies,
-    performance:{status:'insufficient_sample',marketsEligible:performanceEligible,
-      note:'Accuracy, Brier, ROI and CLV alerts are withheld until each exact market has at least 100 distinct settled fixtures and a separate recent evaluation window. Current samples are not sufficient for a defensible drift alert.'}};
+    performance:{status:eligibleDrift.some(x=>x.brierStatus==='degradation_signal')?'review_signal':'insufficient_sample',marketsEligible:performanceEligible,drift:performanceDrift,
+      note:'Chronological comparisons use the latest 30 distinct settled fixtures against the preceding 30 for each exact market and engine/version. Brier alerts require worsening greater than max(0.05, 2 standard errors). ROI and CLV comparisons require at least 100 eligible observations in each window. Signals require human review and are not proof of causation or future losses.'}};
   audit.dataQuality=dq;
   fs.writeFileSync(auditPath, JSON.stringify(audit));
 }
