@@ -26,15 +26,15 @@ function saveCalib(){ o5dStorageSet('o5d.calib', String(S.calib)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function pct(p, adj){ const v=Math.min(1,Math.max(0,p*(adj?S.calib:1))); return Math.round(v*100)+'%'; }
 function pctn(p){ return Math.round(p*100); }
-const PAGE_OF = {dashboard:'dashboard',picks:'picks',intel:'intel',matches:'picks',acca:'picks',tracker:'dashboard',news:'intel',models:'intel',stats:'intel',matrix:'intel',audit:'intel'};
+const PAGE_OF = {dashboard:'dashboard',picks:'picks',performance:'performance',intel:'intel',research:'research',matches:'picks',acca:'picks',tracker:'dashboard',news:'intel',models:'intel',stats:'intel',matrix:'intel',audit:'performance'};
 function go(v){
   const page = PAGE_OF[v] || 'dashboard';
   if(PAGE_OF[v]==='intel' && v!=='intel') S.intelTab = v;
   S.view = page;
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===page));
+  document.querySelectorAll('#nav button').forEach(b=>{const active=b.dataset.v===page;b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   document.querySelectorAll('.page').forEach(el=>el.classList.toggle('on', el.id==='pg-'+page));
   renderAll();
-  window.scrollTo({top:0});
+  window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 function renderAll(){ applyLang(); renderView(); renderClock(); }
 
@@ -185,10 +185,23 @@ function renderClock(){
 }
 function riskChip(r){ return '<span class="riskchip risk '+r+'">'+t('r_'+ (r==='low'?'low':r==='med'?'med':'high'))+'</span>'; }
 function skels(n){ let s=''; for(let i=0;i<n;i++) s+='<div class="skel"></div>'; return s; }
+function renderResearchHub(){
+  const el=document.getElementById('v-research');if(!el)return;
+  el.innerHTML='<div class="research-head"><div><p class="eyebrow">ORACLE RESEARCH NETWORK · EAT / UTC+3</p><h2 class="sec">Research &amp; Verification</h2><p class="note">Independent evidence tools for inspecting archived forecasts, comparing outcomes and studying performance across dates.</p></div><span class="tag cy">READ-ONLY EVIDENCE</span></div>'
+  +'<div class="research-grid">'
+  +'<a class="glass research-card lift" href="verify/"><span class="research-icon">⌁</span><span class="research-kicker">01 / PROVENANCE</span><h3>Public Forecast Verification</h3><p>Inspect archived forecast records, timestamps and SHA-256 provenance fingerprints.</p><span class="research-link">OPEN VERIFICATION ↗</span></a>'
+  +'<a class="glass research-card lift" href="compare/"><span class="research-icon">⇄</span><span class="research-kicker">02 / ACCOUNTABILITY</span><h3>Forecast Accountability</h3><p>Compare archived forecasts with settled outcomes and review market-level calibration.</p><span class="research-link">OPEN COMPARISON ↗</span></a>'
+  +'<a class="glass research-card lift" href="history/"><span class="research-icon">⌗</span><span class="research-kicker">03 / LONGITUDINAL</span><h3>Historical Research Lab</h3><p>Explore cross-date market performance, calibration, baselines and evidence coverage.</p><span class="research-link">OPEN RESEARCH LAB ↗</span></a>'
+  +'<div class="glass research-card research-card-next"><span class="research-icon">◈</span><span class="research-kicker">04 / NEXT MODULE</span><h3>Forecast Integrity &amp; Execution Audit</h3><p>Quote provenance, timestamp eligibility, duplicate/conflict detection and market coverage diagnostics.</p><span class="research-link">DEVELOPMENT QUEUE · NEXT</span></div>'
+  +'</div>'
+  +'<div class="glass panel research-method"><h3 class="sub">Evidence before interpretation</h3><p class="note">ORACLE separates prospective forecasts, retrieved outcomes and archived bookmaker quotes. A missing quote remains missing; later market prices are not backfilled as if they were available at forecast time. Sample size, data provenance and market definitions must be reviewed before interpreting performance.</p><div class="research-actions"><button class="btn" onclick="go(\'performance\')">OPEN PERFORMANCE CENTRE</button><button class="btn ghost" onclick="go(\'intel\')">EXPLORE INTELLIGENCE</button></div></div>';
+}
 function renderView(){
   if(S.view==='dashboard') renderDashboard();
   else if(S.view==='picks') renderPicks();
+  else if(S.view==='performance') renderAudit();
   else if(S.view==='intel') renderIntel();
+  else if(S.view==='research') renderResearchHub();
 }
 /* ================= page 1 · fixtures & picks ================= */
 function renderPicks(){
@@ -253,7 +266,7 @@ function loadAutoAcca(id){
 }
 /* ================= page 2 · intelligence ================= */
 function renderIntel(){
-  const tabs = [['models','nav_models'],['stats','nav_stats'],['matrix','nav_matrix'],['audit','nav_audit'],['news','tab_news']];
+  const tabs = [['models','nav_models'],['stats','nav_stats'],['matrix','nav_matrix'],['news','tab_news']];
   const bar = document.getElementById('intelTabs');
   if(bar) bar.innerHTML = tabs.map(x=>'<button class="itab'+(S.intelTab===x[0]?' on':'')+'" onclick="go(\''+x[0]+'\')">'+t(x[1])+'</button>').join('');
   ['models','stats','matrix','audit','news'].forEach(p=>{
@@ -263,8 +276,7 @@ function renderIntel(){
   if(S.intelTab==='models') renderModels();
   else if(S.intelTab==='stats') renderStats();
   else if(S.intelTab==='matrix') renderMatrix();
-  else if(S.intelTab==='news') renderNews();
-  else renderAudit();
+  else renderNews();
 }
 
 /* ================= dashboard ================= */
