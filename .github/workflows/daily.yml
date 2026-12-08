@@ -13,8 +13,8 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: daily
-  cancel-in-progress: true
+  group: oracle-data-publish
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
