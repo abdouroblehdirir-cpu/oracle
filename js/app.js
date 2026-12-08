@@ -754,7 +754,7 @@ function marketHistoryHTML(sv){
   const seenFixtureMarkets=new Set();
   const all=raw.filter(p=>{const id=String(p.matchId||p.id)+'|'+String(p.key||'');if(seenFixtureMarkets.has(id))return false;seenFixtureMarkets.add(id);return true;});
   const uniqueFixtures=new Set(all.map(p=>String(p.matchId||p.id))).size;
-  if(!all.length)return dqPanel+'<div class="glass panel"><h4 class="sub">HISTORICAL MARKET TRENDS</h4><p class="note">No independently settled prospective market records yet. Trends appear after archived pre-kickoff forecasts receive verified final results.</p></div>';
+  if(!all.length)return operationalMonitorHTML(sv)+dqPanel+'<div class="glass panel"><h4 class="sub">HISTORICAL MARKET TRENDS</h4><p class="note">No independently settled prospective market records yet. Trends appear after archived pre-kickoff forecasts receive verified final results.</p></div>';
   const keys=[...new Set(all.map(p=>p.key))].sort(),bins=[];
   keys.forEach(key=>{const rows=all.filter(p=>p.key===key);for(let b=0;b<5;b++){const lo=b*.2,hi=(b+1)*.2,g=rows.filter(p=>Number(p.p)>=lo&&(b===4?Number(p.p)<=1:Number(p.p)<hi));if(!g.length)continue;const n=g.length,h=g.filter(p=>p.resolved===true).length,mean=g.reduce((s,p)=>s+Number(p.p),0)/n;bins.push({key,lo,hi,n,h,mean,rate:h/n,ci:wilsonInterval(h,n)});}});
   const months={};
