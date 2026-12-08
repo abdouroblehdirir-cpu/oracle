@@ -21,28 +21,36 @@
   window.autoAccas=function(){
     const candidates=[];
     S.matches.forEach(m=>{
-      if(m.state==='post'||m.completed)return;
+      if(m.state!=='pre'||m.completed)return;
       (S.markets[m.id]||[]).forEach(b=>{
-        if(b.risk!=='high'&&b.p>=0.5)candidates.push({m,b});
+        if(!b.key.startsWith('CS') && b.p>=0.50 && b.p<=1){
+          candidates.push({m,b});
+        }
       });
     });
-    candidates.sort((a,b)=>b.b.p-a.b.p);
-    function make(id,name,predicate){
+    function build(id,name,minP,maxP,target,sortMode){
+      const eligible=candidates.filter(x=>x.b.p>=minP && x.b.p<=maxP);
+      eligible.sort((a,b)=>sortMode==='highest'
+        ? b.b.p-a.b.p
+        : Math.abs(a.b.p-target)-Math.abs(b.b.p-target));
       const usedMatches=new Set(),legs=[];
-      for(const item of candidates){
+      for(const item of eligible){
         if(legs.length>=5)break;
-        if(usedMatches.has(item.m.id)||!predicate(item))continue;
+        if(usedMatches.has(item.m.id))continue;
         usedMatches.add(item.m.id);
         const m=item.m,b=item.b;
-        legs.push({id:m.id+'-'+b.key,matchId:m.id,date:ymd(S.date),matchName:m.home.abbr+' v '+m.away.abbr,
-          home:m.home.name,away:m.away.name,league:m.league,key:b.key,label:b.label,sel:b.sel,p:b.p});
+        legs.push({id:m.id+'-'+b.key,matchId:m.id,date:ymd(S.date),
+          matchName:m.home.abbr+' v '+m.away.abbr,home:m.home.name,away:m.away.name,
+          league:m.league,key:b.key,label:b.label,sel:b.sel,p:b.p});
       }
-      return {id,name:t(name),legs};
+      return {id,name:t(name),legs,profile:{minP,maxP,target}};
     }
+    /* Separate probability profiles prevent three cards from reusing the same top-ranked legs. */
     return [
-      make('auto1','aod_safest',x=>x.b.risk==='low'),
-      make('auto2','aod_balanced',x=>x.b.risk!=='high'),
-      make('auto3','aod_value',()=>true)
+      build('auto1','aod_safest',0.70,1.00,0.82,'highest'),
+      build('auto2','aod_balanced',0.55,0.80,0.68,'target'),
+      /* p <= 0.6667 implies model-implied fair odds >= 1.50, not verified bookmaker odds. */
+      build('auto3','aod_modelprice',0.50,0.6667,0.60,'target')
     ].filter(a=>a.legs.length>=5);
   };
 })();
