@@ -241,3 +241,25 @@ header{position:sticky;top:0;z-index:1200;display:flex;align-items:center;gap:cl
 .research-subnav nav{display:flex;gap:clamp(10px,2vw,24px);flex-wrap:wrap;justify-content:center}
 .research-subnav>span{color:var(--dim);white-space:nowrap}
 @media(max-width:600px){.research-subnav{position:relative;flex-wrap:wrap;justify-content:flex-start;padding:11px 14px}.research-subnav nav{order:3;width:100%;justify-content:flex-start;gap:16px}.research-subnav>span{margin-left:auto}}
+
+/* ORACLE integrity audit surface */
+.integrity-audit{margin:18px 0 24px}
+.integrity-title{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:18px 0 12px}
+.integrity-title .sec{margin:4px 0}
+.integrity-kpis{margin:14px 0}
+.integrity-panels{gap:14px;margin:14px 0}
+.integrity-panels .panel{padding:18px}
+.integrity-table{min-width:0;width:100%}
+.integrity-table td{padding:8px 10px;border-bottom:1px solid rgba(130,190,210,.09)}
+.integrity-table td:first-child{color:var(--dim)}
+.integrity-table td:last-child{font-family:var(--mono);font-size:11px;color:#d7f3ee}
+.integrity-quote-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.integrity-quote-grid .stat{min-width:0}
+.integrity-foot{margin:12px 2px 0;color:var(--dim)}
+@media(max-width:760px){
+ .integrity-title{align-items:flex-start;flex-direction:column}
+ .integrity-title>.btn{width:100%}
+ .integrity-panels{grid-template-columns:minmax(0,1fr)!important}
+ .integrity-quote-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .integrity-table td{padding:7px 6px;font-size:11px}
+}
