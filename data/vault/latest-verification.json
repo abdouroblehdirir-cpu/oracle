@@ -1,14 +1,14 @@
 {
   "schema": "oracle-vault-verification-v1",
-  "checkedAt": "2026-12-08T21:24:08.977Z",
-  "manifests": 38,
+  "checkedAt": "2026-12-08T21:24:55.376Z",
+  "manifests": 39,
   "chainStatus": "valid",
   "broken": [],
-  "latestManifest": "manifest-2026-12-08T21-24-08-968Z-d0fc13109f43.json",
+  "latestManifest": "manifest-2026-12-08T21-24-55-367Z-7e7a0d877bd3.json",
   "currentEvidenceFiles": 8,
   "driftStatus": "clean",
   "drift": [],
-  "latestManifestSha256": "d0fc13109f43b8c5c082da1490c0f9a1460217b27da29c024a67d354f84a5146",
+  "latestManifestSha256": "7e7a0d877bd3faf8d16491f140283b6d9c217f2e0fac6b50cd7a167571bd0a83",
   "algorithm": "SHA-256",
   "note": "Manifest chain detects accidental edits and broken links. Git commit history provides the revision timeline. Neither is an external digital signature or WORM guarantee."
 }
