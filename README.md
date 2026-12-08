@@ -72,3 +72,14 @@ The daily workflow now refreshes the current day's archive every six hours, adds
 The daily archive now attaches a matching OddFeeds full-time quote to each supported modeled market when a quote is available at forecast creation. The stored record includes bookmaker, decimal price, quote timestamp, snapshot timestamp, and quote age at forecast time. Matching requires the same normalized home/away team names, kickoff within four hours, exact market type and goal line, and a pre-match quote.
 
 Realized flat-stake ROI is computed only for settled prospective selections with a recorded OddFeeds FT quote above 1.50 that was no more than 15 minutes old when the forecast was created. A win returns price minus one unit; a loss returns minus one unit. Missing, stale, live, unsupported, or mismatched prices are excluded—not estimated. ROI is a historical accounting metric, not a guarantee or recommendation. Existing forecasts remain immutable; the price archive begins with new forecasts after this feature is deployed.
+
+
+## Same-bookmaker price movement (CLV)
+
+The odds workflow retains the best quote per bookmaker, market, period, line and pre-match/in-play state. After each six-hour OddFeeds snapshot, `scripts/clv.mjs` updates still-auditable prospective archives using only the **same bookmaker**, exact FT market/handicap, matching fixture and a quote timestamp later than the archived forecast but no later than kickoff. Entry quotes must have been fresh at forecast time and above 1.50.
+
+The audit stores the latest available pre-kickoff snapshot quote and calculates raw implied-probability movement in percentage points:
+
+`CLV (pp) = (1 / latest_pre_kickoff_price - 1 / forecast_price) × 100`
+
+Positive values mean the same bookmaker's implied probability shortened after the forecast price; negative values mean it drifted. This is not de-vigged and is **not a guaranteed true closing line**: OddFeeds is polled every six hours, so the value is explicitly labelled “latest pre-kickoff snapshot”. Missing, mismatched, stale-at-entry, in-play, or post-kickoff quotes are not imputed. Existing forecast probabilities and timestamps remain immutable. The audit refreshes CLV metadata without rewriting settled outcomes.
