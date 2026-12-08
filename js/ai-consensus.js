@@ -7,6 +7,14 @@ const STORE='o5d.ai24.config.v2';
 const LEGACY_STORE='o5d.ai12.config.v1';
 const KEYS='o5d.ai12.keys.v1';
 const RESULTS=new Map();
+const HISTORY_KEY='o5d.ai24.history.v1';
+const HISTORY_LIMIT=12000;
+let history=read(HISTORY_KEY,[]);if(!Array.isArray(history))history=[];
+function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-HISTORY_LIMIT)));}catch(e){/* quota: keep current session functional */}}
+function marketOutcome(key,home,away){const total=home+away;switch(key){case'H':return home>away?1:0;case'D':return home===away?1:0;case'A':return away>home?1:0;case'1X':return home>=away?1:0;case'12':return home!==away?1:0;case'X2':return away>=home?1:0;case'O0.5':return total>0?1:0;case'U0.5':return total===0?1:0;case'O1.5':return total>1?1:0;case'U1.5':return total<2?1:0;case'O2.5':return total>2?1:0;case'U2.5':return total<3?1:0;case'O3.5':return total>3?1:0;case'U3.5':return total<4?1:0;case'O4.5':return total>4?1:0;case'U4.5':return total<5?1:0;case'BttsY':return home>0&&away>0?1:0;case'BttsN':return home===0||away===0?1:0;default:return null;}}
+function reconcileAIHistory(matches){let changed=false;(matches||[]).forEach(m=>{if(!m||m.state!=='post')return;const h=Number(m.home&&m.home.score),a=Number(m.away&&m.away.score);if(!Number.isFinite(h)||!Number.isFinite(a))return;history.forEach(row=>{if(row.matchId!==String(m.id)||row.outcome!==null)return;const outcome=marketOutcome(row.marketKey,h,a);if(outcome===null)return;row.outcome=outcome;row.settledAt=new Date().toISOString();row.finalScore=h+'-'+a;changed=true;});});if(changed)saveHistory();}
+function archiveAIResponses(m,out,markets,at){const kickoff=Date.parse(m.kickoff||m.date||'');if(!Number.isFinite(kickoff)||kickoff<=Date.now()||m.state!=='pre')return 0;let added=0;out.filter(x=>x.ok).forEach(x=>x.predictions.forEach(p=>{if(!Number.isFinite(p.probability))return;const id=[m.id,x.provider,x.model,p.key].join('|');if(history.some(row=>row.id===id))return;history.push({id,matchId:String(m.id),match:(m.home&&m.home.name||'?')+' v '+(m.away&&m.away.name||'?'),league:m.league||'N/A',kickoff:new Date(kickoff).toISOString(),forecastAt:at,provider:x.provider,model:x.model,marketKey:p.key,market:(markets.find(z=>z.key===p.key)||{}).market||p.key,selection:(markets.find(z=>z.key===p.key)||{}).selection||p.key,probability:p.probability,outcome:null});added++;}));if(added)saveHistory();return added;}
+function aiModelStats(){const by={};history.filter(x=>x.outcome===0||x.outcome===1).forEach(x=>{const k=x.provider+'|'+x.model;const v=by[k]||(by[k]={provider:x.provider,model:x.model,n:0,hits:0,brier:0,logLoss:0,probability:0,calibration:Array.from({length:5},()=>({n:0,p:0,h:0}))});const p=Math.min(1-1e-9,Math.max(1e-9,x.probability)),y=x.outcome;v.n++;v.hits+=y;v.brier+=(p-y)**2;v.logLoss+=-(y*Math.log(p)+(1-y)*Math.log(1-p));v.probability+=p;const b=Math.min(4,Math.floor(p*5));v.calibration[b].n++;v.calibration[b].p+=p;v.calibration[b].h+=y;});return Object.values(by).map(v=>({...v,brier:v.brier/v.n,logLoss:v.logLoss/v.n,hitRate:v.hits/v.n,meanP:v.probability/v.n})).sort((a,b)=>a.brier-b.brier);}
 const PROVIDERS={
  gemini:{label:'Google Gemini API',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',keyMode:'query'},
  groq:{label:'Groq',url:'https://api.groq.com/openai/v1/chat/completions',keyMode:'bearer'},
@@ -84,12 +92,18 @@ window.runAI24ForMatch=async function(mid){
    return {slot:i+1,provider:slot.provider,model:slot.model,ok:true,predictions:clean};
   }catch(e){return {slot:i+1,provider:slot.provider,model:slot.model,ok:false,error:String(e.message||e)};}
  });
- const out=await runLimited(tasks,4);RESULTS.set(String(mid),{at:new Date().toISOString(),out,markets,configured:state.active.length});
+ const at=new Date().toISOString(),out=await runLimited(tasks,4),archived=archiveAIResponses(m,out,markets,at);RESULTS.set(String(mid),{at,out,markets,configured:state.active.length,archived});
  if(button){button.disabled=false;button.textContent='RERUN 24+ AI MODELS';}
  const target=document.getElementById('ai12-results-'+mid);if(target)target.innerHTML=renderResults(mid);
 };
+function renderModelPerformance(){
+ const stats=aiModelStats();
+ if(!stats.length)return '<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">No settled, prospectively archived AI model predictions yet. Run models before kickoff, then revisit after ESPN marks the fixture final.</p>';
+ const rows=stats.map(v=>'<tr><td>'+escAI(v.provider)+'<br>'+escAI(v.model)+'</td><td>'+v.n+'</td><td>'+((v.brier).toFixed(3))+'</td><td>'+((v.logLoss).toFixed(3))+'</td><td>'+((v.hitRate*100).toFixed(1))+'%</td><td>'+((v.meanP*100).toFixed(1))+'%</td></tr>').join('');
+ return '<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">Prospectively archived individual model forecasts, scored only after a completed ESPN result is available. Lower Brier/log loss is better. Small samples are descriptive, not reliable rankings.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Provider / model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th></tr>'+rows+'</table></div>';
+}
 function renderResults(mid){
- const result=RESULTS.get(String(mid));if(!result)return '<p class="note">No external AI run has been performed for this match in this browser session.</p>';
+ if(typeof S!=='undefined')reconcileAIHistory(S.matches||[]);const result=RESULTS.get(String(mid));if(!result)return '<p class="note">No external AI run has been performed for this match in this browser session.</p>';
  const good=result.out.filter(x=>x.ok),required=result.configured||result.out.length,complete=good.length>=24&&good.length===required;
  const summary=result.markets.map(m=>{
   const vals=good.map(g=>g.predictions.find(p=>p.key===m.key)).filter(Boolean).map(x=>x.probability);
@@ -100,10 +114,10 @@ function renderResults(mid){
  return '<div class="ai12-summary"><b>'+good.length+'/'+required+' valid independent model responses</b><span class="tag '+(complete?'gr':'')+'">'+(complete?'FULL 24+ MODEL CONSENSUS':'INCOMPLETE — 24+ VALID RESPONSES REQUIRED')+'</span></div>'
  +'<div style="overflow-x:auto"><table class="tbl"><tr><th>Market</th><th>Selection</th><th>Mean</th><th>Median</th><th>Votes</th></tr>'+summary+'</table></div>'
  +'<div class="ai12-slots ai12-output">'+result.out.map(x=>'<div class="ai12-slot"><b>MODEL '+x.slot+' · '+escAI(x.provider)+'</b><span>'+escAI(x.model||'Not configured')+'</span><span class="'+(x.ok?'hit':'miss')+'">'+(x.ok?'VALID RESPONSE':'UNAVAILABLE')+'</span><small class="note">'+escAI(x.ok?'All markets returned valid probabilities':x.error)+'</small></div>').join('')+'</div>'
- +'<p class="note">Generated '+escAI(result.at)+'. Mean and median are uncalibrated model opinions, not proven win rates. Failed, duplicate, or invalid responses are excluded. At least 24 distinct valid responses are required; when more than 24 models are configured, every configured unique model must respond for a complete consensus.</p>';
+ +'<p class="note">Generated '+escAI(result.at)+'. Archived '+(result.archived||0)+' prospective model-market forecasts for later scoring. Mean and median are uncalibrated model opinions, not proven win rates. Failed, duplicate, or invalid responses are excluded. At least 24 distinct valid responses are required; when more than 24 models are configured, every configured unique model must respond for a complete consensus.</p>'+renderModelPerformance();
 }
 window.renderAIConsensusMatch=function(m,mk){
- const state=modelReady(),result=RESULTS.get(String(m.id));
+ if(typeof S!=='undefined')reconcileAIHistory(S.matches||[]);const state=modelReady(),result=RESULTS.get(String(m.id));
  return '<h4 class="sub">24+ MODEL EXTERNAL AI MARKET CONSENSUS</h4><div class="glass panel ai12-panel ai24-root">'
  +'<p class="note">Distinct external AI models · free-tier-only configuration · no synthetic votes. This match’s market-by-market consensus is computed only from valid model responses.</p>'
  +'<div class="ai12-footer"><span class="tag">'+(result?result.out.filter(x=>x.ok).length+'/'+(result.configured||result.out.length)+' responses':state.unique+'/24 minimum configured')+'</span><button class="btn" id="ai12-run-'+escAI(m.id)+'" onclick="runAI24ForMatch(\''+escAI(m.id)+'\')">'+(result?'RERUN 24+ AI MODELS':'RUN 24+ AI MODELS')+'</button></div>'
