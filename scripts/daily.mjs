@@ -378,6 +378,60 @@ async function auditPast(n=7){
       }
     }catch(error){ console.warn('quality monitor skipped unreadable archive',name,error.message); }
   }
+  /* Persist bounded, comparable operations snapshots for conservative anomaly detection. */
+  const archiveFiles=fs.readdirSync(DATA).map(name=>name.match(/^archive-(\\d{4}-\\d{2}-\\d{2})\\.json$/)).filter(Boolean).map(m=>m[1]).sort();
+  const latestDate=archiveFiles.at(-1)||null;
+  let latest={date:latestDate,selections:0,missingOdds:0,missingClv:0,staleOdds:0,duplicateFixtureIds:0,duplicateMarketKeys:0};
+  if(latestDate){
+    try{
+      const a=JSON.parse(fs.readFileSync(path.join(DATA,'archive-'+latestDate+'.json'),'utf8'));
+      if(!a.retro){
+        const ids=new Set();
+        for(const fixture of a.matches||[]){
+          if(!Array.isArray(fixture.markets)||!fixture.markets.length) continue;
+          const fid=String(fixture.id||''); if(ids.has(fid)) latest.duplicateFixtureIds++; ids.add(fid);
+          const keys=new Set();
+          for(const market of fixture.markets){
+            latest.selections++;
+            if(!market.odds) latest.missingOdds++;
+            else if(market.odds.freshAtForecast===false) latest.staleOdds++;
+            if(!market.clv) latest.missingClv++;
+            const key=String(market.key||''); if(keys.has(key)) latest.duplicateMarketKeys++; keys.add(key);
+          }
+        }
+      }
+    }catch{}
+  }
+  const history=Array.isArray(audit.operationsHistory)?audit.operationsHistory:[];
+  const snapshot={generatedAt:dq.generatedAt,archiveDate:latest.date,selections:latest.selections,
+    missingOdds:latest.missingOdds,missingClv:latest.missingClv,staleOdds:latest.staleOdds,
+    duplicateFixtureIds:latest.duplicateFixtureIds,duplicateMarketKeys:latest.duplicateMarketKeys,
+    settlementBacklog:dq.completedAwaitingSettlement,oldUnresolved:dq.oldUnresolvedResults};
+  const last=history.at(-1);
+  if(!last || last.generatedAt!==snapshot.generatedAt) history.push(snapshot);
+  audit.operationsHistory=history.slice(-60);
+  const prior= audit.operationsHistory.slice(0,-1).filter(x=>x.archiveDate===snapshot.archiveDate);
+  const mean=arr=>arr.length?arr.reduce((s,x)=>s+x,0)/arr.length:null;
+  const sd=arr=>{if(arr.length<2)return 0;const m=mean(arr);return Math.sqrt(arr.reduce((s,x)=>s+(x-m)**2,0)/(arr.length-1));};
+  const prevOdds=prior.filter(x=>x.selections>=20).map(x=>x.missingOdds/x.selections).filter(Number.isFinite);
+  const currentOddsRate=snapshot.selections>=20?snapshot.missingOdds/snapshot.selections:null;
+  const oddsBaseline=mean(prevOdds), oddsSd=sd(prevOdds);
+  const anomalies=[];
+  if(snapshot.duplicateFixtureIds>0||snapshot.duplicateMarketKeys>0) anomalies.push({id:'duplicate_records',severity:'critical',status:'alert',message:'Duplicate fixture or market keys detected in the latest archive.',sample:snapshot.selections});
+  if(snapshot.oldUnresolved>0) anomalies.push({id:'old_unresolved',severity:'warning',status:'alert',message:'One or more completed fixtures remain unresolved for over 24 hours.',sample:dq.completedAwaitingSettlement});
+  if(prevOdds.length<7||currentOddsRate===null) anomalies.push({id:'odds_coverage',severity:'neutral',status:'insufficient_baseline',message:'Need at least 7 earlier comparable scans and 20 current selections before testing odds-coverage drift.',sample:prevOdds.length});
+  else if(currentOddsRate>oddsBaseline+Math.max(0.15,3*oddsSd)) anomalies.push({id:'odds_coverage',severity:'warning',status:'alert',message:'Latest-archive missing-odds rate is materially above its same-archive baseline.',sample:snapshot.selections,baselineN:prevOdds.length,currentRate:currentOddsRate,baselineRate:oddsBaseline});
+  else anomalies.push({id:'odds_coverage',severity:'neutral',status:'no_signal',message:'No large odds-coverage deviation detected against the comparable baseline.',sample:snapshot.selections,baselineN:prevOdds.length,currentRate:currentOddsRate,baselineRate:oddsBaseline});
+  const backlogValues=prior.map(x=>Number(x.settlementBacklog)).filter(Number.isFinite), backlogMean=mean(backlogValues), backlogSd=sd(backlogValues);
+  if(backlogValues.length<7) anomalies.push({id:'settlement_backlog',severity:'neutral',status:'insufficient_baseline',message:'Settlement-backlog trend requires 7 earlier comparable audit runs.',sample:backlogValues.length});
+  else if(snapshot.settlementBacklog>Math.max(2,(backlogMean||0)+3*backlogSd)) anomalies.push({id:'settlement_backlog',severity:'warning',status:'alert',message:'Settlement backlog is above its recent baseline.',sample:snapshot.settlementBacklog,baselineN:backlogValues.length,baseline:backlogMean});
+  else anomalies.push({id:'settlement_backlog',severity:'neutral',status:'no_signal',message:'No large settlement-backlog deviation detected.',sample:snapshot.settlementBacklog,baselineN:backlogValues.length,baseline:backlogMean});
+  const settledByMarket={};
+  Object.values(audit.marketPicks).flat().forEach(p=>{if(p&&p.resolved!=null&&p.matchId) (settledByMarket[p.key]||(settledByMarket[p.key]=new Set())).add(String(p.matchId));});
+  const performanceEligible=Object.entries(settledByMarket).filter(([,ids])=>ids.size>=100).length;
+  audit.anomalyWatch={generatedAt:dq.generatedAt,archive:snapshot,anomalies,
+    performance:{status:performanceEligible?'monitoring':'insufficient_sample',marketsEligible:performanceEligible,
+      note:'Accuracy, Brier, ROI and CLV alerts are withheld until each exact market has at least 100 distinct settled fixtures and a separate recent evaluation window. Current samples are not sufficient for a defensible drift alert.'}};
   audit.dataQuality=dq;
   fs.writeFileSync(auditPath, JSON.stringify(audit));
 }
