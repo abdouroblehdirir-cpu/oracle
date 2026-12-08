@@ -65,10 +65,12 @@ const selected = (allMatches || [])
     return Number.isFinite(t) && t >= from && t <= to &&
       ((m.active && m.active.prematch === 1) || (m.active && m.active.inplay === 1));
   })
+  /* Forecast-time prematch coverage is the priority. Live fixtures fill only
+     the remaining capacity, so a busy live slate cannot crowd out tomorrow's picks. */
   .sort((a,b) => {
-    const ai = a.active && a.active.inplay === 1 ? 0 : 1;
-    const bi = b.active && b.active.inplay === 1 ? 0 : 1;
-    return ai - bi || Date.parse(a.start) - Date.parse(b.start);
+    const ap = a.active && a.active.prematch === 1 ? 0 : 1;
+    const bp = b.active && b.active.prematch === 1 ? 0 : 1;
+    return ap - bp || Date.parse(a.start) - Date.parse(b.start);
   }).slice(0, MAX_MATCHES);
 
 const quoteRows = [];
@@ -115,12 +117,18 @@ for (const match of byMatch.values()) {
   }
   match.quotes = [...retained.values()];
 }
-const matches = [...byMatch.values()].filter(m => m.quotes.length)
+/* Retain the selected fixture catalogue even when no market quote is returned.
+   This lets source-concordance distinguish "fixture covered, price missing"
+   from "fixture absent from this provider snapshot". */
+const matches = [...byMatch.values()]
   .map(m => ({ teams: m.teams, start: m.start, quotes: m.quotes }));
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 const snapshot = {
   provider: 'OddFeeds', generatedAt: new Date().toISOString(),
-  coverage: { tournaments: tournamentIds.length, leagues: leagueIds.length, selectedMatches: selected.length, pricedMatches: matches.length },
+  coverage: { tournaments: tournamentIds.length, leagues: leagueIds.length, selectedMatches: selected.length,
+    prematchSelected: selected.filter(m=>m.active&&m.active.prematch===1).length,
+    liveSelected: selected.filter(m=>m.active&&m.active.inplay===1).length,
+    pricedMatches: matches.filter(m=>m.quotes.length).length },
   requestBudgetEstimate: 3 + Math.ceil(selected.length / 25),
   freeTierMonthlyLimit: 1000,
   matches
