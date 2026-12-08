@@ -647,12 +647,18 @@ function srvPanel(sv){
     const rows=Object.values(sv.marketStats).sort((a,b)=>a.key.localeCompare(b.key));
     const total=rows.reduce((n,r)=>n+r.n,0);
     const recent=(sv.dates||[]).slice(-5).reverse().flatMap(d=>(sv.marketPicks[d]||[]).map(p=>({d,...p}))).slice(0,30);
+    const maxMarketN = rows.reduce((n,r)=>Math.max(n,Number(r.n)||0),0);
+    const sampleTier = n => n < 30 ? 'VERY SMALL' : n < 100 ? 'LIMITED' : n < 500 ? 'DEVELOPING' : 'LARGER SAMPLE';
+    const evidenceNote = maxMarketN < 30
+      ? '<p class="note" role="note" style="border-left:3px solid var(--warn);padding:10px 12px;margin:0 0 12px">LOW-SAMPLE WARNING: every market has fewer than 30 settled observations. Hit rates and calibration metrics are exploratory only; they are not reliable evidence of long-run predictive performance.</p>'
+      : '<p class="note" role="note" style="margin:0 0 12px">Sample-size labels describe the amount of settled evidence, not prediction quality. Review each market separately.</p>';
     return '<h2 class="sec">'+t('mktperf_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('mktperf_note')
       +(sv.updated?' · '+t('v_upd')+': '+sv.updated.slice(0,16).replace('T',' '):'')+'</p>'
+      +evidenceNote
       +'<div class="glass panel" style="margin-bottom:14px"><div class="hero" style="margin-bottom:12px">'
-      +stat(t('mkt_count'),rows.length,'—')+stat(t('mkt_observations'),total,'—')+'</div>'
-      +'<div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('market')+'</th><th>'+t('mkt_samples')+'</th><th>'+t('hits')+'</th><th>'+t('mkt_rate')+'</th><th>'+t('mkt_meanp')+'</th><th>'+t('mm_brier')+'</th><th>'+t('mm_logloss')+'</th><th>'+t('mkt_ece')+'</th><th>Priced</th><th>ROI (1u)</th><th>CLV (pp)</th></tr>'
-        +(rows.length?rows.map(r=>'<tr><td><b>'+esc(t(r.label||r.key))+'</b></td><td class="num">'+r.n+'</td><td class="num">'+r.hits+'</td><td class="num">'+(r.hitRate*100).toFixed(1)+'%</td><td class="num">'+(r.meanP*100).toFixed(1)+'%</td><td class="num">'+r.brier.toFixed(3)+'</td><td class="num">'+r.logLoss.toFixed(3)+'</td><td class="num">'+r.ece.toFixed(3)+'</td><td class="num">'+(r.pricedN||0)+'</td><td class="num">'+(r.roi==null?'—':(r.roi*100).toFixed(1)+'%')+'</td><td class="num">'+(r.meanClvPp==null?'—':(r.meanClvPp>0?'+':'')+r.meanClvPp.toFixed(2)+' pp')+'</td></tr>').join(''):'<tr><td colspan="11">'+t('mkt_empty')+'</td></tr>')
+      +stat(t('mkt_count'),rows.length,'—')+stat(t('mkt_observations'),total,'Settled market outcomes')+'</div>'
+      +'<div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('market')+'</th><th>'+t('mkt_samples')+'</th><th>Evidence</th><th>'+t('hits')+'</th><th>'+t('mkt_rate')+'</th><th>'+t('mkt_meanp')+'</th><th>'+t('mm_brier')+'</th><th>'+t('mm_logloss')+'</th><th>'+t('mkt_ece')+'</th><th>Priced</th><th>ROI (1u)</th><th>CLV (pp)</th></tr>'
+        +(rows.length?rows.map(r=>'<tr><td><b>'+esc(t(r.label||r.key))+'</b></td><td class="num">'+r.n+'</td><td><span class="tag">'+sampleTier(r.n)+'</span></td><td class="num">'+r.hits+'</td><td class="num">'+(r.hitRate*100).toFixed(1)+'%</td><td class="num">'+(r.meanP*100).toFixed(1)+'%</td><td class="num">'+r.brier.toFixed(3)+'</td><td class="num">'+r.logLoss.toFixed(3)+'</td><td class="num">'+r.ece.toFixed(3)+'</td><td class="num">'+(r.pricedN||0)+'</td><td class="num">'+(r.roi==null?'—':(r.roi*100).toFixed(1)+'%')+'</td><td class="num">'+(r.meanClvPp==null?'—':(r.meanClvPp>0?'+':'')+r.meanClvPp.toFixed(2)+' pp')+'</td></tr>').join(''):'<tr><td colspan="12">'+t('mkt_empty')+'</td></tr>')
         +'</table></div>'
       +'</div>'
       +(recent.length?'<div class="glass panel"><h4 class="sub">'+t('mkt_recent')+'</h4><div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('day')+'</th><th>'+t('match')+'</th><th>'+t('market')+'</th><th>'+t('pick')+'</th><th>'+t('pred')+'</th><th>'+t('act')+'</th></tr>'
