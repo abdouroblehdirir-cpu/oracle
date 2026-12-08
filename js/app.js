@@ -670,7 +670,8 @@ function renderAudit(){
 function srvPanel(sv){
   if(sv.marketStats){
     const rows=Object.values(sv.marketStats).sort((a,b)=>a.key.localeCompare(b.key));
-    const total=rows.reduce((n,r)=>n+r.n,0);\n    const uniqueFixtures=new Set(Object.values(sv.marketPicks||{}).flat().map(p=>String(p.matchId||p.id||''))).size;
+    const total=rows.reduce((n,r)=>n+r.n,0);
+    const uniqueFixtures=new Set(Object.values(sv.marketPicks||{}).flat().map(p=>String(p.matchId||p.id||''))).size;
     const recent=(sv.dates||[]).slice(-5).reverse().flatMap(d=>(sv.marketPicks[d]||[]).map(p=>({d,...p}))).slice(0,30);
     const maxMarketN = rows.reduce((n,r)=>Math.max(n,Number(r.n)||0),0);
     const sampleTier = n => n < 30 ? 'VERY SMALL' : n < 100 ? 'LIMITED' : n < 500 ? 'DEVELOPING' : 'LARGER SAMPLE';
