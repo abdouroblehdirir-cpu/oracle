@@ -455,38 +455,66 @@ async function auditPast(n=7){
     const start=Number.isFinite(generated)?generated-2*60*60*1000:Date.now()-2*60*60*1000;
     const end=Number.isFinite(generated)?generated+36*60*60*1000:Date.now()+36*60*60*1000;
     const eligible=fixtures.filter(m=>{const t=Date.parse(m.kickoff);return t>=start&&t<=end&&m.state==='pre';});
-    const exact=[],reversed=[],nameDisagreement=[],unmatched=[],ambiguous=[];
+    const exact=[],probableAliases=[],partialNameMatches=[],unmatched=[],ambiguous=[],aliasExamples=[];
+    const nameSimilarity=(left,right)=>{
+      const x=oddsNorm(left),y=oddsNorm(right);
+      if(!x||!y)return 0;
+      if(x===y)return 1;
+      if(x.includes(y)||y.includes(x))return Math.min(0.96,Math.min(x.length,y.length)/Math.max(x.length,y.length)+0.12);
+      const grams=s=>{const out=new Set();for(let i=0;i<s.length-1;i++)out.add(s.slice(i,i+2));return out;};
+      const gx=grams(x),gy=grams(y),common=[...gx].filter(v=>gy.has(v)).length;
+      return gx.size+gy.size?2*common/(gx.size+gy.size):0;
+    };
     for(const m of eligible){
-      const h=oddsNorm(m.home&&m.home.name),a=oddsNorm(m.away&&m.away.name),kick=Date.parse(m.kickoff);
-      const timed=oddsMatches.map(x=>({x,delta:Math.abs(providerTime(x.start)-kick)})).filter(z=>Number.isFinite(z.delta)&&z.delta<=4*60*60*1000);
-      const same=timed.filter(z=>oddsNorm(z.x.teams&&z.x.teams.home)===h&&oddsNorm(z.x.teams&&z.x.teams.away)===a);
-      const swap=timed.filter(z=>oddsNorm(z.x.teams&&z.x.teams.home)===a&&oddsNorm(z.x.teams&&z.x.teams.away)===h);
-      const candidates=same.sort((x,y)=>x.delta-y.delta);
-      if(candidates.length>1&&Math.abs(candidates[1].delta-candidates[0].delta)<5*60*1000){ambiguous.push(m.id);continue;}
-      if(candidates.length){exact.push({deltaMinutes:candidates[0].delta/60000});continue;}
-      if(swap.length){reversed.push(m.id);continue;}
-      if(timed.length){nameDisagreement.push(m.id);continue;}
-      unmatched.push(m.id);
+      const h=m.home&&m.home.name,a=m.away&&m.away.name,kick=Date.parse(m.kickoff);
+      const timed=oddsMatches.map(x=>({x,delta:Math.abs(providerTime(x.start)-kick)}))
+        .filter(z=>Number.isFinite(z.delta)&&z.delta<=4*60*60*1000);
+      const candidates=timed.map(z=>{
+        const directHome=nameSimilarity(h,z.x.teams&&z.x.teams.home),directAway=nameSimilarity(a,z.x.teams&&z.x.teams.away);
+        const reverseHome=nameSimilarity(h,z.x.teams&&z.x.teams.away),reverseAway=nameSimilarity(a,z.x.teams&&z.x.teams.home);
+        const direct=(directHome+directAway)/2,reverse=(reverseHome+reverseAway)/2;
+        return {...z,directHome,directAway,reverseHome,reverseAway,score:Math.max(direct,reverse),reversed:reverse>direct};
+      }).sort((x,y)=>y.score-x.score||x.delta-y.delta);
+      const best=candidates[0];
+      if(!best){unmatched.push(m.id);continue;}
+      const second=candidates[1];
+      if(best.score>=0.80 && second && second.score>=0.80 && Math.abs(best.score-second.score)<0.03){
+        ambiguous.push(m.id);continue;
+      }
+      if(best.score>=0.999 && best.directHome>=0.999 && best.directAway>=0.999){
+        exact.push({deltaMinutes:best.delta/60000});continue;
+      }
+      const sideA=best.reversed?best.reverseHome:best.directHome,sideB=best.reversed?best.reverseAway:best.directAway;
+      if(sideA>=0.80&&sideB>=0.80){
+        probableAliases.push({deltaMinutes:best.delta/60000});
+        if(aliasExamples.length<5)aliasExamples.push({espnHome:h,espnAway:a,oddFeedsHome:best.x.teams.home,oddFeedsAway:best.x.teams.away,similarity:+best.score.toFixed(3),kickoffDifferenceMinutes:+(best.delta/60000).toFixed(1),orientation:best.reversed?'reversed':'same'});
+      }else if(Math.max(sideA,sideB)>=0.55){
+        partialNameMatches.push(m.id);
+      }else unmatched.push(m.id);
     }
-    const rate=eligible.length?exact.length/eligible.length:null;
+    const exactRate=eligible.length?exact.length/eligible.length:null;
+    const identityRate=eligible.length?(exact.length+probableAliases.length)/eligible.length:null;
     const history=Array.isArray(audit.sourceReliabilityHistory)?audit.sourceReliabilityHistory:[];
     const record={generatedAt:dq.generatedAt,oddsSnapshotAt:valid?snap.generatedAt:null,oddsSnapshotAgeMinutes:age,
       oddsSnapshotStatus:!valid?(snapshotError||'provider_or_schema_mismatch'):age>720?'stale_snapshot':'current',
       oddFeedsCoverage:valid?(snap.coverage||null):null,oddFeedsCatalogueFixtureRows:oddsMatches.length,
       oddFeedsPricedFixtureRows:oddsMatches.filter(x=>Array.isArray(x.quotes)&&x.quotes.length>0).length,
-      eligibleESPNFixtures:eligible.length,exactIdentityMatches:exact.length,reversedHomeAway:reversed.length,
-      kickoffMatchedButNamesDiffer:nameDisagreement.length,unmatchedFixtures:unmatched.length,ambiguousMatches:ambiguous.length,
-      exactMatchRate:rate,medianKickoffDifferenceMinutes:exact.length?exact.map(x=>x.deltaMinutes).sort((a,b)=>a-b)[Math.floor((exact.length-1)/2)]:null,
-      sourceCalls:JSON.parse(JSON.stringify(SOURCE_CALLS)),status:!valid?'unavailable':age>720?'stale_snapshot':eligible.length<5?'low_fixture_sample':exact.length===0?'no_overlap':rate>=0.7?'current':'partial_overlap'};
-    const comparable=history.filter(x=>x.oddsSnapshotStatus==='current'&&x.eligibleESPNFixtures>=20&&Number.isFinite(x.exactMatchRate)).slice(-14);
-    const mean=comparable.length?comparable.reduce((s,x)=>s+x.exactMatchRate,0)/comparable.length:null;
-    const sd=comparable.length>1?Math.sqrt(comparable.reduce((s,x)=>s+(x.exactMatchRate-mean)**2,0)/(comparable.length-1)):0;
-    record.baseline={comparableSnapshots:comparable.length,meanExactMatchRate:mean};
-    record.coverageAlert=comparable.length>=7&&eligible.length>=20&&rate!==null&&rate<mean-Math.max(.20,3*sd);
+      eligibleESPNFixtures:eligible.length,exactIdentityMatches:exact.length,probableAliasMatches:probableAliases.length,
+      partialNameMatches:partialNameMatches.length,unmatchedFixtures:unmatched.length,ambiguousMatches:ambiguous.length,
+      exactMatchRate:exactRate,identityMatchRate:identityRate,aliasExamples,
+      medianKickoffDifferenceMinutes:[...exact,...probableAliases].length?[...exact,...probableAliases].map(x=>x.deltaMinutes).sort((a,b)=>a-b)[Math.floor(([...exact,...probableAliases].length-1)/2)]:null,
+      sourceCalls:JSON.parse(JSON.stringify(SOURCE_CALLS)),
+      status:!valid?'unavailable':age>720?'stale_snapshot':eligible.length<5?'low_fixture_sample':identityRate===0?'no_overlap':identityRate>=0.7?'current':identityRate>0?'partial_overlap':'no_overlap'};
+    const comparable=history.filter(x=>x.oddsSnapshotStatus==='current'&&x.eligibleESPNFixtures>=20&&Number.isFinite(x.identityMatchRate??x.exactMatchRate)).slice(-14);
+    const baselineRates=comparable.map(x=>Number.isFinite(x.identityMatchRate)?x.identityMatchRate:x.exactMatchRate);
+    const mean=baselineRates.length?baselineRates.reduce((s,x)=>s+x,0)/baselineRates.length:null;
+    const sd=baselineRates.length>1?Math.sqrt(baselineRates.reduce((s,x)=>s+(x-mean)**2,0)/(baselineRates.length-1)):0;
+    record.baseline={comparableSnapshots:comparable.length,meanIdentityMatchRate:mean};
+    record.coverageAlert=comparable.length>=7&&eligible.length>=20&&identityRate!==null&&identityRate<mean-Math.max(.20,3*sd);
     if(!history.some(x=>x.generatedAt===record.generatedAt))history.push(record);
     audit.sourceReliabilityHistory=history.slice(-60);
     return {...record,historyCount:audit.sourceReliabilityHistory.length,
-      note:'ESPN supplies fixtures/results and standings; OddFeeds independently cross-checks fixture identity and supplies odds. Only exact normalized home/away names and kickoff within four hours count as a match. A missing match can mean provider coverage limits, name aliases or scheduling differences; it is not automatically a provider error. No second independent result or standings source is currently integrated. Snapshots older than 12 hours are not treated as current.'};
+      note:'ESPN supplies fixtures/results and standings; OddFeeds independently cross-checks fixture identity and supplies odds. Exact normalized names count as exact matches; probable aliases require both team-name similarity scores >=0.80 and kickoff within four hours. Merely sharing a kickoff window is never counted as a name disagreement. No second independent result or standings source is currently integrated. Snapshots older than 12 hours are not treated as current.'};
   };
   audit.sourceReliability=buildSourceReliability();
   /* Persist bounded, comparable operations snapshots for conservative anomaly detection. */
