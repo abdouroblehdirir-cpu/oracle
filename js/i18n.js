@@ -63,7 +63,7 @@ en: {
   mx_sub:"Every match × every core market — colour = probability. Click any cell for the full breakdown.",
   mx_sort:"Sorted by", no_matrix:"No predictions available for this selection.",
   nav_intel:"Intelligence",
-  aod_title:"Accumulators of the Day", aod_sub:"Three safe \u22655-leg accumulators generated fresh every day by the consensus engine \u2014 load one into the builder in one click.",
+  aod_title:"Accumulators of the Day", aod_sub:"Three distinct probability profiles. Model-price profile uses implied fair odds only, not verified bookmaker prices.",
   aod_safest:"Highest-Probability 5", aod_balanced:"Balanced 5", aod_value:"Model-Price 5",
   aod_load:"Load into builder", aod_loaded:"Accumulator loaded",
 },
@@ -130,8 +130,8 @@ fr: {
   mx_sub:"Chaque match × chaque marché clé — couleur = probabilité. Cliquez une cellule pour le détail complet.",
   mx_sort:"Trié par", no_matrix:"Aucune prédiction disponible pour cette sélection.",
   nav_intel:"Intelligence",
-  aod_title:"Combin\u00e9s du jour", aod_sub:"Trois combin\u00e9s s\u00fbrs de \u22655 s\u00e9lections g\u00e9n\u00e9r\u00e9s chaque jour par le moteur de consensus \u2014 chargez-en un en un clic.",
-  aod_safest:"S\u00fbr \u00d7 5", aod_balanced:"\u00c9quilibr\u00e9 \u00d7 5", aod_value:"Valeur \u00d7 5",
+  aod_title:"Combin\u00e9s du jour", aod_sub:"Trois profils de probabilit\u00e9 distincts. Le profil de prix utilise uniquement les cotes th\u00e9oriques du mod\u00e8le, pas des cotes bookmaker v\u00e9rifi\u00e9es.",
+  aod_safest:"S\u00fbr \u00d7 5", aod_balanced:"\u00c9quilibr\u00e9 \u00d7 5", aod_value:"Prix th\u00e9orique du mod\u00e8le \u00d7 5",
   aod_load:"Charger dans le constructeur", aod_loaded:"Combin\u00e9 charg\u00e9",
 }
 };
