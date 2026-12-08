@@ -131,7 +131,8 @@ const report={
     eligibleQuoteRule:'OddFeeds FT pre-match; named bookmaker; valid decimal price > 1; quote timestamp <= forecast timestamp and <= 15 minutes old',
     retrospectiveOdds:'prohibited',
     conflictRule:'same provider match, bookmaker, period, market type, handicap, in-play state and timestamp with more than one distinct price',
-    snapshotVsForecast:'latest snapshot diagnostics are kept separate from prices attached to immutable forecast records'
+    snapshotVsForecast:'latest snapshot diagnostics are kept separate from prices attached to immutable forecast records',
+    snapshotFreshnessReference:'quote age is measured against the OddFeeds snapshot generation timestamp, not forecast time or the viewer clock'
   },
   sourceDigests:{auditSha256:digest(auditRaw),oddsSnapshotSha256:digest(oddsRaw)},
   audit:{
@@ -154,6 +155,9 @@ const report={
     invalidPrices:invalidPrices,missingBookmakerLabels:missingBookmakers,
     identicalDuplicateRows:[...exactRows.values()].reduce((n,x)=>n+Math.max(0,x-1),0),
     potentialConflictingQuoteKeys:[...priceVariants.values()].filter(x=>x.size>1).length,
+    quoteFreshness:freshness,
+    fullTimePrematch:{quoteRows:fullTimePrematchQuotes,freshQuotes:fullTimeFreshQuotes,above150Quotes:fullTimeAbove150Quotes,freshAbove150Quotes:fullTimeFreshAbove150Quotes,uniqueMarketLines:fullTimeMarkets.size,freshMarketLines:fullTimeFreshMarkets.size,bookmakers:fullTimeBooks.size,freshBookmakers:fullTimeFreshBooks.size},
+    bookmakerCoverage,
     marketCoverage
   },
   warnings:[]
@@ -162,6 +166,8 @@ if(!report.audit.recordsWithAttachedOdds)report.warnings.push('No bookmaker pric
 if(!report.audit.forecastTimestamped||report.audit.forecastTimestamped<report.audit.records)report.warnings.push('Some archived market records do not have a parseable forecast timestamp.');
 if(report.snapshot.ageMs===null||report.snapshot.ageMs>6*60*60*1000)report.warnings.push('The latest bookmaker snapshot is older than six hours or has no valid generation timestamp.');
 if(report.snapshot.linkedOracleFixtures<report.snapshot.targetOracleFixtures)report.warnings.push('Some target ORACLE fixtures are not linked to a provider match in the latest snapshot.');
+if(!report.snapshot.fullTimePrematch.freshQuotes)report.warnings.push('The latest snapshot contains no full-time pre-match quotes fresh within 15 minutes of snapshot generation.');
+if(report.snapshot.quoteFreshness.futureDated)report.warnings.push('Some quote timestamps are later than the snapshot generation time and are excluded from freshness eligibility.');
 if(report.snapshot.invalidOrMissingQuoteTimestamps||report.snapshot.invalidPrices||report.snapshot.missingBookmakerLabels)report.warnings.push('The latest snapshot contains quote rows with missing or invalid core fields.');
 if(report.snapshot.identicalDuplicateRows)report.warnings.push('Identical repeated quote rows were detected; they are counted, not silently removed.');
 if(report.snapshot.potentialConflictingQuoteKeys)report.warnings.push('Potential same-timestamp bookmaker/market price conflicts require provider-level review.');
@@ -170,6 +176,6 @@ console.log('ORACLE forecast integrity audit:',JSON.stringify({
   archiveRows:report.audit.records,fixtures:report.audit.distinctFixtures,
   forecastTimeQuotes:report.audit.eligibleForecastTimeQuotes,
   snapshotMatches:report.snapshot.selectedMatches,linked:report.snapshot.linkedOracleFixtures,
-  quoteRows:report.snapshot.quoteRows,duplicateRows:report.snapshot.identicalDuplicateRows,
+  quoteRows:report.snapshot.quoteRows,bookmakers:report.snapshot.uniqueBookmakers,freshFullTimeQuotes:report.snapshot.fullTimePrematch.freshQuotes,duplicateRows:report.snapshot.identicalDuplicateRows,
   potentialConflicts:report.snapshot.potentialConflictingQuoteKeys,warnings:report.warnings.length
 }));
