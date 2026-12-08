@@ -45,7 +45,8 @@ const attachedStale=attached.filter(p=>{
 }).length;
 
 const quoteRows=snapshot.matches.flatMap(match=>(Array.isArray(match.quotes)?match.quotes:[]).map(q=>({matchId:String(match.id||''),q})));
-const exactRows=new Map(),priceVariants=new Map(),bookmakers=new Set(),marketGroups=new Map(),bookmakerGroups=new Map();
+const exactRows=new Map(),priceVariants=new Map(),bookmakers=new Set(),marketGroups=new Map(),bookmakerGroups=new Map(),fixtureMarketGroups=new Map();
+const matchById=new Map(snapshot.matches.map(m=>[String(m.id||''),m]));
 const freshness={freshWithin15m:0,aged15to60m:0,staleOver60m:0,unknownTimestamp:0,futureDated:0};
 const marketNames={2:'Home win',3:'Draw',4:'Away win',5:'Double chance 1X',6:'Double chance 12',7:'Double chance X2',8:'Totals over',9:'Totals under',10:'BTTS yes',11:'BTTS no',29:'Corners over',30:'Corners under',46:'Cards over',47:'Cards under'};
 const familyNames={result:'1X2 result',doubleChance:'Double chance',goals:'Goals totals',btts:'Both teams to score',corners:'Corners',cards:'Cards'};
@@ -93,6 +94,25 @@ for(const {matchId,q} of quoteRows){
     }
   }
   marketGroups.set(marketKey,market);
+  if(matchId&&periodId===1&&q.inplay===false&&price>1){
+    const sourceMatch=matchById.get(matchId),link=sourceMatch&&sourceMatch.oracleTargetMatch;
+    if(link&&link.fixtureId!=null){
+      const fixtureMarketKey=[matchId,periodId,typeId,handicap].join('|');
+      const fm=fixtureMarketGroups.get(fixtureMarketKey)||{
+        providerMatchId:matchId,providerHome:String(sourceMatch.teams&&sourceMatch.teams.home||''),providerAway:String(sourceMatch.teams&&sourceMatch.teams.away||''),
+        providerKickoff:sourceMatch.start||null,oracleFixtureId:String(link.fixtureId),linkType:link.matchType||'unknown',
+        market:marketNames[typeId]||('Type '+typeId),marketFamily:familyForType(typeId),familyLabel:familyNames[familyForType(typeId)]||'Other',
+        handicap,quotes:0,bookmakers:new Set(),freshQuotes:0,freshAbove150Quotes:0,bestFreshPrice:null,bestFreshBook:null
+      };
+      fm.quotes++;if(book&&book!=='Unknown')fm.bookmakers.add(book);
+      if(freshnessClass==='fresh'){
+        fm.freshQuotes++;
+        if(price>1.5)fm.freshAbove150Quotes++;
+        if(fm.bestFreshPrice===null||price>fm.bestFreshPrice){fm.bestFreshPrice=price;fm.bestFreshBook=book||'Unknown';}
+      }
+      fixtureMarketGroups.set(fixtureMarketKey,fm);
+    }
+  }
   if(book&&book!=='Unknown'){
     const bg=bookmakerGroups.get(book)||{bookmaker:book,quotes:0,prematch:0,inplay:0,marketKeys:new Set(),fullTimePrematchQuotes:0,freshFullTimeQuotes:0,freshAbove150Quotes:0,freshWithin15m:0,aged15to60m:0,staleOver60m:0,unknownTimestamp:0};
     bg.quotes++;if(q.inplay===false)bg.prematch++;if(q.inplay===true)bg.inplay++;
@@ -119,6 +139,12 @@ const marketCoverage=[...marketGroups.values()].map(m=>({
   freshFullTimeQuotes:m.freshFullTimeQuotes,freshAbove150Quotes:m.freshAbove150Quotes,
   bestFreshPrice:m.bestFreshPrice,bestFreshBook:m.bestFreshBook,minPrice:m.minPrice,maxPrice:m.maxPrice
 })).sort((a,b)=>a.periodId-b.periodId||a.typeId-b.typeId||a.handicap-b.handicap);
+const fixtureMarketCoverage=[...fixtureMarketGroups.values()].map(m=>({
+  providerMatchId:m.providerMatchId,providerHome:m.providerHome,providerAway:m.providerAway,providerKickoff:m.providerKickoff,
+  oracleFixtureId:m.oracleFixtureId,linkType:m.linkType,market:m.market,marketFamily:m.marketFamily,familyLabel:m.familyLabel,
+  periodId:1,periodLabel:'Full time',handicap:m.handicap,quotes:m.quotes,bookmakers:m.bookmakers.size,
+  freshQuotes:m.freshQuotes,freshAbove150Quotes:m.freshAbove150Quotes,bestFreshPrice:m.bestFreshPrice,bestFreshBook:m.bestFreshBook
+})).sort((a,b)=>a.providerHome.localeCompare(b.providerHome)||a.market.localeCompare(b.market)||a.handicap-b.handicap);
 const bookmakerCoverage=[...bookmakerGroups.values()].map(b=>({
   bookmaker:b.bookmaker,quotes:b.quotes,prematch:b.prematch,inplay:b.inplay,marketKeys:b.marketKeys.size,
   fullTimePrematchQuotes:b.fullTimePrematchQuotes,freshFullTimeQuotes:b.freshFullTimeQuotes,
@@ -160,6 +186,7 @@ const report={
     quoteFreshness:freshness,
     fullTimePrematch:{quoteRows:fullTimePrematchQuotes,freshQuotes:fullTimeFreshQuotes,above150Quotes:fullTimeAbove150Quotes,freshAbove150Quotes:fullTimeFreshAbove150Quotes,uniqueMarketLines:fullTimeMarkets.size,freshMarketLines:fullTimeFreshMarkets.size,bookmakers:fullTimeBooks.size,freshBookmakers:fullTimeFreshBooks.size},
     bookmakerCoverage,
+    fixtureMarketCoverage,
     marketCoverage
   },
   warnings:[]
@@ -179,6 +206,6 @@ console.log('ORACLE forecast integrity audit:',JSON.stringify({
   archiveRows:report.audit.records,fixtures:report.audit.distinctFixtures,
   forecastTimeQuotes:report.audit.eligibleForecastTimeQuotes,
   snapshotMatches:report.snapshot.selectedMatches,linked:report.snapshot.linkedOracleFixtures,
-  quoteRows:report.snapshot.quoteRows,bookmakers:report.snapshot.uniqueBookmakers,freshFullTimeQuotes:report.snapshot.fullTimePrematch.freshQuotes,duplicateRows:report.snapshot.identicalDuplicateRows,
+  quoteRows:report.snapshot.quoteRows,bookmakers:report.snapshot.uniqueBookmakers,freshFullTimeQuotes:report.snapshot.fullTimePrematch.freshQuotes,fixtureMarketRows:report.snapshot.fixtureMarketCoverage.length,duplicateRows:report.snapshot.identicalDuplicateRows,
   potentialConflicts:report.snapshot.potentialConflictingQuoteKeys,warnings:report.warnings.length
 }));
