@@ -38,9 +38,14 @@ function oddsForFixture(m){
   }
   return best;
 }
+function oddsTimestamp(value){
+  const raw=String(value||'');
+  const ts=Date.parse(/[zZ]|[+-]\\d\\d:\\d\\d$/.test(raw)?raw:raw+'Z');
+  return Number.isFinite(ts)?ts:null;
+}
 function oddsQuoteAge(q){
-  const ts=Date.parse(String(q.datetime||''));
-  return Number.isFinite(ts) ? Math.max(0,Date.now()-ts) : null;
+  const ts=oddsTimestamp(q.datetime);
+  return ts!=null ? Math.max(0,Date.now()-ts) : null;
 }
 function oddsFreshness(q){
   const age=oddsQuoteAge(q);
