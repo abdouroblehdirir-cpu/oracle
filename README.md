@@ -52,6 +52,12 @@ The browser-local AI panel includes a strict prequential walk-forward diagnostic
 
 The panel reports model and baseline Brier score and log loss, Brier skill score, and hit rates over eligible later observations. Positive Brier skill means the model's Brier loss was lower than the expanding historical-prevalence baseline on this test subset; negative means it was worse. This is a chronological evaluation of already-recorded forecasts, not a model-training or retraining pipeline. Small test samples and correlated football outcomes can make results unstable. Because history is browser-local and only reconciled when the fixture is revisited after completion, this panel may remain empty until enough prospective forecasts have been settled in that browser.
 
+## Operations and integrity centre
+
+The Intelligence → Audit view includes an operations monitor combining the latest server audit timestamp, browser-visible ESPN feed status, OddFeeds snapshot availability, unresolved settlement counts, missing forecast-time prices and duplicate fixture/market-key checks within prospective archive files. The server scan also reports the reasons recorded when a forecast-time odds quote was unavailable. A loaded odds snapshot is not proof of complete market coverage, and a stale audit/feed warning is an operational signal rather than evidence that a prediction lost.
+
+Duplicate checks are limited to duplicate fixture IDs and market keys inside each scanned archive file; they do not certify uniqueness across every provider or historical dataset. Freshness thresholds are basic diagnostics. Unknown means a source did not provide a measurable timestamp. The monitor does not automatically repair records, backfill missing prices, or convert missing data into settled outcomes.
+
 ## Probability diagnostics
 
 The browser audit calculates Brier score, log loss, and expected calibration error (ECE) from archived binary picks that have a resolved outcome. It also groups predictions into five probability bands and compares each band's mean forecast probability with its observed hit rate. These are retrospective diagnostics over the available prospective archive, not a recalibration procedure or proof of future accuracy. Results can be unstable with small samples; always inspect the resolved-pick count and the band-level sample sizes. Unresolved picks and retrospective archives are excluded.
