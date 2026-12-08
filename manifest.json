@@ -31,7 +31,7 @@
     {
       "name": "ORACLE Overview",
       "short_name": "Overview",
-      "url": "overview/",
+      "url": "./?view=dashboard",
       "icons": [
         {
           "src": "icon.svg",
@@ -43,7 +43,7 @@
     {
       "name": "ORACLE Fixtures",
       "short_name": "Fixtures",
-      "url": "fixtures/",
+      "url": "./?view=picks",
       "icons": [
         {
           "src": "icon.svg",
@@ -55,7 +55,7 @@
     {
       "name": "ORACLE Performance Centre",
       "short_name": "Performance",
-      "url": "performance/",
+      "url": "./?view=performance",
       "icons": [
         {
           "src": "icon.svg",
@@ -67,7 +67,7 @@
     {
       "name": "ORACLE Intelligence",
       "short_name": "Intelligence",
-      "url": "intelligence/",
+      "url": "./?view=intel",
       "icons": [
         {
           "src": "icon.svg",
@@ -79,7 +79,7 @@
     {
       "name": "ORACLE Research & Governance",
       "short_name": "Research",
-      "url": "research/",
+      "url": "./?view=research",
       "icons": [
         {
           "src": "icon.svg",
