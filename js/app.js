@@ -125,31 +125,23 @@ async function auditPast(daysBack){
 }
 /* ---- live rolling backtest over real completed fixtures ---- */
 async function runBacktest(){
-  const perMarket = {}, rows = [];
-  let n=0, hits=0, sumP=0;
-  for(let i=1;i<=2;i++){
-    const dObj = addDays(todayUTC(), -i), d = ymd(dObj);
-    let boards = [];
-    try{ boards = await fetchAllFixtures(dObj); }catch(e){ continue; }
-    const done = boards.filter(m=>m.completed);
-    for(const m of done){
-      const p = S.preds[m.id] || predictMatch(m, S.standings[m.league]||[]);
-      if(!p) continue;
-      const mk = buildMarkets(p, m, S.calib);
-      const b = mk[0]; if(!b) continue;
-      const r = resolvePick(b, m);
-      if(r==null) continue;
-      n++; hits += r?1:0; sumP += b.p;
-      const grp = ['H','D','A'].includes(b.key)?'1X2': b.key.startsWith('1X')||b.key.startsWith('X2')||b.key==='12'?'DC':
-        b.key.includes('.')?'O/U': b.key.startsWith('Btts')?'BTTS': b.key.startsWith('CS')?'CS':'1X2';
-      perMarket[grp] = perMarket[grp] || {n:0,h:0};
-      perMarket[grp].n++; perMarket[grp].h += r?1:0;
-      rows.push({d, match:m.home.abbr+' '+m.home.score+'-'+m.away.score+' '+m.away.abbr,
-        league:m.leagueName, key:b.key, label:b.label, sel:b.sel, p:b.p, hit:r});
-    }
+ const perMarket={},rows=[];let n=0,hits=0,sumP=0,skippedRetro=0;
+ for(let i=1;i<=2;i++){
+  const dObj=addDays(todayUTC(),-i),d=ymd(dObj);let archive;
+  try{const r=await fetch('data/archive-'+d+'.json',{cache:'no-store'});if(!r.ok)continue;archive=await r.json();}catch(e){continue;}
+  if(archive.retro){skippedRetro++;continue;}
+  let results=[];try{results=await fetchAllFixtures(dObj);}catch(e){continue;}
+  const byId={};results.forEach(m=>byId[String(m.id)]=m);
+  for(const saved of (archive.matches||[])){
+   if(!saved.pick)continue;const result=byId[String(saved.id)];if(!result||!result.completed)continue;
+   const hit=resolvePick(saved.pick,result);if(hit==null)continue;
+   n++;hits+=hit?1:0;sumP+=saved.pick.p;
+   const k=saved.pick.key,g=['H','D','A'].includes(k)?'1X2':['1X','X2','12'].includes(k)?'DC':k.startsWith('Btts')?'BTTS':k.includes('.')?'O/U':'Other';
+   perMarket[g]=perMarket[g]||{n:0,h:0};perMarket[g].n++;perMarket[g].h+=hit?1:0;
+   rows.push({d,match:saved.home.name+' '+result.home.score+'-'+result.away.score+' '+saved.away.name,league:saved.league,key:k,label:k,sel:saved.pick.sel,p:saved.pick.p,hit});
   }
-  S.bt = {n, hits, rate: n?hits/n:null, meanP: n?sumP/n:null, perMarket, rows: rows.slice(0,60)};
-  renderView();
+ }
+ S.bt={n,hits,rate:n?hits/n:null,meanP:n?sumP/n:null,perMarket,rows:rows.slice(0,60),skippedRetro,source:'prospective-archives-only'};renderView();
 }
 
 /* ================= render: shell ================= */
@@ -523,7 +515,7 @@ function srvPanel(sv){
   + '</div>';
 }
 function btPanel(bt){
-  return '<div class="glass panel" style="margin-top:14px">'
+  return '<div class="glass panel" style="margin-top:14px"><p class="note">Prospective-only evaluation: forecasts must be archived before kickoff. Retrospective archives are excluded. Valid resolved sample: '+bt.n+' · retrospective archives skipped: '+(bt.skippedRetro||0)+'</p>'
   + '<div class="hero" style="margin-bottom:12px">'
   + stat(t('results'), bt.n, t('ft_bt'))
   + stat(t('hits'), bt.hits, '—')
@@ -546,8 +538,8 @@ function renderModels(){
   el.innerHTML = '<h2 class="sec">'+t('mm_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('mm_sub')+'</p>'
   + '<div class="grid2">'
   + '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+t('fm')+' / '+t('fw')+'</h4>'
-  + [['M1','Poisson Bivariate',0.22],['M2','Dixon-Coles Adj.',0.18],['M3','Elo-Proxy Logistic',0.12],
-     ['M4','Neg-Binomial r=9',0.14],['M5','Form-Weighted Poisson',0.18],['M6','Bayesian Shrinkage',0.16]]
+  + [['POI','Poisson variants',0.22],['DC','Dixon–Coles variants',0.18],['ELO','Elo-proxy variants',0.12],
+      ['NB','Negative-binomial variants',0.14],['FORM','Form-weighted variants',0.18],['BAY','Bayesian-shrinkage variants',0.16]]
     .map(m=>'<div class="consrow"><span class="cm">'+m[0]+' · '+m[1]+'</span><div class="cb"><i style="width:'+(m[2]*100/0.25)+'%"></i></div><span class="cv">'+(m[2]*100).toFixed(0)+'%</span></div>').join('')
   + '<p class="note" style="margin-top:10px">'+t('cons_note')+'</p></div>'
   + '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+t('mm_calib')+'</h4><p class="note">'+t('mm_calib_sub')+'</p>'
