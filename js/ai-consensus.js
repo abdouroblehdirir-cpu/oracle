@@ -96,9 +96,43 @@ window.runAI24ForMatch=async function(mid){
  if(button){button.disabled=false;button.textContent='RERUN 24+ AI MODELS';}
  const target=document.getElementById('ai12-results-'+mid);if(target)target.innerHTML=renderResults(mid);
 };
+
+function renderAIHistoryBackupTools(){
+ return '<div class="ai24-backup"><h5 class="sub">AI HISTORY BACKUP & TRANSFER</h5><p class="note">Export prospectively archived model-market records to JSON, or merge a backup from another browser. API keys and model configuration are never included. Imported files are user-supplied records and are not independently verified.</p><div class="ai12-footer"><button class="btn" type="button" onclick="exportAI24History()">EXPORT HISTORY JSON</button><label class="btn" for="ai24-history-import">IMPORT / MERGE JSON</label><input id="ai24-history-import" type="file" accept="application/json,.json" style="display:none" onchange="importAI24History(this)"><span class="tag">'+history.length+' / '+HISTORY_LIMIT+' records stored</span></div></div>';
+}
+window.exportAI24History=function(){
+ const payload={schema:'oracle-ai-model-history',version:1,exportedAt:new Date().toISOString(),records:history.slice(-HISTORY_LIMIT)};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='oracle-ai-model-history-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ if(typeof toast==='function')toast('AI history backup exported. API keys were not included.');
+};
+window.importAI24History=function(input){
+ const file=input&&input.files&&input.files[0];if(!file)return;
+ if(file.size>8*1024*1024){if(typeof toast==='function')toast('Import rejected: file exceeds the 8 MB limit.');input.value='';return;}
+ const reader=new FileReader();
+ reader.onload=function(){
+  try{
+   const data=JSON.parse(String(reader.result||''));
+   if(!data||data.schema!=='oracle-ai-model-history'||data.version!==1||!Array.isArray(data.records))throw new Error('Unsupported ORACLE history backup format.');
+   const valid=data.records.filter(r=>r&&typeof r==='object'&&typeof r.id==='string'&&r.id.length>0&&r.id.length<700&&typeof r.matchId==='string'&&typeof r.provider==='string'&&r.provider.length<80&&typeof r.model==='string'&&r.model.length<300&&typeof r.marketKey==='string'&&r.marketKey.length<80&&Number.isFinite(r.probability)&&r.probability>=0&&r.probability<=1&&(r.outcome===null||r.outcome===0||r.outcome===1)&&typeof r.kickoff==='string'&&typeof r.forecastAt==='string');
+   if(!valid.length&&data.records.length)throw new Error('No valid model-history records were found.');
+   const seen=new Set(history.map(r=>r.id));let added=0;
+   valid.forEach(r=>{if(seen.has(r.id))return;seen.add(r.id);history.push({...r,importedBackup:true});added++;});
+   history=history.slice(-HISTORY_LIMIT);saveHistory();
+   if(typeof toast==='function')toast('Imported '+added+' new records; '+(data.records.length-valid.length)+' invalid records skipped. Existing records were not overwritten.');
+   const root=document.querySelector('.ai24-root');if(root)root.outerHTML=renderAIConsensusPanel();
+   document.querySelectorAll('[id^="ai12-results-"]').forEach(el=>{const mid=el.id.slice('ai12-results-'.length);el.innerHTML=renderResults(mid);});
+  }catch(e){if(typeof toast==='function')toast('History import failed: '+String(e.message||e));}
+  input.value='';
+ };
+ reader.onerror=function(){if(typeof toast==='function')toast('Could not read the selected backup file.');input.value='';};
+ reader.readAsText(file);
+};
 function renderModelPerformance(){
  const stats=aiModelStats();
- if(!stats.length)return '<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">No settled, prospectively archived AI model predictions yet. Run models before kickoff, then revisit after ESPN marks the fixture final.</p>';
+ if(!stats.length)return '<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">No settled, prospectively archived AI model predictions yet. Run models before kickoff, then revisit after ESPN marks the fixture final.</p>'+renderAIHistoryBackupTools();
  const sampleLabel=n=>n<30?'VERY SMALL SAMPLE':n<100?'PRELIMINARY SAMPLE':'LARGER SAMPLE — STILL MONITOR';
  const rows=stats.map(v=>'<tr><td>'+escAI(v.provider)+'<br>'+escAI(v.model)+'<br><small class="note">'+sampleLabel(v.n)+'</small></td><td>'+v.n+'</td><td>'+v.brier.toFixed(3)+'</td><td>'+v.logLoss.toFixed(3)+'</td><td>'+(v.hitRate*100).toFixed(1)+'%</td><td>'+(v.meanP*100).toFixed(1)+'%</td></tr>').join('');
  const calibration=stats.map(v=>{
@@ -106,7 +140,7 @@ function renderModelPerformance(){
   const binRows=bins.map(b=>'<tr><td>'+b.range+'</td><td>'+b.n+'</td><td>'+(b.p*100).toFixed(1)+'%</td><td>'+(b.h*100).toFixed(1)+'%</td><td>'+(b.n<20?'SPARSE':'—')+'</td></tr>').join('');
   return '<details class="ai24-calibration"><summary>'+escAI(v.provider)+' · '+escAI(v.model)+' — '+v.n+' settled observations</summary><div style="overflow-x:auto"><table class="tbl"><tr><th>Predicted band</th><th>n</th><th>Mean predicted</th><th>Observed hit rate</th><th>Sample flag</th></tr>'+binRows+'</table></div></details>';
  }).join('');
- return '<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">Prospectively archived individual model forecasts, scored only after a completed ESPN result is available. Lower Brier/log loss is better. Sample bands: under 30 = very small; 30–99 = preliminary; 100+ = larger, not automatically reliable. Calibration pools binary outcomes across supported markets, so interpret it as a broad diagnostic rather than a market-specific guarantee. Rows from the same fixture are correlated.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Provider / model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th></tr>'+rows+'</table></div><h5 class="sub">MODEL CONFIDENCE CALIBRATION</h5><p class="note">Each band compares average forecast probability with observed hit rate. Sparse bins contain fewer than 20 settled observations; empty bins are omitted.</p>'+calibration;
+ return renderAIHistoryBackupTools()+'<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">Prospectively archived individual model forecasts, scored only after a completed ESPN result is available. Lower Brier/log loss is better. Sample bands: under 30 = very small; 30–99 = preliminary; 100+ = larger, not automatically reliable. Calibration pools binary outcomes across supported markets, so interpret it as a broad diagnostic rather than a market-specific guarantee. Rows from the same fixture are correlated.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Provider / model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th></tr>'+rows+'</table></div><h5 class="sub">MODEL CONFIDENCE CALIBRATION</h5><p class="note">Each band compares average forecast probability with observed hit rate. Sparse bins contain fewer than 20 settled observations; empty bins are omitted.</p>'+calibration;
 }
 function renderResults(mid){
  if(typeof S!=='undefined')reconcileAIHistory(S.matches||[]);const result=RESULTS.get(String(mid));if(!result)return '<p class="note">No external AI run has been performed for this match in this browser session.</p>';
