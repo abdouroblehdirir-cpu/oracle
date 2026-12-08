@@ -324,9 +324,13 @@ async function auditPast(n=7){
         const unresolved=!resolvedIds.has(id);
         const savedAt=saved.clv&&Date.parse(saved.clv.observedAt), rowAt=row&&row.clv&&Date.parse(row.clv.observedAt);
         const newerClv=Number.isFinite(savedAt)&&(!Number.isFinite(rowAt)||savedAt>rowAt);
+        const provenance=m.forecastIntegrity||{};
         const missingOddsAudit=!!(row&&!row.oddsAudit&&saved.oddsAudit);
         const missingOdds=!!(row&&row.odds==null&&saved.odds);
-        return unresolved||newerClv||missingOddsAudit||missingOdds;
+        const missingForecastAt=!!(row&&!Number.isFinite(Date.parse(row.forecastAt||''))&&(m.forecastAt||provenance.capturedAt));
+        const missingModelVersion=!!(row&&!row.modelVersion&&(provenance.model||arch.engine));
+        const missingMarketsVersion=!!(row&&!row.marketsVersion&&(provenance.marketsVersion||arch.marketsVersion));
+        return unresolved||newerClv||missingOddsAudit||missingOdds||missingForecastAt||missingModelVersion||missingMarketsVersion;
       }));
     }catch{return false;}
   }).slice(0,Math.max(1,n));
@@ -344,9 +348,15 @@ async function auditPast(n=7){
     for(const fixture of arch.matches||[]) for(const saved of fixture.markets||[]){
       const row=rowById.get(String(fixture.id)+'-'+saved.key);
       const savedAt=saved.clv&&Date.parse(saved.clv.observedAt), rowAt=row&&row.clv&&Date.parse(row.clv.observedAt);
-      /* Backfill quote provenance from the immutable archive; never invent a price or replace an existing entry quote. */
+      const provenance=fixture.forecastIntegrity||{};
+      /* Backfill only fields already present in the immutable archive; never invent a timestamp, price or outcome. */
       if(row && !row.oddsAudit && saved.oddsAudit) row.oddsAudit=saved.oddsAudit;
       if(row && row.odds==null && saved.odds) row.odds=saved.odds;
+      if(row && !Number.isFinite(Date.parse(row.forecastAt||''))) row.forecastAt=fixture.forecastAt||provenance.capturedAt||row.forecastAt||null;
+      if(row && !row.modelVersion) row.modelVersion=provenance.model||arch.engine||'legacy-unattributed';
+      if(row && !row.marketsVersion) row.marketsVersion=provenance.marketsVersion||arch.marketsVersion||'legacy-unattributed';
+      if(row && !row.quality && provenance.quality) row.quality=provenance.quality;
+      if(row && !row.league) row.league=String(fixture.league||'');
       if(row && Number.isFinite(savedAt) && (!Number.isFinite(rowAt)||savedAt>rowAt)) row.clv=saved.clv;
     }
     for(const m of arch.matches||[]){
