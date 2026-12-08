@@ -165,7 +165,7 @@ for (const match of byMatch.values()) {
    from "fixture absent from this provider snapshot". */
 const selectedById=new Map(selected.map(m=>[String(m.id),m]));
 const matches = [...byMatch.values()]
-  .map(m => ({ teams: m.teams, start: m.start, quotes: m.quotes,
+  .map(m => ({ id: String(m.id), league_id: m.league_id || null, teams: m.teams, start: m.start, quotes: m.quotes,
     oracleTargetMatch:(selectedById.get(String(m.id))||{}).oracleTargetMatch||null }));
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 const snapshot = {
