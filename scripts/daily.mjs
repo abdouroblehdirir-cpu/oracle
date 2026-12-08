@@ -90,15 +90,18 @@ async function buildArchive(day, retro=false){
     const base = { id:m.id, league:m.league, kickoff:m.kickoff, state:m.state, completed:m.completed,
       home:{ id:m.home.id, name:m.home.name, form:m.home.form, score:m.home.score },
       away:{ id:m.away.id, name:m.away.name, form:m.away.form, score:m.away.score }, pick:null };
-    const p = predictMatch(m, tables[m.league]||[]);
-    if(p){
-      const mk = buildMarkets(p, m).filter(x=>!x.key.startsWith('CS'));
-      if(mk[0] && mk[0].p >= 0.5) base.pick = { key:mk[0].key, sel:mk[0].sel, p:+mk[0].p.toFixed(4), risk:mk[0].risk };
-      base.x12 = { h:+p.x12.h.toFixed(4), d:+p.x12.d.toFixed(4), a:+p.x12.a.toFixed(4) };
+    /* Never backfill predictions using today's standings for a past fixture. */
+    if(!retro){
+      const p = predictMatch(m, tables[m.league]||[]);
+      if(p){
+        const mk = buildMarkets(p, m).filter(x=>!x.key.startsWith('CS'));
+        if(mk[0] && mk[0].p >= 0.5) base.pick = { key:mk[0].key, sel:mk[0].sel, p:+mk[0].p.toFixed(4), risk:mk[0].risk };
+        base.x12 = { h:+p.x12.h.toFixed(4), d:+p.x12.d.toFixed(4), a:+p.x12.a.toFixed(4) };
+      }
     }
     return base;
   });
-  const archive = { date:d, generated:new Date().toISOString(), retro, engine:'oracle5d-consensus-v1', matches:out };
+  const archive = { date:d, generated:new Date().toISOString(), retro, engine:'oracle5d-24-config-v1', matches:out };
   fs.writeFileSync(path.join(DATA, `archive-${d}.json`), JSON.stringify(archive));
   return archive;
 }
