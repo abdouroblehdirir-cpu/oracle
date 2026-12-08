@@ -50,7 +50,7 @@
       build('auto1','aod_safest',0.70,1.00,0.82,'highest'),
       build('auto2','aod_balanced',0.55,0.80,0.68,'target'),
       /* p <= 0.6667 implies model-implied fair odds >= 1.50, not verified bookmaker odds. */
-      build('auto3','aod_modelprice',0.50,0.6667,0.60,'target')
+      build('auto3','aod_value',0.50,0.6667,0.60,'target')
     ].filter(a=>a.legs.length>=5);
   };
 })();
