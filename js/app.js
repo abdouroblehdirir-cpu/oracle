@@ -27,15 +27,25 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;
 function pct(p, adj){ const v=Math.min(1,Math.max(0,p*(adj?S.calib:1))); return Math.round(v*100)+'%'; }
 function pctn(p){ return Math.round(p*100); }
 const PAGE_OF = {dashboard:'dashboard',picks:'picks',performance:'performance',intel:'intel',research:'research',matches:'picks',acca:'picks',tracker:'dashboard',news:'intel',models:'intel',stats:'intel',matrix:'intel',audit:'performance'};
-function go(v){
-  const page = PAGE_OF[v] || 'dashboard';
-  if(PAGE_OF[v]==='intel' && v!=='intel') S.intelTab = v;
-  S.view = page;
+function go(v, options={}){
+  const requested=PAGE_OF[v]?v:'dashboard';
+  const page=PAGE_OF[requested];
+  if(page==='intel'&&requested!=='intel')S.intelTab=requested;
+  S.view=page;
+  if(!options.skipHistory){
+    const url=new URL(location.href);
+    url.searchParams.set('view',requested);
+    history.pushState({oracleView:requested},'',url.pathname+url.search+url.hash);
+  }
   document.querySelectorAll('#nav button').forEach(b=>{const active=b.dataset.v===page;b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('on', el.id==='pg-'+page));
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('on',el.id==='pg-'+page));
   renderAll();
   window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
+window.addEventListener('popstate',()=>{
+  const requested=new URLSearchParams(location.search).get('view')||'dashboard';
+  go(requested,{skipHistory:true});
+});
 function renderAll(){ applyLang(); renderView(); renderClock(); }
 
 /* ================= data pipeline ================= */
@@ -1300,7 +1310,7 @@ if(!o5dStorageGet('o5d.lang') && (navigator.language||'').toLowerCase().indexOf(
 applyLang();
 renderAll();
 const initialView = new URLSearchParams(location.search).get('view');
-if(initialView && PAGE_OF[initialView]) go(initialView);
+if(initialView && PAGE_OF[initialView]) go(initialView,{skipHistory:true});
 if(initialView==='research' && location.hash==='#integrity'){
   setTimeout(()=>{ const target=document.getElementById('v-integrity'); if(target) target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); },1600);
 }
