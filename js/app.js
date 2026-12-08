@@ -472,10 +472,11 @@ function saveAcca(){
 /* Prospective binary-pick diagnostics. These describe archived picks only; they do not recalibrate predictions. */
 function calibrationTable(){
   const m=auditMetrics();
-  if(!m.n) return '<p class="note">'+t('calib_empty')+'</p>';
+  const bins=m.n?m.bins:Array.from({length:5},(_,i)=>({lo:i*0.2,hi:(i+1)*0.2,n:0,meanP:null,rate:null}));
   return '<h4 class="sub">'+t('calib_title')+'</h4><p class="note">'+t('calib_note')+'</p>'
+    + (m.n?'':'<p class="note">'+t('calib_empty')+'</p>')
     + '<table class="tbl"><tr><th>'+t('calib_bin')+'</th><th>'+t('mm_n')+'</th><th>'+t('calib_pred')+'</th><th>'+t('calib_actual')+'</th></tr>'
-    + m.bins.map(b=>'<tr><td>'+Math.round(b.lo*100)+'–'+Math.round(b.hi*100)+'%</td><td class="num">'+b.n+'</td><td class="num">'+(b.meanP*100).toFixed(1)+'%</td><td class="num">'+(b.rate*100).toFixed(1)+'%</td></tr>').join('')
+    + bins.map(b=>'<tr><td>'+Math.round(b.lo*100)+'–'+Math.round(b.hi*100)+'%</td><td class="num">'+b.n+'</td><td class="num">'+(b.meanP==null?'—':(b.meanP*100).toFixed(1)+'%')+'</td><td class="num">'+(b.rate==null?'—':(b.rate*100).toFixed(1)+'%')+'</td></tr>').join('')
     + '</table>';
 }
 
