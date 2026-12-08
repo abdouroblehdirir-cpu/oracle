@@ -26,7 +26,8 @@ const SOURCE_CALLS={espnScoreboard:{attempts:0,successes:0,failures:0,events:0},
 
 const ymd = d => d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
 const compact = d => ymd(d).replace(/-/g,'');
-const dayUTC = () => new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()));
+const eatDateParts = () => Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Djibouti',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+const dayUTC = () => { const p=eatDateParts(); return new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day))); };
 const addDays = (d,n) => { const x = new Date(d); x.setUTCDate(x.getUTCDate()+n); return x; };
 
 async function getJSON(url){
@@ -38,7 +39,7 @@ async function getJSON(url){
     return await r.json();
   } finally { clearTimeout(t); }
 }
-function seasonYear(){ const n = new Date(); return n.getUTCMonth() >= 6 ? n.getUTCFullYear() : n.getUTCFullYear()-1; }
+function seasonYear(){ const p=eatDateParts(),year=Number(p.year),month=Number(p.month)-1; return month>=6?year:year-1; }
 
 async function scoreboard(slug, day){
   SOURCE_CALLS.espnScoreboard.attempts++;
