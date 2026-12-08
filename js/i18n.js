@@ -2,6 +2,7 @@
 const I18N = {
 en: {
   tagline:"FOOTBALL INTELLIGENCE ENGINE", nav_dash:"Dashboard", nav_matches:"Fixtures & Picks", nav_tracker:"Live Tracker",
+  nav_overview:"Overview", nav_fixtures:"Fixtures", nav_performance:"Performance", nav_intelligence:"Intelligence", nav_research:"Research",
   nav_acca:"Acca Builder", nav_audit:"Audit & Backtest", nav_models:"Model Matrix", nav_news:"News",
   d_today:"Today's Fixture Pool", d_live:"Live Now", d_picks:"Model-Ranked Market Estimates", d_safe:"Higher-Probability Estimates",
   d_value:"Probability-Ranked Alternatives", d_riskdist:"Risk Distribution", d_engine:"Engine Status",
@@ -73,6 +74,7 @@ en: {
 },
 fr: {
   tagline:"MOTEUR D'INTELLIGENCE FOOTBALL", nav_dash:"Tableau de bord", nav_matches:"Matchs & Pronos", nav_tracker:"Suivi en direct",
+  nav_overview:"Vue d'ensemble", nav_fixtures:"Matchs", nav_performance:"Performance", nav_intelligence:"Intelligence", nav_research:"Recherche",
   nav_acca:"Combiné", nav_audit:"Audit & Backtest", nav_models:"Matrice Modèles", nav_news:"Actus",
   d_today:"Vivier de matchs du jour", d_live:"En direct", d_picks:"Estimations de marchés classées par le modèle", d_safe:"Estimations à probabilité supérieure",
   d_value:"Alternatives classées par probabilité", d_riskdist:"Distribution du risque", d_engine:"État du moteur",
