@@ -77,7 +77,7 @@
       return;
     }
     const ok=f.succeeded, total=f.attempted, failed=f.failed;
-    const updated=f.updatedAt?new Date(f.updatedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'—';
+    const updated=f.updatedAt?new Intl.DateTimeFormat(undefined,{timeZone:'Africa/Djibouti',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(f.updatedAt)):'—';
     chip.textContent=(failed? (LANG==='fr'?'PARTIEL':'PARTIAL'):(LANG==='fr'?'EN LIGNE':'ONLINE'))+' · '+ok+'/'+total+' · '+f.fixtureCount;
     chip.dataset.state=failed?'partial':'online';
     chip.title=(LANG==='fr'?'Compétitions avec réponse valide':'Competitions with valid response')+': '+ok+'/'+total+' | '+(LANG==='fr'?'Matchs reçus':'Fixtures received')+': '+f.fixtureCount+' | '+(LANG==='fr'?'Dernière mise à jour':'Last update')+': '+updated+' | '+(LANG==='fr'?'Date demandée':'Requested date')+': '+(f.requestedDate||'—')+(failed?' | '+f.failures.map(x=>x.league+': '+x.error).join('; '):'');
