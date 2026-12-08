@@ -145,3 +145,9 @@ Sample labels are descriptive, not quality grades. Under 30 settled selections p
 
 
 The market-level model selection panel ranks only within the same exact market key and uses native browser-origin settled records. Imported backup rows are excluded from selection because their provenance cannot be independently authenticated. Fewer than 30 distinct fixtures are withheld; 30–99 are provisional and not selectable; at least 100 distinct fixtures qualify as a research candidate, ranked by Brier score. This gate reduces tiny-sample ranking noise but does not establish future profitability or causal model superiority.
+
+## Automated anomaly watch
+
+The Operations & Integrity Centre includes an anomaly watch based on a bounded history of up to 60 server audit snapshots. The operational comparison uses the same latest prospective archive date across repeated scans, requires at least seven earlier comparable scans and at least 20 selections for odds-coverage rate checks, and applies a conservative deviation threshold (at least 15 percentage points or three historical standard deviations). Duplicate archive keys and unresolved completed results older than 24 hours are surfaced as investigation alerts.
+
+The history is bounded and stored in `data/audit.json`; it is not a complete immutable telemetry system. Repeated scans of the same archive are correlated, so anomaly labels are operational prompts rather than formal statistical proof. Missing odds and CLV are coverage gaps, not prediction losses. Performance alerts for accuracy, Brier score, ROI and CLV remain deliberately withheld until a market has at least 100 distinct settled fixtures and a separate recent evaluation window is implemented; no small-sample ROI spike is treated as an edge.
