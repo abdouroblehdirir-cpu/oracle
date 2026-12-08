@@ -389,7 +389,9 @@ function renderDashboard(){
   drawDonut('riskDonut', [{label:t('r_low'),v:riskDist.low,c:'#00ff88'},{label:t('r_med'),v:riskDist.med,c:'#ffd700'},{label:t('r_high'),v:riskDist.high,c:'#ff3355'}]);
   if(!S.newsLoaded){
     fetchNews(S.matches.filter(m=>m.state!=='post' && bestPick(m.id))).then(arts=>{ S.news=arts; S.newsLoaded=true;
-      if(S.view==='dashboard'){ const dn=document.getElementById('dashNews'); if(dn) dn.innerHTML = newsList(4); } }).catch(()=>{});
+      if(S.view==='dashboard'){ const dn=document.getElementById('dashNews'); if(dn) dn.innerHTML = newsList(4); }
+      if(document.getElementById('modal').classList.contains('on') && S._lastMatch) openMatch(S._lastMatch);
+    }).catch(()=>{});
   }
 }
 function tickerHTML(){
@@ -411,6 +413,17 @@ function newsContextHTML(a){
   const fixtures = a.relatedMatches&&a.relatedMatches.length
     ? '<div class="nt">MATCH CONTEXT · '+a.relatedMatches.map(m=>esc(m.matchup)).join(' · ')+'</div>' : '';
   return '<div class="nt">'+teams+(teams?' · ':'')+'CONTEXT ONLY · not automatically used to change model probabilities · '+esc(a.published?a.published.slice(0,16).replace('T',' · '):'')+'</div>'+fixtures;
+}
+function matchNewsHTML(m){
+  const relevant = S.news.filter(a=>Array.isArray(a.relatedMatches) && a.relatedMatches.some(x=>String(x.id)===String(m.id))).slice(0,4);
+  const heading = '<h4 class="sub">TEAM NEWS & MATCH CONTEXT</h4>';
+  if(!S.newsLoaded) return heading+'<p class="note">Loading verified team-linked news for today\'s picks…</p>';
+  if(!relevant.length) return heading+'<p class="note">No verified article currently matched to either team in this fixture. This is not evidence that no team news exists.</p>';
+  return heading+'<div class="glass panel">'+relevant.map(a=>'<div style="padding:9px 0;border-bottom:1px solid var(--line)">'
+    +'<a href="'+esc(a.link)+'" target="_blank" rel="noopener" style="color:var(--tx);font-weight:700">'+esc(a.headline)+'</a>'
+    +(a.desc?'<div class="note" style="margin-top:4px">'+esc(a.desc)+'</div>':'')
+    +'<div class="nt">CONTEXT ONLY · '+esc(a.published?a.published.slice(0,16).replace('T',' · '):'Publication time unavailable')+'</div></div>').join('')
+    +'<p class="note" style="margin:10px 0 0">News is contextual evidence only; it does not automatically change model probabilities. Check the linked report and official team announcements.</p></div>';
 }
 function newsList(n){
   return S.news.slice(0,n).map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
@@ -797,6 +810,7 @@ async function renderNews(){
     el.innerHTML = '<h2 class="sec">'+t('news_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('news_sub')+'</p>'+skels(4);
     try{ S.news = await fetchNews(S.matches.filter(m=>m.state!=='post' && bestPick(m.id))); }catch(e){}
     S.newsLoaded = true;
+    if(document.getElementById('modal').classList.contains('on') && S._lastMatch) openMatch(S._lastMatch);
   }
   const q = (S.newsQ||'').toLowerCase();
   const list = S.news.filter(a=>!q || (a.headline+' '+a.desc).toLowerCase().includes(q));
@@ -843,6 +857,7 @@ function openMatch(mid){
    + (p? '<h4 class="sub">'+t('mk_cs')+'</h4><div>' + mk.filter(x=>x.key.startsWith('CS')).slice(0,5).map(x=>mrowHTML(mid,x)).join('') + '</div>' : '')
    + heat
    + (typeof renderOddsPanel==='function' ? renderOddsPanel(m) : '')
+   + matchNewsHTML(m)
    + (p? '<h4 class="sub">'+t('cons_title')+'</h4>'+p.models.map(mo=>{
         const pr = mo.M? (()=>{const mt=matrixTotals(mo.M);return {h:mt.h,d:mt.d,a:mt.a};})() : mo.x12;
         return '<div class="consrow"><span class="cm">'+mo.key+' · '+mo.name+'</span><div class="cb"><i style="width:'+(pr.h*100)+'%"></i></div><span class="cv">'+pctn(pr.h)+'%</span>'
