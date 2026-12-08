@@ -1,0 +1,538 @@
+/* ============ ORACLE 5D — application ============ */
+const S = {
+  view:'dashboard', date: todayUTC(), matches:[], byId:{}, preds:{}, markets:{},
+  standings:{}, loading:false, lastUpdate:null, liveCount:0,
+  acca: JSON.parse(localStorage.getItem('o5d.acca')||'[]'),
+  savedAccas: JSON.parse(localStorage.getItem('o5d.accasaved')||'[]'),
+  audit: JSON.parse(localStorage.getItem('o5d.audit')||'{"picks":{},"stats":{"n":0,"hits":0,"sumP":0,"brier":0}}'),
+  calib: parseFloat(localStorage.getItem('o5d.calib')||'1'),
+  news:[], bt:null, filters:{league:'all',risk:'all'}, newsLoaded:false
+};
+function saveAudit(){ localStorage.setItem('o5d.audit', JSON.stringify(S.audit)); }
+function saveCalib(){ localStorage.setItem('o5d.calib', String(S.calib)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pct(p, adj){ return Math.round(p*(adj?S.calib:1)*100)+'%'; }
+function pctn(p){ return Math.round(p*100); }
+function go(v){
+  S.view = v;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on', el.id==='v-'+v));
+  renderAll();
+  window.scrollTo({top:0});
+}
+function renderAll(){ applyLang(); renderView(); renderClock(); }
+
+/* ================= data pipeline ================= */
+async function loadAll(){
+  S.loading = true;
+  renderView();
+  const progress = (d,n)=>{ const el=document.getElementById('loadProg'); if(el) el.textContent = t('autoscan')+' '+d+'/'+n+' '+t('leagues'); };
+  let matches = [];
+  try{ matches = await fetchAllFixtures(S.date, progress); }
+  catch(e){ matches = []; }
+  S.matches = matches;
+  S.byId = {}; matches.forEach(m=>S.byId[m.id]=m);
+  S.loading = false; S.lastUpdate = new Date();
+  S.liveCount = matches.filter(m=>m.state==='in').length;
+
+  const season = currentSeasonYear();
+  const leaguesWith = [...new Set(matches.map(m=>m.league))];
+  await Promise.all(leaguesWith.map(async lg=>{
+    let rows = await fetchStandings(lg, season);
+    if(!rows.length) rows = await fetchStandings(lg, season-1);
+    S.standings[lg] = rows;
+  }));
+
+  matches.forEach(m=>{
+    const rows = S.standings[m.league] || [];
+    const p = predictMatch(m, rows);
+    if(p){ S.preds[m.id] = p; S.markets[m.id] = buildMarkets(p, m, S.calib); }
+  });
+  archiveTodayPicks();
+  if(S.date.getTime()===todayUTC().getTime()) auditPast(2);
+  renderAll();
+}
+function bestPick(mid){
+  const mk = S.markets[mid];
+  return mk && mk.length ? mk[0] : null;
+}
+/* ---- self-archiving audit trail ---- */
+function archiveTodayPicks(){
+  const d = ymd(S.date);
+  const existing = new Set((S.audit.picks[d]||[]).map(p=>p.id));
+  const add = [];
+  S.matches.forEach(m=>{
+    if(m.completed) return;
+    const b = bestPick(m.id);
+    if(b && b.p>=0.5){
+      const id = d+'-'+m.id+'-'+b.key;
+      if(!existing.has(id)){
+        add.push({id, date:d, matchId:m.id, league:m.league, matchName:m.home.abbr+' v '+m.away.abbr,
+          home:m.home.name, away:m.away.name, key:b.key, label:b.label, sel:b.sel, p:b.p});
+      }
+    }
+  });
+  if(add.length){ S.audit.picks[d] = (S.audit.picks[d]||[]).concat(add); saveAudit(); }
+}
+async function auditPast(daysBack){
+  const stats = S.audit.stats;
+  let changed = false;
+  for(let i=1;i<=daysBack;i++){
+    const dObj = addDays(todayUTC(), -i), d = ymd(dObj);
+    const picks = S.audit.picks[d] || [];
+    if(!picks.length) continue;
+    let boards;
+    try{ boards = await fetchAllFixtures(dObj); }catch(e){ continue; }
+    const bById = {}; boards.forEach(m=>bById[m.id]=m);
+    picks.forEach(p=>{
+      if(p.resolved!=null) return;
+      const r = resolvePick(p, bById[p.matchId]);
+      if(r!=null){ p.resolved = r; changed = true;
+        stats.n++; stats.hits += r?1:0; stats.sumP += p.p; stats.brier += Math.pow(p.p-(r?1:0),2);
+      }
+    });
+  }
+  if(changed){
+    if(stats.n >= 10){
+      const hitRate = stats.hits/stats.n, meanP = stats.sumP/stats.n;
+      S.calib = Math.min(1.1, Math.max(0.9, 1 + (hitRate-meanP)*0.5));
+      saveCalib();
+    }
+    saveAudit(); renderAll();
+  }
+}
+/* ---- live rolling backtest over real completed fixtures ---- */
+async function runBacktest(){
+  const perMarket = {}, rows = [];
+  let n=0, hits=0, sumP=0;
+  for(let i=1;i<=2;i++){
+    const dObj = addDays(todayUTC(), -i), d = ymd(dObj);
+    let boards = [];
+    try{ boards = await fetchAllFixtures(dObj); }catch(e){ continue; }
+    const done = boards.filter(m=>m.completed);
+    for(const m of done){
+      const p = S.preds[m.id] || predictMatch(m, S.standings[m.league]||[]);
+      if(!p) continue;
+      const mk = buildMarkets(p, m, S.calib);
+      const b = mk[0]; if(!b) continue;
+      const r = resolvePick(b, m);
+      if(r==null) continue;
+      n++; hits += r?1:0; sumP += b.p;
+      const grp = ['H','D','A'].includes(b.key)?'1X2': b.key.startsWith('1X')||b.key.startsWith('X2')||b.key==='12'?'DC':
+        b.key.includes('.')?'O/U': b.key.startsWith('Btts')?'BTTS': b.key.startsWith('CS')?'CS':'1X2';
+      perMarket[grp] = perMarket[grp] || {n:0,h:0};
+      perMarket[grp].n++; perMarket[grp].h += r?1:0;
+      rows.push({d, match:m.home.abbr+' '+m.home.score+'-'+m.away.score+' '+m.away.abbr,
+        league:m.leagueName, key:b.key, label:b.label, sel:b.sel, p:b.p, hit:r});
+    }
+  }
+  S.bt = {n, hits, rate: n?hits/n:null, meanP: n?sumP/n:null, perMarket, rows: rows.slice(0,60)};
+  renderView();
+}
+
+/* ================= render: shell ================= */
+function renderClock(){
+  const el = document.getElementById('utcClock');
+  if(el){ const d=new Date(); el.textContent = String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC'; }
+}
+function riskChip(r){ return '<span class="riskchip risk '+r+'">'+t('r_'+ (r==='low'?'low':r==='med'?'med':'high'))+'</span>'; }
+function skels(n){ let s=''; for(let i=0;i<n;i++) s+='<div class="skel"></div>'; return s; }
+function renderView(){
+  const v = S.view;
+  if(v==='dashboard') renderDashboard();
+  else if(v==='matches') renderMatches();
+  else if(v==='tracker') renderTracker();
+  else if(v==='acca') renderAcca();
+  else if(v==='audit') renderAudit();
+  else if(v==='models') renderModels();
+  else if(v==='news') renderNews();
+}
+
+/* ================= dashboard ================= */
+function matchCard(m, compact){
+  const p = S.preds[m.id], b = bestPick(m.id);
+  const live = m.state==='in';
+  return '<div class="glass lift mcard'+(live?' live':'')+'" onclick="openMatch(\''+m.id+'\')">'
+    + '<div class="lg"><span class="dot"></span>'+esc(m.flag+' '+m.leagueName)+(m.headline?'<span style="margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%">'+esc(m.headline)+'</span>':'')+'</div>'
+    + '<div class="teams">'
+    + trow(m.home, live||m.completed)
+    + trow(m.away, live||m.completed)
+    + '</div>'
+    + '<div class="meta"><span class="tm">'+hm(m.kickoff)+'</span>'
+    + '<span class="st '+m.state+'">'+stLabel(m)+'</span></div>'
+    + (b ? '<div class="pickbar"><span class="lab">'+t('m_pick')+'</span><span class="sel">'+esc(b.sel)+'</span>'
+        + '<span class="pp">'+pct(b.p,true)+'</span>'+riskChip(b.risk)+'</div>' : '')
+    + '</div>';
+}
+function trow(c, scored){
+  const sc = c.score!=null && scored ? '<span class="sc'+(c.winner?' win':'')+'">'+esc(c.score)+'</span>' : '';
+  return '<div class="trow"><img src="'+esc(c.logo)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+    + '<span class="nm">'+esc(c.name)+'</span>'+sc+'</div>';
+}
+function stLabel(m){
+  if(m.state==='in') return t('status_in')+(m.clock?' '+m.clock:'');
+  if(m.state==='post') return t('status_post')+' · '+m.detail;
+  return hm(m.kickoff);
+}
+function hm(d){ return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }
+function renderDashboard(){
+  const el = document.getElementById('v-dashboard');
+  const total = S.matches.length;
+  const live = S.matches.filter(m=>m.state==='in');
+  const upcoming = S.matches.filter(m=>m.state==='pre').slice(0,6);
+  const stats = S.audit.stats;
+  const hitRate = stats.n ? (stats.hits/stats.n*100).toFixed(1)+'%' : '—';
+  const safe=[], value=[];
+  S.matches.forEach(m=>{
+    const b = bestPick(m.id); if(!b) return;
+    if(b.risk==='low') safe.push({m,b});
+    else if(b.risk==='med') value.push({m,b});
+  });
+  safe.sort((a,b)=>b.b.p-a.b.p); value.sort((a,b)=>b.b.p-a.b.p);
+  const riskDist = {low:safe.length, med:value.length, high:0};
+  S.matches.forEach(m=>{ const b=bestPick(m.id); if(b&&b.risk==='high') riskDist.high++; });
+
+  el.innerHTML =
+  '<h2 class="sec">'+t('d_engine')+'</h2>'
+  + '<div class="hero">'
+  + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
+  + stat(t('s_live'), S.liveCount, t('v_liveok')+' · ESPN')
+  + stat(t('s_models'), 6, t('s_markets').replace(/^\D*/,MARKETS.length))
+  + stat(t('s_hit'), hitRate, stats.n+' '+t('mm_n'))
+  + stat(t('s_calib'), S.calib.toFixed(3), 'Brier '+(stats.n?(stats.brier/stats.n).toFixed(3):'—'))
+  + '</div>'
+  + '<div class="refresh-row"><span class="pulse-dot"></span>'+t('s_autoref')+': 60s '+t('nav_tracker').toLowerCase()+' / 5min fixtures'
+  + ' · '+t('v_upd')+': '+(S.lastUpdate?S.lastUpdate.toLocaleTimeString():t('c_never'))
+  + (S.loading?' · <b id="loadProg">'+t('autoscan')+'…</b>':'')+'</div>'
+  + (S.loading ? skels(6) :
+    (live.length? '<h2 class="sec">'+t('d_live')+'</h2><div class="grid3">'+live.slice(0,6).map(m=>matchCard(m)).join('')+'</div>' : '')
+  + '<h2 class="sec">'+t('d_picks')+'</h2>'
+  + '<div class="grid2" style="margin-bottom:14px">'
+  +   panelBoard(t('d_safe'), safe.slice(0,8), 'cy')
+  +   panelBoard(t('d_value'), value.slice(0,8), '')
+  + '</div>'
+  + '<div class="grid2">'
+  +   '<div class="glass panel"><h4 class="sub">'+t('d_riskdist')+'</h4><canvas class="chart" id="riskDonut"></canvas>'
+  +     '<div class="legend"><span><b>'+t('r_low')+'</b> ≥70%</span><span><b>'+t('r_med')+'</b> 55–69%</span><span><b>'+t('r_high')+'</b> &lt;55%</span></div></div>'
+  +   '<div class="glass panel"><h4 class="sub">'+t('soon')+'</h4>'
+  +     (upcoming.length? upcoming.map(m=>'<div class="mrow" style="cursor:pointer" onclick="openMatch(\''+m.id+'\')"><span class="mn">'+esc(hm(m.kickoff))+' · '+esc(m.leagueName)+'</span><span class="msel">'+esc(m.home.name)+' — '+esc(m.away.name)+'</span>'+(bestPick(m.id)?'<span class="mpc">'+pct(bestPick(m.id).p,true)+'</span>':'')+'</div>').join('') : '<div class="empty"><div class="ic">🗓️</div>—</div>')
+  +   '</div>'
+  + '</div>'
+  + '<p class="note" style="margin-top:14px">'+t('disp_rule')+'</p>')
+  + '<canvas id="dashTrigger" hidden></canvas>';
+  drawDonut('riskDonut', [{label:t('r_low'),v:riskDist.low,c:'#34d399'},{label:t('r_med'),v:riskDist.med,c:'#fbbf24'},{label:t('r_high'),v:riskDist.high,c:'#f87171'}]);
+}
+function stat(k,v,s){ return '<div class="glass panel stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; }
+function panelBoard(title, arr, cls){
+  return '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+title+' <span class="tag '+cls+'">'+arr.length+'</span></h4>'
+  + (arr.length? arr.map(({m,b})=>'<div class="mrow"><span class="mn">'+esc(m.home.abbr+' v '+m.away.abbr)+'</span>'
+      + '<span class="msel" style="cursor:pointer" onclick="event.stopPropagation();openMatch(\''+m.id+'\')">'+esc(b.sel)+'</span>'
+      + '<span class="mpc">'+pct(b.p,true)+'</span>'
+      + '<button class="addbtn" onclick="event.stopPropagation();addAcca(\''+m.id+'\',\''+b.key+'\')" title="'+t('add')+'">+</button></div>').join('')
+    : '<div class="empty"><div class="ic">🛡️</div>—</div>') + '</div>';
+}
+
+/* ================= matches ================= */
+function renderMatches(){
+  const el = document.getElementById('v-matches');
+  const leagues = [...new Set(S.matches.map(m=>m.league))];
+  const f = S.filters;
+  let list = S.matches.filter(m=>{
+    const b = bestPick(m.id);
+    if(f.league!=='all' && m.league!==f.league) return false;
+    if(f.risk!=='all'){ if(!b || b.risk!==f.risk) return false; }
+    return true;
+  });
+  el.innerHTML =
+   '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">'
+   + '<button class="btn ghost" onclick="shiftDate(-1)">←</button>'
+   + '<span class="tag cy">'+ymd(S.date)+'</span>'
+   + '<button class="btn ghost" onclick="shiftDate(1)">→</button>'
+   + '<button class="btn ghost" onclick="S.date=todayUTC();loadAll()">↺</button>'
+   + '<span style="flex:1"></span><span class="tag gr">'+list.length+' '+t('matches')+'</span></div>'
+   + '<div class="filters"><span class="chip" style="cursor:default">'+t('flt')+':</span>'
+   + '<span class="chip'+(f.risk==='all'?' on':'')+'" onclick="setRisk(\'all\')">'+t('t_all')+'</span>'
+   + '<span class="chip'+(f.risk==='low'?' on':'')+'" onclick="setRisk(\'low\')">'+t('t_low')+'</span>'
+   + '<span class="chip'+(f.risk==='med'?' on':'')+'" onclick="setRisk(\'med\')">'+t('t_med')+'</span>'
+   + '<span class="chip'+(f.risk==='high'?' on':'')+'" onclick="setRisk(\'high\')">'+t('t_high')+'</span>'
+   + '<select class="sel" onchange="S.filters.league=this.value;renderView()">'
+   + '<option value="all">'+t('t_all')+'</option>'
+   + leagues.map(l=>'<option value="'+l+'"'+(f.league===l?' selected':'')+'>'+esc(l)+'</option>').join('')
+   + '</select></div>'
+   + (S.loading? skels(8) : (list.length? '<div class="grid3">'+list.map(m=>matchCard(m)).join('')+'</div>'
+      : '<div class="glass empty"><div class="ic">⚽</div>'+(S.lastUpdate?t('nores'):'…')+'</div>'));
+}
+function setRisk(r){ S.filters.risk=r; renderView(); }
+function shiftDate(n){ S.date = addDays(S.date, n); loadAll(); }
+
+/* ================= live tracker ================= */
+function liveEval(m, pick){
+  if(!pick) return null;
+  if(m.state==='pre') return 'pend';
+  const tmp = {completed:false};
+  const cur = {key:pick.key};
+  const h=parseInt(m.home.score,10), a=parseInt(m.away.score,10);
+  if(isNaN(h)||isNaN(a)) return null;
+  const k=pick.key; let st;
+  if(k==='H') st=h>a?'win':h===a?'even':'lose';
+  else if(k==='A') st=a>h?'win':h===a?'even':'lose';
+  else if(k==='D') st=h===a?'win':'even';
+  else if(k==='1X') st=h>=a?'win':'even';
+  else if(k==='X2') st=a>=h?'win':'even';
+  else if(k==='12') st='win';
+  else { const tot=h+a;
+    if(k==='O1.5')st=tot>1.5?'win':'even'; else if(k==='U1.5')st=tot<1.5?'win':'even';
+    else if(k==='O2.5')st=tot>2.5?'win':'even'; else if(k==='U2.5')st=tot<2.5?'win':'even';
+    else if(k==='O3.5')st=tot>3.5?'win':'even'; else if(k==='U3.5')st=tot<3.5?'win':'even';
+    else if(k==='BttsY')st=(h>0&&a>0)?'win':'even'; else if(k==='BttsN')st=(h===0||a===0)?'win':'even';
+    else st='even';
+  }
+  return st;
+}
+function renderTracker(){
+  const el = document.getElementById('v-tracker');
+  const live = S.matches.filter(m=>m.state==='in');
+  el.innerHTML = '<h2 class="sec">'+t('live_tracker')+'</h2><p class="note" style="margin-bottom:14px">'+t('live_sub')+'</p>'
+   + (live.length? live.map(m=>{
+      const b = bestPick(m.id), st = b?liveEval(m,b):null;
+      const stTxt = {win:['tracker_win','gr'],lose:['tracker_lose','miss'],even:['tracker_even',''],pend:['tracker_pend','']}[st]||null;
+      const stEl = st? '<span class="'+(stTxt[1]==='gr'?'hit':'miss')+'">'+t(stTxt[0])+'</span>' : '';
+      const pp = m.home.stats.find(s=>s.abbr==='PP'), pa = m.away.stats.find(s=>s.abbr==='PP');
+      return '<div class="glass lift mcard live" style="margin-bottom:12px" onclick="openMatch(\''+m.id+'\')">'
+      + '<div class="lg"><span class="dot"></span>'+esc(m.flag+' '+m.leagueName)+'<span style="margin-left:auto" class="st in">'+t('status_in')+' '+esc(m.clock)+'</span></div>'
+      + '<div class="teams">'+trow(m.home,true)+trow(m.away,true)+'</div>'
+      + (b? '<div class="pickbar"><span class="lab">'+t('m_pick')+'</span><span class="sel">'+esc(b.sel)+'</span><span class="pp">'+pct(b.p,true)+'</span>'+riskChip(b.risk)+'</div>' : '')
+      + '<div class="meta"><span class="tm">'+(pp&&pa? 'Poss. '+pp.val+'–'+pa.val : '')+'</span>'+stEl+'</div></div>';
+    }).join('') : '<div class="glass empty"><div class="ic">📡</div>'+t('no_live')+'</div>')
+   + '<h2 class="sec">'+t('soon')+'</h2><div class="grid3">'+S.matches.filter(m=>m.state==='pre').slice(0,6).map(m=>matchCard(m)).join('')+'</div>';
+}
+
+/* ================= acca builder ================= */
+function addAcca(mid, key){
+  const m = S.byId[mid]; const mk = S.markets[mid];
+  if(!m || !mk) return;
+  const b = mk.find(x=>x.key===key); if(!b) return;
+  if(S.acca.some(x=>x.id===mid+'-'+key)) return;
+  S.acca.push({id:mid+'-'+key, matchId:mid, date:ymd(S.date), matchName:m.home.abbr+' v '+m.away.abbr,
+    home:m.home.name, away:m.away.name, league:m.league, key:b.key, label:b.label, sel:b.sel, p:b.p});
+  localStorage.setItem('o5d.acca', JSON.stringify(S.acca));
+  if(S.view==='acca') renderAcca();
+}
+function removeAcca(i){ S.acca.splice(i,1); localStorage.setItem('o5d.acca', JSON.stringify(S.acca)); renderAcca(); }
+function accaStats(legs){
+  const p = legs.reduce((s,l)=>s*l.p,1);
+  return {p, fair:1/Math.max(p,0.001), risk: p>=0.35?'low': p>=0.18?'med':'high'};
+}
+function renderAcca(){
+  const el = document.getElementById('v-acca');
+  const st = accaStats(S.acca);
+  el.innerHTML = '<h2 class="sec">'+t('acca_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('acca_sub')+'</p>'
+  + '<div class="grid2"><div class="glass panel">'
+  + (S.acca.length? S.acca.map((l,i)=>'<div class="acca-leg"><span class="tag">'+esc(l.matchName)+'</span><b>'+esc(l.sel)+'</b><span class="mpc">'+pct(l.p,true)+'</span><button class="x" onclick="removeAcca('+i+')">✕</button></div>').join('')
+    : '<div class="empty"><div class="ic">🧩</div>'+t('acca_empty')+'</div>')
+  + '<div class="acca-sum">'
+  +   accaStat(t('acca_legs'), S.acca.length+'/'+t('legs_needed'))
+  +   accaStat(t('acca_prob'), S.acca.length?pct(st.p,true):'—')
+  +   accaStat(t('acca_odds'), S.acca.length?st.fair.toFixed(2):'—')
+  +   accaStat(t('acca_risk'), S.acca.length?riskChip(st.risk):'—')
+  + '</div>'
+  + '<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">'
+  +   '<button class="btn" '+(S.acca.length>=5?'':'disabled')+' onclick="saveAcca()">'+t('acca_build')+'</button>'
+  +   '<button class="btn ghost" onclick="S.acca=[];localStorage.removeItem(\'o5d.acca\');renderAcca()">'+t('acca_clear')+'</button>'
+  + '</div>'
+  + (S.acca.length<5? '<p class="note" style="margin-top:10px">'+t('acca_need')+'</p>':'')
+  + '</div>'
+  + '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+t('acca_saved')+'</h4>'
+  + (S.savedAccas.length? S.savedAccas.map((a,i)=>{
+      const stt = accaStats(a.legs);
+      let res = null, allDone = true;
+      a.legs.forEach(l=>{ const m=S.byId[l.matchId]; if(m&&m.completed){ const r=resolvePick(l,m); if(res!==false) res = (res===null)?r:(res&&r); } else allDone=false; });
+      return '<div class="acca-leg"><span class="tag">'+ymd(new Date(a.created))+'</span><span style="flex:1">'+a.legs.map(l=>esc(l.matchName+' '+l.sel)).join(' · ')+'</span>'
+      + '<span class="mpc">'+pct(stt.p,true)+'</span>'
+      + (res===true?'<span class="hit">✓</span>': res===false?'<span class="miss">✗</span>':'<span class="tag">'+t('nores')+'</span>')
+      + '</div>';
+    }).join('') : '<div class="empty"><div class="ic">🎟️</div>'+t('acca_saved_empty')+'</div>')
+  + '</div></div>';
+}
+function accaStat(k,v){ return '<div class="glass" style="padding:12px"><div class="k" style="font-size:10px;letter-spacing:1.2px;color:var(--dim);text-transform:uppercase;font-weight:700">'+k+'</div><div style="font-weight:900;font-size:17px;margin-top:4px">'+v+'</div></div>'; }
+function saveAcca(){
+  if(S.acca.length<5) return;
+  S.savedAccas.unshift({created:Date.now(), legs:S.acca.map(l=>({...l}))});
+  S.savedAccas = S.savedAccas.slice(0,20);
+  localStorage.setItem('o5d.accasaved', JSON.stringify(S.savedAccas));
+  S.acca = []; localStorage.removeItem('o5d.acca');
+  renderAcca();
+}
+
+/* ================= audit & backtest ================= */
+function renderAudit(){
+  const el = document.getElementById('v-audit');
+  const dates = Object.keys(S.audit.picks).sort().reverse().slice(0,4);
+  const stats = S.audit.stats;
+  el.innerHTML = '<h2 class="sec">'+t('audit_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('audit_sub')+'</p>'
+  + '<div class="hero" style="margin-bottom:16px">'
+  + stat(t('mm_n'), stats.n, '—')
+  + stat(t('hits'), stats.n?stats.hits:'—', t('ft_aud'))
+  + stat(t('rate'), stats.n?(stats.hits/stats.n*100).toFixed(1)+'%':'—', t('mm_hitr'))
+  + stat(t('s_calib'), S.calib.toFixed(3), 'Brier '+(stats.n?(stats.brier/stats.n).toFixed(3):'—'))
+  + '</div>'
+  + (dates.length? dates.map(d=>{
+      const picks = S.audit.picks[d];
+      const done = picks.filter(p=>p.resolved!=null);
+      const h = done.filter(p=>p.resolved).length;
+      return '<div class="glass panel" style="margin-bottom:14px"><h4 class="sub" style="margin-top:0">'+t('day')+' '+d
+      + ' <span class="tag gr">'+done.length+'/'+picks.length+' · '+(done.length?((h/done.length)*100).toFixed(0)+'%':'—')+'</span></h4>'
+      + '<table class="tbl"><tr><th>'+t('match')+'</th><th>'+t('market')+'</th><th>'+t('pick')+'</th><th>'+t('pred')+'</th><th>'+t('act')+'</th></tr>'
+      + picks.map(p=>'<tr><td>'+esc(p.matchName)+'</td><td>'+esc(t(p.label))+'</td><td>'+esc(p.sel)+'</td><td class="num">'+pct(p.p,true)+'</td>'
+        + '<td>'+(p.resolved==null?'<span class="tag">'+t('nores')+'</span>': p.resolved?'<span class="hit">✓ '+t('hits')+'</span>':'<span class="miss">✗</span>')+'</td></tr>').join('')
+      + '</table></div>';
+    }).join('') : '<div class="glass empty"><div class="ic">🗂️</div>'+t('audit_none')+'</div>')
+  + '<h2 class="sec">'+t('bt_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('bt_sub')+' — '+t('bt_note')+'</p>'
+  + '<button class="btn" onclick="runBacktest()">▶ '+t('bt_title')+'</button>'
+  + (S.bt? btPanel(S.bt) : '');
+}
+function btPanel(bt){
+  return '<div class="glass panel" style="margin-top:14px">'
+  + '<div class="hero" style="margin-bottom:12px">'
+  + stat(t('results'), bt.n, t('ft_bt'))
+  + stat(t('hits'), bt.hits, '—')
+  + stat(t('rate'), bt.rate!=null?(bt.rate*100).toFixed(1)+'%':'—', t('mm_hitr'))
+  + stat(t('mm_meanp'), bt.meanP!=null?pct(bt.meanP):'—','—')
+  + '</div>'
+  + '<table class="tbl"><tr><th>'+t('market')+'</th><th>'+t('results')+'</th><th>'+t('hits')+'</th><th>'+t('rate')+'</th></tr>'
+  + Object.entries(bt.perMarket).map(([k,v])=>'<tr><td><b>'+esc(k)+'</b></td><td class="num">'+v.n+'</td><td class="num">'+v.h+'</td><td class="num '+(v.h/v.n>=0.5?'hit':'miss')+'">'+((v.h/v.n)*100).toFixed(1)+'%</td></tr>').join('')
+  + '</table>'
+  + '<h4 class="sub">'+t('day')+'-by-'+t('day')+'</h4>'
+  + '<table class="tbl"><tr><th>'+t('day')+'</th><th>'+t('match')+'</th><th>'+t('market')+'</th><th>'+t('pick')+'</th><th>'+t('pred')+'</th><th>'+t('ft_bt')+'</th></tr>'
+  + bt.rows.map(r=>'<tr><td>'+r.d.slice(5)+'</td><td>'+esc(r.match)+'</td><td>'+esc(t(r.label))+'</td><td>'+esc(r.sel)+'</td><td class="num">'+pct(r.p)+'</td><td>'+(r.hit?'<span class="hit">✓</span>':'<span class="miss">✗</span>')+'</td></tr>').join('')
+  + '</table></div>';
+}
+
+/* ================= model matrix ================= */
+function renderModels(){
+  const el = document.getElementById('v-models');
+  const sample = S.matches.filter(m=>S.preds[m.id]).slice(0,10);
+  el.innerHTML = '<h2 class="sec">'+t('mm_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('mm_sub')+'</p>'
+  + '<div class="grid2">'
+  + '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+t('fm')+' / '+t('fw')+'</h4>'
+  + [['M1','Poisson Bivariate',0.22],['M2','Dixon-Coles Adj.',0.18],['M3','Elo-Proxy Logistic',0.12],
+     ['M4','Neg-Binomial r=9',0.14],['M5','Form-Weighted Poisson',0.18],['M6','Bayesian Shrinkage',0.16]]
+    .map(m=>'<div class="consrow"><span class="cm">'+m[0]+' · '+m[1]+'</span><div class="cb"><i style="width:'+(m[2]*100/0.25)+'%"></i></div><span class="cv">'+(m[2]*100).toFixed(0)+'%</span></div>').join('')
+  + '<p class="note" style="margin-top:10px">'+t('cons_note')+'</p></div>'
+  + '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+t('mm_calib')+'</h4><p class="note">'+t('mm_calib_sub')+'</p>'
+  + '<div class="hero" style="grid-template-columns:1fr 1fr;margin-top:12px">'
+  + stat(t('mm_n'), S.audit.stats.n,'—') + stat(t('s_calib'), S.calib.toFixed(3),'—')
+  + stat(t('mm_meanp'), S.audit.stats.n?pct(S.audit.stats.sumP/S.audit.stats.n):'—','—')
+  + stat(t('mm_hitr'), S.audit.stats.n?(S.audit.stats.hits/S.audit.stats.n*100).toFixed(1)+'%':'—','—')
+  + '</div></div></div>'
+  + '<h2 class="sec">'+t('cons_title')+'</h2>'
+  + (sample.length? '<div class="grid2">'+sample.map(m=>{
+      const p = S.preds[m.id];
+      return '<div class="glass panel"><div style="font-weight:800;margin-bottom:4px;cursor:pointer" onclick="openMatch(\''+m.id+'\')">'+esc(m.home.name)+' — '+esc(m.away.name)+'</div>'
+      + '<div class="note" style="margin-bottom:8px">'+esc(m.leagueName)+' · λ '+p.lamH.toFixed(2)+' / '+p.lamA.toFixed(2)+'</div>'
+      + p.models.map(mo=>{
+        const pr = mo.M ? (()=>{const mt=matrixTotals(mo.M);return {h:mt.h,d:mt.d,a:mt.a};})() : mo.x12;
+        return '<div class="consrow"><span class="cm">'+mo.key+'</span><div class="cb"><i style="width:'+(pr.h*100)+'%;background:linear-gradient(90deg,var(--cy),var(--gr))"></i></div><span class="cv">'+pctn(pr.h)+'%</span></div>';
+      }).join('')
+      + '<div class="consrow" style="border-top:1px solid var(--stroke);padding-top:8px"><span class="cm" style="color:var(--cy)">Σ</span><div class="cb"><i style="width:'+(p.x12.h*100)+'%"></i></div><span class="cv" style="color:var(--cy)">'+pctn(p.x12.h)+'%</span></div></div>';
+    }).join('')+'</div>' : (S.loading?skels(4):'<div class="glass empty">'+t('nores')+'</div>'));
+}
+
+/* ================= news ================= */
+async function renderNews(){
+  const el = document.getElementById('v-news');
+  el.innerHTML = '<h2 class="sec">'+t('news_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('news_sub')+'</p>'+(S.news.length?'':skels(4));
+  if(!S.newsLoaded){ S.news = await fetchNews(); S.newsLoaded=true; }
+  el.innerHTML = '<h2 class="sec">'+t('news_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('news_sub')+'</p>'
+  + (S.news.length? S.news.map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
+    + (a.img?'<img src="'+esc(a.img)+'" loading="lazy">':'')
+    + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div><div class="nt">'+esc(a.published?a.published.slice(0,16).replace('T',' · '):'')+'</div></div></a></div>').join('')
+    : '<div class="glass empty"><div class="ic">📰</div>—</div>');
+}
+
+/* ================= match modal ================= */
+function openMatch(mid){
+  const m = S.byId[mid]; if(!m) return;
+  const p = S.preds[mid], mk = S.markets[mid]||[];
+  const box = document.getElementById('mbox');
+  let heat='';
+  if(p){
+    const cells=[];
+    for(let h=0;h<=5;h++)for(let a=0;a<=5;a++){
+      const q = p.matrix[h][a];
+      const L = Math.max(0, Math.min(1, q*22));
+      cells.push('<div class="cell" style="background:hsla('+Math.round(250-160*L)+',80%,'+(8+34*L)+'%,1);color:'+(L>0.45?'#04060f':'#9fb0d8')+'" title="'+(h+'-'+a)+': '+(q*100).toFixed(2)+'%">'+(q>0.012?(q*100).toFixed(0):'')+'</div>');
+    }
+    heat = '<h4 class="sub">'+t('heat_title')+' <small class="note">'+t('heat_note')+'</small></h4>'
+      + '<div class="heat" style="grid-template-columns:repeat(6,1fr);max-width:340px">'+cells.join('')+'</div>';
+  }
+  box.innerHTML =
+   '<div class="mhead"><span class="tag cy">'+esc(m.leagueName)+'</span><span class="tag">'+esc(ymd(new Date(m.kickoff)))+' · '+esc(hm(m.kickoff))+'</span>'
+   + (m.venue?'<span class="tag">'+esc(m.venue)+'</span>':'')+'<button class="mclose" onclick="closeModal()">✕</button></div>'
+   + '<div class="mscore"><div><img src="'+esc(m.home.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.home.name)+'</div><div class="note">'+esc(m.home.record)+' · '+esc(m.home.form||'')+'</div></div>'
+   + '<div class="big">'+(m.home.score!=null? esc(m.home.score)+' : '+esc(m.away.score) : 'vs')+'</div>'
+   + '<div><img src="'+esc(m.away.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.away.name)+'</div><div class="note">'+esc(m.away.record)+' · '+esc(m.away.form||'')+'</div></div></div>'
+   + '<div style="text-align:center" class="st '+m.state+'">'+stLabel(m)+'</div>'
+   + (p? '' : '<p class="note" style="margin-top:12px">'+t('nores')+'</p>')
+   + (p? '<h4 class="sub">λ '+p.lamH.toFixed(2)+' / '+p.lamA.toFixed(2)+' · '+t('mk_fairodds')+'</h4>'
+        + '<div>' + mk.slice(0,12).map(x=>mrowHTML(mid,x)).join('') + '</div>' : '')
+   + (p? '<h4 class="sub">'+t('mk_cs')+'</h4><div>' + mk.filter(x=>x.key.startsWith('CS')).slice(0,5).map(x=>mrowHTML(mid,x)).join('') + '</div>' : '')
+   + heat
+   + (p? '<h4 class="sub">'+t('cons_title')+'</h4>'+p.models.map(mo=>{
+        const pr = mo.M? (()=>{const mt=matrixTotals(mo.M);return {h:mt.h,d:mt.d,a:mt.a};})() : mo.x12;
+        return '<div class="consrow"><span class="cm">'+mo.key+' · '+mo.name+'</span><div class="cb"><i style="width:'+(pr.h*100)+'%"></i></div><span class="cv">'+pctn(pr.h)+'%</span>'
+        + '<span class="note">D '+pctn(pr.d)+'% · A '+pctn(pr.a)+'%</span></div>';
+      }).join('') : '');
+  document.getElementById('modal').classList.add('on');
+}
+function mrowHTML(mid,x){
+  const added = S.acca.some(a=>a.id===mid+'-'+x.key);
+  return '<div class="mrow"><span class="mn">'+esc(t(x.label))+'</span><span class="msel">'+esc(x.sel)+'</span>'
+  + '<span class="note">'+esc(x.reason.slice(0,60))+'</span>'
+  + '<div class="mbar"><i style="width:'+pctn(x.p)+'%"></i></div>'
+  + '<span class="mpc">'+pct(x.p,true)+'</span>'
+  + '<span class="note">'+x.fair.toFixed(2)+'</span>'+riskChip(x.risk)
+  + '<button class="addbtn" '+(added?'disabled':'')+' onclick="addAcca(\''+mid+'\',\''+x.key+'\');openMatch(\''+mid+'\')">'+(added?'✓':'+')+'</button></div>';
+}
+function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+
+/* ================= charts ================= */
+function drawDonut(id, segs){
+  const cv = document.getElementById(id); if(!cv) return;
+  const dpr = window.devicePixelRatio||1;
+  const w = cv.clientWidth||300, h = 190;
+  cv.width = w*dpr; cv.height = h*dpr;
+  const x = cv.getContext('2d'); x.scale(dpr,dpr);
+  const tot = segs.reduce((s,g)=>s+g.v,0);
+  const cx=w/2, cy=h/2, r=Math.min(w,h)/2-14;
+  let ang=-Math.PI/2;
+  segs.forEach(g=>{
+    const frac = tot? g.v/tot : 0;
+    if(frac<=0) return;
+    x.beginPath(); x.arc(cx,cy,r,ang,ang+frac*2*Math.PI);
+    x.strokeStyle=g.c; x.lineWidth=17; x.lineCap='butt'; x.stroke();
+    ang += frac*2*Math.PI;
+  });
+  x.fillStyle='#e8ecf8'; x.font='900 22px '+getComputedStyle(document.body).fontFamily;
+  x.textAlign='center'; x.textBaseline='middle';
+  x.fillText(tot, cx, cy-8);
+  x.fillStyle='#8b93ab'; x.font='600 10px '+getComputedStyle(document.body).fontFamily;
+  x.fillText(t('matches').toUpperCase(), cx, cy+12);
+}
+
+/* ================= boot ================= */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+applyLang();
+renderAll();
+loadAll();
+setInterval(()=>{ if(S.view==='tracker'||S.view==='dashboard'){ fetchAllFixtures(S.date).then(ms=>{
+    if(S.date.getTime()!==todayUTC().getTime()) return;
+    S.matches = ms; S.byId={}; ms.forEach(m=>S.byId[m.id]=m);
+    S.liveCount = ms.filter(m=>m.state==='in').length;
+    ms.forEach(m=>{ if(S.preds[m.id]===undefined){ const p=predictMatch(m, S.standings[m.league]||[]); if(p){ S.preds[m.id]=p; S.markets[m.id]=buildMarkets(p,m,S.calib);} } });
+    renderView();
+  }).catch(()=>{});
+}}, 60000);
+setInterval(()=>{ if(!S.loading) loadAll(); }, 5*60*1000);
+setInterval(renderClock, 30000);
+window.addEventListener('resize', ()=>{ if(S.view==='dashboard') drawDonut('riskDonut',[{v:1,c:'#22d3ee'}]); });

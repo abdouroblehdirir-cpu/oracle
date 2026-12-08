@@ -1,0 +1,139 @@
+/* ============ ORACLE 5D — Real data layer (public ESPN soccer API, no key) ============ */
+const O5D_LEAGUES = [
+  {slug:'eng.1',n:'Premier League',c:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},{slug:'eng.2',n:'Championship',c:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},
+  {slug:'esp.1',n:'LaLiga',c:'🇪🇸'},{slug:'esp.2',n:'LaLiga 2',c:'🇪🇸'},
+  {slug:'ita.1',n:'Serie A',c:'🇮🇹'},{slug:'ita.2',n:'Serie B',c:'🇮🇹'},
+  {slug:'ger.1',n:'Bundesliga',c:'🇩🇪'},{slug:'ger.2',n:'2. Bundesliga',c:'🇩🇪'},
+  {slug:'fra.1',n:'Ligue 1',c:'🇫🇷'},{slug:'fra.2',n:'Ligue 2',c:'🇫🇷'},
+  {slug:'ned.1',n:'Eredivisie',c:'🇳🇱'},{slug:'por.1',n:'Primeira Liga',c:'🇵🇹'},
+  {slug:'tur.1',n:'Süper Lig',c:'🇹🇷'},{slug:'bel.1',n:'Pro League',c:'🇧🇪'},
+  {slug:'sco.1',n:'Scottish Premiership',c:'🏴󠁧󠁢󠁳󠁣󠁴󠁿'},{slug:'gre.1',n:'Super League Greece',c:'🇬🇷'},
+  {slug:'den.1',n:'Superliga',c:'🇩🇰'},{slug:'swe.1',n:'Allsvenskan',c:'🇸🇪'},
+  {slug:'nor.1',n:'Eliteserien',c:'🇳🇴'},{slug:'usa.1',n:'MLS',c:'🇺🇸'},
+  {slug:'bra.1',n:'Brasileirão',c:'🇧🇷'},{slug:'mex.1',n:'Liga MX',c:'🇲🇽'},
+  {slug:'arg.1',n:'Liga Profesional',c:'🇦🇷'},{slug:'jpn.1',n:'J1 League',c:'🇯🇵'},
+  {slug:'ksa.1',n:'Saudi Pro League',c:'🇸🇦'},{slug:'aus.1',n:'A-League',c:'🇦🇺'},
+  {slug:'uefa.champions',n:'Champions League',c:'⭐'},{slug:'uefa.europa',n:'Europa League',c:'⭐'},
+  {slug:'uefa.europa.conf',n:'Conference League',c:'⭐'}
+];
+const SB_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
+const ST_BASE = 'https://site.api.espn.com/apis/v2/sports/soccer/';
+const NEWS_URL = 'https://site.api.espn.com/apis/site/v2/sports/soccer/news';
+
+const _cache = new Map();
+async function fetchJSON(url, ttlMs){
+  const hit = _cache.get(url);
+  if (hit && Date.now() - hit.at < (ttlMs||60000)) return hit.data;
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 15000);
+  try{
+    const r = await fetch(url, {signal: ctrl.signal});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const data = await r.json();
+    _cache.set(url, {at: Date.now(), data});
+    return data;
+  } finally { clearTimeout(timer); }
+}
+function ymd(d){ return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); }
+function ymdCompact(d){ return ymd(d).replace(/-/g,''); }
+function todayUTC(){ return new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate())); }
+function addDays(d,n){ const x=new Date(d); x.setUTCDate(x.getUTCDate()+n); return x; }
+
+function normTeam(c){
+  const tm = c.team || {};
+  return {
+    id: tm.id, name: tm.displayName || tm.name || '?', abbr: tm.abbreviation || '',
+    logo: tm.logo || (tm.logos && tm.logos[0] && tm.logos[0].href) || '',
+    score: c.score != null ? String(c.score) : null,
+    winner: !!c.winner,
+    form: c.form || '',
+    record: (c.records && c.records[0] && c.records[0].summary) || '',
+    stats: (c.statistics||[]).map(s=>({name:s.name,abbr:s.abbreviation,val:s.displayValue}))
+  };
+}
+function normEvent(ev, league){
+  const comp = (ev.competitions && ev.competitions[0]) || {};
+  const home = (comp.competitors||[]).find(c=>c.homeAway==='home') || {};
+  const away = (comp.competitors||[]).find(c=>c.homeAway==='away') || {};
+  const st = (comp.status || ev.status || {}).type || {};
+  const stat = (comp.status || ev.status) || {};
+  return {
+    id: ev.id, league: league.slug, leagueName: league.n, flag: league.c,
+    kickoff: new Date(ev.date),
+    state: st.state || 'pre', completed: !!st.completed, detail: st.shortDetail || st.description || '',
+    clock: stat.displayClock || '', period: stat.period || 0,
+    home: normTeam(home), away: normTeam(away),
+    venue: (comp.venue && (comp.venue.fullName||'')) || '',
+    odds: Array.isArray(comp.odds) ? comp.odds.filter(o=>o) : [],
+    headline: (comp.headlines && comp.headlines[0] && comp.headlines[0].shortLinkText) || ''
+  };
+}
+async function fetchLeagueScoreboard(slug, day){
+  const url = SB_BASE + slug + '/scoreboard?dates=' + ymdCompact(day);
+  const j = await fetchJSON(url, 45000);
+  const lg = O5D_LEAGUES.find(l=>l.slug===slug) || {slug, n:slug, c:''};
+  const evs = (j && j.events) || [];
+  return evs.map(ev=>normEvent(ev, lg)).filter(m=>m.home.id && m.away.id);
+}
+async function fetchAllFixtures(day, onProgress){
+  const results = [];
+  let done = 0;
+  const jobs = O5D_LEAGUES.map(async lg=>{
+    try{
+      const ms = await fetchLeagueScoreboard(lg.slug, day);
+      results.push(...ms);
+    }catch(e){ /* league offline — skip */ }
+    done++;
+    if(onProgress) onProgress(done, O5D_LEAGUES.length);
+  });
+  await Promise.all(jobs);
+  results.sort((a,b)=>a.kickoff-b.kickoff);
+  return results;
+}
+function parseStandings(j){
+  const out = [];
+  const walk = node=>{
+    if(!node) return;
+    if(node.standings && Array.isArray(node.standings.entries)){
+      node.standings.entries.forEach(en=>{
+        const st = {}; (en.stats||[]).forEach(s=>{ st[s.name] = (s.value!=null?s.value:(parseFloat(s.displayValue)||0)); });
+        out.push({
+          id: String(en.team && en.team.id), name: (en.team && (en.team.displayName||en.team.name)) || '?',
+          logo: en.team && en.team.logos && en.team.logos[0] ? en.team.logos[0].href : '',
+          gp: st.gamesPlayed||0, w: st.wins||0, d: st.ties||0, l: st.losses||0,
+          gf: st.pointsFor||0, ga: st.pointsAgainst||0, pts: st.points||0,
+          rank: st.rank||0
+        });
+      });
+    }
+    if(Array.isArray(node.children)) node.children.forEach(walk);
+  };
+  walk(j);
+  return out.filter(x=>x.id && x.gp>0);
+}
+const standingsCache = new Map();
+async function fetchStandings(slug, season){
+  const key = slug+':'+season;
+  const hit = standingsCache.get(key);
+  if(hit && Date.now()-hit.at < 6*3600*1000) return hit.data;
+  try{
+    const j = await fetchJSON(ST_BASE + slug + '/standings?season=' + season, 6*3600*1000);
+    const rows = parseStandings(j);
+    standingsCache.set(key, {at:Date.now(), data:rows});
+    return rows;
+  }catch(e){ return []; }
+}
+function currentSeasonYear(){
+  const now = new Date();
+  const y = now.getUTCFullYear();
+  return now.getUTCMonth() >= 6 ? y : y-1;   // European season: Aug–Jul
+}
+async function fetchNews(){
+  try{
+    const j = await fetchJSON(NEWS_URL, 5*60*1000);
+    return (j.articles||[]).slice(0,14).map(a=>({
+      headline:a.headline||'', desc:a.description||'', published:a.published||'',
+      link:(a.links&&a.links.web&&a.links.web.href)||'#', img:(a.images&&a.images[0]&&a.images[0].url)||''
+    }));
+  }catch(e){ return []; }
+}
