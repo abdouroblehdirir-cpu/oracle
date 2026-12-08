@@ -106,6 +106,8 @@ for(const {matchId,q} of quoteRows){
   }
 }
 const links=snapshot.matches.filter(m=>m.oracleTargetMatch&&m.oracleTargetMatch.fixtureId!=null);
+const fixtureLinks=links.map(m=>({providerMatchId:String(m.id||''),providerHome:String(m.teams&&m.teams.home||''),providerAway:String(m.teams&&m.teams.away||''),providerKickoff:m.start||null,oracleFixtureId:String(m.oracleTargetMatch.fixtureId),matchType:m.oracleTargetMatch.matchType||'unknown',competition:m.oracleTargetMatch.competition||null,homeSimilarity:m.oracleTargetMatch.homeSimilarity??null,awaySimilarity:m.oracleTargetMatch.awaySimilarity??null,kickoffDifferenceMinutes:m.oracleTargetMatch.kickoffDifferenceMinutes??null,quoteRows:Array.isArray(m.quotes)?m.quotes.length:0}));
+const missingProviderMatchIds=snapshot.matches.filter(m=>!String(m.id||'').trim()).length;
 const linkedIds=new Set(links.map(m=>String(m.oracleTargetMatch.fixtureId)));
 const overlap=[...linkedIds].filter(id=>fixtureIds.has(id)).length;
 const coverage=snapshot.coverage||{};
@@ -149,7 +151,7 @@ const report={
     targetOracleFixtures:Number(coverage.oracleTargetFixtureCount)||0,
     exactLinks:Number(coverage.oracleTargetExactMatches)||0,highConfidenceAliases:Number(coverage.oracleTargetAliasMatches)||0,
     settledAuditFixtureOverlap:overlap,
-    quoteRows:quoteRows.length,uniqueBookmakers:bookmakers.size,prematchQuoteRows:prematch,
+    quoteRows:quoteRows.length,uniqueBookmakers:bookmakers.size,providerMatchIdsMissing:missingProviderMatchIds,fixtureLinks,prematchQuoteRows:prematch,
     inplayQuoteRows:inplay,unknownInplayStateRows:unknownState,
     validQuoteTimestamps:validTimestamps,invalidOrMissingQuoteTimestamps:invalidTimestamps,
     invalidPrices:invalidPrices,missingBookmakerLabels:missingBookmakers,
@@ -168,6 +170,7 @@ if(report.snapshot.ageMs===null||report.snapshot.ageMs>6*60*60*1000)report.warni
 if(report.snapshot.linkedOracleFixtures<report.snapshot.targetOracleFixtures)report.warnings.push('Some target ORACLE fixtures are not linked to a provider match in the latest snapshot.');
 if(!report.snapshot.fullTimePrematch.freshQuotes)report.warnings.push('The latest snapshot contains no full-time pre-match quotes fresh within 15 minutes of snapshot generation.');
 if(report.snapshot.quoteFreshness.futureDated)report.warnings.push('Some quote timestamps are later than the snapshot generation time and are excluded from freshness eligibility.');
+if(report.snapshot.providerMatchIdsMissing)report.warnings.push('Some provider snapshot matches are missing their provider match ID; duplicate and conflict analysis for those rows is incomplete.');
 if(report.snapshot.invalidOrMissingQuoteTimestamps||report.snapshot.invalidPrices||report.snapshot.missingBookmakerLabels)report.warnings.push('The latest snapshot contains quote rows with missing or invalid core fields.');
 if(report.snapshot.identicalDuplicateRows)report.warnings.push('Identical repeated quote rows were detected; they are counted, not silently removed.');
 if(report.snapshot.potentialConflictingQuoteKeys)report.warnings.push('Potential same-timestamp bookmaker/market price conflicts require provider-level review.');
