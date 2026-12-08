@@ -509,11 +509,11 @@ async function auditPast(n=7){
         ambiguous.push(m.id);continue;
       }
       if(best.score>=0.999 && best.directHome>=0.999 && best.directAway>=0.999){
-        exact.push({id:m.id,competition:m.league,deltaMinutes:best.delta/60000});continue;
+        exact.push({id:m.id,competition:m.league,deltaMinutes:best.delta/60000,providerMatch:best.x});continue;
       }
       const sideA=best.reversed?best.reverseHome:best.directHome,sideB=best.reversed?best.reverseAway:best.directAway;
       if(sideA>=0.80&&sideB>=0.80){
-        probableAliases.push({id:m.id,competition:m.league,deltaMinutes:best.delta/60000});
+        probableAliases.push({id:m.id,competition:m.league,deltaMinutes:best.delta/60000,providerMatch:best.x});
         if(aliasExamples.length<5)aliasExamples.push({espnHome:h,espnAway:a,oddFeedsHome:best.x.teams.home,oddFeedsAway:best.x.teams.away,similarity:+best.score.toFixed(3),kickoffDifferenceMinutes:+(best.delta/60000).toFixed(1),orientation:best.reversed?'reversed':'same'});
       }else if(Math.max(sideA,sideB)>=0.55){
         partialNameMatches.push(m.id);
@@ -534,10 +534,28 @@ async function auditPast(n=7){
     const identityByCompetition={};
     for(const fixture of eligible){
       const competition=String(fixture.league||'unknown');
-      const row=identityByCompetition[competition]||(identityByCompetition[competition]={competition,fixtures:0,exact:0,aliases:0,partial:0,unmatched:0,ambiguous:0});
+      const row=identityByCompetition[competition]||(identityByCompetition[competition]={competition,fixtures:0,exact:0,aliases:0,partial:0,unmatched:0,ambiguous:0,matchedWithQuotes:0,freshQuoteFixtures:0,staleQuoteFixtures:0,unknownQuoteFreshness:0,ftPrematchQuoteRows:0,marketAvailability:{FT_1X2:0,DOUBLE_CHANCE:0,GOALS_TOTALS:0,BTTS:0}});
       row.fixtures++;
       const status=identityStatusById.get(String(fixture.id))||'unmatched';
       row[status==='alias'?'aliases':status]=(row[status==='alias'?'aliases':status]||0)+1;
+      const providerMatch=[...exact,...probableAliases].find(x=>String(x.id)===String(fixture.id))?.providerMatch;
+      if(providerMatch){
+        const quotes=(providerMatch.quotes||[]).filter(q=>Number(q.period_id)===1&&!q.inplay);
+        if(quotes.length){
+          row.matchedWithQuotes++;
+          row.ftPrematchQuoteRows+=quotes.length;
+          const times=quotes.map(q=>providerTime(q.datetime)).filter(Number.isFinite);
+          if(times.length){
+            if(times.some(t=>Number.isFinite(generated)&&generated-t>=0&&generated-t<=15*60*1000)) row.freshQuoteFixtures++;
+            else row.staleQuoteFixtures++;
+          }else row.unknownQuoteFreshness++;
+          const types=new Set(quotes.map(q=>Number(q.type_id)));
+          if([2,3,4].some(t=>types.has(t))) row.marketAvailability.FT_1X2++;
+          if([5,6,7].some(t=>types.has(t))) row.marketAvailability.DOUBLE_CHANCE++;
+          if([8,9].some(t=>types.has(t))) row.marketAvailability.GOALS_TOTALS++;
+          if([10,11].some(t=>types.has(t))) row.marketAvailability.BTTS++;
+        }
+      }
     }
     const history=Array.isArray(audit.sourceReliabilityHistory)?audit.sourceReliabilityHistory:[];
     const record={generatedAt:dq.generatedAt,oddsSnapshotAt:valid?snap.generatedAt:null,oddsSnapshotAgeMinutes:age,
@@ -595,6 +613,25 @@ async function auditPast(n=7){
     record.baseline={comparableSnapshots:comparable.length,meanIdentityMatchRate:mean};
     record.coverageAlert=comparable.length>=7&&eligible.length>=20&&identityRate!==null&&identityRate<mean-Math.max(.20,3*sd);
     if(!history.some(x=>x.generatedAt===record.generatedAt))history.push(record);
+    const historyForWindows=[...history,record];
+    record.competitionCoverageWindows=Object.values(identityByCompetition).map(current=>{
+      const windows={};
+      for(const days of [7,14,30]){
+        const cutoff=Date.parse(dq.generatedAt)-days*86400000;
+        const observations=historyForWindows.filter(x=>Number.isFinite(Date.parse(x.generatedAt))&&Date.parse(x.generatedAt)>=cutoff&&
+          Array.isArray(x.identityByCompetition)&&x.identityByCompetition.some(c=>c.competition===current.competition&&Number.isFinite(c.matchedWithQuotes)));
+        const rows=observations.map(x=>x.identityByCompetition.find(c=>c.competition===current.competition));
+        const fixtures=rows.reduce((n,x)=>n+Number(x.fixtures||0),0);
+        const matched=rows.reduce((n,x)=>n+Number(x.exact||0)+Number(x.aliases||0),0);
+        const quoted=rows.reduce((n,x)=>n+Number(x.matchedWithQuotes||0),0);
+        const fresh=rows.reduce((n,x)=>n+Number(x.freshQuoteFixtures||0),0);
+        const required=days===7?3:days===14?5:10;
+        windows[days+'d']={snapshots:observations.length,fixtures,identityMatches:matched,quotedFixtures:quoted,
+          freshQuoteFixtures:fresh,identityMatchRate:fixtures?matched/fixtures:null,quoteCoverageRate:matched?quoted/matched:null,
+          freshQuoteRate:quoted?fresh/quoted:null,minimumSnapshots:required,status:observations.length>=required&&fixtures>=10?'measured':'insufficient_sample'};
+      }
+      return {competition:current.competition,windows};
+    });
     audit.sourceReliabilityHistory=history.slice(-60);
     return {...record,historyCount:audit.sourceReliabilityHistory.length,
       note:'ESPN supplies fixtures/results and standings; OddFeeds independently cross-checks fixture identity and supplies odds. Exact normalized names count as exact matches; probable aliases require both team-name similarity scores >=0.80 and kickoff within four hours. Merely sharing a kickoff window is never counted as a name disagreement. No second independent result or standings source is currently integrated. Snapshots older than 12 hours are not treated as current.'};
