@@ -1398,6 +1398,11 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v
 if(!o5dStorageGet('o5d.lang') && (navigator.language||'').toLowerCase().indexOf('fr')===0) LANG='fr';
 applyLang();
 renderAll();
+const initialView = new URLSearchParams(location.search).get('view');
+if(initialView && PAGE_OF[initialView]) go(initialView);
+if(initialView==='research' && location.hash==='#integrity'){
+  setTimeout(()=>{ const target=document.getElementById('v-integrity'); if(target) target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); },1600);
+}
 loadAll();
 loadServerAudit();
 buildCmdk();
