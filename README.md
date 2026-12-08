@@ -94,3 +94,18 @@ This is an optional browser-side integration, not an active 12-model service out
 **Strict cost limitation:** ORACLE never intentionally routes to a paid fallback, but it cannot inspect or control billing settings on external provider accounts. To keep usage at $0, use only models explicitly included in each provider's standing free tier, disable billing/auto top-ups where the provider allows it, and stop when free quotas are exhausted. Do not use paid-only models or enter keys attached to an account that can automatically charge for overages. No software can guarantee that a third-party provider will preserve a free tier forever.
 
 API keys are stored in the current browser's local storage and are not committed to GitHub. Anyone with access to that browser profile may be able to inspect them; do not use a shared device. AI responses are kept in the current page session only. They are uncalibrated model opinions and must not be described as verified accuracy or betting certainty. The original six-family quantitative ensemble remains separate and is not counted among the 12 external AI votes.
+
+
+## Market performance and calibration audit
+
+The Intelligence → Audit view reports only prospective market forecasts archived before kick-off and settled against the ESPN result feed after the fixture is marked complete and the home/away provider IDs match the archived fixture. It separates each market selection; multiple markets from one match are not independent matches.
+
+The dashboard includes:
+- Market-level hit rate, mean forecast probability, Brier score, log loss and expected calibration error.
+- A 95% Wilson interval for each market's observed hit rate.
+- Confidence calibration in five fixed probability bands (0–20%, …, 80–100%), with sparse bins flagged below 20 observations.
+- Monthly trends calculated from the immutable settled rows.
+- Flat one-unit ROI only when the archived OddFeeds quote was full-time, pre-match, fresh at forecast time, and above decimal 1.50. ROI is shown only for the subset with eligible prices; it is not inferred for unpriced picks and does not include exchange commission, bookmaker limits, or stake constraints.
+- Same-bookmaker pre-kickoff price movement where the Odds workflow captured a later quote before kick-off. The displayed CLV figure is explicitly a **raw implied-probability movement proxy** (1/price), not de-vigged closing-line value or proof of profitability. Odds snapshots are collected on a six-hour schedule; the last observation is not guaranteed to be the true closing line.
+
+Sample labels are descriptive, not quality grades. Under 30 settled selections per market is a very small sample; calibration bins under 20 are sparse. Confidence intervals reflect sampling uncertainty and do not fix selection bias, dependence between markets on the same match, or model drift. A positive ROI or CLV estimate from a small sample is not evidence of a repeatable edge. No historical backfill is treated as a prospective record.
