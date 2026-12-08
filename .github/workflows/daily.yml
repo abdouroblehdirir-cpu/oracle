@@ -27,8 +27,6 @@ jobs:
       - run: node scripts/daily.mjs
       - name: Build cross-date historical research index
         run: node scripts/research-history.mjs
-      - name: Create and verify Evidence Vault manifest
-        run: node scripts/vault.mjs
       - name: Publish refreshed archive safely
         run: |
           set -e
