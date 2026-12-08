@@ -27,6 +27,20 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+      - name: Validate inline portal JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for page in (Path('verify/index.html'), Path('compare/index.html')):
+              source = page.read_text(encoding='utf-8')
+              scripts = re.findall(r'<script>(.*?)</script>', source, re.S)
+              if not scripts:
+                  raise SystemExit(f'No inline script found in {page}')
+              for index, script in enumerate(scripts):
+                  Path(f'/tmp/oracle-portal-{page.parent.name}-{index}.js').write_text(script, encoding='utf-8')
+          PY
+          for file in /tmp/oracle-portal-*.js; do node --check "$file"; done
       - name: Validate Node scripts
         run: |
           set -e
