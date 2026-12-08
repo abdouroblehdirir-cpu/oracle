@@ -38,12 +38,14 @@ const to = now + 36 * 60 * 60 * 1000;
 const tournaments = await api({ prematch: true, inplay: true });
 const tournamentIds = (tournaments || [])
   .filter(x => (x.prematch_leagues_cnt || 0) + (x.inplay_leagues_cnt || 0) > 0)
-  .map(x => x.id).filter(Number.isInteger).slice(0, 500);
+  .sort((a,b) => ((b.prematch_leagues_cnt||0)+(b.inplay_leagues_cnt||0))-((a.prematch_leagues_cnt||0)+(a.inplay_leagues_cnt||0)))
+  .map(x => x.id).filter(Number.isInteger).slice(0, 100);
 if (!tournamentIds.length) throw new Error('OddFeeds returned no covered tournaments.');
 const leagues = await api({ scope: 'leagues', tournament_ids: tournamentIds, prematch: true, inplay: true });
 const leagueIds = (leagues || [])
   .filter(x => (x.prematch_matches_cnt || 0) + (x.inplay_matches_cnt || 0) > 0)
-  .map(x => x.id).filter(Number.isInteger).slice(0, 500);
+  .sort((a,b) => ((b.prematch_matches_cnt||0)+(b.inplay_matches_cnt||0))-((a.prematch_matches_cnt||0)+(a.inplay_matches_cnt||0)))
+  .map(x => x.id).filter(Number.isInteger).slice(0, 100);
 if (!leagueIds.length) throw new Error('OddFeeds returned no covered leagues.');
 const allMatches = await api({ scope: 'matches', league_ids: leagueIds, prematch: true, inplay: true });
 const selected = (allMatches || [])
