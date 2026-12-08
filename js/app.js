@@ -9,7 +9,7 @@ const S = {
   news:[], bt:null, filters:{league:'all',risk:'all',fav:false}, newsLoaded:false,
   serverAudit:null, _arch:{},
   statsReady:false, statsLeague:'all', statSort:{key:'pts',dir:-1},
-  mxLeague:'all', mxSort:'H',
+  mxLeague:'all', mxSort:'H', intelTab:'models', _autoAccas:[],
   favs: JSON.parse(localStorage.getItem('o5d.favs')||'{}')
 };
 function saveAudit(){ localStorage.setItem('o5d.audit', JSON.stringify(S.audit)); }
@@ -17,10 +17,13 @@ function saveCalib(){ localStorage.setItem('o5d.calib', String(S.calib)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function pct(p, adj){ return Math.round(p*(adj?S.calib:1)*100)+'%'; }
 function pctn(p){ return Math.round(p*100); }
+const PAGE_OF = {dashboard:'dashboard',picks:'picks',intel:'intel',matches:'picks',acca:'picks',tracker:'dashboard',news:'dashboard',models:'intel',stats:'intel',matrix:'intel',audit:'intel'};
 function go(v){
-  S.view = v;
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
-  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on', el.id==='v-'+v));
+  const page = PAGE_OF[v] || 'dashboard';
+  if(PAGE_OF[v]==='intel' && v!=='intel') S.intelTab = v;
+  S.view = page;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===page));
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('on', el.id==='pg-'+page));
   renderAll();
   window.scrollTo({top:0});
 }
@@ -157,16 +160,84 @@ function renderClock(){
 function riskChip(r){ return '<span class="riskchip risk '+r+'">'+t('r_'+ (r==='low'?'low':r==='med'?'med':'high'))+'</span>'; }
 function skels(n){ let s=''; for(let i=0;i<n;i++) s+='<div class="skel"></div>'; return s; }
 function renderView(){
-  const v = S.view;
-  if(v==='dashboard') renderDashboard();
-  else if(v==='matches') renderMatches();
-  else if(v==='tracker') renderTracker();
-  else if(v==='acca') renderAcca();
-  else if(v==='audit') renderAudit();
-  else if(v==='models') renderModels();
-  else if(v==='stats') renderStats();
-  else if(v==='matrix') renderMatrix();
-  else if(v==='news') renderNews();
+  if(S.view==='dashboard') renderDashboard();
+  else if(S.view==='picks') renderPicks();
+  else if(S.view==='intel') renderIntel();
+}
+/* ================= page 1 · fixtures & picks ================= */
+function renderPicks(){
+  renderAccasOfDay();
+  renderMatches();
+  renderAcca();
+}
+function autoAccas(){
+  const cands = [];
+  S.matches.forEach(m=>{ if(m.state==='post') return;
+    (S.markets[m.id]||[]).forEach(b=>{ if(b.risk!=='high' && b.p>=0.5) cands.push({m,b}); });
+  });
+  cands.sort((a,b)=>b.b.p-a.b.p);
+  const perMatch = {};
+  const pool = cands.filter(c=>{ perMatch[c.m.id]=(perMatch[c.m.id]||0)+1; return perMatch[c.m.id]<=2; });
+  const used = new Set();
+  const take = (fl,n)=>{ const out=[];
+    for(const c of pool){ if(out.length>=n) break;
+      if(used.has(c.m.id+'-'+c.b.key) || !fl(c)) continue;
+      out.push(c); used.add(c.m.id+'-'+c.b.key); }
+    return out; };
+  const mk = arr=>arr.map(({m,b})=>({id:m.id+'-'+b.key, matchId:m.id, date:ymd(S.date),
+    matchName:m.home.abbr+' v '+m.away.abbr, home:m.home.name, away:m.away.name, league:m.league,
+    key:b.key, label:b.label, sel:b.sel, p:b.p}));
+  const topUp = (arr,n)=>{ if(arr.length>=n) return arr;
+    for(const c of cands){ if(arr.length>=n) break;
+      if(arr.some(x=>x.m.id===c.m.id && x.b.key===c.b.key) || used.has(c.m.id+'-'+c.b.key)) continue;
+      arr.push(c); used.add(c.m.id+'-'+c.b.key); }
+    return arr; };
+  let a1 = take(c=>c.b.risk==='low',5); if(a1.length<5) a1 = a1.concat(take(c=>c.b.p>=0.65, 5-a1.length)); a1 = topUp(a1,5);
+  let a2 = take(c=>c.b.risk!=='high',5); if(a2.length<5) a2 = a2.concat(take(()=>true, 5-a2.length)); a2 = topUp(a2,5);
+  const a3 = take(()=>true,5); a3.splice(5);
+  return [
+    {id:'auto1', name:t('aod_safest'),   legs:mk(a1)},
+    {id:'auto2', name:t('aod_balanced'), legs:mk(a2)},
+    {id:'auto3', name:t('aod_value'),    legs:mk(a3)}
+  ].filter(a=>a.legs.length>=5);
+}
+function renderAccasOfDay(){
+  const el = document.getElementById('v-accas'); if(!el) return;
+  if(S.loading || !S.matches.length){ el.innerHTML=''; S._autoAccas=[]; return; }
+  const accas = autoAccas();
+  S._autoAccas = accas;
+  el.innerHTML = '<h2 class="sec">'+t('aod_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('aod_sub')+'</p>'
+  + (accas.length? '<div class="grid3">'+accas.map(a=>{
+      const st = accaStats(a.legs);
+      return '<div class="glass panel acca-card"><div class="aod-head"><h4 class="sub" style="margin:0">'+esc(a.name)+'</h4>'+riskChip(st.risk)+'</div>'
+      + '<div class="aod-nums">'
+      + '<div><span class="k">'+t('acca_legs')+'</span><b>'+a.legs.length+'</b></div>'
+      + '<div><span class="k">'+t('acca_prob')+'</span><b>'+pct(st.p,true)+'</b></div>'
+      + '<div><span class="k">'+t('acca_odds')+'</span><b>'+st.fair.toFixed(2)+'</b></div></div>'
+      + a.legs.map(l=>'<div class="acca-leg"><span class="tag">'+esc(l.matchName)+'</span><b>'+esc(l.sel)+'</b><span class="mpc">'+pct(l.p,true)+'</span></div>').join('')
+      + '<button class="btn" style="width:100%;margin-top:10px" onclick="loadAutoAcca(\''+a.id+'\')">\u21e9 '+t('aod_load')+'</button></div>';
+    }).join('')+'</div>' : '<div class="glass empty"><div class="ic">\ud83e\uddee</div>\u2014</div>');
+}
+function loadAutoAcca(id){
+  const a = (S._autoAccas||[]).find(x=>x.id===id); if(!a) return;
+  S.acca = a.legs.map(l=>({...l}));
+  localStorage.setItem('o5d.acca', JSON.stringify(S.acca));
+  toast('\u2713 '+t('aod_loaded'));
+  renderPicks();
+}
+/* ================= page 2 · intelligence ================= */
+function renderIntel(){
+  const tabs = [['models','nav_models'],['stats','nav_stats'],['matrix','nav_matrix'],['audit','nav_audit']];
+  const bar = document.getElementById('intelTabs');
+  if(bar) bar.innerHTML = tabs.map(x=>'<button class="itab'+(S.intelTab===x[0]?' on':'')+'" onclick="go(\''+x[0]+'\')">'+t(x[1])+'</button>').join('');
+  ['models','stats','matrix','audit'].forEach(p=>{
+    const el = document.getElementById('v-'+p); if(!el) return;
+    el.classList.toggle('on', p===S.intelTab);
+  });
+  if(S.intelTab==='models') renderModels();
+  else if(S.intelTab==='stats') renderStats();
+  else if(S.intelTab==='matrix') renderMatrix();
+  else renderAudit();
 }
 
 /* ================= dashboard ================= */
@@ -241,9 +312,20 @@ function renderDashboard(){
   +     (upcoming.length? upcoming.map(m=>'<div class="mrow" style="cursor:pointer" onclick="openMatch(\''+m.id+'\')"><span class="mn">'+esc(hm(m.kickoff))+' · '+esc(m.leagueName)+'</span><span class="msel">'+esc(m.home.name)+' — '+esc(m.away.name)+'</span>'+(bestPick(m.id)?'<span class="mpc">'+pct(bestPick(m.id).p,true)+'</span>':'')+'</div>').join('') : '<div class="empty"><div class="ic">🗓️</div>—</div>')
   +   '</div>'
   + '</div>'
+  + '<h2 class="sec">'+t('news_title')+'</h2><div id="dashNews">'+(S.news.length? newsList(4) : skels(3))+'</div>'
   + '<p class="note" style="margin-top:14px">'+t('disp_rule')+'</p>')
   + '<canvas id="dashTrigger" hidden></canvas>';
-  drawDonut('riskDonut', [{label:t('r_low'),v:riskDist.low,c:'#34d399'},{label:t('r_med'),v:riskDist.med,c:'#fbbf24'},{label:t('r_high'),v:riskDist.high,c:'#f87171'}]);
+  drawDonut('riskDonut', [{label:t('r_low'),v:riskDist.low,c:'#00ff88'},{label:t('r_med'),v:riskDist.med,c:'#ffd700'},{label:t('r_high'),v:riskDist.high,c:'#ff3355'}]);
+  if(!S.newsLoaded){
+    fetchNews().then(arts=>{ S.news=arts; S.newsLoaded=true;
+      if(S.view==='dashboard'){ const dn=document.getElementById('dashNews'); if(dn) dn.innerHTML = newsList(4); } }).catch(()=>{});
+  }
+}
+function newsList(n){
+  return S.news.slice(0,n).map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
+    + (a.img?'<img src="'+esc(a.img)+'" loading="lazy">':'')
+    + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div><div class="nt">'+esc(a.published?a.published.slice(0,16).replace('T',' \u00b7 '):'')+'</div></div></a></div>').join('')
+    || '<div class="glass empty"><div class="ic">\ud83d\udcf0</div>\u2014</div>';
 }
 function stat(k,v,s){ return '<div class="glass panel stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; }
 function panelBoard(title, arr, cls){
@@ -344,7 +426,7 @@ function addAcca(mid, key){
   S.acca.push({id:mid+'-'+key, matchId:mid, date:ymd(S.date), matchName:m.home.abbr+' v '+m.away.abbr,
     home:m.home.name, away:m.away.name, league:m.league, key:b.key, label:b.label, sel:b.sel, p:b.p});
   localStorage.setItem('o5d.acca', JSON.stringify(S.acca));
-  if(S.view==='acca') renderAcca();
+  if(S.view==='picks') renderAcca();
 }
 function removeAcca(i){ S.acca.splice(i,1); localStorage.setItem('o5d.acca', JSON.stringify(S.acca)); renderAcca(); }
 function accaStats(legs){
@@ -560,7 +642,7 @@ function renderMatrix(){
     const x = r.mk[c.k]; if(!x) return '<td class="mx-cell" style="background:rgba(255,255,255,.03);color:var(--dim2)">—</td>';
     const L = 12 + Math.min(1, x.p*1.35)*62;
     const dark = x.p>0.55;
-    return '<td class="mx-cell" style="background:hsla(45,72%,'+L.toFixed(0)+'%,'+(0.25+x.p*0.75).toFixed(2)+');color:'+(dark?'#171204':'var(--pk)')+'" title="'+esc(x.sel)+' · '+Math.round(x.p*100)+'%" onclick="openMatch(\''+r.m.id+'\')">'+Math.round(x.p*100)+'</td>';
+    return '<td class="mx-cell" style="background:hsla(150,80%,'+L.toFixed(0)+'%,'+(0.22+x.p*0.75).toFixed(2)+');color:'+(dark?'#04120b':'var(--gr)')+'" title="'+esc(x.sel)+' · '+Math.round(x.p*100)+'%" onclick="openMatch(\''+r.m.id+'\')">'+Math.round(x.p*100)+'</td>';
   };
   el.innerHTML = '<h2 class="sec">'+t('mx_title')+'</h2><p class="note" style="margin-bottom:10px">'+t('mx_sub')+'</p>'+chips
   + (rows.length ? '<div class="glass panel" style="overflow-x:auto;padding:10px"><table class="tbl mx">'
@@ -712,15 +794,17 @@ function notifyScoreChanges(oldScores, matches){
 const K = { open:false, sel:0, items:[], q:'' };
 function cmdkItems(q){
   q = (q||'').toLowerCase();
-  const views = ['dashboard','matches','tracker','acca','audit','models','news']
-    .map(v=>({label:t('nav_'+v), sub:t('pal_views'), run:()=>go(v)}));
+  const views = ['dashboard','picks','intel']
+    .map(v=>({label:t(v==='picks'?'nav_matches':v), sub:t('pal_views'), run:()=>go(v)}));
   const acts = [
     {label:LANG==='en'?'Français':'English', sub:t('pal_actions'), run:toggleLang},
     {label:t('csv'), sub:t('pal_actions'), run:exportCSV},
-    {label:t('nav_tracker')+' · '+t('s_autoref'), sub:t('pal_actions'), run:()=>go('tracker')}
+    {label:t('nav_stats')+' · '+t('st_standings'), sub:t('pal_actions'), run:()=>go('stats')},
+    {label:t('nav_matrix'), sub:t('pal_actions'), run:()=>go('matrix')},
+    {label:t('nav_audit'), sub:t('pal_actions'), run:()=>go('audit')}
   ];
   const ms = S.matches.map(m=>({label:m.home.name+' — '+m.away.name,
-    sub:m.leagueName+' · '+hm(m.kickoff)+(m.state==='in'?' · '+t('livenow'):''), run:()=>{ go('matches'); openMatch(m.id); }}));
+    sub:m.leagueName+' · '+hm(m.kickoff)+(m.state==='in'?' · '+t('livenow'):''), run:()=>{ go('picks'); openMatch(m.id); }}));
   return [...views,...acts,...ms].filter(x=>!q || x.label.toLowerCase().includes(q) || x.sub.toLowerCase().includes(q));
 }
 function cmdkRender(){
@@ -771,7 +855,7 @@ loadAll();
 loadServerAudit();
 buildCmdk();
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
-setInterval(()=>{ if(S.view==='tracker'||S.view==='dashboard'){ const oldScores={}; S.matches.forEach(m=>{ if(m.state==='in') oldScores[m.id]=m.home.score+':'+m.away.score; });
+setInterval(()=>{ if(S.view==='dashboard'||S.view==='picks'){ const oldScores={}; S.matches.forEach(m=>{ if(m.state==='in') oldScores[m.id]=m.home.score+':'+m.away.score; });
   fetchAllFixtures(S.date).then(ms=>{
     if(S.date.getTime()!==todayUTC().getTime()) return;
     S.matches = ms; S.byId={}; ms.forEach(m=>S.byId[m.id]=m);

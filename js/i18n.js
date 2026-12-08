@@ -62,6 +62,10 @@ en: {
   st_standings:"Standings", st_pulse:"League Pulse", mx_title:"Data Matrix",
   mx_sub:"Every match × every core market — colour = probability. Click any cell for the full breakdown.",
   mx_sort:"Sorted by", no_matrix:"No predictions available for this selection.",
+  nav_intel:"Intelligence",
+  aod_title:"Accumulators of the Day", aod_sub:"Three safe \u22655-leg accumulators generated fresh every day by the consensus engine \u2014 load one into the builder in one click.",
+  aod_safest:"Safest 5", aod_balanced:"Balanced 5", aod_value:"Value 5",
+  aod_load:"Load into builder", aod_loaded:"Accumulator loaded",
 },
 fr: {
   tagline:"MOTEUR D'INTELLIGENCE FOOTBALL", nav_dash:"Tableau de bord", nav_matches:"Matchs & Pronos", nav_tracker:"Suivi en direct",
@@ -125,6 +129,10 @@ fr: {
   st_standings:"Classement", st_pulse:"Pouls du championnat", mx_title:"Matrice de données",
   mx_sub:"Chaque match × chaque marché clé — couleur = probabilité. Cliquez une cellule pour le détail complet.",
   mx_sort:"Trié par", no_matrix:"Aucune prédiction disponible pour cette sélection.",
+  nav_intel:"Intelligence",
+  aod_title:"Combin\u00e9s du jour", aod_sub:"Trois combin\u00e9s s\u00fbrs de \u22655 s\u00e9lections g\u00e9n\u00e9r\u00e9s chaque jour par le moteur de consensus \u2014 chargez-en un en un clic.",
+  aod_safest:"S\u00fbr \u00d7 5", aod_balanced:"\u00c9quilibr\u00e9 \u00d7 5", aod_value:"Valeur \u00d7 5",
+  aod_load:"Charger dans le constructeur", aod_loaded:"Combin\u00e9 charg\u00e9",
 }
 };
 let LANG = localStorage.getItem('o5d.lang') || 'en';

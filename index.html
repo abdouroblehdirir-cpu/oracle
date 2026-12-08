@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ORACLE 5D — Football Prediction Intelligence</title>
 <meta name="description" content="Live football fixtures, real scores and a multi-model statistical prediction engine. EN/FR.">
-<meta name="theme-color" content="#070604">
+<meta name="theme-color" content="#050810">
 <meta property="og:title" content="ORACLE 5D — Football Prediction Intelligence">
-<meta property="og:description" content="Real live fixtures & scores, 6-model consensus engine, acca builder, self-auditing predictions. EN/FR.">
+<meta property="og:description" content="Real live fixtures & scores, 6-model consensus engine, daily accumulators, self-auditing predictions. EN/FR.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/">
 <meta property="og:image" content="https://abdouroblehdirir-cpu.github.io/oracle/icon.svg">
@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23d4af37'/><circle cx='50' cy='50' r='30' fill='%23a8822a'/><circle cx='50' cy='50' r='16' fill='%23070604'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23050810'/><circle cx='50' cy='50' r='30' fill='none' stroke='%2300ff88' stroke-width='6'/><circle cx='50' cy='50' r='10' fill='%2300d4ff'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -32,29 +32,37 @@
   </div>
   <nav id="nav">
     <button data-v="dashboard" class="on" data-i18n="nav_dash">Dashboard</button>
-    <button data-v="matches" data-i18n="nav_matches">Fixtures &amp; Picks</button>
-    <button data-v="tracker" data-i18n="nav_tracker">Live Tracker</button>
-    <button data-v="acca" data-i18n="nav_acca">Acca Builder</button>
-    <button data-v="audit" data-i18n="nav_audit">Audit &amp; Backtest</button>
-    <button data-v="models" data-i18n="nav_models">Model Matrix</button>
-    <button data-v="stats" data-i18n="nav_stats">Statistics</button>
-    <button data-v="matrix" data-i18n="nav_matrix">Data Matrix</button>
-    <button data-v="news" data-i18n="nav_news">News</button>
+    <button data-v="picks" data-i18n="nav_matches">Fixtures &amp; Picks</button>
+    <button data-v="intel" data-i18n="nav_intel">Intelligence</button>
   </nav>
   <div class="hdr-right">
+    <span class="live-badge" id="hdrLive" hidden><span class="live-dot"></span><span id="hdrLiveN">0</span> LIVE</span>
     <span class="clockchip" id="utcClock">--:-- UTC</span>
     <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
   </div>
 </header>
 
 <main>
-  <section class="view on" id="v-dashboard"></section>
-  <section class="view" id="v-matches"></section>
-  <section class="view" id="v-tracker"></section>
-  <section class="view" id="v-acca"></section>
-  <section class="view" id="v-audit"></section>
-  <section class="view" id="v-models"></section>
-  <section class="view" id="v-news"></section>
+  <!-- ============ PAGE 0 · DASHBOARD ============ -->
+  <section class="page on" id="pg-dashboard">
+    <div id="v-dashboard"></div>
+  </section>
+
+  <!-- ============ PAGE 1 · FIXTURES & PICKS ============ -->
+  <section class="page" id="pg-picks">
+    <div id="v-accas"></div>
+    <div id="v-matches"></div>
+    <div id="v-acca"></div>
+  </section>
+
+  <!-- ============ PAGE 2 · INTELLIGENCE ============ -->
+  <section class="page" id="pg-intel">
+    <div class="itabs" id="intelTabs"></div>
+    <div class="ipane on" id="v-models"></div>
+    <div class="ipane" id="v-stats"></div>
+    <div class="ipane" id="v-matrix"></div>
+    <div class="ipane" id="v-audit"></div>
+  </section>
 </main>
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox glass" id="mbox"></div></div>

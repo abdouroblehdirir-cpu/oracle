@@ -1,5 +1,5 @@
 /* ORACLE 5D — service worker: offline app shell, network-first data */
-const V = 'o5d-v1';
+const V = 'o5d-v2';
 const SHELL = ['./','index.html','css/style.css','js/i18n.js','js/api.js','js/models.js','js/app.js','manifest.json','icon.svg'];
 self.addEventListener('install', e=>{
   e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
