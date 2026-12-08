@@ -133,3 +133,13 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline-offset:
   .hero{gap:8px}
   .hero .glass,.hero .panel{padding:10px}
 }
+
+/* ---- 12 external AI consensus ---- */
+.ai12-panel{margin:12px 0 20px}.ai12-warning{padding:10px 12px;margin:12px 0;border-left:3px solid var(--pk);background:rgba(255,215,0,.06);font-size:12px;color:var(--txt)}
+.ai12-keys,.ai12-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.ai12-keys label,.ai12-slot{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--stroke2);border-radius:8px;background:rgba(0,212,255,.025);min-width:0}
+.ai12-keys label span,.ai12-slot b{font:700 10px var(--mono);letter-spacing:1px;color:var(--cy)}
+.ai12-keys input,.ai12-slot input,.ai12-slot select{width:100%;min-width:0;padding:9px;border-radius:6px;border:1px solid var(--stroke);background:var(--panel);color:var(--txt);font:12px var(--mono)}
+.ai12-slot span,.ai12-slot small{overflow-wrap:anywhere}.ai12-footer,.ai12-summary{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0}
+.ai12-output{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:650px){.ai12-keys,.ai12-slots,.ai12-output{grid-template-columns:1fr}.ai12-footer .btn{width:100%}}
