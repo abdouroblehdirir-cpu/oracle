@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -136,6 +137,22 @@ function archivedOddsFor(match, market, forecastAt){
     ageAtForecastMs:Math.max(0,forecastTs-quoteTs),freshAtForecast:forecastTs-quoteTs<=15*60*1000,
     period:'FT',inplay:false}};
 }
+
+function stableJSON(value){
+  if(Array.isArray(value)) return '['+value.map(stableJSON).join(',')+']';
+  if(value&&typeof value==='object') return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableJSON(value[k])).join(',')+'}';
+  return JSON.stringify(value);
+}
+function forecastIntegrityPayload(fixture){
+  const p=fixture.forecastIntegrity||{};
+  return {schema:'oracle-forecast-v1',fixture:{id:String(fixture.id),league:String(fixture.league),kickoff:String(fixture.kickoff),homeId:String(fixture.home&&fixture.home.id),awayId:String(fixture.away&&fixture.away.id)},
+    forecastAt:fixture.forecastAt||p.capturedAt||null,capturedAt:p.capturedAt||null,source:p.source||null,model:p.model||null,
+    marketsVersion:p.marketsVersion||null,quality:p.quality||null,x12:fixture.x12||null,
+    pick:fixture.pick?{key:fixture.pick.key,p:fixture.pick.p,risk:fixture.pick.risk||null}:null,
+    markets:(fixture.markets||[]).map(m=>({key:m.key,p:m.p})).sort((a,b)=>String(a.key).localeCompare(String(b.key)))};
+}
+function forecastDigest(fixture){return createHash('sha256').update(stableJSON(forecastIntegrityPayload(fixture))).digest('hex');}
+
 function forecastInputQuality(match, standings, retrievedAt){
   const rows=Array.isArray(standings)?standings:[];
   const byId=id=>rows.find(r=>String(r.id)===String(id))||null;
@@ -213,6 +230,8 @@ async function buildArchive(day, retro=false){
           marketsVersion: 'prospective-market-v1',
           quality: forecastInputQuality(m, tables[m.league]||[], standingsRetrievedAt)
         };
+        base.forecastIntegrity.hashAlgorithm='SHA-256';
+        base.forecastIntegrity.digest=forecastDigest(base);
       }
     }
     return base;
@@ -340,7 +359,8 @@ async function auditPast(n=7){
   const dq = { archives:0, fixtures:0, fixturesMissingLeague:0, fixturesMissingKickoff:0,
     fixturesMissingForecastAt:0, fixturesMissingEngine:0, selections:0, selectionsMissingOdds:0,
     selectionsMarkedStaleOdds:0, selectionsMissingCLV:0, completedAwaitingSettlement:0,
-    oldUnresolvedResults:0, duplicateFixtureIds:0, duplicateMarketKeys:0, oddsMissingReasons:{}, generatedAt:new Date().toISOString() };
+    oldUnresolvedResults:0, duplicateFixtureIds:0, duplicateMarketKeys:0, oddsMissingReasons:{},
+    forecastHashesVerified:0, forecastHashesFailed:0, legacyForecastsWithoutHash:0, generatedAt:new Date().toISOString() };
   const settled = new Set(Object.values(audit.marketPicks).flatMap(rows=>(rows||[]).map(p=>p.id)));
   const nowMs=Date.now();
   for(const name of fs.readdirSync(DATA)){
@@ -356,6 +376,11 @@ async function auditPast(n=7){
         if(fixtureIds.has(fixtureId)) dq.duplicateFixtureIds++;
         fixtureIds.add(fixtureId);
         if(!Array.isArray(fixture.markets)||!fixture.markets.length) continue;
+        const integrity=fixture.forecastIntegrity;
+        if(integrity&&integrity.digest&&integrity.hashAlgorithm==='SHA-256'){
+          if(forecastDigest(fixture)===integrity.digest) dq.forecastHashesVerified++;
+          else dq.forecastHashesFailed++;
+        }else dq.legacyForecastsWithoutHash++;
         const marketKeys=new Set();
         for(const market of fixture.markets){const marketKey=String(market.key||'');if(marketKeys.has(marketKey))dq.duplicateMarketKeys++;marketKeys.add(marketKey);}
         dq.fixtures++;
@@ -465,6 +490,10 @@ async function auditPast(n=7){
     performance:{status:eligibleDrift.some(x=>x.brierStatus==='degradation_signal')?'review_signal':'insufficient_sample',marketsEligible:performanceEligible,drift:performanceDrift,
       note:'Chronological comparisons use the latest 30 distinct settled fixtures against the preceding 30 for each exact market and engine/version. Brier alerts require worsening greater than max(0.05, 2 standard errors). ROI and CLV comparisons require at least 100 eligible observations in each window. Signals require human review and are not proof of causation or future losses.'}};
   audit.dataQuality=dq;
+  audit.forecastIntegrity={generatedAt:dq.generatedAt,algorithm:'SHA-256',verified:dq.forecastHashesVerified,
+    failed:dq.forecastHashesFailed,legacyWithoutHash:dq.legacyForecastsWithoutHash,
+    status:dq.forecastHashesFailed>0?'integrity_failure':dq.forecastHashesVerified>0?'verified_with_legacy_records':'no_hashed_forecasts',
+    note:'Hashes cover immutable forecast identity, timestamp, engine/version, input-quality snapshot, score probabilities and market probabilities. Mutable odds/CLV and display-only labels are excluded. This detects changes against the stored digest; it is not a digital signature or protection against coordinated rewriting of both record and digest.'};
   fs.writeFileSync(auditPath, JSON.stringify(audit));
 }
 try{
