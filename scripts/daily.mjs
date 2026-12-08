@@ -124,6 +124,36 @@ function archivedOddsFor(match, market, forecastAt){
     snapshotAt:snap.generatedAt,ageAtForecastMs:Math.max(0,forecastTs-quoteTs),
     freshAtForecast:forecastTs-quoteTs<=15*60*1000,period:'FT',inplay:false};
 }
+function forecastInputQuality(match, standings, retrievedAt){
+  const rows=Array.isArray(standings)?standings:[];
+  const byId=id=>rows.find(r=>String(r.id)===String(id))||null;
+  const home=byId(match.home.id), away=byId(match.away.id);
+  const validTeam=row=>!!row && ['gp','gf','ga','pts'].every(k=>Number.isFinite(Number(row[k]))) &&
+    Number(row.gp)>0 && Number(row.gf)>=0 && Number(row.ga)>=0 && Number(row.pts)>=0;
+  const validRows=rows.filter(r=>Number(r.gp)>0 &&
+    ['gp','gf','ga','pts'].every(k=>Number.isFinite(Number(r[k]))));
+  const totalGp=validRows.reduce((n,r)=>n+Number(r.gp),0);
+  const totalGoals=validRows.reduce((n,r)=>n+Number(r.gf)+Number(r.ga),0);
+  const required={
+    fixtureId:!!match.id, league:!!match.league,
+    kickoff:Number.isFinite(Date.parse(match.kickoff)),
+    homeTeamId:!!match.home.id, awayTeamId:!!match.away.id,
+    homeStandings:validTeam(home), awayStandings:validTeam(away),
+    leagueGoalBaseline:totalGp>0 && totalGoals>0
+  };
+  const missing=Object.keys(required).filter(k=>!required[k]);
+  const formAvailable={home:typeof match.home.form==='string'&&match.home.form.length>0,
+    away:typeof match.away.form==='string'&&match.away.form.length>0};
+  const eligible=missing.length===0;
+  return {
+    eligibility:eligible?(formAvailable.home&&formAvailable.away?'ELIGIBLE':'ELIGIBLE_WITH_FORM_FALLBACK'):'INSUFFICIENT_DATA',
+    requiredInputs:required, missingInputs:missing,
+    completeness:{available:Object.values(required).filter(Boolean).length,total:Object.keys(required).length},
+    standings:{provider:'ESPN standings',retrievedAt,sourceUpdatedAt:null,sourceFreshness:'UNVERIFIED',
+      validTeamRows:validRows.length,homeGames:home&&Number(home.gp)||null,awayGames:away&&Number(away.gp)||null},
+    formAvailable
+  };
+}
 async function buildArchive(day, retro=false){
   const d = ymd(day), archivePath = path.join(DATA, `archive-${d}.json`);
   /* Refresh today's board on each run, but never overwrite a forecast already saved before kickoff. */
@@ -133,6 +163,7 @@ async function buildArchive(day, retro=false){
   const boards = await Promise.all(LEAGUES.map(async s=>{ try{ return await scoreboard(s, day); }catch{ return []; } }));
   const matches = boards.flat().sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)));
   const tables = await tablesFor([...new Set(matches.map(m=>m.league))]);
+  const standingsRetrievedAt = new Date().toISOString();
   const out = matches.map(m=>{
     const prior = previousById.get(String(m.id));
     const base = { id:m.id, league:m.league, kickoff:m.kickoff, state:m.state, completed:m.completed,
@@ -167,7 +198,8 @@ async function buildArchive(day, retro=false){
             homeId:m.home.id, awayId:m.away.id },
           source: 'ESPN scoreboard',
           model: 'oracle5d-24-config-v1',
-          marketsVersion: 'prospective-market-v1'
+          marketsVersion: 'prospective-market-v1',
+          quality: forecastInputQuality(m, tables[m.league]||[], standingsRetrievedAt)
         };
       }
     }
