@@ -12,6 +12,15 @@ const S = {
   mxLeague:'all', mxSort:'H', intelTab:'models', _autoAccas:[],
   favs: o5dStorageJSON('o5d.favs',{})
 };
+// Recover safely from older or partially written browser-local state.
+// Never erase saved selections: normalize only the structures the renderer requires.
+S.acca = Array.isArray(S.acca) ? S.acca : [];
+S.savedAccas = Array.isArray(S.savedAccas) ? S.savedAccas.filter(x=>x&&Array.isArray(x.legs)) : [];
+S.audit = S.audit && typeof S.audit==='object' && !Array.isArray(S.audit) ? S.audit : {};
+S.audit.picks = S.audit.picks && typeof S.audit.picks==='object' && !Array.isArray(S.audit.picks) ? S.audit.picks : {};
+S.audit.stats = S.audit.stats && typeof S.audit.stats==='object' ? S.audit.stats : {};
+['n','hits','sumP','brier'].forEach(k=>{ const n=Number(S.audit.stats[k]); S.audit.stats[k]=Number.isFinite(n)&&n>=0?n:0; });
+S.favs = S.favs && typeof S.favs==='object' && !Array.isArray(S.favs) ? S.favs : {};
 function saveAudit(){ o5dStorageSet('o5d.audit', JSON.stringify(S.audit)); }
 function saveCalib(){ o5dStorageSet('o5d.calib', String(S.calib)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
