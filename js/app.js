@@ -333,15 +333,31 @@ function dataHealthHTML(){
     + '<span class="note">Prices are historical snapshots; quote-level timestamps govern EV eligibility.</span>'
     + '</div>';
 }
+function serverMarketMetrics(){
+  const rows = Object.values(S.serverAudit && S.serverAudit.marketStats || {})
+    .filter(r=>Number.isFinite(Number(r.n)) && Number(r.n)>0);
+  const n = rows.reduce((a,r)=>a+Number(r.n),0);
+  if(!n) return null;
+  return {
+    n,
+    hits: rows.reduce((a,r)=>a+Number(r.hits||0),0),
+    brier: rows.reduce((a,r)=>a+Number(r.brier||0)*Number(r.n),0)/n,
+    logLoss: rows.reduce((a,r)=>a+Number(r.logLoss||0)*Number(r.n),0)/n
+  };
+}
 function renderDashboard(){
   const el = document.getElementById('v-dashboard');
   const total = S.matches.length;
   const live = S.matches.filter(m=>m.state==='in');
   const upcoming = S.matches.filter(m=>m.state==='pre').slice(0,6);
   const stats = S.audit.stats;
-  const sv = S.serverAudit && S.serverAudit.stats;
-  const hitRate = stats.n ? (stats.hits/stats.n*100).toFixed(1)+'%'
-    : (sv && sv.n ? (sv.hits/sv.n*100).toFixed(1)+'%' : '—');
+  const serverMetrics = serverMarketMetrics();
+  const localMetrics = auditMetrics();
+  const perfN = serverMetrics ? serverMetrics.n : stats.n;
+  const perfHits = serverMetrics ? serverMetrics.hits : stats.hits;
+  const hitRate = perfN ? (perfHits/perfN*100).toFixed(1)+'%' : '—';
+  const perfBrier = serverMetrics ? serverMetrics.brier : localMetrics.brier;
+  const perfLogLoss = serverMetrics ? serverMetrics.logLoss : localMetrics.logLoss;
   const safe=[], value=[];
   S.matches.forEach(m=>{
     const b = bestPick(m.id); if(!b) return;
@@ -358,9 +374,9 @@ function renderDashboard(){
   + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
   + stat(t('s_live'), S.liveCount, t('v_liveok')+' · ESPN')
   + stat(t('s_models'), 24, t('s_markets').replace(/^\D*/,MARKETS.length))
-  + stat(t('s_hit'), hitRate, stats.n?stats.n+' '+t('mm_n') : (S.serverAudit&&S.serverAudit.stats.n?S.serverAudit.stats.n+' '+t('srv_auto'):t('c_never')))
-  + stat(t('mm_brier'), auditMetrics().n?auditMetrics().brier.toFixed(3):'—', t('mm_n')+': '+auditMetrics().n)
-  + stat(t('mm_logloss'), auditMetrics().n?auditMetrics().logLoss.toFixed(3):'—', t('mm_ece')+': '+(auditMetrics().n?auditMetrics().ece.toFixed(3):'—'))
+  + stat(t('s_hit'), hitRate, perfN?perfN+' settled markets':'No settled outcomes yet')
+  + stat(t('mm_brier'), perfN?perfBrier.toFixed(3):'—', perfN?'Market-level · '+perfN+' outcomes':'Awaiting settled outcomes')
+  + stat(t('mm_logloss'), perfN?perfLogLoss.toFixed(3):'—', perfN?'Market-level · '+perfN+' outcomes':'Awaiting settled outcomes')
   + '</div>'
   + tickerHTML()
   + '<div class="refresh-row"><span class="pulse-dot"></span>'+t('s_autoref')+': 60s '+t('nav_tracker').toLowerCase()+' / 5min fixtures'
