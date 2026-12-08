@@ -108,31 +108,91 @@
 })();
 
 
-/* Boot resilience: never leave the primary dashboard silently blank after a render exception. */
+/* Boot resilience: surface startup/render failures without depending on app globals. */
 (function(){
   const originalRenderView=window.renderView;
-  function showBootError(error){
-    const target=document.getElementById(S.view==='picks'?'v-matches':S.view==='intel'?'v-models':'v-dashboard');
-    if(!target)return;
-    const message=error&&error.message?String(error.message):'Unexpected application error';
-    target.innerHTML='<section class="glass panel" role="alert" style="margin:18px 0;padding:22px;border:1px solid rgba(255,90,110,.45)">'
-      +'<h2 class="sec" style="color:#ff7b8c">ORACLE could not finish rendering this view</h2>'
-      +'<p class="note">The website is online, but part of the application did not initialize correctly. Your saved selections have not intentionally been cleared.</p>'
-      +'<details style="margin:12px 0"><summary>Technical detail</summary><code style="display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px">'+esc(message)+'</code></details>'
-      +'<button class="btn" onclick="loadAll()">Retry data and dashboard</button></section>';
+  function currentTarget(){
+    const active=document.querySelector('.page.on');
+    if(active){
+      const inner=active.querySelector('[id^="v-"]');
+      if(inner)return inner;
+    }
+    return document.getElementById('v-dashboard')||document.querySelector('main');
   }
-  window.renderView=function(){
-    try{return originalRenderView();}
-    catch(error){console.error('[ORACLE render]',error);showBootError(error);}
-  };
+  function showBootError(error, title){
+    const target=currentTarget();
+    if(!target)return;
+    let panel=document.getElementById('o5dBootDiagnostic');
+    if(!panel){
+      panel=document.createElement('section');
+      panel.id='o5dBootDiagnostic';
+      panel.className='glass panel';
+      panel.setAttribute('role','alert');
+      panel.setAttribute('aria-live','assertive');
+      panel.style.cssText='margin:18px 0;padding:22px;border:1px solid rgba(255,90,110,.5);border-radius:14px';
+      target.prepend(panel);
+    }
+    const heading=document.createElement('h2');
+    heading.className='sec';
+    heading.style.color='#ff8796';
+    heading.textContent=title||'ORACLE needs a recovery';
+    const copy=document.createElement('p');
+    copy.className='note';
+    copy.textContent='The page is online, but the application did not complete this operation. Check your connection and retry. Your saved selections are not intentionally cleared.';
+    const details=document.createElement('details');
+    const summary=document.createElement('summary');
+    summary.textContent='Technical detail';
+    const code=document.createElement('code');
+    code.style.cssText='display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px';
+    code.textContent=String(error&&error.message||error||'No technical detail was provided');
+    details.append(summary,code);
+    const retry=document.createElement('button');
+    retry.className='btn';
+    retry.type='button';
+    retry.textContent='Retry dashboard';
+    retry.addEventListener('click',()=>{
+      if(typeof window.loadAll==='function'){
+        retry.disabled=true;retry.textContent='Retrying…';
+        Promise.resolve(window.loadAll()).catch(e=>showBootError(e,'Retry failed')).finally(()=>{retry.disabled=false;retry.textContent='Retry dashboard';});
+      }else{
+        window.location.reload();
+      }
+    });
+    panel.replaceChildren(heading,copy,details,retry);
+  }
+  if(typeof originalRenderView==='function'){
+    window.renderView=function(){
+      try{
+        const panel=document.getElementById('o5dBootDiagnostic');
+        if(panel)panel.remove();
+        return originalRenderView();
+      }catch(error){
+        console.error('[ORACLE render]',error);
+        showBootError(error,'ORACLE could not finish rendering this view');
+      }
+    };
+  }else{
+    showBootError(new Error('The main application render function was not defined.'),'ORACLE application did not initialize');
+  }
   window.addEventListener('error',event=>{
     console.error('[ORACLE runtime]',event.error||event.message);
-    if(!document.getElementById('v-dashboard')?.textContent?.trim())showBootError(event.error||new Error(event.message));
+    const dash=document.getElementById('v-dashboard');
+    if(!dash||!dash.textContent.trim())showBootError(event.error||event.message,'ORACLE runtime error');
   });
   window.addEventListener('unhandledrejection',event=>{
     console.error('[ORACLE async]',event.reason);
-    if(!document.getElementById('v-dashboard')?.textContent?.trim())showBootError(event.reason||new Error('Unhandled asynchronous error'));
+    const dash=document.getElementById('v-dashboard');
+    if(!dash||!dash.textContent.trim())showBootError(event.reason,'ORACLE data request failed');
   });
-  /* Re-render once every script has loaded, including this resilience layer. */
-  try{renderAll();}catch(error){showBootError(error);}
+  /* Detect an app script that loaded but never initialized its clock or first view. */
+  window.setTimeout(()=>{
+    const clock=document.getElementById('utcClock');
+    const dash=document.getElementById('v-dashboard');
+    if(clock&&clock.textContent.trim()==='--:-- UTC'&&(!dash||!dash.textContent.trim())){
+      showBootError(new Error('The application startup watchdog expired before the first dashboard render.'),'ORACLE startup timed out');
+    }
+  },12000);
+  try{
+    if(typeof window.renderView==='function')window.renderView();
+  }catch(error){showBootError(error);}
 })();
