@@ -58,7 +58,7 @@ const leagueIds = (leagues || [])
   .map(x => x.id).filter(Number.isInteger).slice(0, 100);
 if (!leagueIds.length) throw new Error('OddFeeds returned no covered leagues.');
 const allMatches = await api({ scope: 'matches', league_ids: leagueIds, prematch: true, inplay: true });
-const candidates = (allMatches || [])
+const selected = (allMatches || [])
   .filter(m => m && m.id && m.teams && m.teams.home && m.teams.away && m.start)
   .filter(m => {
     const t = Date.parse(m.start);
