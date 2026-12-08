@@ -144,7 +144,7 @@
     summary.textContent='Technical detail';
     const code=document.createElement('code');
     code.style.cssText='display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px';
-    code.textContent=String(error&&error.message||error||'No technical detail was provided');
+    code.textContent=String(error&&error.stack||error&&error.message||error||'No technical detail was provided');
     details.append(summary,code);
     const retry=document.createElement('button');
     retry.className='btn';
