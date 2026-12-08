@@ -36,7 +36,7 @@ async function fetchJSON(url, ttlMs){
 }
 function ymd(d){ return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); }
 function ymdCompact(d){ return ymd(d).replace(/-/g,''); }
-function todayUTC(){ return new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate())); }
+function todayUTC(){ const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Djibouti',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,x.value])); return new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day))); }
 function addDays(d,n){ const x=new Date(d); x.setUTCDate(x.getUTCDate()+n); return x; }
 
 function normTeam(c){
