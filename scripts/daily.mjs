@@ -282,7 +282,8 @@ async function auditPast(n=7){
         if(seen.has(id)) continue;
         const resolved=resolvePick(saved,result);
         if(resolved==null) continue;
-        rows.push({id,matchId:String(m.id),match:m.home.name+' v '+m.away.name,key:saved.key,label:saved.label,sel:saved.sel,p:saved.p,resolved,odds:saved.odds||null,clv:saved.clv||null});
+        const provenance=m.forecastIntegrity||{};
+        rows.push({id,matchId:String(m.id),match:m.home.name+' v '+m.away.name,league:String(m.league||''),modelVersion:String(provenance.model||arch.engine||'legacy-unattributed'),marketsVersion:String(provenance.marketsVersion||arch.marketsVersion||'legacy-unattributed'),forecastAt:m.forecastAt||provenance.capturedAt||null,quality:provenance.quality||null,key:saved.key,label:saved.label,sel:saved.sel,p:saved.p,resolved,odds:saved.odds||null,clv:saved.clv||null});
         seen.add(id);
       }
     }
