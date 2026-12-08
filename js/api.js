@@ -180,10 +180,20 @@ async function fetchNews(dailyMatches){
     const published=a.published||a.lastModified||'', stamp=Date.parse(published);
     const age=Number.isFinite(stamp)?Math.max(0,Date.now()-stamp):Infinity;
     const recency=Number.isFinite(age)?Math.max(0,72-age/3600000):0;
+    const relatedNames = new Set(related);
+    const relatedMatches = targets.filter(m=>{
+      const homeName = m.home && (m.home.name||m.home.displayName);
+      const awayName = m.away && (m.away.name||m.away.displayName);
+      return (homeName && relatedNames.has(homeName)) || (awayName && relatedNames.has(awayName));
+    }).map(m=>({
+      id:String(m.id),
+      matchup:(m.home.name||m.home.displayName||'?')+' vs '+(m.away.name||m.away.displayName||'?'),
+      league:m.leagueName||m.league||''
+    })).slice(0,4);
     ranked.push({headline:a.headline,desc:a.description||'',published,
       link:(a.links&&a.links.web&&a.links.web.href)||'#',
       img:(a.images&&a.images[0]&&a.images[0].url)||'',
-      relatedTeams:[...new Set(related)],relevance:related.length*10+recency/100});
+      relatedTeams:[...new Set(related)],relatedMatches,relevance:related.length*10+recency/100});
   });
   return ranked.sort((a,b)=>b.relevance-a.relevance).slice(0,24);
 }
