@@ -81,6 +81,16 @@ async function tablesFor(leagues){
   }));
   return tables;
 }
+/* Standings snapshot for the site's offline fallback (standings change slowly). */
+async function exportStandingsSnapshot(){
+  const tables = await tablesFor(LEAGUES);
+  const withRows = Object.entries(tables).filter(([,r])=>r.length);
+  fs.writeFileSync(path.join(DATA,'standings.json'), JSON.stringify({
+    generated: new Date().toISOString(), leagues: withRows.length, tables
+  }));
+  console.log('standings snapshot:', withRows.length+'/'+LEAGUES.length, 'leagues');
+  return tables;
+}
 function oddsNorm(s){return String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\b(fc|cf|afc|sc|club|deportivo|football|soccer)\\b/g,'').replace(/[^a-z0-9]/g,'');}
 function archivedOddsFor(match, market, forecastAt){
   const file=path.join(DATA,'odds.json');
@@ -258,4 +268,5 @@ try{
   }
   await auditPast(7); console.log('pending prospective market archives audited (oldest seven dates per run)');
   await buildArchive(dayUTC()); console.log('prospective market archive refreshed', ymd(dayUTC()));
+  await exportStandingsSnapshot();
 }catch(e){ console.error(e); process.exit(1); }

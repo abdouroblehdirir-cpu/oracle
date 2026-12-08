@@ -61,18 +61,40 @@ async function loadAll(){
   const season = currentSeasonYear();
   const leaguesWith = [...new Set(matches.map(m=>m.league))];
   await Promise.all(leaguesWith.map(async lg=>{
-    let rows = await fetchStandings(lg, season);
-    if(!rows.length) rows = await fetchStandings(lg, season-1);
+    let rows = [];
+    try{ rows = await fetchStandings(lg, season); }catch(e){}
+    if(!rows.length){ try{ rows = await fetchStandings(lg, season-1); }catch(e){} }
     S.standings[lg] = rows;
   }));
+  let okLeagues = leaguesWith.filter(lg=>(S.standings[lg]||[]).length).length;
+  let fbUsed = false;
+  if(okLeagues < leaguesWith.length){
+    try{
+      const r = await fetch('data/standings.json', {cache:'no-store'});
+      if(r.ok){
+        const snap = await r.json();
+        if(snap && snap.tables){
+          leaguesWith.forEach(lg=>{
+            if(!(S.standings[lg]||[]).length && Array.isArray(snap.tables[lg]) && snap.tables[lg].length){
+              S.standings[lg] = snap.tables[lg]; fbUsed = true;
+            }
+          });
+        }
+      }
+    }catch(e){ /* standings snapshot unavailable */ }
+    okLeagues = leaguesWith.filter(lg=>(S.standings[lg]||[]).length).length;
+  }
+  S.standingsHealth = { ok: okLeagues, total: leaguesWith.length, fallback: fbUsed };
 
   matches.forEach(m=>{
-    const rows = S.standings[m.league] || [];
-    const p = predictMatch(m, rows);
-    if(p){ S.preds[m.id] = p; S.markets[m.id] = buildMarkets(p, m, S.calib); }
+    try{
+      const rows = S.standings[m.league] || [];
+      const p = predictMatch(m, rows);
+      if(p){ S.preds[m.id] = p; S.markets[m.id] = buildMarkets(p, m, S.calib); }
+    }catch(e){ /* one malformed match must not kill the board */ }
   });
-  archiveTodayPicks();
-  if(S.date.getTime()===todayUTC().getTime()) auditPast(2);
+  try{ archiveTodayPicks(); }catch(e){}
+  if(S.date.getTime()===todayUTC().getTime()){ try{ auditPast(2); }catch(e){} }
   renderAll();
 }
 function bestPick(mid){
@@ -291,7 +313,9 @@ function renderDashboard(){
   + '</div>'
   + '<div class="refresh-row"><span class="pulse-dot"></span>'+t('s_autoref')+': 60s '+t('nav_tracker').toLowerCase()+' / 5min fixtures'
   + ' · '+t('v_upd')+': '+(S.lastUpdate?S.lastUpdate.toLocaleTimeString():t('c_never'))
-  + (S.loading?' · <b id="loadProg">'+t('autoscan')+'…</b>':'')+'</div>'
+  + (S.loading?' · <b id="loadProg">'+t('autoscan')+'…</b>':'')
+  + (S.standingsHealth && S.standingsHealth.total && S.standingsHealth.ok<S.standingsHealth.total
+      ? ' · '+t('st_standings')+': '+S.standingsHealth.ok+'/'+S.standingsHealth.total+(S.standingsHealth.fallback?' · snapshot':'') : '')+'</div>'
   + (S.loading ? skels(6) :
     (live.length? '<h2 class="sec">'+t('d_live')+'</h2><div class="grid3">'+live.slice(0,6).map(m=>matchCard(m)).join('')+'</div>' : '')
   + '<h2 class="sec">'+t('d_picks')+'</h2>'
