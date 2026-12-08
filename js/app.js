@@ -189,12 +189,12 @@ function renderResearchHub(){
   const el=document.getElementById('v-research');if(!el)return;
   el.innerHTML='<div class="research-head"><div><p class="eyebrow">ORACLE RESEARCH NETWORK · EAT / UTC+3</p><h2 class="sec">Research &amp; Verification</h2><p class="note">Independent evidence tools for inspecting archived forecasts, understanding the methodology, comparing outcomes and studying performance across dates.</p></div><span class="tag cy">EVIDENCE WORKSPACE</span></div>'
   +'<div class="research-grid">'
-  +'<a class="glass research-card lift" href="guide/" target="_blank" rel="noopener"><span class="research-icon">⌘</span><span class="research-kicker">01 / ONBOARDING</span><h3>Platform Guide</h3><p>Learn the fastest route through daily fixtures, performance, intelligence and evidence tools.</p><span class="research-link">OPEN PLATFORM GUIDE ↗</span></a>'
-  +'<a class="glass research-card lift" href="methodology/" target="_blank" rel="noopener"><span class="research-icon">∑</span><span class="research-kicker">02 / GOVERNANCE</span><h3>Methodology &amp; Evidence Standards</h3><p>Understand forecast probabilities, model families, price eligibility, calibration and sample-size safeguards.</p><span class="research-link">READ METHODOLOGY ↗</span></a>'
-  +'<a class="glass research-card research-card-next" href="execution/" target="_blank" rel="noopener"><span class="research-icon">◈</span><span class="research-kicker">03 / INTEGRITY CONTROL</span><h3>Forecast Integrity &amp; Execution Audit</h3><p>Inspect quote provenance, timestamp eligibility, duplicate/conflict signals and bookmaker coverage.</p><span class="research-link">OPEN EXECUTION AUDIT ↗</span></a>'
-  +'<a class="glass research-card lift" href="verify/" target="_blank" rel="noopener"><span class="research-icon">⌁</span><span class="research-kicker">04 / PROVENANCE</span><h3>Public Forecast Verification</h3><p>Inspect archived forecast records, timestamps and SHA-256 provenance fingerprints.</p><span class="research-link">OPEN VERIFICATION ↗</span></a>'
-  +'<a class="glass research-card lift" href="compare/" target="_blank" rel="noopener"><span class="research-icon">⇄</span><span class="research-kicker">05 / ACCOUNTABILITY</span><h3>Forecast Accountability</h3><p>Compare archived forecasts with settled outcomes and review market-level calibration.</p><span class="research-link">OPEN COMPARISON ↗</span></a>'
-  +'<a class="glass research-card lift" href="history/" target="_blank" rel="noopener"><span class="research-icon">⌗</span><span class="research-kicker">06 / LONGITUDINAL</span><h3>Historical Research Lab</h3><p>Explore cross-date market performance, calibration, baselines and evidence coverage.</p><span class="research-link">OPEN RESEARCH LAB ↗</span></a>'
+  +'<a class="glass research-card lift" href="guide/"><span class="research-icon">⌘</span><span class="research-kicker">01 / ONBOARDING</span><h3>Platform Guide</h3><p>Learn the fastest route through daily fixtures, performance, intelligence and evidence tools.</p><span class="research-link">OPEN PLATFORM GUIDE ↗</span></a>'
+  +'<a class="glass research-card lift" href="methodology/"><span class="research-icon">∑</span><span class="research-kicker">02 / GOVERNANCE</span><h3>Methodology &amp; Evidence Standards</h3><p>Understand forecast probabilities, model families, price eligibility, calibration and sample-size safeguards.</p><span class="research-link">READ METHODOLOGY ↗</span></a>'
+  +'<a class="glass research-card research-card-next" href="execution/"><span class="research-icon">◈</span><span class="research-kicker">03 / INTEGRITY CONTROL</span><h3>Forecast Integrity &amp; Execution Audit</h3><p>Inspect quote provenance, timestamp eligibility, duplicate/conflict signals and bookmaker coverage.</p><span class="research-link">OPEN EXECUTION AUDIT ↗</span></a>'
+  +'<a class="glass research-card lift" href="verify/"><span class="research-icon">⌁</span><span class="research-kicker">04 / PROVENANCE</span><h3>Public Forecast Verification</h3><p>Inspect archived forecast records, timestamps and SHA-256 provenance fingerprints.</p><span class="research-link">OPEN VERIFICATION ↗</span></a>'
+  +'<a class="glass research-card lift" href="compare/"><span class="research-icon">⇄</span><span class="research-kicker">05 / ACCOUNTABILITY</span><h3>Forecast Accountability</h3><p>Compare archived forecasts with settled outcomes and review market-level calibration.</p><span class="research-link">OPEN COMPARISON ↗</span></a>'
+  +'<a class="glass research-card lift" href="history/"><span class="research-icon">⌗</span><span class="research-kicker">06 / LONGITUDINAL</span><h3>Historical Research Lab</h3><p>Explore cross-date market performance, calibration, baselines and evidence coverage.</p><span class="research-link">OPEN RESEARCH LAB ↗</span></a>'
   +'</div>'
   +'<div class="glass panel research-method"><h3 class="sub">Evidence before interpretation</h3><p class="note">ORACLE separates prospective forecasts, retrieved outcomes and archived bookmaker quotes. A missing quote remains missing; later market prices are not backfilled as if they were available at forecast time. Sample size, data provenance and market definitions must be reviewed before interpreting performance.</p><div class="research-actions"><button class="btn" onclick="go(\'performance\')">OPEN PERFORMANCE CENTRE</button><button class="btn ghost" onclick="go(\'intel\')">EXPLORE INTELLIGENCE</button></div></div>';
 }
@@ -463,13 +463,13 @@ function matchNewsHTML(m){
   if(!S.newsLoaded) return heading+'<p class="note">Loading verified team-linked news for today\'s picks…</p>';
   if(!relevant.length) return heading+'<p class="note">No verified article currently matched to either team in this fixture. This is not evidence that no team news exists.</p>';
   return heading+'<div class="glass panel">'+relevant.map(a=>'<div style="padding:9px 0;border-bottom:1px solid var(--line)">'
-    +'<a href="'+esc(a.link)+'" target="_blank" rel="noopener" style="color:var(--tx);font-weight:700">'+esc(a.headline)+'</a>'
+    +'<a href="'+esc(a.link)+'" style="color:var(--tx);font-weight:700">'+esc(a.headline)+'</a>'
     +(a.desc?'<div class="note" style="margin-top:4px">'+esc(a.desc)+'</div>':'')
     +'<div class="nt">CONTEXT ONLY · '+esc(a.published?a.published.slice(0,16).replace('T',' · '):'Publication time unavailable')+'</div></div>').join('')
     +'<p class="note" style="margin:10px 0 0">News is contextual evidence only; it does not automatically change model probabilities. Check the linked report and official team announcements.</p></div>';
 }
 function newsList(n){
-  return S.news.slice(0,n).map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
+  return S.news.slice(0,n).map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'">'
     + (a.img?'<img src="'+esc(a.img)+'" loading="lazy">':'')
     + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div>'+newsContextHTML(a)+'</div></a></div>').join('')
     || '<div class="glass empty"><div class="ic">📰</div>No verified news directly related to today\'s picks yet</div>';
@@ -1091,7 +1091,7 @@ async function renderNews(){
   el.innerHTML = '<h2 class="sec">'+t('news_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('news_sub')+'</p>'
   + '<div class="filters"><input class="inp" style="width:min(320px,70vw)" placeholder="'+t('news_search')+'" value="'+esc(S.newsQ||'')+'" oninput="S.newsQ=this.value;renderNews()">'
   + '<span class="tag gr">'+list.length+'</span></div>'
-  + (list.length? list.map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
+  + (list.length? list.map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'">'
     + (a.img?'<img src="'+esc(a.img)+'" loading="lazy">':'')
     + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div>'+newsContextHTML(a)+'</div></a></div>').join('')
     : '<div class="glass empty"><div class="ic">📰</div>'+t('news_none')+'</div>');
