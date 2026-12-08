@@ -752,6 +752,9 @@ function operationalMonitorHTML(sv){
   ['ESPN fixture feed',feed?(String(feed.succeeded||0)+'/'+String(feed.attempted||0)+' competitions'):'Not reported',!feed||!feed.attempted?'unknown':feed.failed||(feedAge!==null&&feedAge>30)?'warning':'healthy','Fixtures received: '+(feed?feed.fixtureCount:'N/A')+' · Last update: '+(feed&&feed.updatedAt||'N/A')],
   ['OddFeeds snapshot',odds==='ready'?'Loaded in browser':'Unavailable / not loaded',odds==='ready'?'healthy':'unknown','Loaded does not guarantee complete bookmaker or market coverage'],
   ['Settlement queue',String(dq.completedAwaitingSettlement==null?'N/A':dq.completedAwaitingSettlement),Number(dq.oldUnresolvedResults)>0?'critical':Number(dq.completedAwaitingSettlement)>0?'warning':dq.completedAwaitingSettlement==null?'unknown':'healthy','Older than 24h: '+(dq.oldUnresolvedResults==null?'N/A':dq.oldUnresolvedResults)],
+  ['Forecast / market attribution',String(dq.fixturesMissingMarketsVersion==null?'N/A':dq.fixturesMissingMarketsVersion)+' fixtures missing market version',dq.fixturesMissingMarketsVersion==null?'unknown':Number(dq.fixturesMissingMarketsVersion)>0?'warning':'healthy','Missing provenance is not inferred from current engine settings'],
+  ['Invalid market probabilities',String(dq.selectionsInvalidProbability==null?'N/A':dq.selectionsInvalidProbability),dq.selectionsInvalidProbability==null?'unknown':Number(dq.selectionsInvalidProbability)>0?'critical':'healthy','Every stored market probability must be numeric and within 0–1'],
+  ['Missing odds-source audit',String(dq.selectionsMissingOddsAudit==null?'N/A':dq.selectionsMissingOddsAudit),dq.selectionsMissingOddsAudit==null?'unknown':Number(dq.selectionsMissingOddsAudit)>0?'warning':'healthy','A missing quote must have an explicit provider coverage / reason record'],
   ['Missing forecast-time odds',String(dq.selectionsMissingOdds==null?'N/A':dq.selectionsMissingOdds),dq.selectionsMissingOdds==null?'unknown':Number(dq.selectionsMissingOdds)>0?'warning':'healthy','Never backfill with post-forecast prices'],
   ['Duplicate archive records',String(dq.duplicateFixtureIds==null?'N/A':dq.duplicateFixtureIds)+' fixtures / '+String(dq.duplicateMarketKeys==null?'N/A':dq.duplicateMarketKeys)+' markets',(Number(dq.duplicateFixtureIds)||Number(dq.duplicateMarketKeys))?'critical':dq.duplicateFixtureIds==null?'unknown':'healthy','Measured within each prospective archive file']
  ];
@@ -769,6 +772,11 @@ function marketHistoryHTML(sv){
     ['Missing/invalid kickoff timestamps',dq.fixturesMissingKickoff],
     ['Missing forecast timestamps',dq.fixturesMissingForecastAt],
     ['Missing engine identifiers',dq.fixturesMissingEngine],
+    ['Missing market-version attribution',dq.fixturesMissingMarketsVersion],
+    ['Selections missing market keys',dq.selectionsMissingMarketKey],
+    ['Selections missing labels',dq.selectionsMissingLabel],
+    ['Invalid / out-of-range probabilities',dq.selectionsInvalidProbability],
+    ['Selections without odds-source audit',dq.selectionsMissingOddsAudit],
     ['Selections without verified odds',dq.selectionsMissingOdds],
     ['Selections explicitly marked stale odds',dq.selectionsMarkedStaleOdds],
     ['Selections without CLV snapshots',dq.selectionsMissingCLV],
