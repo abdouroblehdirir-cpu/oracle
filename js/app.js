@@ -807,9 +807,9 @@ function marketHistoryHTML(sv){
   ];
   const dqPanel='<div class="glass panel mh-panel"><h4 class="sub">DATA QUALITY & EVIDENCE MONITOR</h4><p class="note">Counts are scanned from prospective archives. Missing odds or CLV means unavailable evidence, not a failed prediction. Unsettled results are not scored until provider completion and fixture identity are verified.</p><div class="mh-scroll"><table class="tbl"><tr><th>Integrity check</th><th>Count</th><th>Status</th></tr>'+dqRows.map(([label,value])=>{const n=Number(value)||0,missing=/Missing|without|awaiting|Unsettled|stale/i.test(label);return '<tr><td>'+esc(label)+'</td><td class="num">'+(value==null?'—':n)+'</td><td>'+(value==null?'NOT REPORTED':n===0?'CLEAR':missing?'REVIEW':'TRACKED')+'</td></tr>';}).join('')+'</table></div><p class="note">Last scan: '+esc(dq.generatedAt||'Not yet reported')+'. A zero means no issue was detected by this specific check, not that the feed is complete.</p></div>';
   const raw=Object.entries(sv.marketPicks||{}).flatMap(([date,rows])=>(rows||[]).map(p=>({...p,date}))).filter(p=>p&&p.resolved!=null&&Number.isFinite(Number(p.p)));
-  /* A fixture/market pair contributes once, even if an audit archive is accidentally duplicated. */
-  const seenFixtureMarkets=new Set();
-  const all=raw.filter(p=>{const id=String(p.matchId||p.id)+'|'+String(p.key||'');if(seenFixtureMarkets.has(id))return false;seenFixtureMarkets.add(id);return true;});
+  /* Deduplicate only identical forecast snapshots. A later forecast for the same fixture/market is a distinct prospective observation. Legacy rows without forecastAt are scoped to their archive date; within-archive duplicates are rejected by the audit pipeline. */
+  const seenForecastMarkets=new Set();
+  const all=raw.filter(p=>{const snapshot=String(p.forecastAt||p.date||'legacy-date-missing');const id=String(p.matchId||p.id)+'|'+String(p.key||'')+'|'+snapshot;if(seenForecastMarkets.has(id))return false;seenForecastMarkets.add(id);return true;});
   const uniqueFixtures=new Set(all.map(p=>String(p.matchId||p.id))).size;
   if(!all.length)return operationalMonitorHTML(sv)+dqPanel+'<div class="glass panel"><h4 class="sub">HISTORICAL MARKET TRENDS</h4><p class="note">No independently settled prospective market records yet. Trends appear after archived pre-kickoff forecasts receive verified final results.</p></div>';
   const keys=[...new Set(all.map(p=>p.key))].sort(),bins=[];
