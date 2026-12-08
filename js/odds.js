@@ -3,14 +3,20 @@
    Snapshot quotes are historical observations, not guaranteed executable/live prices. */
 let O5D_ODDS_SNAPSHOT = null;
 let O5D_ODDS_STATUS = 'loading';
+let O5D_ODDS_FETCHED_AT = 0;
+const O5D_ODDS_CLIENT_CACHE_MS = 30 * 60 * 1000;
 
 async function loadOddsSnapshot(){
+  if(O5D_ODDS_SNAPSHOT && Date.now() - O5D_ODDS_FETCHED_AT < O5D_ODDS_CLIENT_CACHE_MS){
+    return O5D_ODDS_SNAPSHOT;
+  }
   try{
     const r = await fetch('data/odds.json?ts='+Date.now(), {cache:'no-store'});
     if(!r.ok) throw new Error('No odds snapshot');
     const data = await r.json();
     if(data.provider !== 'OddFeeds' || !Array.isArray(data.matches)) throw new Error('Invalid odds snapshot');
     O5D_ODDS_SNAPSHOT = data;
+    O5D_ODDS_FETCHED_AT = Date.now();
     O5D_ODDS_STATUS = 'ready';
   }catch(e){
     O5D_ODDS_STATUS = 'unavailable';
