@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+/* ORACLE — reproducible forecast-integrity and bookmaker-snapshot audit.
+   This audits attached forecast-time prices separately from the latest market snapshot.
+   A later snapshot is never joined backwards to an older forecast. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const DATA=path.join(ROOT,'data');
+const readRaw=name=>fs.existsSync(path.join(DATA,name))?fs.readFileSync(path.join(DATA,name),'utf8'):null;
+const digest=raw=>raw?createHash('sha256').update(raw).digest('hex'):null;
+const auditRaw=readRaw('audit.json'),oddsRaw=readRaw('odds.json');
+const parse=(raw,label)=>{if(!raw)throw new Error(label+' is missing');try{return JSON.parse(raw);}catch{throw new Error(label+' is invalid JSON');}};
+const audit=parse(auditRaw,'data/audit.json');
+const snapshot=parse(oddsRaw,'data/odds.json');
+if(snapshot.provider!=='OddFeeds'||!Array.isArray(snapshot.matches))throw new Error('OddFeeds snapshot schema is not recognized.');
+const timestamp=value=>{
+  const raw=String(value||'').trim();if(!raw)return null;
+  const ms=Date.parse(/[zZ]|[+-]\d{2}:?\d{2}$/.test(raw)?raw:raw+'Z');
+  return Number.isFinite(ms)?ms:null;
+};
+const picks=Object.values(audit.marketPicks||{}).flat().filter(Boolean);
+const fixtureIds=new Set(picks.map(p=>String(p.matchId||p.id||'')).filter(Boolean));
+const attached=picks.filter(p=>p.odds&&typeof p.odds==='object');
+const eligible=attached.filter(p=>{
+  const q=p.odds,forecast=timestamp(p.forecastAt),quote=timestamp(q.datetime);
+  return q.provider==='OddFeeds'&&q.period==='FT'&&q.inplay===false&&forecast!==null&&quote!==null&&
+    quote<=forecast&&forecast-quote<=15*60*1000&&Number(q.price)>1&&
+    String(q.bookmaker||'').trim()!==''&&q.bookmaker!=='Unknown';
+});
+const attachedAfterForecast=attached.filter(p=>{
+  const forecast=timestamp(p.forecastAt),quote=timestamp(p.odds.datetime);
+  return forecast!==null&&quote!==null&&quote>forecast;
+}).length;
+const invalidAttached=attached.filter(p=>{
+  const q=p.odds;
+  return q.provider!=='OddFeeds'||q.period!=='FT'||q.inplay!==false||timestamp(q.datetime)===null||
+    !(Number(q.price)>1)||!String(q.bookmaker||'').trim()||q.bookmaker==='Unknown';
+}).length;
+const attachedStale=attached.filter(p=>{
+  const forecast=timestamp(p.forecastAt),quote=timestamp(p.odds.datetime);
+  return forecast!==null&&quote!==null&&quote<=forecast&&forecast-quote>15*60*1000;
+}).length;
+
+const quoteRows=snapshot.matches.flatMap(match=>(Array.isArray(match.quotes)?match.quotes:[]).map(q=>({matchId:String(match.id||''),q})));
+const exactRows=new Map(),priceVariants=new Map(),bookmakers=new Set(),marketGroups=new Map();
+let validTimestamps=0,invalidTimestamps=0,prematch=0,inplay=0,unknownState=0,invalidPrices=0,missingBookmakers=0;
+for(const {matchId,q} of quoteRows){
+  const quoteTime=timestamp(q.datetime);
+  if(quoteTime===null)invalidTimestamps++;else validTimestamps++;
+  if(q.inplay===false)prematch++;else if(q.inplay===true)inplay++;else unknownState++;
+  if(!(Number(q.price)>1))invalidPrices++;
+  const book=String(q.bookmaker&&q.bookmaker.name||'').trim();
+  if(!book||book==='Unknown')missingBookmakers++;else bookmakers.add(book);
+  const base=[matchId,book,q.period_id,q.type_id,q.hc,q.inplay,q.datetime].join('|');
+  const full=base+'|'+String(q.price);
+  exactRows.set(full,(exactRows.get(full)||0)+1);
+  const variants=priceVariants.get(base)||new Set();variants.add(String(q.price));priceVariants.set(base,variants);
+  const marketKey=[q.period_id,q.type_id,Number(q.hc||0)].join('|');
+  const market=marketGroups.get(marketKey)||{periodId:Number(q.period_id),typeId:Number(q.type_id),handicap:Number(q.hc||0),quotes:0,prematch:0,inplay:0,bookmakers:new Set(),validTimestamps:0};
+  market.quotes++;if(q.inplay===false)market.prematch++;if(q.inplay===true)market.inplay++;
+  if(book&&book!=='Unknown')market.bookmakers.add(book);if(quoteTime!==null)market.validTimestamps++;
+  marketGroups.set(marketKey,market);
+}
+const links=snapshot.matches.filter(m=>m.oracleTargetMatch&&m.oracleTargetMatch.fixtureId!=null);
+const linkedIds=new Set(links.map(m=>String(m.oracleTargetMatch.fixtureId)));
+const overlap=[...linkedIds].filter(id=>fixtureIds.has(id)).length;
+const coverage=snapshot.coverage||{};
+const now=Date.now(),snapshotTime=timestamp(snapshot.generatedAt);
+const marketNames={2:'Home win',3:'Draw',4:'Away win',5:'Double chance 1X',6:'Double chance 12',7:'Double chance X2',8:'Totals over',9:'Totals under',10:'BTTS yes',11:'BTTS no',29:'Corners over',30:'Corners under',46:'Cards over',47:'Cards under'};
+const marketCoverage=[...marketGroups.values()].map(m=>({
+  periodId:m.periodId,typeId:m.typeId,market:marketNames[m.typeId]||('Type '+m.typeId),handicap:m.handicap,
+  quotes:m.quotes,prematch:m.prematch,inplay:m.inplay,bookmakers:m.bookmakers.size,validTimestamps:m.validTimestamps
+})).sort((a,b)=>a.periodId-b.periodId||a.typeId-b.typeId||a.handicap-b.handicap);
+const report={
+  schema:'oracle-forecast-integrity-v1',
+  generatedAt:new Date(now).toISOString(),
+  methodology:{
+    quoteFreshnessMinutes:15,
+    eligibleQuoteRule:'OddFeeds FT pre-match; named bookmaker; valid decimal price > 1; quote timestamp <= forecast timestamp and <= 15 minutes old',
+    retrospectiveOdds:'prohibited',
+    conflictRule:'same provider match, bookmaker, period, market type, handicap, in-play state and timestamp with more than one distinct price',
+    snapshotVsForecast:'latest snapshot diagnostics are kept separate from prices attached to immutable forecast records'
+  },
+  sourceDigests:{auditSha256:digest(auditRaw),oddsSnapshotSha256:digest(oddsRaw)},
+  audit:{
+    updated:audit.updated||null,records:picks.length,distinctFixtures:fixtureIds.size,
+    forecastTimestamped:picks.filter(p=>timestamp(p.forecastAt)!==null).length,
+    recordsWithAttachedOdds:attached.length,eligibleForecastTimeQuotes:eligible.length,
+    missingOddsRecords:picks.length-attached.length,quotesAfterForecast:attachedAfterForecast,
+    staleBeforeForecast:attachedStale,invalidAttachedQuotes:invalidAttached
+  },
+  snapshot:{
+    provider:snapshot.provider,generatedAt:snapshot.generatedAt||null,
+    ageMs:snapshotTime===null?null:Math.max(0,now-snapshotTime),
+    selectedMatches:snapshot.matches.length,linkedOracleFixtures:links.length,
+    targetOracleFixtures:Number(coverage.oracleTargetFixtureCount)||0,
+    exactLinks:Number(coverage.oracleTargetExactMatches)||0,highConfidenceAliases:Number(coverage.oracleTargetAliasMatches)||0,
+    settledAuditFixtureOverlap:overlap,
+    quoteRows:quoteRows.length,uniqueBookmakers:bookmakers.size,prematchQuoteRows:prematch,
+    inplayQuoteRows:inplay,unknownInplayStateRows:unknownState,
+    validQuoteTimestamps:validTimestamps,invalidOrMissingQuoteTimestamps:invalidTimestamps,
+    invalidPrices:invalidPrices,missingBookmakerLabels:missingBookmakers,
+    identicalDuplicateRows:[...exactRows.values()].reduce((n,x)=>n+Math.max(0,x-1),0),
+    potentialConflictingQuoteKeys:[...priceVariants.values()].filter(x=>x.size>1).length,
+    marketCoverage
+  },
+  warnings:[]
+};
+if(!report.audit.recordsWithAttachedOdds)report.warnings.push('No bookmaker prices are attached to the archived forecast records.');
+if(!report.audit.forecastTimestamped||report.audit.forecastTimestamped<report.audit.records)report.warnings.push('Some archived market records do not have a parseable forecast timestamp.');
+if(report.snapshot.ageMs===null||report.snapshot.ageMs>6*60*60*1000)report.warnings.push('The latest bookmaker snapshot is older than six hours or has no valid generation timestamp.');
+if(report.snapshot.linkedOracleFixtures<report.snapshot.targetOracleFixtures)report.warnings.push('Some target ORACLE fixtures are not linked to a provider match in the latest snapshot.');
+if(report.snapshot.invalidOrMissingQuoteTimestamps||report.snapshot.invalidPrices||report.snapshot.missingBookmakerLabels)report.warnings.push('The latest snapshot contains quote rows with missing or invalid core fields.');
+if(report.snapshot.identicalDuplicateRows)report.warnings.push('Identical repeated quote rows were detected; they are counted, not silently removed.');
+if(report.snapshot.potentialConflictingQuoteKeys)report.warnings.push('Potential same-timestamp bookmaker/market price conflicts require provider-level review.');
+fs.writeFileSync(path.join(DATA,'integrity.json'),JSON.stringify(report));
+console.log('ORACLE forecast integrity audit:',JSON.stringify({
+  archiveRows:report.audit.records,fixtures:report.audit.distinctFixtures,
+  forecastTimeQuotes:report.audit.eligibleForecastTimeQuotes,
+  snapshotMatches:report.snapshot.selectedMatches,linked:report.snapshot.linkedOracleFixtures,
+  quoteRows:report.snapshot.quoteRows,duplicateRows:report.snapshot.identicalDuplicateRows,
+  potentialConflicts:report.snapshot.potentialConflictingQuoteKeys,warnings:report.warnings.length
+}));
