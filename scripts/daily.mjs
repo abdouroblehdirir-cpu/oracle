@@ -324,6 +324,40 @@ async function auditPast(n=7){
   audit.methodology = 'prospective-market-v1';
   audit.updated = new Date().toISOString();
   audit.dates = Object.keys(audit.marketPicks).sort();
+  /* Data-quality monitor across prospective archives; missing fields are counted, never inferred. */
+  const dq = { archives:0, fixtures:0, fixturesMissingLeague:0, fixturesMissingKickoff:0,
+    fixturesMissingForecastAt:0, fixturesMissingEngine:0, selections:0, selectionsMissingOdds:0,
+    selectionsMarkedStaleOdds:0, selectionsMissingCLV:0, completedAwaitingSettlement:0,
+    oldUnresolvedResults:0, generatedAt:new Date().toISOString() };
+  const settled = new Set(Object.values(audit.marketPicks).flatMap(rows=>(rows||[]).map(p=>p.id)));
+  const nowMs=Date.now();
+  for(const name of fs.readdirSync(DATA)){
+    const match=name.match(/^archive-(\\d{4}-\\d{2}-\\d{2})\\.json$/);
+    if(!match) continue;
+    try{
+      const archive=JSON.parse(fs.readFileSync(path.join(DATA,name),'utf8'));
+      if(archive.retro) continue;
+      dq.archives++;
+      for(const fixture of archive.matches||[]){
+        if(!Array.isArray(fixture.markets)||!fixture.markets.length) continue;
+        dq.fixtures++;
+        if(!fixture.league) dq.fixturesMissingLeague++;
+        if(!fixture.kickoff || !Number.isFinite(Date.parse(fixture.kickoff))) dq.fixturesMissingKickoff++;
+        if(!fixture.forecastAt || !Number.isFinite(Date.parse(fixture.forecastAt))) dq.fixturesMissingForecastAt++;
+        if(!(fixture.forecastIntegrity&&fixture.forecastIntegrity.model) && !archive.engine) dq.fixturesMissingEngine++;
+        const kickoffMs=Date.parse(fixture.kickoff||'');
+        const awaiting=fixture.completed===true && fixture.markets.some(m=>!settled.has(String(fixture.id)+'-'+m.key));
+        if(awaiting){dq.completedAwaitingSettlement++;if(Number.isFinite(kickoffMs)&&nowMs-kickoffMs>24*60*60*1000)dq.oldUnresolvedResults++;}
+        for(const market of fixture.markets){
+          dq.selections++;
+          if(!market.odds) dq.selectionsMissingOdds++;
+          else if(market.odds.freshAtForecast===false) dq.selectionsMarkedStaleOdds++;
+          if(!market.clv) dq.selectionsMissingCLV++;
+        }
+      }
+    }catch(error){ console.warn('quality monitor skipped unreadable archive',name,error.message); }
+  }
+  audit.dataQuality=dq;
   fs.writeFileSync(auditPath, JSON.stringify(audit));
 }
 try{
