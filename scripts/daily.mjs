@@ -523,6 +523,39 @@ async function auditPast(n=7){
       medianKickoffDifferenceMinutes:[...exact,...probableAliases].length?[...exact,...probableAliases].map(x=>x.deltaMinutes).sort((a,b)=>a-b)[Math.floor(([...exact,...probableAliases].length-1)/2)]:null,
       sourceCalls:JSON.parse(JSON.stringify(SOURCE_CALLS)),
       status:!valid?'unavailable':age>720?'stale_snapshot':eligible.length<5?'low_fixture_sample':identityRate===0?'no_overlap':identityRate>=0.7?'current':identityRate>0?'partial_overlap':'no_overlap'};
+    /* Aggregate forecast-time odds coverage by market across the latest 14 archive dates.
+       Deduplicate exact forecast snapshots so copied archives do not inflate the denominator. */
+    const archiveDates=fs.readdirSync(DATA).map(n=>n.match(/^archive-(\\d{4}-\\d{2}-\\d{2})\\.json$/)).filter(Boolean).map(x=>x[1]).sort().slice(-14);
+    const coverageSeen=new Set(),coverageByMarket={};
+    for(const date of archiveDates){
+      try{
+        const archived=JSON.parse(fs.readFileSync(path.join(DATA,'archive-'+date+'.json'),'utf8'));
+        if(archived.retro) continue;
+        for(const fixture of archived.matches||[]){
+          if(!fixture.forecastAt||!Array.isArray(fixture.markets)) continue;
+          for(const market of fixture.markets){
+            const key=String(market.key||''); if(!key) continue;
+            const snapshotKey=[fixture.id,fixture.kickoff,fixture.forecastAt,key].join('|');
+            if(coverageSeen.has(snapshotKey)) continue;
+            coverageSeen.add(snapshotKey);
+            const row=coverageByMarket[key]||(coverageByMarket[key]={key,label:String(market.label||key),snapshots:0,priced:0,fresh:0,stale:0,missingReasons:{}});
+            row.snapshots++;
+            if(market.odds&&Number.isFinite(Number(market.odds.price))&&Number(market.odds.price)>1){
+              row.priced++;
+              if(market.odds.freshAtForecast===true) row.fresh++;
+              else if(market.odds.freshAtForecast===false) row.stale++;
+            }else{
+              const reason=String(market.oddsAudit&&market.oddsAudit.reason||'legacy_unclassified');
+              row.missingReasons[reason]=(row.missingReasons[reason]||0)+1;
+            }
+          }
+        }
+      }catch{}
+    }
+    record.marketCoverage=Object.values(coverageByMarket).sort((x,y)=>x.key.localeCompare(y.key));
+    record.marketCoverageArchiveDays=archiveDates.length;
+    record.marketCoverageSnapshots=coverageSeen.size;
+    record.marketCoverageNote='Forecast-market observations from up to 14 archive dates; exact fixture + kickoff + forecast timestamp + market key duplicates are counted once. Priced does not imply fresh or independently verified.';
     const comparable=history.filter(x=>x.oddsSnapshotStatus==='current'&&x.eligibleESPNFixtures>=20&&Number.isFinite(x.identityMatchRate??x.exactMatchRate)).slice(-14);
     const baselineRates=comparable.map(x=>Number.isFinite(x.identityMatchRate)?x.identityMatchRate:x.exactMatchRate);
     const mean=baselineRates.length?baselineRates.reduce((s,x)=>s+x,0)/baselineRates.length:null;
