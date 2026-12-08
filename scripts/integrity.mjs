@@ -159,7 +159,7 @@ const report={
     eligibleQuoteRule:'OddFeeds FT pre-match; named bookmaker; valid decimal price > 1; quote timestamp <= forecast timestamp and <= 15 minutes old',
     retrospectiveOdds:'prohibited',
     conflictRule:'same provider match, bookmaker, period, market type, handicap, in-play state and timestamp with more than one distinct price',
-    snapshotVsForecast:'latest snapshot diagnostics are kept separate from prices attached to immutable forecast records',
+    snapshotVsForecast:'latest snapshot diagnostics are kept separate from prices attached to published forecast records',
     snapshotFreshnessReference:'quote age is measured against the OddFeeds snapshot generation timestamp, not forecast time or the viewer clock'
   },
   sourceDigests:{auditSha256:digest(auditRaw),oddsSnapshotSha256:digest(oddsRaw)},
