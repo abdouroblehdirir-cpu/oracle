@@ -92,22 +92,34 @@ async function exportStandingsSnapshot(){
   return tables;
 }
 function oddsNorm(s){return String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\b(fc|cf|afc|sc|club|deportivo|football|soccer)\\b/g,'').replace(/[^a-z0-9]/g,'');}
+function providerTime(value){
+  const raw=String(value||'').trim();
+  if(!raw) return NaN;
+  const zoned=/(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(raw);
+  return Date.parse(zoned?raw:raw+'Z');
+}
 function archivedOddsFor(match, market, forecastAt){
   const file=path.join(DATA,'odds.json');
   if(!fs.existsSync(file)) return null;
   let snap; try{snap=JSON.parse(fs.readFileSync(file,'utf8'));}catch{return null;}
   if(snap.provider!=='OddFeeds'||!Array.isArray(snap.matches)) return null;
   const h=oddsNorm(match.home.name), a=oddsNorm(match.away.name), kick=Date.parse(match.kickoff);
-  const item=snap.matches.find(x=>oddsNorm(x.teams&&x.teams.home)===h&&oddsNorm(x.teams&&x.teams.away)===a&&Math.abs(Date.parse(/Z|[+-]\\d\\d:\\d\\d$/.test(String(x.start||''))?x.start:String(x.start||'')+'Z')-kick)<=4*60*60*1000);
-  if(!item) return null;
+  if(!h||!a||!Number.isFinite(kick)) return null;
+  const candidates=snap.matches.map(x=>({item:x,delta:Math.abs(providerTime(x.start)-kick)}))
+    .filter(x=>oddsNorm(x.item.teams&&x.item.teams.home)===h&&oddsNorm(x.item.teams&&x.item.teams.away)===a
+      &&Number.isFinite(x.delta)&&x.delta<=4*60*60*1000)
+    .sort((x,y)=>x.delta-y.delta);
+  /* Do not attach prices when duplicate provider fixtures are indistinguishable. */
+  if(!candidates.length||(candidates[1]&&Math.abs(candidates[1].delta-candidates[0].delta)<60*1000)) return null;
+  const item=candidates[0].item;
   const map={H:[2,0],D:[3,0],A:[4,0],'1X':[5,0],'12':[6,0],X2:[7,0],BttsY:[10,0],BttsN:[11,0],
     'O1.5':[8,1.5],'U1.5':[9,1.5],'O2.5':[8,2.5],'U2.5':[9,2.5],'O3.5':[8,3.5],'U3.5':[9,3.5]};
   const spec=map[market.key]; if(!spec) return null;
   const q=(item.quotes||[]).filter(x=>Number(x.period_id)===1&&Number(x.type_id)===spec[0]&&Math.abs(Number(x.hc||0)-spec[1])<0.001&&!x.inplay&&Number(x.price)>1)
-    .filter(x=>{const ts=Date.parse(String(x.datetime||'')+'Z');return Number.isFinite(ts)&&ts<=Date.parse(forecastAt);})
-    .sort((x,y)=>Number(y.price)-Number(x.price))[0];
+    .filter(x=>{const ts=providerTime(x.datetime);return Number.isFinite(ts)&&ts<=Date.parse(forecastAt);})
+    .sort((x,y)=>providerTime(y.datetime)-providerTime(x.datetime)||Number(y.price)-Number(x.price))[0];
   if(!q) return null;
-  const quoteTs=Date.parse(String(q.datetime)+'Z'), forecastTs=Date.parse(forecastAt);
+  const quoteTs=providerTime(q.datetime), forecastTs=Date.parse(forecastAt);
   return {provider:'OddFeeds',bookmaker:q.bookmaker&&q.bookmaker.name||'Unknown',price:Number(q.price),datetime:q.datetime,
     snapshotAt:snap.generatedAt,ageAtForecastMs:Math.max(0,forecastTs-quoteTs),
     freshAtForecast:forecastTs-quoteTs<=15*60*1000,period:'FT',inplay:false};
