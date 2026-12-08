@@ -15,7 +15,7 @@ fs.mkdirSync(VAULT,{recursive:true});
 function listEvidence(){
  const files=[];
  for(const name of fs.readdirSync(DATA).sort()){
-  if(!/^(archive-\d{4}-\d{2}-\d{2}\.json|audit\.json|standings\.json|odds\.json)$/.test(name)) continue;
+  if(!/^(archive-\d{4}-\d{2}-\d{2}\.json|audit\.json|standings\.json|odds\.json|research-history\.json)$/.test(name)) continue;
   const p=path.join(DATA,name); if(!fs.statSync(p).isFile()) continue;
   const bytes=fs.readFileSync(p);
   files.push({path:'data/'+name,bytes:bytes.length,sha256:sha(bytes)});
