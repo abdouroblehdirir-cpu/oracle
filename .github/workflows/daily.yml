@@ -1,5 +1,12 @@
 name: Daily archive & audit
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/daily.yml'
+      - 'scripts/**'
+      - 'js/models.js'
+      - 'js/i18n.js'
   schedule:
     - cron: '5 */6 * * *'
   workflow_dispatch:
