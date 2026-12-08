@@ -58,16 +58,27 @@ function oddsNameSimilarity(left,right){
   return gx.size+gy.size?2*common/(gx.size+gy.size):0;
 }
 const archiveFiles=fs.readdirSync(path.join(ROOT,'data')).filter(n=>/^archive-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort();
-let targetFixtures=[];
-if(archiveFiles.length){
-  try{
-    const latestArchive=JSON.parse(fs.readFileSync(path.join(ROOT,'data',archiveFiles[archiveFiles.length-1]),'utf8'));
-    if(!latestArchive.retro) targetFixtures=(latestArchive.matches||[]).filter(m=>{
-      const t=Date.parse(m.kickoff);
-      return m&&m.state==='pre'&&m.forecastAt&&Number.isFinite(t)&&t>=from&&t<=to&&m.home&&m.away;
-    });
-  }catch(error){console.warn('Could not read latest ORACLE archive for provider prioritization:',error.message);}
+/* Search every current archive, not only the lexicographically latest date.
+   A future-dated archive can otherwise hide today's forecast fixtures and
+   silently leave the provider snapshot with zero ORACLE target links. */
+const targetById=new Map();
+for(const archiveName of archiveFiles){
+  let archive;
+  try{archive=JSON.parse(fs.readFileSync(path.join(ROOT,'data',archiveName),'utf8'));}
+  catch(error){console.warn('Could not read ORACLE archive',archiveName,'for provider prioritization:',error.message);continue;}
+  if(archive.retro||!Array.isArray(archive.matches))continue;
+  for(const fixture of archive.matches){
+    const kickoff=Date.parse(fixture&&fixture.kickoff),forecastAt=Date.parse(fixture&&fixture.forecastAt);
+    if(!fixture||fixture.state!=='pre'||!fixture.forecastAt||!Number.isFinite(kickoff)||
+      kickoff<=now||kickoff>to||!Number.isFinite(forecastAt)||forecastAt>now||
+      !fixture.home?.name||!fixture.away?.name)continue;
+    const id=String(fixture.id||'');
+    if(!id)continue;
+    const previous=targetById.get(id);
+    if(!previous||Date.parse(previous.forecastAt)<forecastAt)targetById.set(id,fixture);
+  }
 }
+const targetFixtures=[...targetById.values()];
 function targetMatchFor(providerMatch){
   const ph=providerMatch.teams&&providerMatch.teams.home,pa=providerMatch.teams&&providerMatch.teams.away,pt=Date.parse(providerMatch.start);
   if(!ph||!pa||!Number.isFinite(pt))return null;
