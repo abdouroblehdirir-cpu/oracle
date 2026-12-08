@@ -111,7 +111,7 @@ fr: {
   err_data:"Problème de flux — nouvelle tentative automatique…",
   fm:"Familles statistiques", fw:"Poids de l’ensemble", fh:"Prob. victoire", fo:"Autre",
   heat_title:"Matrice de probabilité des scores", heat_note:"Lignes = buts domicile, colonnes = buts extérieur",
-  cons_title:"Consensus 1X2 par modèle", cons_note:"Chaque barre est le découpage domicile/nul/extérieur d'un modèle indépendant",
+  cons_title:"Consensus 1X2 par modèle", cons_note:"Chaque barre est une spécification paramétrée domicile/nul/extérieur ; les variantes partagent les mêmes données.",
   add:"Ajouter", added:"Ajouté",
   ft_aud:"Audit résultat", ft_bt:"Backtest réussi",
   legs_needed:"≥5 sélections", day:"Jour", results:"Résultats", hits:"Réussites", rate:"Taux", market:"Marché", pick:"Prono",
