@@ -392,8 +392,10 @@ async function auditPast(n=7){
   audit.dates = Object.keys(audit.marketPicks).sort();
   /* Data-quality monitor across prospective archives; missing fields are counted, never inferred. */
   const dq = { archives:0, fixtures:0, fixturesMissingLeague:0, fixturesMissingKickoff:0,
-    fixturesMissingForecastAt:0, fixturesMissingEngine:0, selections:0, selectionsMissingOdds:0,
-    selectionsMarkedStaleOdds:0, selectionsMissingCLV:0, completedAwaitingSettlement:0,
+    fixturesMissingForecastAt:0, fixturesMissingEngine:0, fixturesMissingMarketsVersion:0, selections:0,
+    selectionsMissingOdds:0, selectionsMarkedStaleOdds:0, selectionsMissingCLV:0,
+    selectionsMissingMarketKey:0, selectionsMissingLabel:0, selectionsInvalidProbability:0,
+    selectionsMissingOddsAudit:0, completedAwaitingSettlement:0,
     oldUnresolvedResults:0, duplicateFixtureIds:0, duplicateMarketKeys:0, oddsMissingReasons:{},
     forecastHashesVerified:0, forecastHashesFailed:0, legacyForecastsWithoutHash:0, generatedAt:new Date().toISOString() };
   const settled = new Set(Object.values(audit.marketPicks).flatMap(rows=>(rows||[]).map(p=>p.id)));
@@ -423,11 +425,17 @@ async function auditPast(n=7){
         if(!fixture.kickoff || !Number.isFinite(Date.parse(fixture.kickoff))) dq.fixturesMissingKickoff++;
         if(!fixture.forecastAt || !Number.isFinite(Date.parse(fixture.forecastAt))) dq.fixturesMissingForecastAt++;
         if(!(fixture.forecastIntegrity&&fixture.forecastIntegrity.model) && !archive.engine) dq.fixturesMissingEngine++;
+        if(!(fixture.forecastIntegrity&&fixture.forecastIntegrity.marketsVersion) && !archive.marketsVersion) dq.fixturesMissingMarketsVersion++;
         const kickoffMs=Date.parse(fixture.kickoff||'');
         const awaiting=fixture.completed===true && fixture.markets.some(m=>!settled.has(String(fixture.id)+'-'+m.key));
         if(awaiting){dq.completedAwaitingSettlement++;if(Number.isFinite(kickoffMs)&&nowMs-kickoffMs>24*60*60*1000)dq.oldUnresolvedResults++;}
         for(const market of fixture.markets){
           dq.selections++;
+          if(!market.key) dq.selectionsMissingMarketKey++;
+          if(!market.label) dq.selectionsMissingLabel++;
+          const probability=market.p;
+          if(probability==null || probability==='' || !Number.isFinite(Number(probability)) || Number(probability)<0 || Number(probability)>1) dq.selectionsInvalidProbability++;
+          if(!market.oddsAudit && !market.odds) dq.selectionsMissingOddsAudit++;
           if(!market.odds){
             dq.selectionsMissingOdds++;
             const reason=market.oddsAudit&&market.oddsAudit.reason||'legacy_unclassified';
