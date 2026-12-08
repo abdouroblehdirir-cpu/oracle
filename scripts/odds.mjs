@@ -2,7 +2,7 @@
 /* ORACLE — OddFeeds snapshot collector.
    Requires ODDFEEDS_API_KEY in the GitHub Actions environment.
    Free-tier budget: max 100 matches per run; odds requests are charged per 25 IDs.
-   Two scheduled runs/day stay well below the published 1,000 requests/month cap. */
+   Six-hour scheduled runs stay within the configured request budget; verify the provider's current quota before increasing frequency. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,11 +81,12 @@ for (const q of quoteRows) {
     inplay: !!q.runtime
   });
 }
-/* Publish only the best display quote per market/period/mode, not the raw multi-book feed. */
+/* Keep the best quote per bookmaker and market/period/mode.
+   The UI still selects the best listed price; per-book retention enables same-book CLV. */
 for (const match of byMatch.values()) {
   const best = new Map();
   for (const q of match.quotes) {
-    const key = [q.period_id, q.type_id, q.hc, q.inplay ? 1 : 0].join('|');
+    const key = [q.period_id, q.type_id, q.hc, q.inplay ? 1 : 0, String(q.bookmaker && q.bookmaker.name || 'Unknown').toLowerCase()].join('|');
     const old = best.get(key);
     if (!old || q.price > old.price) best.set(key, q);
   }
