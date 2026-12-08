@@ -410,7 +410,7 @@ async function auditPast(n=7){
   const last=history.at(-1);
   if(!last || last.generatedAt!==snapshot.generatedAt) history.push(snapshot);
   audit.operationsHistory=history.slice(-60);
-  const prior= audit.operationsHistory.slice(0,-1).filter(x=>x.archiveDate===snapshot.archiveDate);
+  const prior= audit.operationsHistory.slice(0,-1).slice(-14);
   const mean=arr=>arr.length?arr.reduce((s,x)=>s+x,0)/arr.length:null;
   const sd=arr=>{if(arr.length<2)return 0;const m=mean(arr);return Math.sqrt(arr.reduce((s,x)=>s+(x-m)**2,0)/(arr.length-1));};
   const prevOdds=prior.filter(x=>x.selections>=20).map(x=>x.missingOdds/x.selections).filter(Number.isFinite);
