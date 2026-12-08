@@ -406,11 +406,17 @@ function tickerHTML(){
     + '<span class="tk-lab">'+t('tk_title')+'</span><span class="tk-sep">◆</span>'+run+run
     + '</div></div>';
 }
+function newsContextHTML(a){
+  const teams = a.relatedTeams&&a.relatedTeams.length ? '<b>DAILY PICKS · '+esc(a.relatedTeams.join(', '))+'</b>' : '';
+  const fixtures = a.relatedMatches&&a.relatedMatches.length
+    ? '<div class="nt">MATCH CONTEXT · '+a.relatedMatches.map(m=>esc(m.matchup)).join(' · ')+'</div>' : '';
+  return '<div class="nt">'+teams+(teams?' · ':'')+'CONTEXT ONLY · not automatically used to change model probabilities · '+esc(a.published?a.published.slice(0,16).replace('T',' · '):'')+'</div>'+fixtures;
+}
 function newsList(n){
   return S.news.slice(0,n).map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
     + (a.img?'<img src="'+esc(a.img)+'" loading="lazy">':'')
-    + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div><div class="nt">'+(a.relatedTeams&&a.relatedTeams.length?'<b>DAILY PICKS · '+esc(a.relatedTeams.join(', '))+'</b> · ':'')+esc(a.published?a.published.slice(0,16).replace('T',' \u00b7 '):'')+'</div></div></a></div>').join('')
-    || '<div class="glass empty"><div class="ic">\ud83d\udcf0</div>No verified news directly related to today\'s picks yet</div>';
+    + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div>'+newsContextHTML(a)+'</div></a></div>').join('')
+    || '<div class="glass empty"><div class="ic">📰</div>No verified news directly related to today\'s picks yet</div>';
 }
 function stat(k,v,s){ return '<div class="glass panel stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; }
 function panelBoard(title, arr, cls){
@@ -799,7 +805,7 @@ async function renderNews(){
   + '<span class="tag gr">'+list.length+'</span></div>'
   + (list.length? list.map(a=>'<div class="glass lift news"><a href="'+esc(a.link)+'" target="_blank" rel="noopener">'
     + (a.img?'<img src="'+esc(a.img)+'" loading="lazy">':'')
-    + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div><div class="nt">'+esc(a.published?a.published.slice(0,16).replace('T',' · '):'')+'</div></div></a></div>').join('')
+    + '<div><div class="nh">'+esc(a.headline)+'</div><div class="nd">'+esc(a.desc)+'</div>'+newsContextHTML(a)+'</div></a></div>').join('')
     : '<div class="glass empty"><div class="ic">📰</div>'+t('news_none')+'</div>');
 }
 
