@@ -47,7 +47,7 @@ const attachedStale=attached.filter(p=>{
 /* Audit every market row in every non-retrospective archive separately from
    settled performance rows. This makes prospective quote capture visible
    before fixtures settle, without backfilling later prices into old forecasts. */
-const archiveNames=fs.readdirSync(DATA).filter(name=>/^archive-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(name)).sort();
+const archiveNames=fs.readdirSync(DATA).filter(name=>/^archive-\d{4}-\d{2}-\d{2}\.json$/.test(name)).sort();
 const archivedFixtures=[],archivedMarkets=[];
 const archiveReasonCounts={};
 for(const name of archiveNames){
