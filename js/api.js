@@ -80,6 +80,7 @@ async function fetchAllFixtures(day, onProgress){
   const results = [];
   let done = 0;
   O5D_FEED_STATUS.attempted = O5D_LEAGUES.length;
+  O5D_FEED_STATUS.requestedDate = ymd(day);
   O5D_FEED_STATUS.succeeded = 0;
   O5D_FEED_STATUS.failed = 0;
   O5D_FEED_STATUS.fixtureCount = 0;
