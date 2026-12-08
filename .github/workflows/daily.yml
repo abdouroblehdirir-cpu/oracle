@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/daily.yml'
       - 'scripts/**'
+      - 'data/vault/**'
       - 'js/models.js'
       - 'js/i18n.js'
   schedule:
@@ -24,6 +25,8 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/daily.mjs
+      - name: Create and verify Evidence Vault manifest
+        run: node scripts/vault.mjs
       - name: Publish refreshed archive safely
         run: |
           git config user.name "oracle5d-bot"
@@ -35,6 +38,7 @@ jobs:
             # then regenerate against the latest main branch instead of merging stale data.
             git pull --rebase -X theirs origin main
             node scripts/daily.mjs
+            node scripts/vault.mjs
             git add data
             git diff --cached --quiet || git commit -m "Rebuild daily archive on latest main [skip ci]"
             git push
