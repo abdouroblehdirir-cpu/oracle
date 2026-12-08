@@ -143,3 +143,8 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline-offset:
 .ai12-slot span,.ai12-slot small{overflow-wrap:anywhere}.ai12-footer,.ai12-summary{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0}
 .ai12-output{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:650px){.ai12-keys,.ai12-slots,.ai12-output{grid-template-columns:1fr}.ai12-footer .btn{width:100%}}
+
+/* Market performance research dashboard */
+.mh-panel{margin:14px 0}.mh-panel .sub{margin-top:0}.mh-scroll{overflow-x:auto;max-width:100%}
+.mh-scroll .tbl{min-width:760px}.mh-scroll .tbl td,.mh-scroll .tbl th{white-space:nowrap}
+@media(max-width:650px){.mh-panel{padding:12px}.mh-scroll .tbl{min-width:700px}}
