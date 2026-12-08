@@ -38,6 +38,10 @@ This build intentionally distinguishes model probabilities from bookmaker prices
 The daily archive workflow runs every six hours and can also be started manually from the repository's Actions tab. The in-browser live refresh remains provider-dependent and is not a guarantee of uninterrupted real-time service.
 
 
+## Probability diagnostics
+
+The browser audit calculates Brier score, log loss, and expected calibration error (ECE) from archived binary picks that have a resolved outcome. It also groups predictions into five probability bands and compares each band's mean forecast probability with its observed hit rate. These are retrospective diagnostics over the available prospective archive, not a recalibration procedure or proof of future accuracy. Results can be unstable with small samples; always inspect the resolved-pick count and the band-level sample sizes. Unresolved picks and retrospective archives are excluded.
+
 ## Prospective evaluation integrity
 
 The daily workflow archives predictions on the day they are generated. Retrospective archives are marked and excluded from evaluation because applying current standings to past matches would introduce look-ahead leakage. The evaluation panel scores only picks saved before kickoff and later matched to retrieved final scores. A zero resolved sample is displayed as zero rather than being padded with reconstructed historical predictions.
