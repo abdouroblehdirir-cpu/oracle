@@ -109,14 +109,20 @@ const grpOf = k => ['H','D','A'].includes(k) ? '1X2' : ['1X','X2','12'].includes
   : k.startsWith('Btts') ? 'BTTS' : k.includes('.') ? 'O/U' : k.startsWith('CS') ? 'CS' : '1X2';
 async function auditPast(n=2){
   const auditPath = path.join(DATA, 'audit.json');
-  const audit = fs.existsSync(auditPath)
+  let audit = fs.existsSync(auditPath)
     ? JSON.parse(fs.readFileSync(auditPath, 'utf8'))
     : { updated:null, stats:{n:0,hits:0,sumP:0,brier:0}, byMarket:{}, picks:{} };
+  /* Start a clean prospective-only audit; older stats may include retrospective re-predictions. */
+  if(audit.methodology !== 'prospective-v2'){
+    audit = { updated:null, methodology:'prospective-v2',
+      stats:{n:0,hits:0,sumP:0,brier:0}, byMarket:{}, picks:{} };
+  }
   for(let i=1;i<=n;i++){
     const day = addDays(dayUTC(), -i), d = ymd(day);
     const ap = path.join(DATA, `archive-${d}.json`);
     if(!fs.existsSync(ap)) continue;
     const arch = JSON.parse(fs.readFileSync(ap, 'utf8'));
+    if(arch.retro) continue;
     const results = {};
     await Promise.all(LEAGUES.map(async s=>{ try{ (await scoreboard(s, day)).forEach(m=>{ results[m.id]=m; }); }catch{} }));
     const rows = audit.picks[d] || [];
@@ -135,6 +141,7 @@ async function auditPast(n=2){
     }
     audit.picks[d] = rows;
   }
+  audit.methodology = 'prospective-v2';
   audit.updated = new Date().toISOString();
   audit.dates = Object.keys(audit.picks).sort();
   fs.writeFileSync(auditPath, JSON.stringify(audit));
