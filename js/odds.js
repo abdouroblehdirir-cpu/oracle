@@ -40,7 +40,7 @@ function oddsForFixture(m){
 }
 function oddsTimestamp(value){
   const raw=String(value||'');
-  const ts=Date.parse(/[zZ]|[+-]\\d\\d:\\d\\d$/.test(raw)?raw:raw+'Z');
+  const ts=Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(raw)?raw:raw+'Z');
   return Number.isFinite(ts)?ts:null;
 }
 function oddsQuoteAge(q){
