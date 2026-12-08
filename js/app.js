@@ -661,7 +661,7 @@ function renderAudit(){
 function srvPanel(sv){
   if(sv.marketStats){
     const rows=Object.values(sv.marketStats).sort((a,b)=>a.key.localeCompare(b.key));
-    const total=rows.reduce((n,r)=>n+r.n,0);
+    const total=rows.reduce((n,r)=>n+r.n,0);\n    const uniqueFixtures=new Set(Object.values(sv.marketPicks||{}).flat().map(p=>String(p.matchId||p.id||''))).size;
     const recent=(sv.dates||[]).slice(-5).reverse().flatMap(d=>(sv.marketPicks[d]||[]).map(p=>({d,...p}))).slice(0,30);
     const maxMarketN = rows.reduce((n,r)=>Math.max(n,Number(r.n)||0),0);
     const sampleTier = n => n < 30 ? 'VERY SMALL' : n < 100 ? 'LIMITED' : n < 500 ? 'DEVELOPING' : 'LARGER SAMPLE';
@@ -672,8 +672,8 @@ function srvPanel(sv){
       +(sv.updated?' · '+t('v_upd')+': '+sv.updated.slice(0,16).replace('T',' '):'')+'</p>'
       +evidenceNote
       +'<div class="glass panel" style="margin-bottom:14px"><div class="hero" style="margin-bottom:12px">'
-      +stat(t('mkt_count'),rows.length,'—')+stat(t('mkt_observations'),total,'Settled market outcomes')+'</div>'
-      +'<div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('market')+'</th><th>'+t('mkt_samples')+'</th><th>Evidence</th><th>'+t('hits')+'</th><th>'+t('mkt_rate')+'</th><th>'+t('mkt_meanp')+'</th><th>'+t('mm_brier')+'</th><th>'+t('mm_logloss')+'</th><th>'+t('mkt_ece')+'</th><th>Priced</th><th>ROI (1u)</th><th>CLV (pp)</th></tr>'
+      +stat(t('mkt_count'),rows.length,'—')+stat(t('mkt_observations'),total,'Settled market outcomes')+stat('Distinct fixtures',uniqueFixtures,'Across all markets')+'</div>'
+      +'<div style="overflow-x:auto"><table class="tbl"><tr><th>'+t('market')+'</th><th>'+t('mkt_samples')+'</th><th>Evidence</th><th>'+t('hits')+'</th><th>'+t('mkt_rate')+'</th><th>'+t('mkt_meanp')+'</th><th>'+t('mm_brier')+'</th><th>'+t('mm_logloss')+'</th><th>'+t('mkt_ece')+'</th><th>Priced</th><th>ROI (1u)</th><th>CLV proxy (pp)</th></tr>'
         +(rows.length?rows.map(r=>'<tr><td><b>'+esc(t(r.label||r.key))+'</b></td><td class="num">'+r.n+'</td><td><span class="tag">'+sampleTier(r.n)+'</span></td><td class="num">'+r.hits+'</td><td class="num">'+(r.hitRate*100).toFixed(1)+'%</td><td class="num">'+(r.meanP*100).toFixed(1)+'%</td><td class="num">'+r.brier.toFixed(3)+'</td><td class="num">'+r.logLoss.toFixed(3)+'</td><td class="num">'+r.ece.toFixed(3)+'</td><td class="num">'+(r.pricedN||0)+'</td><td class="num">'+(r.roi==null?'—':(r.roi*100).toFixed(1)+'%')+'</td><td class="num">'+(r.meanClvPp==null?'—':(r.meanClvPp>0?'+':'')+r.meanClvPp.toFixed(2)+' pp')+'</td></tr>').join(''):'<tr><td colspan="12">'+t('mkt_empty')+'</td></tr>')
         +'</table></div>'
       +'</div>'
