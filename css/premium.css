@@ -268,3 +268,9 @@ header{position:sticky;top:0;z-index:1200;display:flex;align-items:center;gap:cl
 .skip-link:focus{transform:translateY(0)}
 #nav button[aria-current="page"]{color:#c5fff0}
 .research-subnav a[aria-current="page"]{color:#f3fff9;text-decoration:underline;text-underline-offset:5px}
+
+.fingerprint-row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid rgba(130,190,210,.09);font:11px/1.5 var(--mono)}
+.fingerprint-row span{color:var(--dim)}
+.fingerprint-row code{color:#bfeee2;overflow-wrap:anywhere;white-space:normal}
+.integrity-warnings{margin:12px 0 0;padding-left:20px;color:#f2c989;font-size:12px;line-height:1.65}
+@media(max-width:600px){.fingerprint-row{grid-template-columns:1fr;gap:3px}}
