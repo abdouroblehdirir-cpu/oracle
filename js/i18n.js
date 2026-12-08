@@ -55,6 +55,13 @@ en: {
   srv_auto:"auto-audited daily", csv:"Export CSV", alerts:"Enable goal alerts", alerts_on:"Goal alerts enabled",
   favs:"Favorites", copy_pick:"Copy", copied:"Pick copied to clipboard",
   pal_views:"Views", pal_actions:"Actions", pal_hint:"Search matches, views, actions…",
+  nav_stats:"Statistics", nav_matrix:"Data Matrix",
+  st_title:"League Statistics", st_sub:"Real season data — click any column header to sort",
+  st_leagues:"Competitions", st_teams:"Teams", st_gp:"Games", st_avg:"Avg goals/game",
+  st_best:"Best team (ppg)", st_attack:"Strongest attack", st_defense:"Strongest defence",
+  st_standings:"Standings", st_pulse:"League Pulse", mx_title:"Data Matrix",
+  mx_sub:"Every match × every core market — colour = probability. Click any cell for the full breakdown.",
+  mx_sort:"Sorted by", no_matrix:"No predictions available for this selection.",
 },
 fr: {
   tagline:"MOTEUR D'INTELLIGENCE FOOTBALL", nav_dash:"Tableau de bord", nav_matches:"Matchs & Pronos", nav_tracker:"Suivi en direct",
@@ -111,6 +118,13 @@ fr: {
   srv_auto:"audit auto quotidien", csv:"Exporter CSV", alerts:"Activer les alertes de buts", alerts_on:"Alertes de buts activées",
   favs:"Favoris", copy_pick:"Copier", copied:"Prono copié dans le presse-papiers",
   pal_views:"Vues", pal_actions:"Actions", pal_hint:"Rechercher matchs, vues, actions…",
+  nav_stats:"Statistiques", nav_matrix:"Matrice de données",
+  st_title:"Statistiques des championnats", st_sub:"Données réelles de la saison — cliquez un en-tête de colonne pour trier",
+  st_leagues:"Compétitions", st_teams:"Équipes", st_gp:"Matchs", st_avg:"Buts/match (moy.)",
+  st_best:"Meilleure équipe (ppm)", st_attack:"Meilleure attaque", st_defense:"Meilleure défense",
+  st_standings:"Classement", st_pulse:"Pouls du championnat", mx_title:"Matrice de données",
+  mx_sub:"Chaque match × chaque marché clé — couleur = probabilité. Cliquez une cellule pour le détail complet.",
+  mx_sort:"Trié par", no_matrix:"Aucune prédiction disponible pour cette sélection.",
 }
 };
 let LANG = localStorage.getItem('o5d.lang') || 'en';

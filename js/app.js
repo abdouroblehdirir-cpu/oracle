@@ -7,7 +7,9 @@ const S = {
   audit: JSON.parse(localStorage.getItem('o5d.audit')||'{"picks":{},"stats":{"n":0,"hits":0,"sumP":0,"brier":0}}'),
   calib: parseFloat(localStorage.getItem('o5d.calib')||'1'),
   news:[], bt:null, filters:{league:'all',risk:'all',fav:false}, newsLoaded:false,
-  serverAudit:null,
+  serverAudit:null, _arch:{},
+  statsReady:false, statsLeague:'all', statSort:{key:'pts',dir:-1},
+  mxLeague:'all', mxSort:'H',
   favs: JSON.parse(localStorage.getItem('o5d.favs')||'{}')
 };
 function saveAudit(){ localStorage.setItem('o5d.audit', JSON.stringify(S.audit)); }
@@ -30,6 +32,14 @@ async function loadServerAudit(){
     const r = await fetch('data/audit.json');
     if(r.ok) S.serverAudit = await r.json();
   }catch(e){ /* no server archive yet */ }
+  const dates = [...new Set(S.savedAccas.flatMap(a=>a.legs.map(l=>l.date)))];
+  await Promise.all(dates.map(async d=>{
+    if(S._arch[d]) return;
+    try{
+      const r2 = await fetch('data/archive-'+d+'.json');
+      if(r2.ok){ const j = await r2.json(); S._arch[d] = {}; j.matches.forEach(m=>{ S._arch[d][m.id]=m; }); }
+    }catch(e){ /* archive not generated yet */ }
+  }));
   renderView();
 }
 async function loadAll(){
@@ -154,6 +164,8 @@ function renderView(){
   else if(v==='acca') renderAcca();
   else if(v==='audit') renderAudit();
   else if(v==='models') renderModels();
+  else if(v==='stats') renderStats();
+  else if(v==='matrix') renderMatrix();
   else if(v==='news') renderNews();
 }
 
@@ -362,7 +374,8 @@ function renderAcca(){
   + (S.savedAccas.length? S.savedAccas.map((a,i)=>{
       const stt = accaStats(a.legs);
       let res = null, allDone = true;
-      a.legs.forEach(l=>{ const m=S.byId[l.matchId]; if(m&&m.completed){ const r=resolvePick(l,m); if(res!==false) res = (res===null)?r:(res&&r); } else allDone=false; });
+      a.legs.forEach(l=>{ const m = S.byId[l.matchId] || (S._arch[l.date] && S._arch[l.date][l.matchId]);
+        if(m && m.completed){ const r=resolvePick(l,m); if(res!==false) res = (res===null)?r:(res&&r); } else allDone=false; });
       return '<div class="acca-leg"><span class="tag">'+ymd(new Date(a.created))+'</span><span style="flex:1">'+a.legs.map(l=>esc(l.matchName+' '+l.sel)).join(' · ')+'</span>'
       + '<span class="mpc">'+pct(stt.p,true)+'</span>'
       + (res===true?'<span class="hit">✓</span>': res===false?'<span class="miss">✗</span>':'<span class="tag">'+t('nores')+'</span>')
@@ -474,6 +487,90 @@ function renderModels(){
     }).join('')+'</div>' : (S.loading?skels(4):'<div class="glass empty">'+t('nores')+'</div>'));
 }
 
+/* ================= statistics panel ================= */
+async function renderStats(){
+  const el = document.getElementById('v-stats');
+  if(!S.statsReady){
+    el.innerHTML = '<h2 class="sec">'+t('st_title')+'</h2>'+skels(6);
+    await Promise.all(O5D_LEAGUES.map(l=>fetchStandings(l.slug, currentSeasonYear())));
+    S.statsReady = true;
+    renderView();
+    return;
+  }
+  const sel = S.statsLeague || 'all';
+  const chips = '<div class="filters"><span class="chip'+(sel==='all'?' on':'')+'" onclick="S.statsLeague=\'all\';renderView()">'+t('t_all')+'</span>'
+    + O5D_LEAGUES.filter(l=>(S.standings[l.slug]||[]).length).map(l=>
+      '<span class="chip'+(sel===l.slug?' on':'')+'" onclick="S.statsLeague=\''+l.slug+'\';renderView()">'+esc(l.n)+'</span>').join('')
+    + '</div>';
+  let body = '';
+  if(sel==='all'){
+    const agg = O5D_LEAGUES.map(l=>{
+      const rows = S.standings[l.slug]||[];
+      if(!rows.length) return null;
+      const gp = rows.reduce((s,r)=>s+r.gp,0), gf = rows.reduce((s,r)=>s+r.gf,0), ga = rows.reduce((s,r)=>s+r.ga,0);
+      const best = rows.slice().sort((a,b)=>(b.pts/b.gp)-(a.pts/a.gp))[0];
+      const bAtk = rows.slice().sort((a,b)=>(b.gf/b.gp)-(a.gf/a.gp))[0];
+      const bDef = rows.slice().sort((a,b)=>(a.ga/a.gp)-(b.ga/b.gp))[0];
+      return {slug:l.slug, name:l.n, flag:l.c, n:rows.length, gp, avg: gp?((gf+ga)/(2*gp)).toFixed(2):'—', best, bAtk, bDef};
+    }).filter(Boolean).sort((a,b)=>b.avg-a.avg);
+    body = '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+t('st_pulse')+'</h4>'
+    + '<table class="tbl sortable"><tr><th>'+t('ph_league')+'</th><th class="num">'+t('st_teams')+'</th><th class="num">'+t('st_gp')+'</th><th class="num">'+t('st_avg')+'</th><th>'+t('st_best')+'</th><th>'+t('st_attack')+'</th><th>'+t('st_defense')+'</th></tr>'
+    + agg.map(x=>'<tr style="cursor:pointer" onclick="S.statsLeague=\''+x.slug+'\'"><td>'+x.flag+' <b>'+esc(x.name)+'</b></td><td class="num">'+x.n+'</td><td class="num">'+x.gp+'</td><td class="num" style="color:var(--pk)">'+x.avg+'</td><td>'+esc(x.best.name)+' <span class="note">'+(x.best.pts/x.best.gp).toFixed(2)+'</span></td><td>'+esc(x.bAtk.name)+' <span class="note">'+(x.bAtk.gf/x.bAtk.gp).toFixed(1)+'/g</span></td><td>'+esc(x.bDef.name)+' <span class="note">'+(x.bDef.ga/x.bDef.gp).toFixed(1)+'/g</span></td></tr>').join('')
+    + '</table></div>';
+  } else {
+    const lg = O5D_LEAGUES.find(l=>l.slug===sel) || {n:sel};
+    const rows = (S.standings[sel]||[]).map(r=>({ ...r, gd:r.gf-r.ga, ppg:+(r.gp?(r.pts/r.gp):0).toFixed(2) }));
+    const k = S.statSort.key, dir = S.statSort.dir;
+    rows.sort((a,b)=>(a[k]-b[k])*dir || a.name.localeCompare(b.name));
+    const th = (key,label)=>'<th class="num sortable" onclick="sortStats(\''+key+'\')">'+label+(S.statSort.key===key?(dir<0?' ▼':' ▲'):'')+'</th>';
+    body = '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+esc(lg.n)+' — '+t('st_standings')+'</h4>'
+    + '<table class="tbl sortable"><tr><th>#</th><th>Team</th>'
+    + th('gp','P')+th('w','W')+th('d','D')+th('l','L')+th('gf','GF')+th('ga','GA')+th('gd','GD')+th('pts','Pts')+th('ppg','PPG')
+    + '</tr>'
+    + rows.map((r,i)=>'<tr><td class="num">'+(i+1)+'</td><td>'+(r.logo?'<img src="'+esc(r.logo)+'" style="width:18px;height:18px;vertical-align:-3px;margin-right:7px" loading="lazy">':'')+esc(r.name)+'</td>'
+      + ['gp','w','d','l','gf','ga','gd','pts','ppg'].map(kk=>'<td class="num'+(kk==='pts'||kk==='ppg'?'" style="color:var(--pk)':'')+'">'+(typeof r[kk]==='number'?r[kk]:r[kk])+'</td>').join('')+'</tr>').join('')
+    + '</table></div>';
+  }
+  el.innerHTML = '<h2 class="sec">'+t('st_title')+'</h2><p class="note" style="margin-bottom:10px">'+t('st_sub')+'</p>'+chips+body;
+}
+function sortStats(key){
+  if(S.statSort.key===key) S.statSort.dir*=-1; else S.statSort={key, dir:-1};
+  renderView();
+}
+/* ================= data matrix ================= */
+const MX_COLS = [
+  {k:'H',lab:'1'},{k:'D',lab:'X'},{k:'A',lab:'2'},{k:'1X',lab:'1X'},{k:'X2',lab:'X2'},
+  {k:'O2.5',lab:'O2.5'},{k:'U2.5',lab:'U2.5'},{k:'BttsY',lab:'BTTS'},{k:'BttsN',lab:'N-BTTS'}
+];
+function renderMatrix(){
+  const el = document.getElementById('v-matrix');
+  const leagues = [...new Set(S.matches.filter(m=>S.markets[m.id]).map(m=>m.league))];
+  const f = S.mxLeague;
+  const rows = S.matches
+    .filter(m=>S.markets[m.id] && (f==='all'||m.league===f))
+    .map(m=>{
+      const mk = {}; S.markets[m.id].forEach(x=>mk[x.key]=x);
+      return {m, mk};
+    })
+    .filter(r=>r.mk[S.mxSort])
+    .sort((a,b)=>(b.mk[S.mxSort].p)-(a.mk[S.mxSort].p));
+  const chips = '<div class="filters"><span class="chip'+(f==='all'?' on':'')+'" onclick="S.mxLeague=\'all\';renderView()">'+t('t_all')+'</span>'
+    + leagues.map(l=>'<span class="chip'+(f===l?' on':'')+'" onclick="S.mxLeague=\''+l+'\';renderView()">'+esc(l)+'</span>').join('')+'</div>';
+  const cell = (r,c)=>{
+    const x = r.mk[c.k]; if(!x) return '<td class="mx-cell" style="background:rgba(255,255,255,.03);color:var(--dim2)">—</td>';
+    const L = 12 + Math.min(1, x.p*1.35)*62;
+    const dark = x.p>0.55;
+    return '<td class="mx-cell" style="background:hsla(45,72%,'+L.toFixed(0)+'%,'+(0.25+x.p*0.75).toFixed(2)+');color:'+(dark?'#171204':'var(--pk)')+'" title="'+esc(x.sel)+' · '+Math.round(x.p*100)+'%" onclick="openMatch(\''+r.m.id+'\')">'+Math.round(x.p*100)+'</td>';
+  };
+  el.innerHTML = '<h2 class="sec">'+t('mx_title')+'</h2><p class="note" style="margin-bottom:10px">'+t('mx_sub')+'</p>'+chips
+  + (rows.length ? '<div class="glass panel" style="overflow-x:auto;padding:10px"><table class="tbl mx">'
+    + '<tr><th style="min-width:210px">'+t('match')+'</th>' + MX_COLS.map(c=>
+      '<th class="num sortable'+(S.mxSort===c.k?' on':'')+'" onclick="S.mxSort=\''+c.k+'\';renderView()">'+c.lab+'</th>').join('') + '</tr>'
+    + rows.map(r=>'<tr><td class="mx-match" onclick="openMatch(\''+r.m.id+'\')"><b>'+esc(r.m.home.abbr||r.m.home.name)+'</b> v <b>'+esc(r.m.away.abbr||r.m.away.name)+'</b>'
+      + '<span class="note">'+esc(r.m.leagueName)+' · '+hm(r.m.kickoff)+(r.m.state==='in'?' · <span style="color:var(--rd)">'+t('livenow')+'</span>':'')+'</span></td>'
+      + MX_COLS.map(c=>cell(r,c)).join('')+'</tr>').join('')
+    + '</table></div>' : '<div class="glass empty"><div class="ic">🧮</div>'+t('no_matrix')+'</div>');
+}
 /* ================= news ================= */
 async function renderNews(){
   const el = document.getElementById('v-news');

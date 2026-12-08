@@ -208,3 +208,17 @@ canvas.chart{width:100%;height:190px;display:block}
   .lift,.mrow .mbar i,.btn{transition:none !important}
   .view,.mbox,.toast{animation:none !important}
 }
+
+/* ---- statistics & data matrix ---- */
+table.tbl.sortable th{cursor:pointer;user-select:none;white-space:nowrap}
+table.tbl.sortable th:hover{color:var(--pk)}
+table.tbl.sortable th.num{cursor:pointer}
+.mx th,.mx td{padding:8px 6px;text-align:center}
+.mx th.sortable{cursor:pointer;letter-spacing:.5px}
+.mx th.sortable.on{color:var(--pk);text-shadow:0 0 8px rgba(212,175,55,.35)}
+.mx th.sortable:hover{color:var(--pk)}
+.mx-cell{font:600 13px var(--display);cursor:pointer;border-radius:4px;min-width:44px;transition:filter .15s}
+.mx-cell:hover{filter:brightness(1.25);outline:1px solid rgba(212,175,55,.5)}
+.mx-match{cursor:pointer;text-align:left;min-width:210px}
+.mx-match b{letter-spacing:.4px}
+.mx-match .note{display:block;font-size:9.5px;margin-top:2px}
