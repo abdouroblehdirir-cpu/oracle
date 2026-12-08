@@ -176,3 +176,10 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline-offset:
 .aw-performance>b{font:700 10px 'Share Tech Mono',monospace;letter-spacing:.06em}
 .aw-performance .om-status{margin-left:8px}
 .aw-performance .note{margin:7px 0 0}
+
+.aw-drift{margin:14px 0;padding:12px;border:1px solid rgba(130,170,205,.16);border-radius:10px}
+.aw-drift>b{font:700 10px 'Share Tech Mono',monospace;letter-spacing:.06em}
+.aw-drift .note{margin:7px 0;line-height:1.45}
+.aw-table-wrap{overflow-x:auto;max-width:100%}
+.aw-table-wrap .tbl{min-width:900px}
+.aw-drift td small{display:block;margin-top:4px}
