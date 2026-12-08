@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/* ORACLE — OddFeeds snapshot collector.
+   Requires ODDFEEDS_API_KEY in the GitHub Actions environment.
+   Free-tier budget: max 100 matches per run; odds requests are charged per 25 IDs.
+   Two scheduled runs/day stay well below the published 1,000 requests/month cap. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'data', 'odds.json');
+const KEY = process.env.ODDFEEDS_API_KEY;
+if (!KEY) {
+  console.log('ODDFEEDS_API_KEY is not configured; skipping odds snapshot without changing existing data.');
+  process.exit(0);
+}
+const ENDPOINT = 'https://oddfeeds.com/api/v1/feeds';
+const MAX_MATCHES = 100;
+const TYPE_IDS = [2,3,4,5,6,7,8,9,10,11,29,30,46,47];
+const PERIOD_IDS = [1];
+
+async function api(body) {
+  const response = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30000)
+  });
+  const json = await response.json();
+  if (!response.ok || json.status === 'error') {
+    throw new Error('OddFeeds HTTP ' + response.status + ': ' + (json.error || 'request failed'));
+  }
+  return json.data;
+}
+const now = Date.now();
+const from = now - 2 * 60 * 60 * 1000;
+const to = now + 36 * 60 * 60 * 1000;
+const tournaments = await api({ prematch: true, inplay: true });
+const tournamentIds = (tournaments || [])
+  .filter(x => (x.prematch_leagues_cnt || 0) + (x.inplay_leagues_cnt || 0) > 0)
+  .map(x => x.id).filter(Number.isInteger).slice(0, 500);
+if (!tournamentIds.length) throw new Error('OddFeeds returned no covered tournaments.');
+const leagues = await api({ scope: 'leagues', tournament_ids: tournamentIds, prematch: true, inplay: true });
+const leagueIds = (leagues || [])
+  .filter(x => (x.prematch_matches_cnt || 0) + (x.inplay_matches_cnt || 0) > 0)
+  .map(x => x.id).filter(Number.isInteger).slice(0, 500);
+if (!leagueIds.length) throw new Error('OddFeeds returned no covered leagues.');
+const allMatches = await api({ scope: 'matches', league_ids: leagueIds, prematch: true, inplay: true });
+const selected = (allMatches || [])
+  .filter(m => m && m.id && m.teams && m.teams.home && m.teams.away && m.start)
+  .filter(m => {
+    const t = Date.parse(m.start);
+    return Number.isFinite(t) && t >= from && t <= to &&
+      ((m.active && m.active.prematch === 1) || (m.active && m.active.inplay === 1));
+  })
+  .sort((a,b) => {
+    const ai = a.active && a.active.inplay === 1 ? 0 : 1;
+    const bi = b.active && b.active.inplay === 1 ? 0 : 1;
+    return ai - bi || Date.parse(a.start) - Date.parse(b.start);
+  }).slice(0, MAX_MATCHES);
+
+const quoteRows = [];
+for (let i = 0; i < selected.length; i += 100) {
+  const ids = selected.slice(i, i + 100).map(m => m.id);
+  const odds = await api({ scope: 'odds', match_ids: ids, odd_type_ids: TYPE_IDS, odd_period_ids: PERIOD_IDS, prematch: true, inplay: true });
+  quoteRows.push(...((odds && odds.prematch) || []), ...((odds && odds.inplay) || []));
+}
+const byMatch = new Map(selected.map(m => [String(m.id), {
+  id: String(m.id), teams: m.teams, start: m.start, league_id: m.league_id,
+  active: m.active || {}, quotes: []
+}]));
+for (const q of quoteRows) {
+  const target = byMatch.get(String(q.match_id));
+  if (!target || q.active !== 1 || !Number.isFinite(Number(q.price)) || Number(q.price) <= 1) continue;
+  target.quotes.push({
+    bookmaker: { id: q.bookmaker && q.bookmaker.id, name: q.bookmaker && q.bookmaker.name || 'Unknown' },
+    datetime: q.datetime || null, period_id: q.period_id, type_id: q.type_id,
+    hc: q.hc == null ? 0 : Number(q.hc), price: Number(q.price),
+    inplay: !!q.runtime
+  });
+}
+const matches = [...byMatch.values()].filter(m => m.quotes.length);
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+const snapshot = {
+  provider: 'OddFeeds', generatedAt: new Date().toISOString(),
+  coverage: { tournaments: tournamentIds.length, leagues: leagueIds.length, selectedMatches: selected.length, pricedMatches: matches.length },
+  requestBudgetEstimate: 3 + Math.ceil(selected.length / 25),
+  freeTierMonthlyLimit: 1000,
+  matches
+};
+fs.writeFileSync(OUT, JSON.stringify(snapshot));
+console.log('OddFeeds snapshot:', JSON.stringify(snapshot.coverage), 'estimated requests:', snapshot.requestBudgetEstimate);
