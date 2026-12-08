@@ -1,13 +1,8 @@
 name: Daily archive & audit
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/daily.yml'
-      - 'scripts/**'
-      - 'data/vault/**'
-      - 'js/models.js'
-      - 'js/i18n.js'
+  # Forecast creation runs only on the scheduled cadence or an explicit manual
+  # dispatch. Script pushes must not create forecasts before the paired odds
+  # snapshot window, which would make later prices ineligible by design.
   schedule:
     - cron: '5 */6 * * *'
   workflow_dispatch:
