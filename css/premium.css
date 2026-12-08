@@ -165,3 +165,14 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline-offset:
 .om-reasons>b{flex-basis:100%;font-size:10px;letter-spacing:.08em}
 .om-reasons>span{display:inline-flex;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(130,170,205,.08);font-size:10px}
 @media(max-width:760px){.om-grid{grid-template-columns:minmax(0,1fr)}.om-main b,.om-main>span{font-size:10px}}
+
+/* Evidence-gated anomaly watch */
+.aw-panel{margin:14px 0;border-color:rgba(110,180,230,.2)}
+.aw-row{padding:10px 12px;margin:8px 0;border:1px solid rgba(130,170,205,.13);border-radius:9px;background:rgba(8,16,29,.42)}
+.aw-row>div{display:flex;align-items:center;justify-content:space-between;gap:10px;text-transform:uppercase;font:700 10px 'Share Tech Mono',monospace;letter-spacing:.06em}
+.aw-row .note{margin:7px 0 4px;line-height:1.45}
+.aw-row small{font-size:10px}
+.aw-performance{padding:11px 12px;margin-top:12px;border:1px solid rgba(130,170,205,.16);border-radius:9px}
+.aw-performance>b{font:700 10px 'Share Tech Mono',monospace;letter-spacing:.06em}
+.aw-performance .om-status{margin-left:8px}
+.aw-performance .note{margin:7px 0 0}
