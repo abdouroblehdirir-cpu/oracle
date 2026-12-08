@@ -29,3 +29,10 @@ The repository is configured for GitHub Pages. Commits to its configured publish
 ESPN public site API (`site.api.espn.com`), without a key. Endpoint coverage, CORS, availability and response freshness are controlled by ESPN and can change. If a competition feed is unavailable, its fixtures may be absent.
 
 18+. Statistical estimates only; no prediction is guaranteed.
+
+
+## Market-data integrity (December 2026)
+
+This build intentionally distinguishes model probabilities from bookmaker prices. The browser app does not currently ingest verified bookmaker odds, so it cannot calculate real expected value (EV), confirm decimal-odds thresholds, or label a selection as a genuine market-value bet. The six quantitative model components are statistical calculations, not six separately hosted AI agents and not a 12-frontier-model consensus. Accumulator combined probabilities are illustrative products of leg probabilities and assume independence; correlated selections can invalidate that assumption. The ESPN feed list is a configured coverage list, not proof of complete global fixture coverage. Missing or unavailable competitions are not filled with synthetic fixtures.
+
+The daily archive workflow runs every six hours and can also be started manually from the repository's Actions tab. The in-browser live refresh remains provider-dependent and is not a guarantee of uninterrupted real-time service.
