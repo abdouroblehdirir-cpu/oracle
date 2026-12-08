@@ -566,10 +566,14 @@ async function auditPast(n=7){
             const snapshotKey=[fixture.id,fixture.kickoff,fixture.forecastAt,key].join('|');
             if(coverageSeen.has(snapshotKey)) continue;
             coverageSeen.add(snapshotKey);
-            const row=coverageByMarket[key]||(coverageByMarket[key]={key,label:String(market.label||key),snapshots:0,priced:0,fresh:0,stale:0,missingReasons:{}});
+            const row=coverageByMarket[key]||(coverageByMarket[key]={key,label:String(market.label||key),snapshots:0,priced:0,fresh:0,stale:0,exactIdentityMatches:0,aliasIdentityMatches:0,unknownIdentityMatches:0,missingReasons:{}});
             row.snapshots++;
             if(market.odds&&Number.isFinite(Number(market.odds.price))&&Number(market.odds.price)>1){
               row.priced++;
+              const identityType=market.oddsAudit&&market.oddsAudit.identity&&market.oddsAudit.identity.matchType;
+              if(identityType==='exact') row.exactIdentityMatches++;
+              else if(identityType==='high_confidence_alias') row.aliasIdentityMatches++;
+              else row.unknownIdentityMatches++;
               if(market.odds.freshAtForecast===true) row.fresh++;
               else if(market.odds.freshAtForecast===false) row.stale++;
             }else{
