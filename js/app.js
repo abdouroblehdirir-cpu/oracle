@@ -839,8 +839,17 @@ function drawDonut(id, segs){
     x.strokeStyle=g.c; x.lineWidth=17; x.lineCap='butt'; x.stroke();
     ang += frac*2*Math.PI;
   });
-  x.fillStyle='#e8ecf8'; x.font='900 22px '+getComputedStyle(document.body).fontFamily;
   x.textAlign='center'; x.textBaseline='middle';
+  if(!tot){
+    x.beginPath(); x.arc(cx,cy,r,0,2*Math.PI);
+    x.strokeStyle='rgba(132,147,178,.22)'; x.lineWidth=17; x.stroke();
+    x.fillStyle='#e8ecf8'; x.font='800 13px '+getComputedStyle(document.body).fontFamily;
+    x.fillText('NO CLASSIFIED PICKS',cx,cy-5);
+    x.fillStyle='#8493b2'; x.font='600 10px '+getComputedStyle(document.body).fontFamily;
+    x.fillText('WAITING FOR VERIFIED FIXTURES',cx,cy+14);
+    return;
+  }
+  x.fillStyle='#e8ecf8'; x.font='900 22px '+getComputedStyle(document.body).fontFamily;
   x.fillText(tot, cx, cy-8);
   x.fillStyle='#8b93ab'; x.font='600 10px '+getComputedStyle(document.body).fontFamily;
   x.fillText(t('matches').toUpperCase(), cx, cy+12);
