@@ -75,19 +75,31 @@ async function fetchLeagueScoreboard(slug, day){
   const evs = (j && j.events) || [];
   return evs.map(ev=>normEvent(ev, lg)).filter(m=>m.home.id && m.away.id);
 }
+const O5D_FEED_STATUS = { attempted:0, succeeded:0, failed:0, fixtureCount:0, updatedAt:null, failures:[] };
 async function fetchAllFixtures(day, onProgress){
   const results = [];
   let done = 0;
+  O5D_FEED_STATUS.attempted = O5D_LEAGUES.length;
+  O5D_FEED_STATUS.succeeded = 0;
+  O5D_FEED_STATUS.failed = 0;
+  O5D_FEED_STATUS.fixtureCount = 0;
+  O5D_FEED_STATUS.failures = [];
   const jobs = O5D_LEAGUES.map(async lg=>{
     try{
       const ms = await fetchLeagueScoreboard(lg.slug, day);
+      O5D_FEED_STATUS.succeeded++;
       results.push(...ms);
-    }catch(e){ /* league offline — skip */ }
+    }catch(e){
+      O5D_FEED_STATUS.failed++;
+      O5D_FEED_STATUS.failures.push({ league:lg.slug, error:String(e && e.message || e) });
+    }
     done++;
     if(onProgress) onProgress(done, O5D_LEAGUES.length);
   });
   await Promise.all(jobs);
   results.sort((a,b)=>a.kickoff-b.kickoff);
+  O5D_FEED_STATUS.fixtureCount = results.length;
+  O5D_FEED_STATUS.updatedAt = new Date().toISOString();
   return results;
 }
 function parseStandings(j){
