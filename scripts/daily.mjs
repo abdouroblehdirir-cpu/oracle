@@ -340,7 +340,7 @@ async function auditPast(n=7){
   const dq = { archives:0, fixtures:0, fixturesMissingLeague:0, fixturesMissingKickoff:0,
     fixturesMissingForecastAt:0, fixturesMissingEngine:0, selections:0, selectionsMissingOdds:0,
     selectionsMarkedStaleOdds:0, selectionsMissingCLV:0, completedAwaitingSettlement:0,
-    oldUnresolvedResults:0, oddsMissingReasons:{}, generatedAt:new Date().toISOString() };
+    oldUnresolvedResults:0, duplicateFixtureIds:0, duplicateMarketKeys:0, oddsMissingReasons:{}, generatedAt:new Date().toISOString() };
   const settled = new Set(Object.values(audit.marketPicks).flatMap(rows=>(rows||[]).map(p=>p.id)));
   const nowMs=Date.now();
   for(const name of fs.readdirSync(DATA)){
@@ -350,8 +350,14 @@ async function auditPast(n=7){
       const archive=JSON.parse(fs.readFileSync(path.join(DATA,name),'utf8'));
       if(archive.retro) continue;
       dq.archives++;
+      const fixtureIds=new Set();
       for(const fixture of archive.matches||[]){
+        const fixtureId=String(fixture.id||'');
+        if(fixtureIds.has(fixtureId)) dq.duplicateFixtureIds++;
+        fixtureIds.add(fixtureId);
         if(!Array.isArray(fixture.markets)||!fixture.markets.length) continue;
+        const marketKeys=new Set();
+        for(const market of fixture.markets){const marketKey=String(market.key||'');if(marketKeys.has(marketKey))dq.duplicateMarketKeys++;marketKeys.add(marketKey);}
         dq.fixtures++;
         if(!fixture.league) dq.fixturesMissingLeague++;
         if(!fixture.kickoff || !Number.isFinite(Date.parse(fixture.kickoff))) dq.fixturesMissingKickoff++;
