@@ -17,7 +17,7 @@ if (!KEY) {
 const ENDPOINT = 'https://oddfeeds.com/api/v1/feeds';
 const MAX_MATCHES = 100;
 const TYPE_IDS = [2,3,4,5,6,7,8,9,10,11,29,30,46,47];
-const PERIOD_IDS = [1];
+const PERIOD_IDS = [0, 1, 6];
 
 async function api(body) {
   const response = await fetch(ENDPOINT, {
