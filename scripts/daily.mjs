@@ -509,11 +509,11 @@ async function auditPast(n=7){
         ambiguous.push(m.id);continue;
       }
       if(best.score>=0.999 && best.directHome>=0.999 && best.directAway>=0.999){
-        exact.push({deltaMinutes:best.delta/60000});continue;
+        exact.push({id:m.id,competition:m.league,deltaMinutes:best.delta/60000});continue;
       }
       const sideA=best.reversed?best.reverseHome:best.directHome,sideB=best.reversed?best.reverseAway:best.directAway;
       if(sideA>=0.80&&sideB>=0.80){
-        probableAliases.push({deltaMinutes:best.delta/60000});
+        probableAliases.push({id:m.id,competition:m.league,deltaMinutes:best.delta/60000});
         if(aliasExamples.length<5)aliasExamples.push({espnHome:h,espnAway:a,oddFeedsHome:best.x.teams.home,oddFeedsAway:best.x.teams.away,similarity:+best.score.toFixed(3),kickoffDifferenceMinutes:+(best.delta/60000).toFixed(1),orientation:best.reversed?'reversed':'same'});
       }else if(Math.max(sideA,sideB)>=0.55){
         partialNameMatches.push(m.id);
