@@ -286,7 +286,8 @@ function renderDashboard(){
   + stat(t('s_live'), S.liveCount, t('v_liveok')+' · ESPN')
   + stat(t('s_models'), 24, t('s_markets').replace(/^\D*/,MARKETS.length))
   + stat(t('s_hit'), hitRate, stats.n?stats.n+' '+t('mm_n') : (S.serverAudit&&S.serverAudit.stats.n?S.serverAudit.stats.n+' '+t('srv_auto'):t('c_never')))
-  + stat(t('s_calib'), S.calib.toFixed(3), 'Brier '+(stats.n?(stats.brier/stats.n).toFixed(3):'—'))
+  + stat(t('mm_brier'), auditMetrics().n?auditMetrics().brier.toFixed(3):'—', t('mm_n')+': '+auditMetrics().n)
+  + stat(t('mm_logloss'), auditMetrics().n?auditMetrics().logLoss.toFixed(3):'—', t('mm_ece')+': '+(auditMetrics().n?auditMetrics().ece.toFixed(3):'—'))
   + '</div>'
   + '<div class="refresh-row"><span class="pulse-dot"></span>'+t('s_autoref')+': 60s '+t('nav_tracker').toLowerCase()+' / 5min fixtures'
   + ' · '+t('v_upd')+': '+(S.lastUpdate?S.lastUpdate.toLocaleTimeString():t('c_never'))
@@ -468,6 +469,30 @@ function saveAcca(){
   renderAcca();
 }
 
+/* Prospective binary-pick diagnostics. These describe archived picks only; they do not recalibrate predictions. */
+function auditMetrics(){
+  const rows=[];
+  Object.values(S.audit.picks||{}).forEach(day=>(day||[]).forEach(p=>{
+    if(p.resolved==null || !Number.isFinite(Number(p.p))) return;
+    const prob=Math.min(1,Math.max(0,Number(p.p)));
+    rows.push({p:prob,y:p.resolved?1:0});
+  }));
+  const n=rows.length;
+  if(!n) return {n:0,brier:null,logLoss:null,ece:null,bins:[]};
+  let brier=0,logLoss=0;
+  const bins=Array.from({length:5},(_,i)=>({lo:i*0.2,hi:(i+1)*0.2,n:0,sumP:0,hits:0}));
+  rows.forEach(r=>{
+    brier+=(r.p-r.y)**2;
+    const q=Math.min(1-1e-15,Math.max(1e-15,r.p));
+    logLoss-=r.y*Math.log(q)+(1-r.y)*Math.log(1-q);
+    const idx=Math.min(4,Math.floor(r.p*5)),b=bins[idx];
+    b.n++;b.sumP+=r.p;b.hits+=r.y;
+  });
+  let ece=0;
+  bins.forEach(b=>{if(b.n){b.meanP=b.sumP/b.n;b.rate=b.hits/b.n;ece+=(b.n/n)*Math.abs(b.meanP-b.rate);}});
+  return {n,brier:brier/n,logLoss:logLoss/n,ece,bins:bins.filter(b=>b.n)};
+}
+
 /* ================= audit & backtest ================= */
 function renderAudit(){
   const el = document.getElementById('v-audit');
@@ -545,9 +570,9 @@ function renderModels(){
   + '<p class="note" style="margin-top:10px">'+t('cons_note')+'</p></div>'
   + '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+t('mm_calib')+'</h4><p class="note">'+t('mm_calib_sub')+'</p>'
   + '<div class="hero" style="grid-template-columns:1fr 1fr;margin-top:12px">'
-  + stat(t('mm_n'), S.audit.stats.n,'—') + stat(t('s_calib'), S.calib.toFixed(3),'—')
-  + stat(t('mm_meanp'), S.audit.stats.n?pct(S.audit.stats.sumP/S.audit.stats.n):'—','—')
-  + stat(t('mm_hitr'), S.audit.stats.n?(S.audit.stats.hits/S.audit.stats.n*100).toFixed(1)+'%':'—','—')
+  + stat(t('mm_n'), auditMetrics().n,'—') + stat(t('mm_brier'), auditMetrics().n?auditMetrics().brier.toFixed(3):'—','—')
+  + stat(t('mm_logloss'), auditMetrics().n?auditMetrics().logLoss.toFixed(3):'—','—')
+  + stat(t('mm_ece'), auditMetrics().n?auditMetrics().ece.toFixed(3):'—','—')
   + '</div></div></div>'
   + '<h2 class="sec">'+t('cons_title')+'</h2>'
   + (sample.length? '<div class="grid2">'+sample.map(m=>{
