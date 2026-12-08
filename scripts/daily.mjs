@@ -82,27 +82,47 @@ async function tablesFor(leagues){
   return tables;
 }
 async function buildArchive(day, retro=false){
-  const d = ymd(day);
+  const d = ymd(day), archivePath = path.join(DATA, `archive-${d}.json`);
+  /* Refresh today's board on each run, but never overwrite a forecast already saved before kickoff. */
+  const previous = !retro && fs.existsSync(archivePath) ? JSON.parse(fs.readFileSync(archivePath, 'utf8')) : null;
+  const previousById = new Map((previous && previous.matches || []).map(m=>[String(m.id),m]));
+  const generatedAt = new Date();
   const boards = await Promise.all(LEAGUES.map(async s=>{ try{ return await scoreboard(s, day); }catch{ return []; } }));
   const matches = boards.flat().sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)));
   const tables = await tablesFor([...new Set(matches.map(m=>m.league))]);
   const out = matches.map(m=>{
+    const prior = previousById.get(String(m.id));
     const base = { id:m.id, league:m.league, kickoff:m.kickoff, state:m.state, completed:m.completed,
       home:{ id:m.home.id, name:m.home.name, form:m.home.form, score:m.home.score },
-      away:{ id:m.away.id, name:m.away.name, form:m.away.form, score:m.away.score }, pick:null };
-    /* Never backfill predictions using today's standings for a past fixture. */
-    if(!retro){
+      away:{ id:m.away.id, name:m.away.name, form:m.away.form, score:m.away.score }, pick:null, markets:[] };
+    /* Existing forecasts are immutable; update only the real match status/score fields. */
+    if(prior && ((Array.isArray(prior.markets)&&prior.markets.length) || prior.pick)){
+      return { ...prior, state:m.state, completed:m.completed,
+        home:{ ...prior.home, score:m.home.score }, away:{ ...prior.away, score:m.away.score } };
+    }
+    const kickoffMs = Date.parse(m.kickoff);
+    const eligible = !retro && m.state==='pre' && Number.isFinite(kickoffMs) && kickoffMs>generatedAt.getTime();
+    if(eligible){
       const p = predictMatch(m, tables[m.league]||[]);
       if(p){
         const mk = buildMarkets(p, m).filter(x=>!x.key.startsWith('CS'));
-        if(mk[0] && mk[0].p >= 0.5) base.pick = { key:mk[0].key, sel:mk[0].sel, p:+mk[0].p.toFixed(4), risk:mk[0].risk };
-        base.x12 = { h:+p.x12.h.toFixed(4), d:+p.x12.d.toFixed(4), a:+p.x12.a.toFixed(4) };
+        base.markets = mk.map(x=>({ key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6) }));
+        if(mk[0] && mk[0].p >= 0.5) base.pick = { key:mk[0].key, label:mk[0].label, sel:mk[0].sel, p:+mk[0].p.toFixed(6), risk:mk[0].risk };
+        base.x12 = { h:+p.x12.h.toFixed(6), d:+p.x12.d.toFixed(6), a:+p.x12.a.toFixed(6) };
+        base.forecastAt = generatedAt.toISOString();
       }
     }
     return base;
   });
-  const archive = { date:d, generated:new Date().toISOString(), retro, engine:'oracle5d-24-config-v1', matches:out };
-  fs.writeFileSync(path.join(DATA, `archive-${d}.json`), JSON.stringify(archive));
+  /* Keep archived forecasts if a provider temporarily omits that fixture on a later refresh. */
+  const present = new Set(out.map(m=>String(m.id)));
+  if(previous) for(const prior of previous.matches||[]){
+    if((prior.pick || (Array.isArray(prior.markets)&&prior.markets.length)) && !present.has(String(prior.id))) out.push(prior);
+  }
+  out.sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)));
+  const archive = { date:d, generated:previous&&previous.generated||generatedAt.toISOString(),
+    updated:generatedAt.toISOString(), retro, engine:'oracle5d-24-config-v1', marketsVersion:'prospective-market-v1', matches:out };
+  fs.writeFileSync(archivePath, JSON.stringify(archive));
   return archive;
 }
 const grpOf = k => ['H','D','A'].includes(k) ? '1X2' : ['1X','X2','12'].includes(k) ? 'DC'
@@ -111,11 +131,11 @@ async function auditPast(n=2){
   const auditPath = path.join(DATA, 'audit.json');
   let audit = fs.existsSync(auditPath)
     ? JSON.parse(fs.readFileSync(auditPath, 'utf8'))
-    : { updated:null, stats:{n:0,hits:0,sumP:0,brier:0}, byMarket:{}, picks:{} };
-  /* Start a clean prospective-only audit; older stats may include retrospective re-predictions. */
-  if(audit.methodology !== 'prospective-v2'){
-    audit = { updated:null, methodology:'prospective-v2',
-      stats:{n:0,hits:0,sumP:0,brier:0}, byMarket:{}, picks:{} };
+    : null;
+  /* A new market-level methodology starts clean; old single-pick summaries are not mixed into it. */
+  if(!audit || audit.methodology !== 'prospective-market-v1'){
+    audit = { updated:null, methodology:'prospective-market-v1', stats:{n:0,hits:0,sumP:0,brier:0},
+      byMarket:{}, picks:{}, marketStats:{}, marketPicks:{} };
   }
   for(let i=1;i<=n;i++){
     const day = addDays(dayUTC(), -i), d = ymd(day);
@@ -125,25 +145,46 @@ async function auditPast(n=2){
     if(arch.retro) continue;
     const results = {};
     await Promise.all(LEAGUES.map(async s=>{ try{ (await scoreboard(s, day)).forEach(m=>{ results[m.id]=m; }); }catch{} }));
-    const rows = audit.picks[d] || [];
-    for(const m of arch.matches){
-      if(!m.pick || rows.some(x=>x.id===m.id)) continue;
-      const r = results[m.id];
-      if(!r || !r.completed) continue;
-      const res = resolvePick(m.pick, r);
-      if(res==null) continue;
-      rows.push({ id:m.id, match:`${m.home.name} v ${m.away.name}`, key:m.pick.key, sel:m.pick.sel, p:m.pick.p, resolved:res });
-      audit.stats.n++; audit.stats.hits += res?1:0; audit.stats.sumP += m.pick.p;
-      audit.stats.brier += Math.pow(m.pick.p - (res?1:0), 2);
-      const g = grpOf(m.pick.key);
-      audit.byMarket[g] = audit.byMarket[g] || {n:0,h:0};
-      audit.byMarket[g].n++; audit.byMarket[g].h += res?1:0;
+    const rows = audit.marketPicks[d] || [];
+    const seen = new Set(rows.map(x=>x.id));
+    for(const m of arch.matches||[]){
+      if(!Array.isArray(m.markets) || !m.markets.length) continue;
+      const result = results[m.id];
+      if(!result || !result.completed) continue;
+      for(const saved of m.markets){
+        const id = String(m.id)+'-'+saved.key;
+        if(seen.has(id)) continue;
+        const resolved = resolvePick(saved, result);
+        if(resolved==null) continue;
+        rows.push({ id, matchId:String(m.id), match:`${m.home.name} v ${m.away.name}`,
+          key:saved.key, label:saved.label, sel:saved.sel, p:saved.p, resolved });
+        seen.add(id);
+      }
     }
-    audit.picks[d] = rows;
+    audit.marketPicks[d] = rows;
   }
-  audit.methodology = 'prospective-v2';
+  /* Recompute exact-market diagnostics from the immutable prospective rows. */
+  const marketStats = {};
+  Object.values(audit.marketPicks).forEach(rows=>(rows||[]).forEach(p=>{
+    if(p.resolved==null || !Number.isFinite(Number(p.p))) return;
+    const s = marketStats[p.key] || (marketStats[p.key]={ key:p.key, label:p.label, n:0, hits:0, sumP:0, brier:0, logLoss:0, bins:Array.from({length:5},(_,i)=>({n:0,sumP:0,hits:0})) });
+    const prob = Math.min(1,Math.max(0,Number(p.p))), y = p.resolved?1:0;
+    const q = Math.min(1-1e-15,Math.max(1e-15,prob));
+    s.n++; s.hits+=y; s.sumP+=prob; s.brier+=(prob-y)**2;
+    s.logLoss += -(y*Math.log(q)+(1-y)*Math.log(1-q));
+    const bin=s.bins[Math.min(4,Math.floor(prob*5))]; bin.n++; bin.sumP+=prob; bin.hits+=y;
+  }));
+  Object.values(marketStats).forEach(s=>{
+    let ece=0;
+    s.bins.forEach(b=>{if(b.n) ece+=(b.n/s.n)*Math.abs(b.sumP/b.n-b.hits/b.n);});
+    s.ece=ece; delete s.bins;
+    s.meanP=s.sumP/s.n; s.hitRate=s.hits/s.n;
+    s.brier=s.brier/s.n; s.logLoss=s.logLoss/s.n;
+  });
+  audit.marketStats = marketStats;
+  audit.methodology = 'prospective-market-v1';
   audit.updated = new Date().toISOString();
-  audit.dates = Object.keys(audit.picks).sort();
+  audit.dates = Object.keys(audit.marketPicks).sort();
   fs.writeFileSync(auditPath, JSON.stringify(audit));
 }
 try{
@@ -152,5 +193,5 @@ try{
     if(!fs.existsSync(path.join(DATA, `archive-${d}.json`))){ await buildArchive(addDays(dayUTC(), -i), true); console.log('archive', d, '(retro)'); }
   }
   await auditPast(2); console.log('audit updated');
-  await buildArchive(dayUTC()); console.log('archive', ymd(dayUTC()));
+  await buildArchive(dayUTC()); console.log('prospective market archive refreshed', ymd(dayUTC()));
 }catch(e){ console.error(e); process.exit(1); }
