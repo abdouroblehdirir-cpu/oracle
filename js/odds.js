@@ -47,19 +47,20 @@ function renderOddsPanel(m){
   }
   const quotes=item.quotes||[];
   const labels={2:'1 · Home',3:'X · Draw',4:'2 · Away',5:'1X',6:'12',7:'X2',8:'Over',9:'Under',10:'BTTS Yes',11:'BTTS No',29:'Corners Over',30:'Corners Under',46:'Cards Over',47:'Cards Under'};
-  const rows=quotes.filter(q=>q.period_id===1 && labels[q.type_id] && q.price>1
+  const rows=quotes.filter(q=>[0,1,6].includes(q.period_id) && labels[q.type_id] && q.price>1
     && (![2,3,4,5,6,7].includes(q.type_id) || Number(q.hc||0)===0))
     .sort((a,b)=>a.type_id-b.type_id || (a.hc||0)-(b.hc||0) || Number(!!a.inplay)-Number(!!b.inplay) || b.price-a.price);
   if(!rows.length) return '<h4 class="sub">'+(LANG==='fr'?'COTES BOOKMAKERS':'BOOKMAKER ODDS')+'</h4><p class="note">'+(LANG==='fr'?'Aucun marché principal disponible.':'No supported full-time market prices returned.')+'</p>';
   const groups={};
-  rows.forEach(q=>{const k=q.type_id+'|'+(q.hc||0)+'|'+(q.inplay?'LIVE':'PRE');(groups[k]=groups[k]||[]).push(q);});
+  rows.forEach(q=>{const k=q.type_id+'|'+(q.hc||0)+'|'+q.period_id+'|'+(q.inplay?'LIVE':'PRE');(groups[k]=groups[k]||[]).push(q);});
   const pred=S.preds[m.id], probByType={2:pred&&pred.x12.h,3:pred&&pred.x12.d,4:pred&&pred.x12.a};
   const body=Object.entries(groups).map(([k,arr])=>{
-    const [type,line,mode]=k.split('|');
+    const [type,line,period,mode]=k.split('|');
     const best=arr.reduce((x,y)=>y.price>x.price?y:x);
     const prob=probByType[type];
-    const ev=mode==='PRE' && prob!=null?((prob*best.price-1)*100):null;
-    const market=labels[type]+([8,9,29,30,46,47].includes(type)?' '+(line||''):'')+' · '+mode;
+    const ev=mode==='PRE' && Number(period)===1 && prob!=null?((prob*best.price-1)*100):null;
+    const periodLabel=({0:'1H',1:'FT',6:'2H'})[period]||period;
+    const market=labels[type]+([8,9,29,30,46,47].includes(type)?' '+(line||''):'')+' · '+periodLabel+' · '+mode;
     const val=ev!=null && best.price>1.5
       ? '<span class="'+(ev>0?'hit':'miss')+'">'+(ev>0?'+':'')+ev.toFixed(1)+'% EV*</span>'
       : '<span class="note">'+(best.price<=1.5?'Below 1.50 threshold':'—')+'</span>';
