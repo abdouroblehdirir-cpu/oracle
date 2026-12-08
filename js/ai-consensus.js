@@ -141,6 +141,29 @@ function aiMarketStats(){
  });
  return Object.values(by).map(v=>({...v,brier:v.brier/v.n,logLoss:v.logLoss/v.n,hitRate:v.hits/v.n,meanP:v.probability/v.n})).sort((a,b)=>a.market.localeCompare(b.market)||a.brier-b.brier);
 }
+function aiTrustedMarketRankings(){
+ const by={};
+ history.filter(x=>x.importedBackup!==true&&(x.outcome===0||x.outcome===1)&&typeof x.marketKey==='string'&&typeof x.matchId==='string').forEach(x=>{
+  const k=x.marketKey+'|'+x.provider+'|'+x.model;
+  const v=by[k]||(by[k]={market:x.market||x.marketKey,marketKey:x.marketKey,provider:x.provider,model:x.model,n:0,fixtures:new Set(),brier:0,logLoss:0,hits:0,probability:0});
+  const p=Math.min(1-1e-9,Math.max(1e-9,x.probability)),y=x.outcome;
+  v.n++;v.fixtures.add(x.matchId);v.brier+=(p-y)**2;v.logLoss+=-(y*Math.log(p)+(1-y)*Math.log(1-p));v.hits+=y;v.probability+=p;
+ });
+ return Object.values(by).map(v=>({...v,fixtures:v.fixtures.size,brier:v.brier/v.n,logLoss:v.logLoss/v.n,hitRate:v.hits/v.n,meanP:v.probability/v.n,status:v.fixtures>=100?'QUALIFIED CANDIDATE':v.fixtures>=30?'PROVISIONAL — NOT SELECTABLE':'INSUFFICIENT SAMPLE'}));
+}
+function renderAIModelSelection(){
+ const rows=aiTrustedMarketRankings();
+ const markets=[...new Set(rows.map(x=>x.marketKey))].sort();
+ const ranked=markets.map(key=>({key,items:rows.filter(x=>x.marketKey===key).sort((a,b)=>a.brier-b.brier)}));
+ const cards=ranked.map(group=>{
+  const eligible=group.items.filter(x=>x.fixtures>=100);
+  const provisional=group.items.filter(x=>x.fixtures>=30&&x.fixtures<100);
+  const winner=eligible[0];
+  const row=x=>'<tr><td>'+escAI(x.provider)+'<br>'+escAI(x.model)+'</td><td>'+x.fixtures+'</td><td>'+x.brier.toFixed(3)+'</td><td>'+x.logLoss.toFixed(3)+'</td><td>'+(x.hitRate*100).toFixed(1)+'%</td><td>'+(x.meanP*100).toFixed(1)+'%</td><td>'+x.status+'</td></tr>';
+  return '<details class="ai24-calibration"><summary>'+escAI(group.items[0].market)+' · '+(winner?'qualified candidate: '+escAI(winner.model):'no qualified model yet')+' · '+group.items.length+' model(s)</summary><div style="overflow-x:auto"><table class="tbl"><tr><th>Provider / model</th><th>Unique fixtures</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th><th>Decision</th></tr>'+group.items.filter(x=>x.fixtures>=30).map(row).join('')+'</table></div><p class="note">'+(winner?'Current eligible leader by lowest Brier score; this is a research candidate, not an automatic betting instruction.':'No model has reached 100 distinct settled fixtures for this market. '+(provisional.length?'Provisional models are shown but excluded from selection.':'Models below 30 fixtures are withheld from ranking.'))+'</p></details>';
+ }).join('');
+ return '<h5 class="sub">MARKET-LEVEL MODEL RANKING & SELECTION</h5><p class="note">Only native browser-origin records are considered here. Imported backup rows are excluded because ORACLE cannot independently authenticate their provenance. Models are ranked only within the same exact market key. Fewer than 30 distinct fixtures: excluded. 30–99: provisional watchlist only. At least 100 distinct settled fixtures: eligible research candidate, ordered by Brier score. This is not proof of future edge; models may still differ in forecast coverage, and observations can be correlated.</p>'+(cards||'<p class="note">No settled native model-market history is available for ranking yet. Archive forecasts before kickoff and revisit after verified final scores.</p>');
+}
 function renderModelPerformance(){
  const stats=aiModelStats();
  if(!stats.length)return '<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">No settled, prospectively archived AI model predictions yet. Run models before kickoff, then revisit after ESPN marks the fixture final.</p>'+renderAIHistoryBackupTools();
@@ -159,7 +182,7 @@ function renderModelPerformance(){
   return '<details class="ai24-calibration"><summary>'+escAI(v.market)+' · '+escAI(v.provider)+' / '+escAI(v.model)+' — n='+v.n+'</summary><div style="overflow-x:auto"><table class="tbl"><tr><th>Predicted band</th><th>n</th><th>Mean predicted</th><th>Observed hit rate</th><th>Flag</th></tr>'+rows+'</table></div></details>';
  }).join('');
  return renderAIHistoryBackupTools()+'<h5 class="sub">HISTORICAL MODEL PERFORMANCE</h5><p class="note">Prospectively archived individual model forecasts, scored only after a completed ESPN result is available. Lower Brier/log loss is better. Sample bands: under 30 = very small; 30–99 = preliminary; 100+ = larger, not automatically reliable. Calibration pools binary outcomes across supported markets, so interpret it as a broad diagnostic rather than a market-specific guarantee. Rows from the same fixture are correlated.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Provider / model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th></tr>'+rows+'</table></div><h5 class="sub">MODEL CONFIDENCE CALIBRATION</h5><p class="note">Each band compares average forecast probability with observed hit rate. Sparse bins contain fewer than 20 settled observations; empty bins are omitted.</p>'+calibration
- +'<h5 class="sub">MARKET-BY-MARKET MODEL PERFORMANCE</h5><p class="note">Each row is one model × market combination. Metrics use settled prospective records for that exact market. Models may have different fixture coverage; comparisons are descriptive, not controlled head-to-head trials.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Market</th><th>Model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th><th>Sample</th></tr>'+marketRows+'</table></div><h5 class="sub">MARKET-SPECIFIC CALIBRATION</h5>'+marketCalibration;
+ +'<h5 class="sub">MARKET-BY-MARKET MODEL PERFORMANCE</h5><p class="note">Each row is one model × market combination. Metrics use settled prospective records for that exact market. Models may have different fixture coverage; comparisons are descriptive, not controlled head-to-head trials.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Market</th><th>Model</th><th>n</th><th>Brier ↓</th><th>Log loss ↓</th><th>Hit rate</th><th>Mean p</th><th>Sample</th></tr>'+marketRows+'</table></div><h5 class="sub">MARKET-SPECIFIC CALIBRATION</h5>'+marketCalibration+renderAIModelSelection();
 }
 function renderResults(mid){
  if(typeof S!=='undefined')reconcileAIHistory(S.matches||[]);const result=RESULTS.get(String(mid));if(!result)return '<p class="note">No external AI run has been performed for this match in this browser session.</p>';
