@@ -74,6 +74,11 @@ The daily archive now attaches a matching OddFeeds full-time quote to each suppo
 Realized flat-stake ROI is computed only for settled prospective selections with a recorded OddFeeds FT quote above 1.50 that was no more than 15 minutes old when the forecast was created. A win returns price minus one unit; a loss returns minus one unit. Missing, stale, live, unsupported, or mismatched prices are excluded—not estimated. ROI is a historical accounting metric, not a guarantee or recommendation. Existing forecasts remain immutable; the price archive begins with new forecasts after this feature is deployed.
 
 
+## Missing-odds diagnostics
+
+Each new prospective market archive records an `oddsAudit` status for every market. Missing prices are classified as snapshot missing/invalid, provider/schema mismatch, fixture not present or ambiguous in the snapshot, invalid fixture identity, unsupported market mapping, quote unavailable, prematch quote unavailable, in-play-only quote, invalid quote timestamp, or quote timestamp later than the forecast. The archive-wide data-quality report aggregates these reasons under `dataQuality.oddsMissingReasons`. Legacy archives without a reason are counted as `legacy_unclassified`. These diagnostics explain coverage gaps; they do not relax the pre-forecast timestamp rule or make a missing price eligible for ROI/CLV.
+
+
 ## Same-bookmaker price movement (CLV)
 
 The odds workflow retains the best quote per bookmaker, market, period, line and pre-match/in-play state. After each six-hour OddFeeds snapshot, `scripts/clv.mjs` updates still-auditable prospective archives using only the **same bookmaker**, exact FT market/handicap, matching fixture and a quote timestamp later than the archived forecast but no later than kickoff. Entry quotes must have been fresh at forecast time and above 1.50.
