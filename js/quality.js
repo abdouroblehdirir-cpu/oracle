@@ -23,21 +23,20 @@
     S.matches.forEach(m=>{
       if(m.state!=='pre'||m.completed)return;
       (S.markets[m.id]||[]).forEach(b=>{
-        if(!b.key.startsWith('CS') && b.p>=0.50 && b.p<=1){
-          candidates.push({m,b});
-        }
+        if(!b.key.startsWith('CS') && b.p>=0.50 && b.p<=1) candidates.push({m,b});
       });
     });
+    const reservedMatches=new Set();
     function build(id,name,minP,maxP,target,sortMode){
-      const eligible=candidates.filter(x=>x.b.p>=minP && x.b.p<=maxP);
+      const eligible=candidates.filter(x=>!reservedMatches.has(x.m.id) && x.b.p>=minP && x.b.p<=maxP);
       eligible.sort((a,b)=>sortMode==='highest'
         ? b.b.p-a.b.p
         : Math.abs(a.b.p-target)-Math.abs(b.b.p-target));
-      const usedMatches=new Set(),legs=[];
+      const legs=[];
       for(const item of eligible){
         if(legs.length>=5)break;
-        if(usedMatches.has(item.m.id))continue;
-        usedMatches.add(item.m.id);
+        if(reservedMatches.has(item.m.id))continue;
+        reservedMatches.add(item.m.id);
         const m=item.m,b=item.b;
         legs.push({id:m.id+'-'+b.key,matchId:m.id,date:ymd(S.date),
           matchName:m.home.abbr+' v '+m.away.abbr,home:m.home.name,away:m.away.name,
@@ -45,7 +44,7 @@
       }
       return {id,name:t(name),legs,profile:{minP,maxP,target}};
     }
-    /* Separate probability profiles prevent three cards from reusing the same top-ranked legs. */
+    /* Each profile uses five different fixtures; unavailable profiles are omitted, never padded with duplicates. */
     return [
       build('auto1','aod_safest',0.70,1.00,0.82,'highest'),
       build('auto2','aod_balanced',0.55,0.80,0.68,'target'),
