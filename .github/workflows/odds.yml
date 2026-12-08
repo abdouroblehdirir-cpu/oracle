@@ -6,6 +6,7 @@ on:
       - '.github/workflows/odds.yml'
       - 'scripts/odds.mjs'
       - 'scripts/clv.mjs'
+      - 'scripts/integrity.mjs'
   schedule:
     # Run ten minutes before the daily forecast/archive scan at :05 UTC.
     - cron: '55 23,5,11,17 * * *'
@@ -29,6 +30,8 @@ jobs:
         run: node scripts/odds.mjs
       - name: Update same-bookmaker pre-kickoff price movement
         run: node scripts/clv.mjs
+      - name: Build forecast integrity audit
+        run: node scripts/integrity.mjs
       - name: Publish odds and CLV updates safely
         run: |
           git config user.name "oracle5d-bot"
@@ -39,6 +42,7 @@ jobs:
             # Keep the newest remote snapshot/archive if writers overlap, then recompute CLV.
             git pull --rebase -X theirs origin main
             node scripts/clv.mjs
+            node scripts/integrity.mjs
             git add data
             git diff --cached --quiet || git commit -m "Rebuild CLV observations on latest main [skip ci]"
             git push
