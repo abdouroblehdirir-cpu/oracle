@@ -143,9 +143,14 @@ fr: {
   aod_load:"Charger dans le constructeur", aod_loaded:"Combin\u00e9 charg\u00e9",
 }
 };
-let LANG = localStorage.getItem('o5d.lang') || 'en';
+/* Storage can be blocked or contain malformed data in mobile/private browsing. Never let that prevent the app from booting. */
+function o5dStorageGet(key, fallback=''){ try{ const v=window.localStorage.getItem(key); return v==null?fallback:v; }catch(e){ return fallback; } }
+function o5dStorageSet(key, value){ try{ window.localStorage.setItem(key, value); return true; }catch(e){ return false; } }
+function o5dStorageRemove(key){ try{ window.localStorage.removeItem(key); return true; }catch(e){ return false; } }
+function o5dStorageJSON(key, fallback){ try{ const raw=o5dStorageGet(key,''); return raw?JSON.parse(raw):fallback; }catch(e){ return fallback; } }
+let LANG = o5dStorageGet('o5d.lang','en') || 'en';
 function t(k){ return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }
-function toggleLang(){ LANG = LANG==='en'?'fr':'en'; localStorage.setItem('o5d.lang',LANG); applyLang(); renderAll(); }
+function toggleLang(){ LANG = LANG==='en'?'fr':'en'; o5dStorageSet('o5d.lang',LANG); applyLang(); renderAll(); }
 function applyLang(){
   document.documentElement.lang = LANG;
   document.getElementById('langBtn').textContent = LANG==='en' ? 'FR' : 'EN';
