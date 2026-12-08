@@ -396,9 +396,11 @@ async function auditPast(n=7){
     selectionsMissingOdds:0, selectionsMarkedStaleOdds:0, selectionsMissingCLV:0,
     selectionsMissingMarketKey:0, selectionsMissingLabel:0, selectionsInvalidProbability:0,
     selectionsMissingOddsAudit:0, completedAwaitingSettlement:0,
-    oldUnresolvedResults:0, duplicateFixtureIds:0, duplicateMarketKeys:0, oddsMissingReasons:{},
+    oldUnresolvedResults:0, duplicateFixtureIds:0, duplicateMarketKeys:0,
+    crossArchiveFixtureRepeats:0, crossArchiveDuplicateForecastMarkets:0, oddsMissingReasons:{},
     forecastHashesVerified:0, forecastHashesFailed:0, legacyForecastsWithoutHash:0, generatedAt:new Date().toISOString() };
   const settled = new Set(Object.values(audit.marketPicks).flatMap(rows=>(rows||[]).map(p=>p.id)));
+  const crossArchiveFixtures=new Set(), crossArchiveForecastMarkets=new Set();
   const nowMs=Date.now();
   for(const name of fs.readdirSync(DATA)){
     const match=name.match(/^archive-(\d{4}-\d{2}-\d{2})\.json$/);
@@ -412,6 +414,9 @@ async function auditPast(n=7){
         const fixtureId=String(fixture.id||'');
         if(fixtureIds.has(fixtureId)) dq.duplicateFixtureIds++;
         fixtureIds.add(fixtureId);
+        const crossFixtureKey=fixtureId+'|'+String(fixture.kickoff||'');
+        if(crossArchiveFixtures.has(crossFixtureKey)) dq.crossArchiveFixtureRepeats++;
+        else crossArchiveFixtures.add(crossFixtureKey);
         if(!Array.isArray(fixture.markets)||!fixture.markets.length) continue;
         const integrity=fixture.forecastIntegrity;
         if(integrity&&integrity.digest&&integrity.hashAlgorithm==='SHA-256'){
@@ -430,6 +435,11 @@ async function auditPast(n=7){
         const awaiting=fixture.completed===true && fixture.markets.some(m=>!settled.has(String(fixture.id)+'-'+m.key));
         if(awaiting){dq.completedAwaitingSettlement++;if(Number.isFinite(kickoffMs)&&nowMs-kickoffMs>24*60*60*1000)dq.oldUnresolvedResults++;}
         for(const market of fixture.markets){
+          const snapshotKey=fixtureId+'|'+String(fixture.kickoff||'')+'|'+String(fixture.forecastAt||'')+'|'+String(market.key||'');
+          if(fixture.forecastAt && market.key){
+            if(crossArchiveForecastMarkets.has(snapshotKey)) dq.crossArchiveDuplicateForecastMarkets++;
+            else crossArchiveForecastMarkets.add(snapshotKey);
+          }
           dq.selections++;
           if(!market.key) dq.selectionsMissingMarketKey++;
           if(!market.label) dq.selectionsMissingLabel++;
