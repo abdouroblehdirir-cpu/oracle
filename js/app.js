@@ -206,6 +206,30 @@ async function renderIntegrityAudit(force=false){
     S.integrityLoading=true;
     el.innerHTML='<div class="glass panel"><p class="eyebrow">INTEGRITY CONTROL / LOADING</p><p class="note">Reading the archived forecast ledger and latest bookmaker snapshot…</p></div>';
     try{
+      const savedResponse=await fetch('data/integrity.json?ts='+Date.now(),{cache:'no-store'});
+      if(savedResponse.ok){
+        const saved=await savedResponse.json();
+        if(saved.schema==='oracle-forecast-integrity-v1'&&saved.audit&&saved.snapshot){
+          const a=saved.audit,o=saved.snapshot,st=Date.parse(o.generatedAt||'');
+          S.integrityReport={
+            integrityGeneratedAt:saved.generatedAt||null,auditUpdated:a.updated||null,
+            records:Number(a.records)||0,fixtures:Number(a.distinctFixtures)||0,forecastStamped:Number(a.forecastTimestamped)||0,
+            attached:Number(a.recordsWithAttachedOdds)||0,eligible:Number(a.eligibleForecastTimeQuotes)||0,
+            missingOdds:Number(a.missingOddsRecords)||0,afterForecast:Number(a.quotesAfterForecast)||0,
+            invalidAttached:Number(a.invalidAttachedQuotes)||0,staleAttached:Number(a.staleBeforeForecast)||0,
+            snapshotAt:o.generatedAt||null,snapshotAgeMs:Number.isFinite(st)?Math.max(0,Date.now()-st):null,
+            providerMatches:Number(o.selectedMatches)||0,linked:Number(o.linkedOracleFixtures)||0,
+            targetFixtures:Number(o.targetOracleFixtures)||0,exact:Number(o.exactLinks)||0,aliases:Number(o.highConfidenceAliases)||0,
+            overlap:Number(o.settledAuditFixtureOverlap)||0,quotes:Number(o.quoteRows)||0,
+            validTimes:Number(o.validQuoteTimestamps)||0,invalidTimes:Number(o.invalidOrMissingQuoteTimestamps)||0,
+            pre:Number(o.prematchQuoteRows)||0,inplay:Number(o.inplayQuoteRows)||0,unknownState:Number(o.unknownInplayStateRows)||0,
+            badPrices:Number(o.invalidPrices)||0,missingBooks:Number(o.missingBookmakerLabels)||0,
+            bookmakers:Number(o.uniqueBookmakers)||0,exactDuplicateRows:Number(o.identicalDuplicateRows)||0,
+            conflictKeys:Number(o.potentialConflictingQuoteKeys)||0,marketCoverage:Array.isArray(o.marketCoverage)?o.marketCoverage:[]
+          };
+        }
+      }
+      if(!S.integrityReport){
       let snap=typeof O5D_ODDS_SNAPSHOT!=='undefined'?O5D_ODDS_SNAPSHOT:null;
       if(!snap&&typeof loadOddsSnapshot==='function'){await loadOddsSnapshot();snap=typeof O5D_ODDS_SNAPSHOT!=='undefined'?O5D_ODDS_SNAPSHOT:null;}
       let audit=S.serverAudit;
@@ -250,12 +274,14 @@ async function renderIntegrityAudit(force=false){
         exactDuplicateRows:[...exact.values()].reduce((n,x)=>n+Math.max(0,x-1),0),
         conflictKeys:[...variants.values()].filter(x=>x.size>1).length
       };
+      }
     }catch(e){S.integrityReport={error:String(e&&e.message||e)};}
     finally{S.integrityLoading=false;}
   }
   if(S.integrityLoading)return;
   const r=S.integrityReport||{};
   if(r.error){el.innerHTML='<div class="glass panel"><h3 class="sub">Forecast Integrity &amp; Market Execution Audit</h3><p class="note">'+esc(r.error)+'</p><button class="btn" onclick="renderIntegrityAudit(true)">RETRY AUDIT</button></div>';return;}
+  const marketRows=(r.marketCoverage||[]).slice().sort((a,b)=>b.quotes-a.quotes).slice(0,20).map(m=>'<tr><td>'+esc(m.market)+'</td><td>'+esc(String(m.periodId))+'</td><td class="num">'+(Number(m.handicap)||0)+'</td><td class="num">'+m.quotes+'</td><td class="num">'+m.prematch+'</td><td class="num">'+m.bookmakers+'</td><td class="num">'+m.validTimestamps+'</td></tr>').join('');
   const age=r.snapshotAgeMs==null?'UNKNOWN':(r.snapshotAgeMs/3600000).toFixed(1)+' h';
   const freshness=r.snapshotAgeMs==null?'UNKNOWN':r.snapshotAgeMs>21600000?'STALE (>6H)':'RECENT';
   const warning=r.eligible===0?'<div class="integrity-notice"><strong>NO ELIGIBLE FORECAST-TIME QUOTES</strong><span>'+r.missingOdds+' of '+r.records+' archived market rows have no bookmaker quote attached. The latest snapshot is audited separately and is never retroactively assigned to an earlier forecast.</span></div>':'';
@@ -294,7 +320,8 @@ async function renderIntegrityAudit(force=false){
     +stat('Identical duplicate rows',r.exactDuplicateRows,'Extra repeated rows by full quote signature')
     +stat('Potential conflicting keys',r.conflictKeys,'Same fixture/book/market/time key, multiple prices')
     +'</div><p class="note">Potential conflicting keys are flagged for investigation, not silently resolved. A provider snapshot can contain repeated or changing market observations; the full key includes fixture, bookmaker, period, market type, handicap, in-play state and quote timestamp. Exact duplicate counts include price in the signature.</p></div>'
-    +'<p class="note integrity-foot">Data sources: ORACLE prospective audit archive and scheduled OddFeeds snapshot. Snapshot age is measured at page refresh. All timestamps are rendered in East Africa Time (UTC+3). Last audit refresh: '+eatDateTime(new Date())+'.</p></section>';
+    +'<div class="glass panel" style="margin-top:14px"><h3 class="sub">04 / MARKET COVERAGE BY QUOTE TYPE</h3><div class="tablewrap"><table class="tbl integrity-table"><tr><th>Market</th><th>Period ID</th><th>Line</th><th>Quote rows</th><th>Prematch</th><th>Bookmakers</th><th>Valid times</th></tr>'+(marketRows||'<tr><td colspan="7">No market rows available.</td></tr>')+'</table></div><p class="note">Period IDs are retained from the provider snapshot. Only the ORACLE forecast-time eligibility rule assigns period 1 to the full-time market mapping; this coverage table does not reinterpret other periods.</p></div>'
+    +'<p class="note integrity-foot">Data sources: ORACLE prospective audit archive and scheduled OddFeeds snapshot. Snapshot age is measured at page refresh. All timestamps are rendered in East Africa Time (UTC+3). Last audit refresh: '+(r.integrityGeneratedAt?eatDateTime(r.integrityGeneratedAt):eatDateTime(new Date()))+'.</p></section>';
 }
 
 function renderView(){
