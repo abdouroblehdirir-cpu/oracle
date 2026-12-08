@@ -56,6 +56,7 @@ async function loadAll(){
   S.byId = {}; matches.forEach(m=>S.byId[m.id]=m);
   S.loading = false; S.lastUpdate = new Date();
   S.liveCount = matches.filter(m=>m.state==='in').length;
+  if(typeof loadOddsSnapshot==='function') await loadOddsSnapshot();
 
   const season = currentSeasonYear();
   const leaguesWith = [...new Set(matches.map(m=>m.league))];
@@ -690,6 +691,7 @@ function openMatch(mid){
         + '<div>' + mk.slice(0,12).map(x=>mrowHTML(mid,x)).join('') + '</div>' : '')
    + (p? '<h4 class="sub">'+t('mk_cs')+'</h4><div>' + mk.filter(x=>x.key.startsWith('CS')).slice(0,5).map(x=>mrowHTML(mid,x)).join('') + '</div>' : '')
    + heat
+   + (typeof renderOddsPanel==='function' ? renderOddsPanel(m) : '')
    + (p? '<h4 class="sub">'+t('cons_title')+'</h4>'+p.models.map(mo=>{
         const pr = mo.M? (()=>{const mt=matrixTotals(mo.M);return {h:mt.h,d:mt.d,a:mt.a};})() : mo.x12;
         return '<div class="consrow"><span class="cm">'+mo.key+' · '+mo.name+'</span><div class="cb"><i style="width:'+(pr.h*100)+'%"></i></div><span class="cv">'+pctn(pr.h)+'%</span>'
