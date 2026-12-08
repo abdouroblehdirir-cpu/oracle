@@ -134,7 +134,7 @@ async function buildArchive(day, retro=false){
       const p = predictMatch(m, tables[m.league]||[]);
       if(p){
         const mk = buildMarkets(p, m).filter(x=>!x.key.startsWith('CS'));
-        base.markets = mk.map(x=>({ key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6) }));
+        base.markets = mk.map(x=>({ key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), odds:archivedOddsFor(m,{key:x.key},generatedAt.toISOString()) }));
         if(mk[0] && mk[0].p >= 0.5) base.pick = { key:mk[0].key, label:mk[0].label, sel:mk[0].sel, p:+mk[0].p.toFixed(6), risk:mk[0].risk };
         base.x12 = { h:+p.x12.h.toFixed(6), d:+p.x12.d.toFixed(6), a:+p.x12.a.toFixed(6) };
         base.forecastAt = generatedAt.toISOString();
@@ -193,7 +193,7 @@ async function auditPast(n=7){
         if(seen.has(id)) continue;
         const resolved=resolvePick(saved,result);
         if(resolved==null) continue;
-        rows.push({id,matchId:String(m.id),match:m.home.name+' v '+m.away.name,key:saved.key,label:saved.label,sel:saved.sel,p:saved.p,resolved});
+        rows.push({id,matchId:String(m.id),match:m.home.name+' v '+m.away.name,key:saved.key,label:saved.label,sel:saved.sel,p:saved.p,resolved,odds:saved.odds||null});
         seen.add(id);
       }
     }
