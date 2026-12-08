@@ -127,7 +127,7 @@ async function buildArchive(day, retro=false){
 }
 const grpOf = k => ['H','D','A'].includes(k) ? '1X2' : ['1X','X2','12'].includes(k) ? 'DC'
   : k.startsWith('Btts') ? 'BTTS' : k.includes('.') ? 'O/U' : k.startsWith('CS') ? 'CS' : '1X2';
-async function auditPast(n=2){
+async function auditPast(n=7){
   const auditPath = path.join(DATA, 'audit.json');
   let audit = fs.existsSync(auditPath)
     ? JSON.parse(fs.readFileSync(auditPath, 'utf8'))
@@ -144,7 +144,8 @@ async function auditPast(n=2){
     const arch = JSON.parse(fs.readFileSync(ap, 'utf8'));
     if(arch.retro) continue;
     const results = {};
-    await Promise.all(LEAGUES.map(async s=>{ try{ (await scoreboard(s, day)).forEach(m=>{ results[m.id]=m; }); }catch{} }));
+    const archiveLeagues = [...new Set((arch.matches||[]).map(m=>m.league).filter(s=>LEAGUES.includes(s)))];
+    await Promise.all(archiveLeagues.map(async s=>{ try{ (await scoreboard(s, day)).forEach(m=>{ results[m.id]=m; }); }catch{} }));
     const rows = audit.marketPicks[d] || [];
     const seen = new Set(rows.map(x=>x.id));
     for(const m of arch.matches||[]){
@@ -192,6 +193,6 @@ try{
     const d = ymd(addDays(dayUTC(), -i));
     if(!fs.existsSync(path.join(DATA, `archive-${d}.json`))){ await buildArchive(addDays(dayUTC(), -i), true); console.log('archive', d, '(retro)'); }
   }
-  await auditPast(2); console.log('audit updated');
+  await auditPast(7); console.log('seven-day market audit updated');
   await buildArchive(dayUTC()); console.log('prospective market archive refreshed', ymd(dayUTC()));
 }catch(e){ console.error(e); process.exit(1); }
