@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ORACLE 5D — Football Prediction Intelligence</title>
-<meta name="description" content="Live football fixtures, real scores and transparent statistical predictions in English and French. Probabilities are estimates, never guarantees.">
+<title>ORACLE 5D — Football Intelligence &amp; Performance</title>
+<meta name="description" content="ORACLE football intelligence: live fixtures, transparent model estimates, historical performance, forecast verification and market accountability.">
+<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/">
 <meta name="theme-color" content="#050810">
 <meta property="og:title" content="ORACLE 5D — Football Prediction Intelligence">
 <meta property="og:description" content="Real football fixtures and scores with a transparent statistical prediction engine.">
@@ -31,9 +32,11 @@
     <div><h1>ORACLE <span>5D</span></h1><small data-i18n="tagline">FOOTBALL INTELLIGENCE ENGINE</small></div>
   </div>
   <nav id="nav" aria-label="Main navigation">
-    <button data-v="dashboard" class="on" data-i18n="nav_dash">Dashboard</button>
-    <button data-v="picks" data-i18n="nav_matches">Fixtures &amp; Picks</button>
-    <button data-v="intel" data-i18n="nav_intel">Intelligence</button>
+    <button data-v="dashboard" class="on" data-i18n="nav_overview" aria-current="page">Overview</button>
+    <button data-v="picks" data-i18n="nav_fixtures">Fixtures</button>
+    <button data-v="performance" data-i18n="nav_performance">Performance</button>
+    <button data-v="intel" data-i18n="nav_intelligence">Intelligence</button>
+    <button data-v="research" data-i18n="nav_research">Research</button>
   </nav>
   <div class="hdr-right">
     <span class="live-badge" id="hdrLive" hidden><span class="live-dot"></span><span id="hdrLiveN">0</span> LIVE</span>
@@ -44,9 +47,11 @@
 <main>
   <section class="page on" id="pg-dashboard" aria-label="Dashboard"><div id="v-dashboard"></div></section>
   <section class="page" id="pg-picks" aria-label="Fixtures and picks"><div id="v-accas"></div><div id="v-matches"></div><div id="v-acca"></div></section>
-  <section class="page" id="pg-intel" aria-label="Intelligence"><div class="itabs" id="intelTabs"></div><div class="ipane on" id="v-models"></div><div class="ipane" id="v-stats"></div><div class="ipane" id="v-matrix"></div><div class="ipane" id="v-audit"></div><div class="ipane" id="v-news"></div></section>
+  <section class="page" id="pg-performance" aria-label="Performance and audit"><div id="v-audit"></div></section>
+  <section class="page" id="pg-intel" aria-label="Intelligence"><div class="itabs" id="intelTabs"></div><div class="ipane on" id="v-models"></div><div class="ipane" id="v-stats"></div><div class="ipane" id="v-matrix"></div><div class="ipane" id="v-news"></div></section>
+  <section class="page" id="pg-research" aria-label="Research and verification"><div id="v-research"></div></section>
 </main>
-<div style="text-align:center;padding:12px;display:flex;justify-content:center;gap:22px;flex-wrap:wrap"><a href="verify/" style="color:#72d9c1;font-size:12px;letter-spacing:.08em">PUBLIC FORECAST VERIFICATION ↗</a><a href="compare/" style="color:#72d9c1;font-size:12px;letter-spacing:.08em">FORECAST ACCOUNTABILITY &amp; COMPARISON ↗</a><a href="history/" style="color:#72d9c1;font-size:12px;letter-spacing:.08em">CROSS-DATE HISTORICAL RESEARCH LAB ↗</a></div>
+<div class="resource-rail"><span>RESEARCH NETWORK</span><a href="verify/">Verification</a><a href="compare/">Accountability</a><a href="history/">Historical Lab</a><button onclick="go('research')">Research Hub ↑</button></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox glass" id="mbox"></div></div>
 <footer>
   <b>ORACLE 5D</b> — Live fixtures and scores come from ESPN's public sports data feed. Probabilities are estimates from the displayed quantitative models, not frontier-AI consensus, certainty, or betting advice. Football outcomes are uncertain. 18+.
