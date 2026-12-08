@@ -235,3 +235,22 @@ The daily source-reliability audit compares ESPN's prospective fixture identity 
 
 
 The concordance rate separates exact-name matches from probable aliases. Alias candidates require both home and away team names to independently reach a conservative similarity threshold (0.80), with kickoff within four hours; candidates with close competing matches are marked ambiguous. A shared kickoff window alone is not treated as evidence of a team-name disagreement. Exact and alias-adjusted rates are both shown so name formatting differences are visible without silently converting weak matches into verified fixtures.
+
+
+## 2026 site navigation and research surfaces
+
+The main interface is organized into five primary destinations:
+
+1. **Overview** — current fixture pool, model estimates and system status.
+2. **Fixtures** — date selection, fixture filters, picks and accumulator tools.
+3. **Performance** — settled forecast scoring, calibration, archive review and backtesting.
+4. **Intelligence** — model configurations, standings, probability matrix and football news.
+5. **Research** — public forecast verification, forecast accountability, historical research and the integrity audit.
+
+The interface displays user-facing dates and times in East Africa Time (Africa/Djibouti, UTC+3). Stored timestamps remain ISO-8601 UTC values so they can be compared and audited consistently.
+
+## Forecast integrity audit
+
+`scripts/integrity.mjs` produces `data/integrity.json` from the prospective forecast ledger and the latest OddFeeds snapshot. It reports quote-time eligibility, fixture-link coverage, invalid or missing quote fields, duplicate rows, potential same-timestamp price conflicts, market coverage and SHA-256 fingerprints of the source files. The daily archive and odds workflows regenerate this report.
+
+The audit keeps prices attached to immutable forecasts separate from the latest snapshot. A quote is eligible only when it is a named-bookmaker full-time pre-match quote, its timestamp is no later than the forecast, its decimal price is valid, and it is no more than 15 minutes old. Later odds are never backfilled into historical forecasts.
