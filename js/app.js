@@ -509,10 +509,10 @@ function renderAudit(){
   const stats = S.audit.stats;
   el.innerHTML = '<h2 class="sec">'+t('audit_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('audit_sub')+'</p>'
   + '<div class="hero" style="margin-bottom:16px">'
-  + stat(t('mm_n'), stats.n, '—')
-  + stat(t('hits'), stats.n?stats.hits:'—', t('ft_aud'))
-  + stat(t('rate'), stats.n?(stats.hits/stats.n*100).toFixed(1)+'%':'—', t('mm_hitr'))
-  + stat(t('s_calib'), S.calib.toFixed(3), 'Brier '+(stats.n?(stats.brier/stats.n).toFixed(3):'—'))
+  + stat(t('mm_n'), auditMetrics().n, '—')
+  + stat(t('hits'), auditMetrics().n?stats.hits:'—', t('ft_aud'))
+  + stat(t('mm_brier'), auditMetrics().n?auditMetrics().brier.toFixed(3):'—', '—')
+  + stat(t('mm_logloss'), auditMetrics().n?auditMetrics().logLoss.toFixed(3):'—', t('mm_ece')+': '+(auditMetrics().n?auditMetrics().ece.toFixed(3):'—'))
   + '</div>'
   + '<div class="glass panel" style="margin-bottom:16px">'+calibrationTable()+'</div>'
   + (dates.length? dates.map(d=>{
