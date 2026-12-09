@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=501">
+<link rel="stylesheet" href="../css/oracle.css?v=502">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -146,11 +146,11 @@
   <div class="foot-note">Probabilities are estimates from 24 parameterized statistical configurations — not certainty, not betting advice. Verified prices are historical OddFeeds snapshot observations, not guaranteed executable prices. Missing prices stay missing. 18+ · EAT (UTC+3) throughout.</div>
 </footer>
 
-<script src="../js/i18n.js?v=501"></script>
-<script src="../js/models.js?v=501"></script>
-<script src="../js/api.js?v=501"></script>
-<script src="../js/data.js?v=501"></script>
-<script src="../js/oracle5d.js?v=501"></script>
+<script src="../js/i18n.js?v=502"></script>
+<script src="../js/models.js?v=502"></script>
+<script src="../js/api.js?v=502"></script>
+<script src="../js/data.js?v=502"></script>
+<script src="../js/oracle5d.js?v=502"></script>
 <script>
 'use strict';
 let ALL = [], oddsSnap = null, accN = 6;
@@ -323,13 +323,20 @@ function initCalendar(archive){
     days.push({off:off, key:key, wd:eatWeekday(d)});
   }
   strip.innerHTML = days.map(day=>{
-    const avl = day.key===latest ? '<span class="avl ok">LOCKED</span>'
-      : day.key>latest ? '<span class="avl">LIVE FEED</span>'
-      : day.key===today ? '<span class="avl today">TODAY</span>'
-      : '<span class="avl">ARCHIVE?</span>';
     return '<button class="calday'+(day.key===latest?' on':'')+'" data-key="'+day.key+'" data-off="'+day.off+'">'
-      +'<span>'+day.wd+'</span><b>'+day.key.slice(8,10)+'</b>'+avl+'</button>';
+      +'<span>'+day.wd+'</span><b>'+day.key.slice(8,10)+'</b><span class="avl">…</span></button>';
   }).join('');
+  /* Probe every day's archive in parallel so each chip is labelled from real
+     evidence — the daily workflow also publishes the next-day deck early. */
+  days.forEach(day=>{
+    oj('data/archive-'+day.key+'.json').then(arch=>{
+      calCache.set(day.key, {type:'archive', archive:arch});
+      calMarkAvl(day.key, 'ok', day.key===latest ? 'LOCKED DECK' : 'ARCHIVE');
+    }).catch(()=>{
+      calCache.set(day.key, {type:'none'});
+      calMarkAvl(day.key, day.key>today ? 'today' : 'no', day.key>today ? 'ESPN FEED' : 'NO ARCHIVE');
+    });
+  });
   strip.addEventListener('click', e=>{
     const b = e.target.closest('.calday'); if(!b) return;
     strip.querySelectorAll('.calday').forEach(x=>x.classList.remove('on'));
@@ -352,22 +359,24 @@ async function showCalDay(key, off){
   const cached = calCache.get(key);
   if(cached){
     if(cached.type==='archive') renderCalArchive(key, cached.archive);
-    else renderCalEspn(key, cached.matches);
+    else if(cached.type==='espn') renderCalEspn(key, cached.matches);
+    else await loadCalEspn(key, off);
     return;
   }
   board.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   status.textContent = 'Probing '+key+' …';
-  const today = eatDateKey(todayUTC()) || '';
-  const gate = CAL_LATEST > today ? CAL_LATEST : today;
-  if(key <= gate){
-    try{
-      const arch = await oj('data/archive-'+key+'.json');
-      calCache.set(key, {type:'archive', archive:arch});
-      calMarkAvl(key, 'ok', 'ARCHIVE');
-      renderCalArchive(key, arch);
-      return;
-    }catch(e){ calMarkAvl(key, 'no', 'NO ARCHIVE'); }
-  }
+  try{
+    const arch = await oj('data/archive-'+key+'.json');
+    calCache.set(key, {type:'archive', archive:arch});
+    calMarkAvl(key, 'ok', 'ARCHIVE');
+    renderCalArchive(key, arch);
+    return;
+  }catch(e){ calMarkAvl(key, 'no', 'NO ARCHIVE'); }
+  await loadCalEspn(key, off);
+}
+async function loadCalEspn(key, off){
+  const board = document.getElementById('calBoard');
+  const status = document.getElementById('calStatus');
   status.textContent = key+' · scanning the ESPN fixture feed automatically …';
   let ms = null;
   try{ ms = await fetchAllFixtures(addDays(todayUTC(), Number.isFinite(off)?off:0)); }catch(e){ ms = null; }
