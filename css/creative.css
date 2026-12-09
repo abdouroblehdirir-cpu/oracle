@@ -309,3 +309,14 @@ footer b{color:#b9c9ec;letter-spacing:.12em}
 #nav button:focus-visible,.o5-cmd-trigger:focus-visible{
   outline:2px solid #79f1d1;outline-offset:3px;position:relative;z-index:2;
 }
+
+/* Command palette search states and empty-result feedback. */
+.cmdk-empty{
+  display:flex;align-items:center;justify-content:center;min-height:74px;
+  padding:16px;border:1px dashed rgba(142,170,255,.2);border-radius:10px;
+  color:#9fb1c8;text-align:center;font:500 12px 'Space Grotesk',sans-serif;
+  background:rgba(5,12,27,.42)
+}
+#cmdkList[aria-live="polite"]{contain:content}
+#cmdkList .ck-item[aria-selected="true"]{outline:1px solid rgba(121,242,210,.35);outline-offset:-1px}
+@media(max-width:760px){.cmdk-empty{min-height:86px;font-size:11px}}
