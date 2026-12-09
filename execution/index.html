@@ -2,23 +2,23 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ORACLE Ω · Forecast Integrity &amp; Market Execution Audit</title>
 <meta name="description" content="Audit ORACLE forecast-time bookmaker quote eligibility, fixture matching, snapshot quality, duplicate observations and market coverage.">
-<meta name="theme-color" content="#07111b"><link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/execution/">
-<link rel="stylesheet" href="../css/style.css?v=209"><link rel="stylesheet" href="../css/premium.css?v=209">
+<meta name="theme-color" content="#020409"><link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/execution/">
+<link rel="stylesheet" href="../css/style.css?v=210"><link rel="stylesheet" href="../css/oracle5d.css?v=210">
 <style>
 .exec-wrap{max-width:1240px;margin:clamp(16px,3vh,38px) auto;padding:clamp(12px,2vw,22px)}
-.exec-hero{padding:clamp(20px,3vw,34px);border:1px solid rgba(0,229,255,.2);border-radius:18px;background:linear-gradient(135deg,rgba(12,22,54,.94),rgba(3,6,20,.94));box-shadow:0 18px 60px #0006;margin-bottom:16px}
+.exec-hero{padding:clamp(20px,3vw,34px);border:1px solid rgba(62,242,197,.2);border-radius:18px;background:linear-gradient(135deg,rgba(4,10,26,.94),rgba(2,4,9,.94));box-shadow:0 18px 60px #0006;margin-bottom:16px}
 .exec-title{font:900 clamp(22px,4vw,36px)/1.15 var(--disp);margin:10px 0;color:#eef2ff}
-.exec-lead{max-width:85ch;color:#9aa8cc;font-size:14px;line-height:1.7}
+.exec-lead{max-width:85ch;color:#a5b2d4;font-size:14px;line-height:1.7}
 .exec-panel{padding:clamp(14px,2vw,22px);margin:14px 0}
 .exec-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.exec-kpi{padding:14px;border:1px solid rgba(0,229,255,.14);border-radius:12px;background:rgba(10,18,42,.78);min-width:0}
+.exec-kpi{padding:14px;border:1px solid rgba(62,242,197,.14);border-radius:12px;background:rgba(6,14,36,.78);min-width:0}
 .exec-kpi small{display:block;color:#8b93b8;font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .exec-kpi b{display:block;color:#eef2ff;font:700 clamp(19px,2vw,27px) var(--disp);margin:8px 0 4px;overflow-wrap:anywhere}
 .exec-kpi span{display:block;color:#8b93b8;font-size:11px;line-height:1.45}
 .exec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .exec-table{width:100%;border-collapse:collapse;min-width:620px;font-size:12px}
 .exec-table th,.exec-table td{padding:9px 10px;border-bottom:1px solid rgba(150,180,220,.1);text-align:left;vertical-align:top}
-.exec-table th{color:#7ad9ff;font:700 10px var(--mono);letter-spacing:.05em}
+.exec-table th{color:#9fd8ff;font:700 10px var(--mono);letter-spacing:.05em}
 .exec-table td{color:#cdd6ea}
 .exec-table td.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .exec-table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
@@ -28,10 +28,10 @@
 .exec-fingerprint{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid rgba(150,180,220,.1);font:11px/1.5 var(--mono)}
 .exec-fingerprint span{color:#8b93b8}.exec-fingerprint code{color:#7dffd2;overflow-wrap:anywhere;white-space:normal}
 .exec-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.exec-actions button{padding:9px 14px;border:1px solid rgba(0,229,255,.28);border-radius:9px;background:rgba(0,229,255,.07);color:#aef0ff;font:700 10px var(--mono);cursor:pointer}
+.exec-actions button{padding:9px 14px;border:1px solid rgba(62,242,197,.28);border-radius:9px;background:rgba(62,242,197,.07);color:#c4ffe9;font:700 10px var(--mono);cursor:pointer}
 .exec-muted{color:#8b93b8;font-size:11px;line-height:1.6}
 .exec-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
-.exec-filters select,.exec-filters input{min-height:38px;min-width:145px;max-width:100%;padding:8px 10px;border:1px solid rgba(0,229,255,.22);border-radius:8px;background:#0a142e;color:#eef2ff;font:11px var(--mono)}
+.exec-filters select,.exec-filters input{min-height:38px;min-width:145px;max-width:100%;padding:8px 10px;border:1px solid rgba(62,242,197,.22);border-radius:8px;background:#061027;color:#eef2ff;font:11px var(--mono)}
 .exec-filters input{flex:1 1 180px}
 .exec-gate{padding:14px 16px;border:1px solid rgba(255,190,90,.28);border-radius:12px;background:rgba(48,34,17,.32);color:#f0d4a2;font-size:12px;line-height:1.65}
 .exec-gate strong{color:#ffd08b}
@@ -41,10 +41,6 @@
 .info-footer{padding:22px 10px;text-align:center;color:#7f8db3;font:10px var(--mono)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/creative.css?v=209">
-<link rel="stylesheet" href="../css/nexus-pages.css?v=209"><link rel="stylesheet" href="../css/vision.css?v=209">
-<link rel="stylesheet" href="../css/odyssey.css?v=209">
-<link rel="stylesheet" href="../css/atlas.css?v=209">
 </head><body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="research-subnav"><a class="brand-back" href="../">← ORACLE Ω</a><nav aria-label="Platform and research navigation"><a href="../">Overview</a><a href="../guide/">Platform Guide</a><a href="../methodology/">Methodology</a><a href="../execution/" aria-current="page">Execution Audit</a><a href="../verify/">Verification</a><a href="../compare/">Accountability</a><a href="../history/">Historical Lab</a></nav><span>EAT · UTC+3</span></div><div class="backdrop"></div><div class="grid5d"></div>
@@ -170,6 +166,5 @@
   document.getElementById('refreshAudit').addEventListener('click',load);
   load();
 })();
-</script><script src="../js/odyssey.js?v=209"></script>
-<script src="../js/atlas.js?v=209"></script>
+<script src="../js/quantum.js?v=210"></script>
 </body></html>

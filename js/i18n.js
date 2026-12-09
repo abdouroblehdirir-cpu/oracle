@@ -1,7 +1,7 @@
 /* ============ ORACLE 5D — i18n EN/FR ============ */
 const I18N = {
 en: {
-  tagline:"QUANTUM NEXUS FOOTBALL INTELLIGENCE", nav_dash:"Dashboard", nav_matches:"Fixtures & Picks", nav_tracker:"Live Tracker",
+  tagline:"PENTERACT FOOTBALL INTELLIGENCE", nav_dash:"Dashboard", nav_matches:"Fixtures & Picks", nav_tracker:"Live Tracker",
   nav_overview:"Overview", nav_fixtures:"Fixtures", nav_performance:"Performance", nav_intelligence:"Intelligence", nav_research:"Research",
   nav_acca:"Acca Builder", nav_audit:"Audit & Backtest", nav_models:"Model Matrix", nav_news:"News",
   d_today:"Today's Fixture Pool", d_live:"Live Now", d_picks:"Model-Ranked Market Estimates", d_safe:"Higher-Probability Estimates",
@@ -93,7 +93,7 @@ en: {
   aod_load:"Load into builder", aod_loaded:"Accumulator loaded",
 },
 fr: {
-  tagline:"MOTEUR D'INTELLIGENCE QUANTUM NEXUS", nav_dash:"Tableau de bord", nav_matches:"Matchs & Pronos", nav_tracker:"Suivi en direct",
+  tagline:"INTELLIGENCE FOOTBALL PENTERACT", nav_dash:"Tableau de bord", nav_matches:"Matchs & Pronos", nav_tracker:"Suivi en direct",
   nav_overview:"Vue d'ensemble", nav_fixtures:"Matchs", nav_performance:"Performance", nav_intelligence:"Intelligence", nav_research:"Recherche",
   nav_acca:"Combiné", nav_audit:"Audit & Backtest", nav_models:"Matrice Modèles", nav_news:"Actus",
   d_today:"Vivier de matchs du jour", d_live:"En direct", d_picks:"Estimations de marchés classées par le modèle", d_safe:"Estimations à probabilité supérieure",
