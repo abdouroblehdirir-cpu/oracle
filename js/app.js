@@ -292,6 +292,28 @@ function renderIntel(){
 }
 
 /* ================= dashboard ================= */
+function argmax3(o){ return (o.h>=o.d && o.h>=o.a) ? 'H' : (o.a>=o.d ? 'A' : 'D'); }
+function consensusOf(mid){
+  const p = S.preds[mid]; if(!p || !p.models) return null;
+  const top = argmax3(p.x12); let n = 0;
+  p.models.forEach(mo=>{ const pr = mo.M ? matrixTotals(mo.M) : mo.x12; if(argmax3(pr)===top) n++; });
+  return {n, total:p.models.length};
+}
+function agreeChip(mid){
+  const c = consensusOf(mid); if(!c) return '';
+  return '<span class="agree'+(c.n>=18?' hot':c.n>=12?'':' dim')+'" title="'+c.n+'/'+c.total+' '+t('agree_sub')+'">'+c.n+'/'+c.total+'</span>';
+}
+function resultsStrip(){
+  const done = S.matches.filter(m=>m.state==='post' && m.completed)
+    .map(m=>{ const b = bestPick(m.id); if(!b) return null; const hit = resolvePick(b, m); return hit==null ? null : {m, b, hit}; })
+    .filter(Boolean).slice(0,4);
+  if(!done.length) return '';
+  return '<h2 class="sec">'+t('d_results')+'</h2><div class="grid3 res-grid">'
+  + done.map(({m,b,hit})=>'<div class="glass lift res-card '+(hit?'win':'lose')+'" onclick="openMatch(\''+m.id+'\')">'
+    + '<div class="rc-top"><span class="tag">'+esc(m.leagueName)+'</span>'+(hit?'<span class="hit">✓ '+t('hits')+'</span>':'<span class="miss">✗</span>')+'</div>'
+    + '<div class="rc-teams"><span>'+esc(m.home.abbr||m.home.name)+'</span><b class="rc-score">'+esc(m.home.score)+'–'+esc(m.away.score)+'</b><span>'+esc(m.away.abbr||m.away.name)+'</span></div>'
+    + '<div class="rc-pick">'+esc(b.sel)+' · '+pct(b.p,true)+'</div></div>').join('')+'</div>';
+}
 function matchCard(m, compact){
   const p = S.preds[m.id], b = bestPick(m.id);
   const live = m.state==='in';
@@ -305,6 +327,7 @@ function matchCard(m, compact){
     + '<span class="st '+m.state+'">'+stLabel(m)+'</span></div>'
     + (b ? '<div class="pickbar"><span class="lab">'+t('m_pick')+'</span><span class="sel">'+esc(b.sel)+'</span>'
         + '<span class="pp">'+pct(b.p,true)+'</span>'+riskChip(b.risk)+'</div>' : '')
+    + (b ? '<div class="agree-row"><span class="lab">'+t('lb_title').split('—')[0].trim()+'</span>'+agreeChip(m.id)+'</div>' : '')
     + '</div>';
 }
 function trow(c, scored){
@@ -406,7 +429,9 @@ function renderDashboard(){
   S.matches.forEach(m=>{ const b=bestPick(m.id); if(b&&b.risk==='high') riskDist.high++; });
 
   el.innerHTML =
-  '<h2 class="sec">'+t('d_engine')+'</h2>'
+  '<div class="hero5d"><h2 class="hero-title">'+t('hero_title')+'</h2><p class="hero-sub">'+t('hero_sub')+'</p>'
+  + '<div class="hero-chips"><span class="tag gr">24 '+t('nav_models')+'</span><span class="tag cy">'+O5D_LEAGUES.length+' '+t('leagues')+'</span><span class="tag">'+t('audit_title')+'</span><span class="tag pk">100% FREE</span></div></div>'
+  + '<h2 class="sec">'+t('d_engine')+'</h2>'
   + '<div class="hero">'
   + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
   + stat(t('s_live'), S.liveCount, t('v_liveok')+' · ESPN')
@@ -429,6 +454,7 @@ function renderDashboard(){
   +   panelBoard(t('d_safe'), safe.slice(0,8), 'cy')
   +   panelBoard(t('d_value'), value.slice(0,8), '')
   + '</div>'
+  + resultsStrip()
   + '<div class="grid2">'
   +   '<div class="glass panel"><h4 class="sub">'+t('d_riskdist')+'</h4><canvas class="chart" id="riskDonut"></canvas>'
   +     '<div class="legend"><span><b>'+t('r_low')+'</b> ≥70%</span><span><b>'+t('r_med')+'</b> 55–69%</span><span><b>'+t('r_high')+'</b> &lt;55%</span></div></div>'
@@ -447,6 +473,24 @@ function renderDashboard(){
       if(document.getElementById('modal').classList.contains('on') && S._lastMatch) openMatch(S._lastMatch);
     }).catch(()=>{});
   }
+}
+function lbPanel(){
+  const per = {};
+  S.matches.forEach(m=>{ const p = S.preds[m.id]; if(!p || !p.models) return;
+    const top = argmax3(p.x12);
+    p.models.forEach(mo=>{ const pr = mo.M ? matrixTotals(mo.M) : mo.x12;
+      const row = per[mo.key] = per[mo.key] || {key:mo.key, family:mo.family, n:0, agree:0};
+      row.n++; if(argmax3(pr)===top) row.agree++;
+    });
+  });
+  const rows = Object.values(per).filter(x=>x.n).sort((a,b)=>(b.agree/b.n)-(a.agree/a.n));
+  if(!rows.length) return S.loading ? skels(4) : '<div class="glass empty">'+t('nores')+'</div>';
+  return '<div class="glass panel" style="padding:10px"><table class="tbl">'
+  + '<tr><th>CONFIG</th><th>FAMILY</th><th class="num">'+t('mm_n')+'</th></tr>'
+  + rows.map(r=>{ const rate = Math.round(r.agree/r.n*100);
+    return '<tr><td><b class="mono">'+esc(r.key)+'</b></td><td>'+esc(r.family)+'</td>'
+    + '<td><div style="display:flex;align-items:center;gap:8px"><div class="cb" style="flex:1;height:7px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:'+rate+'%;background:linear-gradient(90deg,var(--gr),var(--cy));border-radius:4px"></i></div><span class="cv" style="font-family:var(--mono);color:var(--gr);font-size:12px;min-width:38px;text-align:right">'+r.agree+'/'+r.n+'</span></div></td></tr>';
+  }).join('') + '</table></div>';
 }
 function tickerHTML(){
   const picks = S.matches.filter(m=>m.state!=='post')
@@ -989,6 +1033,8 @@ function renderModels(){
   + stat(t('mm_logloss'), auditMetrics().n?auditMetrics().logLoss.toFixed(3):'—','—')
   + stat(t('mm_ece'), auditMetrics().n?auditMetrics().ece.toFixed(3):'—','—')
   + '</div></div></div>'
+  + '<h2 class="sec">'+t('lb_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('lb_sub')+'</p>'
+  + lbPanel()
   + '<h2 class="sec">'+t('cons_title')+'</h2>'
   + (sample.length? '<div class="grid2">'+sample.map(m=>{
       const p = S.preds[m.id];
