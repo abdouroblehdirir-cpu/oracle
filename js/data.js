@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 513)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 514)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -247,3 +247,35 @@ window.openFixture = function(id){
   modal.classList.add('open');
 };
 window.closeFixture = function(){ const mo=document.getElementById('fixtureModal'); if(mo) mo.classList.remove('open'); };
+
+/* Freshness watcher: the engine publishes a new run every hour. When a newer
+   run lands while a visitor is reading, offer a one-click reload — never an
+   auto-reload mid-read. */
+(function(){
+  let baseline=null;
+  async function check(){
+    try{
+      const r=await fetch(window.O5D_BASE+'data/audit.json?fw='+Date.now(),{cache:'no-store'});
+      if(!r.ok) return;
+      const a=await r.json();
+      const u=a&&a.updated;
+      if(!u) return;
+      if(baseline===null){ baseline=u; return; }
+      if(u!==baseline){
+        baseline=u;
+        if(document.getElementById('o5d-fresh')) return;
+        const b=document.createElement('button');
+        b.id='o5d-fresh';
+        b.type='button';
+        b.setAttribute('aria-label','New engine run published — reload page');
+        b.textContent='⟳ NEW ENGINE RUN PUBLISHED — RELOAD';
+        b.addEventListener('click',function(){ location.reload(); });
+        document.body.appendChild(b);
+      }
+    }catch(e){}
+  }
+  if(typeof window.O5D_BASE==='string' && typeof document!=='undefined'){
+    check();
+    setInterval(check,120000);
+  }
+})();
