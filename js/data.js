@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 503)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 504)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -68,6 +68,69 @@ async function loadLatestArchive(){
     }catch(e){}
   }
   return null;
+}
+
+/* ---------- shared day navigation (previous · today · upcoming) ----------
+   Every page gets the same three-chip toggle. Archives are probed by EAT date
+   and cached; TODAY falls back to the latest available deck when the current
+   EAT day has no archive yet (e.g. early morning before the workflow run). */
+const _dayCache = new Map();
+function o5dEatKey(offset){
+  const base = (typeof todayUTC==='function') ? todayUTC() : new Date();
+  const d = new Date(base.getTime() + (offset||0)*86400000);
+  try{
+    return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Djibouti',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+  }catch(e){ return null; }
+}
+async function loadDayArchive(offset){
+  const key = o5dEatKey(offset);
+  if(!key) return null;
+  if(_dayCache.has(key)) return _dayCache.get(key);
+  let arch = null;
+  try{
+    const a = await oj('data/archive-'+key+'.json');
+    if(a && Array.isArray(a.matches) && a.matches.length) arch = a;
+  }catch(e){ arch = null; }
+  _dayCache.set(key, arch);
+  return arch;
+}
+async function renderDayBar(el, onPick){
+  if(!el) return null;
+  const days = { prev:null, today:0, next:null };
+  el.classList.add('daybar');
+  const chipHtml = (cls,off,label) => '<button type="button" class="daychip '+cls+'" data-off="'+off+'">'+label+'</button>';
+  el.innerHTML = chipHtml('','prev','◀ PREVIOUS') + chipHtml('on','0','TODAY') + chipHtml('','next','UPCOMING ▶');
+  /* probe neighbours in the background so chips can label/disable themselves */
+  (async()=>{
+    for(let i=1;i<=9;i++){ const a = await loadDayArchive(-i); if(a){ days.prev=-i; break; } }
+    const prevChip = el.querySelector('[data-off="prev"]');
+    if(prevChip){
+      if(days.prev!=null){ prevChip.dataset.off = String(days.prev); prevChip.textContent = '◀ '+o5dEatKey(days.prev).slice(5).replace('-','/')+' PREVIOUS'; }
+      else{ prevChip.classList.add('off'); prevChip.disabled = true; prevChip.textContent = '◀ NO PREVIOUS ARCHIVE'; }
+    }
+  })();
+  (async()=>{
+    for(let i=1;i<=3;i++){ const a = await loadDayArchive(i); if(a){ days.next=i; break; } }
+    const nextChip = el.querySelector('[data-off="next"]');
+    if(nextChip){
+      if(days.next!=null){ nextChip.dataset.off = String(days.next); nextChip.textContent = 'UPCOMING '+o5dEatKey(days.next).slice(5).replace('-','/')+' ▶'; }
+      else{ nextChip.classList.add('off'); nextChip.disabled = true; nextChip.textContent = 'NO UPCOMING DECK ▶'; }
+    }
+  })();
+  (async()=>{
+    const t = await loadDayArchive(0);
+    const tChip = el.querySelector('[data-off="0"]');
+    if(tChip && t) tChip.textContent = 'TODAY · '+o5dEatKey(0).slice(5).replace('-','/');
+  })();
+  el.addEventListener('click', e=>{
+    const chip = e.target.closest('.daychip');
+    if(!chip || chip.disabled || chip.classList.contains('on')) return;
+    el.querySelectorAll('.daychip').forEach(x=>x.classList.remove('on'));
+    chip.classList.add('on');
+    const off = Number(chip.dataset.off);
+    if(typeof onPick==='function') onPick(Number.isFinite(off)?off:0);
+  });
+  return days;
 }
 
 /* 1X2 cells from an archived match's market rows. */

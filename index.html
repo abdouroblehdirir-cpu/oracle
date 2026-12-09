@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/oracle.css?v=503">
+<link rel="stylesheet" href="css/oracle.css?v=504">
 </head>
 <body>
 <div id="boot" aria-hidden="true"><div class="bmark">ORACLE <span>Ω</span></div></div>
@@ -137,6 +137,7 @@
       </div>
       <a class="cta-btn" href="fixtures/">Open Full Fixture Deck →</a>
     </div>
+    <div class="daybar" id="dayBar" style="margin-top:16px" aria-label="Toggle previous, today and upcoming matches"></div>
     <div class="fixgrid" id="topPicks" style="margin-top:18px">
       <div class="skel"></div><div class="skel"></div>
     </div>
@@ -192,15 +193,20 @@
     </div>
     <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">100-CONFIG ENSEMBLE</span><span>•</span><span>ZERO BLACK-BOX BIAS</span></div>
   </div>
+  <div class="resp">
+    <div class="resp-item"><span class="ri">Σ</span><div><b>Estimates, not certainties</b><small>Every percentage is a statistical estimate with visible uncertainty — never a guarantee and never betting advice.</small></div></div>
+    <div class="resp-item"><span class="ri">⛨</span><div><b>Locked &amp; audited</b><small>Forecasts and accumulators are hashed (SHA-256) and locked before kickoff, then audited publicly — no retro-fitted picks.</small></div></div>
+    <div class="resp-item"><span class="ri">18+</span><div><b>Play responsibly</b><small>Free and keyless. 18+ only. Football is uncertain — never stake more than you can afford to lose, and step away when it stops being fun.</small></div></div>
+  </div>
   <div class="foot-note">
     Live fixtures and results from ESPN public sports data; optional verified bookmaker prices from OddFeeds captured in GitHub Actions only — the key is never exposed. Probabilities are estimates from 100 parameterized statistical configurations across six correlated families sharing the same inputs: not 100 independent models, not AI agents, not certainty, and not betting advice. Football is uncertain; accumulator probabilities assume independent legs. Historical snapshot prices are not guaranteed executable prices. 18+ · Static website · East Africa Time (EAT, UTC+3) throughout.
   </div>
 </footer>
 
-<script src="js/i18n.js?v=503"></script>
-<script src="js/api.js?v=503"></script>
-<script src="js/data.js?v=503"></script>
-<script src="js/oracle5d.js?v=503"></script>
+<script src="js/i18n.js?v=504"></script>
+<script src="js/api.js?v=504"></script>
+<script src="js/data.js?v=504"></script>
+<script src="js/oracle5d.js?v=504"></script>
 <script>
 (async function(){
   const research = await loadResearch();
@@ -216,19 +222,26 @@
     document.getElementById('kScores').textContent = research.overall.brier.toFixed(3)+' · '+research.overall.logLoss.toFixed(3);
     document.getElementById('sDays').textContent = research.coverage ? research.coverage.archives : '—';
   }
-  if(archive){
-    document.getElementById('sFix').textContent = archive.matches.length;
-    document.getElementById('sFixDate').textContent = 'archive '+archive.date;
-    window.__o5dFixtures = {};
-    archive.matches.forEach(m=>{ window.__o5dFixtures[String(m.id)]=m; });
-    const ranked = archive.matches.filter(m=>m.pick && m.state==='pre').sort((a,b)=>b.pick.p-a.pick.p).slice(0,6);
+  function renderPicks(arch){
+    if(!arch) return;
+    document.getElementById('sFix').textContent = arch.matches.length;
+    document.getElementById('sFixDate').textContent = 'archive '+arch.date;
+    window.__o5dFixtures = window.__o5dFixtures || {};
+    arch.matches.forEach(m=>{ window.__o5dFixtures[String(m.id)]=m; });
+    const ranked = arch.matches.filter(m=>m.pick && m.state==='pre').sort((a,b)=>b.pick.p-a.pick.p).slice(0,6);
     const host = document.getElementById('topPicks');
     host.innerHTML = ranked.length ? ranked.map(m=>fixtureCard(m)).join('')
-      : '<div class="glass5d panel rv" style="grid-column:1/-1"><p class="note">No pre-match picks in the latest archive yet. The engine archives automatically every six hours.</p></div>';
+      : '<div class="glass5d panel rv" style="grid-column:1/-1"><p class="note">No pre-match picks in this day\'s archive yet. The engine archives automatically every six hours.</p></div>';
     window.o5dReveal(); animateBars(host);
     const stream = document.getElementById('tlStream');
-    if(stream) stream.textContent = 'ARCHIVE '+archive.date+' SYNCED';
+    if(stream) stream.textContent = 'ARCHIVE '+arch.date+' SYNCED';
   }
+  renderPicks(archive);
+  renderDayBar(document.getElementById('dayBar'), async off=>{
+    const arch = (off===0) ? (await loadDayArchive(0) || archive) : (await loadDayArchive(off) || archive);
+    renderPicks(arch);
+    if(off!==0) o5dToast('Showing archive '+arch.date);
+  });
   if(audit && audit.forecastIntegrity){
     document.getElementById('sSha').textContent = audit.forecastIntegrity.verified;
     document.getElementById('iVerified').textContent = audit.forecastIntegrity.verified;
