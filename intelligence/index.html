@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Intelligence — ORACLE Ω Quantum 5D</title>
-<meta name="description" content="Inside the 100-configuration ensemble: six statistical families, a live fixture simulator on real standings, the probability matrix and research history. East Africa Time throughout.">
+<meta name="description" content="Inside the 1000-configuration ensemble: six statistical families, a live fixture simulator on real standings, the probability matrix and research history. East Africa Time throughout.">
 <link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/intelligence/">
 <meta name="theme-color" content="#03050a">
 <link rel="manifest" href="../manifest.json">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=522">
+<link rel="stylesheet" href="../css/oracle.css?v=523">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -58,9 +58,9 @@
     <div>
       <span class="kicker">MODEL ARCHITECTURE</span>
       <h2>100 Configurations · 6 Correlated Families · Zero Black Boxes</h2>
-      <p>Every specification is parameterized statistics over real league tables and real last-5 form. Variants share inputs and are correlated — not 100 independent models, not AI agents. Everything below runs live in your browser.</p>
+      <p>Every specification is parameterized statistics over real league tables and real last-5 form. Variants share inputs and are correlated — not 1000 independent models, not AI agents. Everything below runs live in your browser.</p>
     </div>
-    <span class="tag violet">ENGINE: oracle5d-100-config-v2</span>
+    <span class="tag violet">ENGINE: oracle5d-1000-config-v3</span>
   </section>
 
   <!-- FAMILY CARDS -->
@@ -91,7 +91,7 @@
           <div class="field"><label for="simAway">AWAY CHALLENGER</label><select id="simAway"></select></div>
         </div>
         <button type="submit" class="runbtn"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Execute 5D Consensus</button>
-        <p class="note">Runs the weighted consensus of 100 parameterized specifications and blends the score matrix with the 1X2 consensus — the same pipeline that archives every daily forecast.</p>
+        <p class="note">Runs the weighted consensus of 1000 parameterized specifications and blends the score matrix with the 1X2 consensus — the same pipeline that archives every daily forecast.</p>
       </form>
       <div class="console" id="simOut">
         <div class="scan" aria-hidden="true"></div>
@@ -147,14 +147,14 @@
     <div class="resp-item"><span class="ri">⛨</span><div><b>Locked &amp; audited</b><small>Forecasts and accumulators are hashed (SHA-256) and locked before kickoff, then audited publicly — no retro-fitted picks.</small></div></div>
     <div class="resp-item"><span class="ri">18+</span><div><b>Play responsibly</b><small>Free and keyless. 18+ only. Football is uncertain — never stake more than you can afford to lose, and step away when it stops being fun.</small></div></div>
   </div>
-  <div class="foot-note">The 100 configurations are parameterized statistical calculations across six correlated families sharing the same inputs — not 100 independent models, 100 AI agents, or outputs of any frontier model. Simulator outputs are estimates with visible uncertainty, not betting advice. 18+ · EAT (UTC+3) throughout.</div>
+  <div class="foot-note">The 1000 configurations are parameterized statistical calculations across six correlated families sharing the same inputs — not 1000 independent models, 1000 AI agents, or outputs of any frontier model. Simulator outputs are estimates with visible uncertainty, not betting advice. 18+ · EAT (UTC+3) throughout.</div>
 </footer>
 
-<script src="../js/i18n.js?v=522"></script>
-<script src="../js/api.js?v=522"></script>
-<script src="../js/models.js?v=522"></script>
-<script src="../js/data.js?v=522"></script>
-<script src="../js/oracle5d.js?v=522"></script>
+<script src="../js/i18n.js?v=523"></script>
+<script src="../js/api.js?v=523"></script>
+<script src="../js/models.js?v=523"></script>
+<script src="../js/data.js?v=523"></script>
+<script src="../js/oracle5d.js?v=523"></script>
 <script>
 (async function(){
   const standings = await loadStandingsData();
@@ -186,7 +186,7 @@
   if(slugs.length){ renderStandings(slugs[0]); stSel.value = slugs[0]; }
   stSel.addEventListener('change', e=>renderStandings(e.target.value));
 
-  /* simulator — the preserved 100-config production engine, live */
+  /* simulator — the preserved 1000-config production engine, live */
   document.getElementById('simForm').addEventListener('submit', function(e){
     e.preventDefault();
     const slug = document.getElementById('simLeague').value;

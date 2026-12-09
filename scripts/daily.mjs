@@ -494,7 +494,7 @@ async function buildArchive(day, retro=false){
           fixture: { id:m.id, league:m.league, kickoff:m.kickoff,
             homeId:m.home.id, awayId:m.away.id },
           source: 'ESPN scoreboard',
-          model: 'oracle5d-100-config-v2',
+          model: 'oracle5d-1000-config-v3',
           marketsVersion: 'prospective-market-v2',
           quality: forecastInputQuality(m, tables[m.league]||[], standingsRetrievedAt)
         };
@@ -511,7 +511,7 @@ async function buildArchive(day, retro=false){
   }
   out.sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)));
   const archive = { date:d, generated:previous&&previous.generated||generatedAt.toISOString(),
-    updated:generatedAt.toISOString(), retro, engine:'oracle5d-100-config-v2', marketsVersion:'prospective-market-v2', autoCalibration:autoCalibMeta, matches:out };
+    updated:generatedAt.toISOString(), retro, engine:'oracle5d-1000-config-v3', marketsVersion:'prospective-market-v2', autoCalibration:autoCalibMeta, matches:out };
   fs.writeFileSync(archivePath, JSON.stringify(archive));
   return archive;
 }
