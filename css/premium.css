@@ -197,7 +197,7 @@ body{isolation:isolate;padding-left:env(safe-area-inset-left);padding-right:env(
   .research-head{align-items:flex-start;flex-direction:column}
   .research-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .research-card{min-height:185px;padding:17px}
-  .nav-menu{position:static;min-width:0;width:100%;margin-top:8px;box-shadow:none}
+  .nav-menu{position:absolute;left:0;right:0;min-width:0;box-shadow:0 18px 50px rgba(0,0,0,.65)}
   .info-wrap,.exec-wrap,.cmp,.lab,.verify-wrap{padding-left:12px;padding-right:12px}
   .info-actions a{flex:1 1 145px}
   .orb{opacity:.16;filter:blur(60px);max-width:80vw;max-height:80vw}
