@@ -948,7 +948,7 @@ function renderAudit(){
   const el = document.getElementById('v-audit');
   const dates = Object.keys(S.audit.picks).sort().reverse().slice(0,4);
   const stats = S.audit.stats;
-  el.innerHTML = '<p class="eyebrow">ORACLE PERFORMANCE CENTRE / SETTLED EVIDENCE</p><h2 class="sec">Performance &amp; Audit</h2><p class="note" style="margin-bottom:14px">'+t('audit_sub')+'</p>'
+  el.innerHTML = '<section class="oi-performance-hero"><span class="oi-kicker">ORACLE PERFORMANCE CENTRE / SETTLED EVIDENCE</span><h2>Performance &amp; Audit</h2><p>'+t('audit_sub')+'</p><div class="oi-hero-tags"><span>PROSPECTIVE RECORDS</span><span>CALIBRATION</span><span>MARKET-BY-MARKET</span><span>PRICE EVIDENCE</span></div></section>'
   + integrityCoverageHTML()
   + '<div class="hero" style="margin-bottom:16px">'
   + stat(t('mm_n'), auditMetrics().n, '—')
