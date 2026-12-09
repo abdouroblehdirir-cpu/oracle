@@ -47,7 +47,7 @@ window.addEventListener('popstate',()=>{
   go(requested,{skipHistory:true});
 });
 const VIEW_TITLE = {dashboard:'nav_overview',picks:'nav_fixtures',performance:'nav_performance',intel:'nav_intelligence',research:'nav_research'};
-function renderAll(){ applyLang(); renderView(); renderClock(); syncTitle(); }
+function renderAll(){ applyLang(); renderView(); renderClock(); syncTitle(); footStatus(); }
 function syncTitle(){
   try{ document.title = 'ORACLE 5D — '+t(VIEW_TITLE[S.view] || 'nav_overview'); }catch(e){}
 }
@@ -1329,6 +1329,7 @@ function openMatch(mid){
    + '<div><img src="'+esc(m.away.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.away.name)+'</div><div class="note">'+esc(m.away.record)+' '+formChips(m.away.form)+'</div></div></div>'
    + '<div style="text-align:center" class="st '+m.state+'">'+stLabel(m)+'</div>'
    + leagueCtx(m)
+   + dist12(p)
    + (p? '' : '<p class="note" style="margin-top:12px">'+t('nores')+'</p>')
    + (p? '<h4 class="sub">λ '+p.lamH.toFixed(2)+' / '+p.lamA.toFixed(2)+' · '+t('mk_fairodds')+'</h4>'
         + '<div>' + mk.slice(0,12).map(x=>mrowHTML(mid,x)).join('') + '</div>' : '')
@@ -1343,6 +1344,33 @@ function openMatch(mid){
         + '<span class="note">D '+pctn(pr.d)+'% · A '+pctn(pr.a)+'%</span></div>';
       }).join('') : '');
   document.getElementById('modal').classList.add('on');
+}
+function dist12(p){
+  if(!p || !p.x12) return '';
+  const seg = (v,cls)=>'<div class="d12-seg '+cls+'" style="width:'+(v*100).toFixed(1)+'%">'
+    + (v>=0.08 ? '<span>'+pctn(v)+'%</span>' : '') + '</div>';
+  return '<div class="dist12">'+seg(p.x12.h,'dH')+seg(p.x12.d,'dD')+seg(p.x12.a,'dA')+'</div>'
+  + '<div class="note" style="text-align:center;letter-spacing:2px;margin:2px 0 10px">1 \u00b7 X \u00b7 2</div>';
+}
+function footStatus(){
+  const el = document.getElementById('footStatus'); if(!el) return;
+  const sh = S.standingsHealth;
+  const parts = ['<span><i class="fdot on"></i>'+t('fs_engine')+': 24 \u00b7 6</span>'];
+  if(sh && sh.total) parts.push('<span><i class="fdot '+(sh.ok===sh.total?'on':'warn')+'"></i>'+t('st_standings')+': '+sh.ok+'/'+sh.total+'</span>');
+  if(S.serverAudit && S.serverAudit.updated) parts.push('<span><i class="fdot on"></i>'+t('audit_title')+': '+esc(String(S.serverAudit.updated).slice(0,10))+'</span>');
+  if(S.lastUpdate) parts.push('<span><i class="fdot on"></i>'+t('v_upd')+': '+hm(S.lastUpdate)+'</span>');
+  el.innerHTML = parts.join('');
+}
+function updateToast(){
+  let d = document.getElementById('swToast');
+  if(!d){
+    d = document.createElement('div'); d.id='swToast'; d.className='sw-toast';
+    document.body.appendChild(d);
+  }
+  if(!d.innerHTML){
+    d.innerHTML = '<span>'+t('sw_new')+'</span><button class="btn" onclick="location.reload()">'+t('sw_refresh')+'</button>';
+  }
+  setTimeout(()=>{ try{ d.classList.add('on'); }catch(e){} }, 60);
 }
 function leagueCtx(m){
   const rows = S.standings[m.league]||[];
@@ -1552,7 +1580,14 @@ if(initialView==='research' && location.hash==='#integrity'){
 loadAll();
 loadServerAudit();
 buildCmdk();
-if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').then(reg=>{
+  try{
+    reg.addEventListener('updatefound', ()=>{
+      const nw = reg.installing; if(!nw) return;
+      nw.addEventListener('statechange', ()=>{ if(nw.state==='installed' && navigator.serviceWorker.controller) updateToast(); });
+    });
+  }catch(e){}
+}).catch(()=>{});
 (function scrollProgress(){
   const bar = document.createElement('div'); bar.id='sprog'; document.body.appendChild(bar);
   const sync = ()=>{

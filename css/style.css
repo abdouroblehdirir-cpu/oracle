@@ -456,3 +456,23 @@ table.tbl.ctx{max-width:420px}
 /* ============ calibration bars ============ */
 .cal-pred{height:5px;background:var(--cy);border-radius:3px;margin:2px 0;min-width:2px;opacity:.85}
 .cal-act{height:5px;background:var(--gr);border-radius:3px;margin:2px 0;min-width:2px}
+
+/* ============ 1X2 distribution bar ============ */
+.dist12{display:flex;height:26px;border-radius:8px;overflow:hidden;margin-top:12px;border:1px solid var(--stroke)}
+.d12-seg{position:relative;display:flex;align-items:center;justify-content:center;min-width:6px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.d12-seg span{font-family:var(--mono);font-size:11px;font-weight:700;color:#04060f;position:relative;z-index:1}
+.d12-seg.dH{background:linear-gradient(180deg,var(--gr),#00c86e)}
+.d12-seg.dD{background:linear-gradient(180deg,var(--pk),#d4af37)}
+.d12-seg.dA{background:linear-gradient(180deg,var(--cy),#00a6d6)}
+
+/* ============ footer status ============ */
+.foot-status{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:10px;font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.foot-status span{display:inline-flex;align-items:center;gap:6px}
+.fdot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.fdot.on{background:var(--gr);box-shadow:0 0 6px rgba(0,255,136,.6)}
+.fdot.warn{background:var(--or);box-shadow:0 0 6px rgba(255,136,0,.6)}
+
+/* ============ new-version toast ============ */
+.sw-toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:14px;padding:12px 18px;z-index:999;background:var(--glass);border:1px solid var(--stroke);border-radius:12px;backdrop-filter:blur(14px);opacity:0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .4s}
+.sw-toast.on{transform:translate(-50%,0);opacity:1}
+.sw-toast span{font-size:13px;color:var(--txt)}
