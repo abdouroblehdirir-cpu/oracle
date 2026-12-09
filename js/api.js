@@ -13,6 +13,15 @@ const O5D_LEAGUES = [
   {slug:'bra.1',n:'Brasileirão',c:'🇧🇷'},{slug:'mex.1',n:'Liga MX',c:'🇲🇽'},
   {slug:'arg.1',n:'Liga Profesional',c:'🇦🇷'},{slug:'jpn.1',n:'J1 League',c:'🇯🇵'},
   {slug:'ksa.1',n:'Saudi Pro League',c:'🇸🇦'},{slug:'aus.1',n:'A-League',c:'🇦🇺'},
+  {slug:'chi.1',n:'Chilean Primera División',c:'🇨🇱'},{slug:'col.1',n:'Primera A',c:'🇨🇴'},
+  {slug:'uru.1',n:'Primera División',c:'🇺🇾'},{slug:'rus.1',n:'Russian Premier League',c:'🇷🇺'},
+  {slug:'aut.1',n:'Austrian Bundesliga',c:'🇦🇹'},{slug:'sui.1',n:'Swiss Super League',c:'🇨🇭'},
+  {slug:'cze.1',n:'Czech Liga',c:'🇨🇿'},{slug:'irl.1',n:'League of Ireland',c:'🇮🇪'},
+  {slug:'eng.3',n:'League One',c:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},{slug:'eng.4',n:'League Two',c:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},
+  {slug:'bra.2',n:'Serie B',c:'🇧🇷'},{slug:'arg.2',n:'Primera Nacional',c:'🇦🇷'},
+  {slug:'mex.2',n:'Liga de Expansión',c:'🇲🇽'},{slug:'ned.2',n:'Eerste Divisie',c:'🇳🇱'},
+  {slug:'ind.1',n:'Indian Super League',c:'🇮🇳'},{slug:'chn.1',n:'Chinese Super League',c:'🇨🇳'},
+  {slug:'rsa.1',n:'PSL',c:'🇿🇦'},
   {slug:'uefa.champions',n:'Champions League',c:'⭐'},{slug:'uefa.europa',n:'Europa League',c:'⭐'},
   {slug:'uefa.europa.conf',n:'Conference League',c:'⭐'}
 ];

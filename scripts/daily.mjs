@@ -267,8 +267,10 @@ async function buildArchive(day, retro=false){
       const p = predictMatch(m, tables[m.league]||[]);
       if(p){
         const mk = buildMarkets(p, m).filter(x=>!x.key.startsWith('CS'));
-        base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), odds:oddsResult.odds, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,identity:oddsResult.identity||null,checkedAt:generatedAt.toISOString()} }; });
-        if(mk[0] && mk[0].p >= 0.5) base.pick = { key:mk[0].key, label:mk[0].label, sel:mk[0].sel, p:+mk[0].p.toFixed(6), risk:mk[0].risk };
+        base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), risk:x.risk, reason:x.reason, fair:x.fair!=null?+x.fair.toFixed(2):undefined, odds:oddsResult.odds, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,identity:oddsResult.identity||null,checkedAt:generatedAt.toISOString()} }; });
+        const CORE_PICK_KEYS = ['H','D','A','1X','X2','12','O1.5','U1.5','O2.5','U2.5','O3.5','U3.5','BttsY','BttsN'];
+        const primary = mk.find(x=>CORE_PICK_KEYS.includes(x.key));
+        if(primary && primary.p >= 0.5) base.pick = { key:primary.key, label:primary.label, sel:primary.sel, p:+primary.p.toFixed(6), risk:primary.risk, reason:primary.reason };
         base.x12 = { h:+p.x12.h.toFixed(6), d:+p.x12.d.toFixed(6), a:+p.x12.a.toFixed(6) };
         base.forecastAt = generatedAt.toISOString();
         base.forecastIntegrity = {
@@ -278,7 +280,7 @@ async function buildArchive(day, retro=false){
             homeId:m.home.id, awayId:m.away.id },
           source: 'ESPN scoreboard',
           model: 'oracle5d-100-config-v2',
-          marketsVersion: 'prospective-market-v1',
+          marketsVersion: 'prospective-market-v2',
           quality: forecastInputQuality(m, tables[m.league]||[], standingsRetrievedAt)
         };
         base.forecastIntegrity.hashAlgorithm='SHA-256';
@@ -294,7 +296,7 @@ async function buildArchive(day, retro=false){
   }
   out.sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)));
   const archive = { date:d, generated:previous&&previous.generated||generatedAt.toISOString(),
-    updated:generatedAt.toISOString(), retro, engine:'oracle5d-100-config-v2', marketsVersion:'prospective-market-v1', matches:out };
+    updated:generatedAt.toISOString(), retro, engine:'oracle5d-100-config-v2', marketsVersion:'prospective-market-v2', matches:out };
   fs.writeFileSync(archivePath, JSON.stringify(archive));
   return archive;
 }
