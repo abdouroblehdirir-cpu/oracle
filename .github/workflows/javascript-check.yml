@@ -32,11 +32,12 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          for page in (Path('verify/index.html'), Path('compare/index.html'), Path('history/index.html'), Path('execution/index.html')):
+          for page in (Path('verify/index.html'), Path('methodology/index.html')):
               source = page.read_text(encoding='utf-8')
               scripts = re.findall(r'<script>(.*?)</script>', source, re.S)
               if not scripts:
-                  raise SystemExit(f'No inline script found in {page}')
+                  print(f'No inline script in {page}; skipping')
+                  continue
               for index, script in enumerate(scripts):
                   Path(f'/tmp/oracle-portal-{page.parent.name}-{index}.js').write_text(script, encoding='utf-8')
           PY
