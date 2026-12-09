@@ -94,3 +94,12 @@ a:hover{color:#9cf6df}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .info-card:hover,.exec-kpi:hover,.verify-stat:hover,.stat:hover{transform:none}
 }
+
+/* Signal-field canvas sits behind hero copy and complements the existing 3D globe. */
+.hero5d{perspective:1100px;transform-style:preserve-3d}
+.hero5d>.nx-signal-field{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.9;mix-blend-mode:screen}
+.hero5d>.globe3d{z-index:1;transform:translateY(-50%) translateZ(28px);animation:nx-globe-float 8s ease-in-out infinite}
+.hero5d>.hero-title,.hero5d>.hero-sub,.hero5d>.hero-chips,.hero5d>.trust-strip,.hero5d>.hero-ed{position:relative;z-index:2}
+@keyframes nx-globe-float{0%,100%{margin-top:0;filter:drop-shadow(0 0 26px rgba(93,148,255,.2))}50%{margin-top:-9px;filter:drop-shadow(0 0 40px rgba(93,148,255,.34))}}
+@media(max-width:980px){.hero5d>.globe3d{transform:translateY(-50%) translateZ(0)}}
+@media(prefers-reduced-motion:reduce){.hero5d>.globe3d{animation:none!important}}
