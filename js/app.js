@@ -121,6 +121,26 @@ async function loadAll(){
   if(S.date.getTime()===todayUTC().getTime()){ try{ auditPast(2); }catch(e){} }
   S.newsLoaded = false; // Rebuild the news shortlist against the refreshed daily picks.
   renderAll();
+  try{
+    const mp = new URLSearchParams(location.search).get('match');
+    if(mp && S.byId[mp] && !document.getElementById('modal').classList.contains('on')) openMatch(mp);
+  }catch(e){}
+}
+function setMatchParam(mid){
+  try{
+    const u = new URL(location.href);
+    if(mid) u.searchParams.set('match', mid); else u.searchParams.delete('match');
+    const q = u.searchParams.toString();
+    history.replaceState({}, '', u.pathname + (q ? '?'+q : '') + u.hash);
+  }catch(e){}
+}
+function shareMatch(mid){
+  const m = S.byId[mid], b = bestPick(mid);
+  if(!m) return;
+  const url = location.href.split('#')[0];
+  const txt = 'ORACLE 5D \u2014 '+m.home.name+' v '+m.away.name+' ('+m.leagueName+')'+(b?': '+b.sel+' \u00b7 '+pct(b.p,true):'');
+  if(navigator.share){ navigator.share({title:'ORACLE 5D', text:txt, url}).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(txt+' \u2192 '+url).then(()=>toast('\u2713 '+t('copied'))).catch(()=>{}); }
 }
 function bestPick(mid){
   const mk = S.markets[mid];
@@ -1323,6 +1343,7 @@ function openMatch(mid){
    + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:13px" onclick="toggleFav(\''+m.home.id+'\')">'+(S.favs[m.home.id]?'★':'☆')+'</button>'
    + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:13px" onclick="toggleFav(\''+m.away.id+'\')">'+(S.favs[m.away.id]?'★':'☆')+'</button>'
    + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:10.5px;letter-spacing:1px" onclick="copyPick(\''+m.id+'\')">⧉ '+t('copy_pick')+'</button>'
+   + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:10.5px;letter-spacing:1px" title="'+t('share')+'" onclick="shareMatch(\''+m.id+'\')">⤤ '+t('share')+'</button>'
    + '<button class="mclose" onclick="closeModal()">✕</button></div>'
    + '<div class="mscore"><div><img src="'+esc(m.home.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.home.name)+'</div><div class="note">'+esc(m.home.record)+' '+formChips(m.home.form)+'</div></div>'
    + '<div class="big">'+(m.home.score!=null? esc(m.home.score)+' : '+esc(m.away.score) : 'vs')+'</div>'
@@ -1344,6 +1365,7 @@ function openMatch(mid){
         + '<span class="note">D '+pctn(pr.d)+'% · A '+pctn(pr.a)+'%</span></div>';
       }).join('') : '');
   document.getElementById('modal').classList.add('on');
+  try{ if(new URLSearchParams(location.search).get('match') !== mid) setMatchParam(mid); }catch(e){}
 }
 function dist12(p){
   if(!p || !p.x12) return '';
@@ -1400,7 +1422,10 @@ function mrowHTML(mid,x){
   + '<span class="note">'+x.fair.toFixed(2)+'</span>'+riskChip(x.risk)
   + '<button class="addbtn" '+(added?'disabled':'')+' onclick="addAcca(\''+mid+'\',\''+x.key+'\');openMatch(\''+mid+'\')">'+(added?'✓':'+')+'</button></div>';
 }
-function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+function closeModal(){
+  document.getElementById('modal').classList.remove('on');
+  try{ if(new URLSearchParams(location.search).get('match')) setMatchParam(null); }catch(e){}
+}
 
 /* ================= charts ================= */
 function drawDonut(id, segs){
