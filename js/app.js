@@ -1557,9 +1557,9 @@ function notifyScoreChanges(oldScores, matches){
   });
 }
 /* ---- command palette (Ctrl+K) ---- */
-const K = { open:false, sel:0, items:[], q:'' };
+const K = { open:false, sel:0, items:[], q:'', returnFocus:null };
 function cmdkItems(q){
-  q = (q||'').toLowerCase();
+  q = (q||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
   const views = ['dashboard','picks','intel']
     .map(v=>({label:t(v==='picks'?'nav_matches':v), sub:t('pal_views'), run:()=>go(v)}));
   const acts = [
@@ -1571,37 +1571,48 @@ function cmdkItems(q){
   ];
   const ms = S.matches.map(m=>({label:m.home.name+' — '+m.away.name,
     sub:m.leagueName+' · '+hm(m.kickoff)+(m.state==='in'?' · '+t('livenow'):''), run:()=>{ go('picks'); openMatch(m.id); }}));
-  return [...views,...acts,...ms].filter(x=>!q || x.label.toLowerCase().includes(q) || x.sub.toLowerCase().includes(q));
+  const norm = v=>(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+  return [...views,...acts,...ms].filter(x=>!q || norm(x.label+' '+x.sub).includes(q));
 }
 function cmdkRender(){
   const box = document.getElementById('cmdkList');
   K.items = cmdkItems(K.q);
   K.sel = Math.min(K.sel, Math.max(K.items.length-1,0));
-  box.innerHTML = K.items.slice(0,12).map((x,i)=>'<div class="ck-item'+(i===K.sel?' on':'')+'" data-i="'+i+'"><b>'+esc(x.label)+'</b><span>'+esc(x.sub)+'</span></div>').join('')
-    || '<div class="ck-item"><b>…</b></div>';
+  box.innerHTML = K.items.slice(0,12).map((x,i)=>'<div class="ck-item'+(i===K.sel?' on':'')+'" data-i="'+i+'" id="oracle-cmd-option-'+i+'" role="option" aria-selected="'+(i===K.sel?'true':'false')+'" tabindex="-1"><b>'+esc(x.label)+'</b><span>'+esc(x.sub)+'</span></div>').join('')
+    || '<div class="cmdk-empty" role="status">No matching pages, tools or fixtures. Try another search.</div>';
   box.querySelectorAll('.ck-item').forEach(el=>el.onclick=()=>{ K.sel=+el.dataset.i; cmdkRun(); });
 }
 function cmdkRun(){ const it=K.items[K.sel]; if(it){ closeCmdk(); it.run(); } }
 function openCmdk(){
+  K.returnFocus=document.activeElement;
   K.open=true; K.q=''; K.sel=0;
   document.getElementById('cmdk').classList.add('on');
   const inp = document.getElementById('cmdkInp'); inp.value=''; setTimeout(()=>inp.focus(),30);
   cmdkRender();
 }
-function closeCmdk(){ K.open=false; document.getElementById('cmdk').classList.remove('on'); }
+function closeCmdk(){
+  K.open=false;
+  const modal=document.getElementById('cmdk'); if(modal)modal.classList.remove('on');
+  const target=K.returnFocus; K.returnFocus=null;
+  if(target&&target.isConnected&&typeof target.focus==='function')target.focus();
+}
 function buildCmdk(){
   if(document.getElementById('cmdk')) return;
   const d = document.createElement('div'); d.id='cmdk'; d.className='modal';
+  d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','ORACLE quick navigation');
   d.innerHTML = '<div class="mbox glass" style="max-width:560px;padding:14px">'
-    + '<input id="cmdkInp" class="inp" style="width:100%" placeholder="'+t('pal_hint')+'">'
-    + '<div id="cmdkList" style="margin-top:10px;max-height:50vh;overflow-y:auto"></div></div>';
+    + '<label class="sr-only" for="cmdkInp">Search ORACLE pages, tools and fixtures</label>'
+    + '<input id="cmdkInp" class="inp" style="width:100%" placeholder="'+t('pal_hint')+'" aria-controls="cmdkList" aria-autocomplete="list" autocomplete="off">'
+    + '<div id="cmdkList" role="listbox" aria-label="Search results" aria-live="polite" style="margin-top:10px;max-height:50vh;overflow-y:auto"></div></div>';
   d.onclick = e=>{ if(e.target===d) closeCmdk(); };
   document.body.appendChild(d);
   const inp = document.getElementById('cmdkInp');
   inp.oninput = ()=>{ K.q=inp.value; K.sel=0; cmdkRender(); };
   inp.onkeydown = e=>{
-    if(e.key==='ArrowDown'){ K.sel=Math.min(K.sel+1,Math.min(K.items.length,12)-1); cmdkRender(); e.preventDefault(); }
-    else if(e.key==='ArrowUp'){ K.sel=Math.max(K.sel-1,0); cmdkRender(); e.preventDefault(); }
+    if(e.key==='ArrowDown'&&K.items.length){ K.sel=Math.min(K.sel+1,Math.min(K.items.length,12)-1); cmdkRender(); e.preventDefault(); }
+    else if(e.key==='ArrowUp'&&K.items.length){ K.sel=Math.max(K.sel-1,0); cmdkRender(); e.preventDefault(); }
+    else if(e.key==='Home'&&K.items.length){ K.sel=0; cmdkRender(); e.preventDefault(); }
+    else if(e.key==='End'&&K.items.length){ K.sel=Math.min(K.items.length,12)-1; cmdkRender(); e.preventDefault(); }
     else if(e.key==='Enter'){ cmdkRun(); }
     else if(e.key==='Escape'){ closeCmdk(); }
   };
