@@ -274,7 +274,7 @@ body{isolation:isolate;padding-left:env(safe-area-inset-left);padding-right:env(
 
 /* ---- resource rail (canonical) ---- */
 .resource-rail{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
-  padding:15px max(16px,env(safe-area-inset-right)) calc(15px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  max-width:1500px;margin:2px auto 20px;padding:16px clamp(14px,2vw,24px) 6px;
   border-top:1px solid rgba(255,200,97,.1);font:600 10px/1.4 var(--mono);letter-spacing:.06em}
 .resource-rail>span{color:var(--dim);letter-spacing:.13em}
 .resource-rail a,.resource-rail button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;

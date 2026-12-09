@@ -33,18 +33,6 @@
     if(list){list.setAttribute('role','listbox');list.setAttribute('aria-label','Search results');}
   }
 
-  if(!document.querySelector('.o5-cmd-trigger')){
-    const trigger=document.createElement('button');
-    trigger.type='button';
-    trigger.className='o5-cmd-trigger';
-    trigger.innerHTML='<span aria-hidden="true">⌕</span><span>Quick jump</span><kbd>/</kbd>';
-    trigger.setAttribute('aria-label','Open ORACLE quick navigation');
-    trigger.setAttribute('aria-haspopup','dialog');
-    trigger.addEventListener('click',()=>window.openCmdk());
-    const nav=document.getElementById('nav');
-    if(nav&&nav.parentNode)nav.parentNode.insertBefore(trigger,nav.nextSibling);
-  }
-
   const render=window.cmdkRender;
   if(typeof render==='function'){
     window.cmdkRender=function(){

@@ -87,15 +87,6 @@
   #v-dashboard .hero .stat:nth-child(2),#v-audit .hero .stat:nth-child(2){grid-column:span 2}
 }
 
-/* ============ quick-jump command trigger ============ */
-.o5-cmd-trigger{display:inline-flex;align-items:center;gap:8px;margin-left:4px;min-height:38px;padding:7px 13px;
-  border:1px solid rgba(157,139,255,.3);border-radius:11px;background:rgba(157,139,255,.07);color:#e2dcff;
-  font:600 11px var(--mono);letter-spacing:.04em;cursor:pointer;transition:all .2s;white-space:nowrap}
-.o5-cmd-trigger:hover{border-color:rgba(157,139,255,.6);background:rgba(157,139,255,.14);box-shadow:0 0 18px rgba(157,139,255,.2)}
-.o5-cmd-trigger>span:first-child{color:var(--pu);font-size:13px}
-.o5-cmd-trigger kbd{font:600 10px var(--mono);color:var(--dim);border:1px solid rgba(255,255,255,.14);
-  border-radius:5px;padding:1px 6px;background:rgba(255,255,255,.04)}
-
 /* ============ card estimate meters ============ */
 .mcard-headline{margin-left:auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bcaeae;font-size:10px}
 .mcard-estimate{margin-top:10px;padding:10px 11px 9px;border:1px solid rgba(255,200,97,.14);border-radius:11px;
@@ -219,7 +210,7 @@
 .stat,.research-card,.hw-card{position:relative;overflow:hidden}
 
 /* ---- magnetic controls (driven by --mgx/--mgy) ---- */
-.btn,#nav button,.addbtn,.lang-btn,.o5-cmd-trigger{transform:translate(var(--mgx,0),var(--mgy,0))}
+.btn,#nav button,.addbtn,.lang-btn{transform:translate(var(--mgx,0),var(--mgy,0))}
 
 /* ---- hero letter cascade ---- */
 .hero-title .o5-ch{display:inline-block;opacity:0;transform:translateY(14px) rotateX(45deg);

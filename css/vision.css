@@ -59,7 +59,7 @@ main,footer,header{position:relative;z-index:1}
 
 /* ---- print: quiet the hyperfield ---- */
 @media print{
-  .nx5d,.aurora5d,.orb,.grid5d,.backdrop::after,.totop,.o5-cmd-trigger,#sprog{display:none!important}
+  .nx5d,.aurora5d,.orb,.grid5d,.backdrop::after,.totop,#sprog{display:none!important}
   body{background:#fff;color:#000}
 }
 
@@ -77,5 +77,5 @@ main,footer,header{position:relative;z-index:1}
   .o5-aura{display:none!important}
   .hero-title .o5-ch{opacity:1!important;transform:none!important;animation:none!important}
   .mcard::before,.stat::before,.spotlight::before,.research-card::before,.hw-card::before{display:none!important}
-  .btn,#nav button,.addbtn,.lang-btn,.o5-cmd-trigger{transform:none!important}
+  .btn,#nav button,.addbtn,.lang-btn{transform:none!important}
 }
