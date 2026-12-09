@@ -520,7 +520,8 @@ function renderDashboard(){
 
   el.innerHTML =
   '<div class="hero5d"><div class="globe3d" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b class="g3-core"></b></div><h2 class="hero-title">'+t('hero_title')+'</h2><p class="hero-sub">'+t('hero_sub')+'</p>'
-  + '<div class="hero-chips"><span class="tag gr">24 '+t('nav_models')+'</span><span class="tag cy">'+O5D_LEAGUES.length+' '+t('leagues')+'</span><span class="tag">'+t('audit_title')+'</span><span class="tag pk">100% FREE</span></div>'
+  + '<div class="hero-actions"><button class="btn" onclick="go(\'picks\')">EXPLORE FIXTURES <span aria-hidden="true">↗</span></button><button class="btn ghost" onclick="go(\'performance\')">VIEW PERFORMANCE <span aria-hidden="true">→</span></button></div>'
+  + '<div class="hero-chips"><span class="tag gr">24 CONFIGURATIONS</span><span class="tag cy">'+O5D_LEAGUES.length+' '+t('leagues')+'</span><span class="tag">'+t('audit_title')+'</span><span class="tag pk">100% FREE</span></div>'
   + '<div class="trust-strip">'+[['🔓','tr_1'],['💸','tr_2'],['🔍','tr_3'],['🌐','tr_4']].map(x=>'<span class="tr-item"><i>'+x[0]+'</i>'+t(x[1])+'</span>').join('')+'</div>'
   + '<div class="hero-ed"><span class="ed-date">'+esc(ymdEAT(new Date()))+' \u00b7 EAT</span><span class="rotw"><b>'+t('rot_a')+'</b><b>'+t('rot_b').replace('{n}', String((serverMarketMetrics()||{}).n || auditMetrics().n || stats.n || 0))+'</b><b>'+t('rot_c')+'</b></span></div></div>'
   + '<h2 class="sec">'+t('d_engine')+'</h2>'
