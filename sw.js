@@ -1,5 +1,5 @@
 /* ORACLE 5D — service worker: versioned shell, network-first app updates. */
-const V='oq-v204-odyssey';
+const V='oq-v205-evidence';
 const SHELL=['./','index.html','css/style.css','css/premium.css','css/creative.css','css/nexus-pages.css','css/vision.css','css/odyssey.css','js/i18n.js','js/api.js','js/models.js','js/odds.js','js/app.js','js/market-lab.js','js/quality.js','js/ai-consensus.js','js/creative.js','js/experience.js','js/odyssey.js','manifest.json','icon.svg','guide/index.html','methodology/index.html','execution/index.html','verify/index.html','compare/index.html','history/index.html','overview/index.html','fixtures/index.html','performance/index.html','intelligence/index.html','research/index.html','data/integrity.json'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(V).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
