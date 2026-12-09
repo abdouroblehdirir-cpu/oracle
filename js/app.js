@@ -218,6 +218,7 @@ function renderView(){
   else if(S.view==='performance') renderAudit();
   else if(S.view==='intel') renderIntel();
   else if(S.view==='research') renderResearchHub();
+  revealScan();
 }
 /* ================= page 1 · fixtures & picks ================= */
 function renderPicks(){
@@ -319,6 +320,24 @@ function animateStats(){
       el.textContent = (end*e).toFixed(dec)+suf;
       if(k<1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
+  });
+}
+let _rvObs = null;
+function revealScan(){
+  let els;
+  try{ els = document.querySelectorAll('[data-rv]:not(.rvin)'); }catch(e){ return; }
+  if(!els || !els.length) return;
+  if(typeof IntersectionObserver!=='function'){
+    els.forEach(el=>{ if(el.classList) el.classList.add('rvin'); }); return;
+  }
+  if(!_rvObs){
+    _rvObs = new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('rvin'); _rvObs.unobserve(e.target); } }); },{threshold:.08});
+  }
+  let vh = 900; try{ vh = window.innerHeight||900; }catch(e){}
+  els.forEach(el=>{
+    if(!el.classList) return;
+    let top = 0; try{ const r = el.getBoundingClientRect(); top = r ? r.top : 0; }catch(e){}
+    if(top < vh*0.92) el.classList.add('rvin'); else _rvObs.observe(el);
   });
 }
 function resultsStrip(){
@@ -469,12 +488,12 @@ function renderDashboard(){
   + (S.loading ? skels(6) :
     (live.length? '<h2 class="sec">'+t('d_live')+'</h2><div class="grid3">'+live.slice(0,6).map(m=>matchCard(m)).join('')+'</div>' : '')
   + '<h2 class="sec">'+t('d_picks')+'</h2>'
-  + '<div class="grid2" style="margin-bottom:14px">'
+  + '<div class="grid2" style="margin-bottom:14px" data-rv>'
   +   panelBoard(t('d_safe'), safe.slice(0,8), 'cy')
   +   panelBoard(t('d_value'), value.slice(0,8), '')
   + '</div>'
   + resultsStrip()
-  + '<div class="grid2">'
+  + '<div class="grid2" data-rv>'
   +   '<div class="glass panel"><h4 class="sub">'+t('d_riskdist')+'</h4><canvas class="chart" id="riskDonut"></canvas>'
   +     '<div class="legend"><span><b>'+t('r_low')+'</b> ≥70%</span><span><b>'+t('r_med')+'</b> 55–69%</span><span><b>'+t('r_high')+'</b> &lt;55%</span></div></div>'
   +   '<div class="glass panel"><h4 class="sub">'+t('soon')+'</h4>'
@@ -482,17 +501,29 @@ function renderDashboard(){
   +   '</div>'
   + '</div>'
   + '<h2 class="sec" style="display:flex;align-items:center;gap:10px">'+t('news_title')+'<button class="btn ghost" style="font-size:12px;padding:2px 10px" onclick="go(\'news\')">'+t('view_all')+' →</button></h2><div id="dashNews">'+(S.news.length? newsList(4) : skels(3))+'</div>'
+  + howItWorks()
   + '<p class="note" style="margin-top:14px">'+t('disp_rule')+'</p>')
   + '<canvas id="dashTrigger" hidden></canvas>';
   S._riskSegs = [{label:t('r_low'),v:riskDist.low,c:'#00ff88'},{label:t('r_med'),v:riskDist.med,c:'#ffd700'},{label:t('r_high'),v:riskDist.high,c:'#ff3355'}];
   drawDonut('riskDonut', S._riskSegs);
   animateStats();
+  revealScan();
   if(!S.newsLoaded){
     fetchNews(S.matches.filter(m=>m.state!=='post' && bestPick(m.id))).then(arts=>{ S.news=arts; S.newsLoaded=true;
       if(S.view==='dashboard'){ const dn=document.getElementById('dashNews'); if(dn) dn.innerHTML = newsList(4); }
       if(document.getElementById('modal').classList.contains('on') && S._lastMatch) openMatch(S._lastMatch);
     }).catch(()=>{});
   }
+}
+function howItWorks(){
+  const steps = [
+    ['hw_1t','hw_1d','∑'],
+    ['hw_2t','hw_2d','◈'],
+    ['hw_3t','hw_3d','⟳']
+  ];
+  return '<h2 class="sec" data-rv>'+t('hw_t')+'</h2><div class="grid3 hw-grid" data-rv>'
+  + steps.map((s,i)=>'<div class="glass hw-card"><span class="hw-step">0'+(i+1)+'</span><span class="hw-ic">'+s[2]+'</span>'
+    + '<h3 class="hw-h">'+t(s[0])+'</h3><p class="note hw-d">'+t(s[1])+'</p></div>').join('')+'</div>';
 }
 function formChips(f){
   if(!f) return '';
@@ -1141,8 +1172,28 @@ async function renderStats(){
     + rows.map((r,i)=>'<tr><td class="num">'+(i+1)+'</td><td>'+(r.logo?'<img src="'+esc(r.logo)+'" style="width:18px;height:18px;vertical-align:-3px;margin-right:7px" loading="lazy">':'')+esc(r.name)+'</td>'
       + ['gp','w','d','l','gf','ga','gd','pts','ppg'].map(kk=>'<td class="num'+(kk==='pts'||kk==='ppg'?'" style="color:var(--pk)':'')+'">'+(typeof r[kk]==='number'?r[kk]:r[kk])+'</td>').join('')+'</tr>').join('')
     + '</table></div>';
+    if(rows.length && rows.some(r=>r.gp>0)){
+      const nT = rows.length, totG = Math.max(0, 2*(nT-1));
+      const fc = rows.map(r=>{
+        const gp = r.gp||0, ppg = gp ? r.pts/gp : 0;
+        return {r, gp, ppg, proj: r.pts + ppg*Math.max(0, totG-gp)};
+      }).sort((a,b)=>b.proj-a.proj || b.r.pts-a.r.pts);
+      const maxP = Math.max.apply(null, fc.map(x=>x.proj)) || 1;
+      const curRank = {}; rows.forEach(r=>{ curRank[r.name] = r.rank; });
+      body += '<div class="glass panel" data-rv style="margin-top:14px"><h4 class="sub" style="margin-top:0">'+t('fc_t')+'</h4>'
+      + '<table class="tbl"><tr><th>#</th><th>Team</th><th class="num">'+t('fc_now')+'</th><th class="num">'+t('fc_proj')+'</th><th style="width:32%"></th><th>'+t('fc_mv')+'</th></tr>'
+      + fc.map((x,i)=>{
+        const d = (curRank[x.r.name]||0) - (i+1);
+        const mv = d>0 ? '<span class="fc-up">▲'+d+'</span>' : d<0 ? '<span class="fc-dn">▼'+(-d)+'</span>' : '<span class="note">—</span>';
+        return '<tr><td class="num">'+(i+1)+'</td><td>'+esc(x.r.name)+'</td><td class="num">'+x.r.pts+'</td>'
+          + '<td class="num" style="color:var(--pk)">'+x.proj.toFixed(1)+'</td>'
+          + '<td><div class="fbar" style="width:'+Math.max(2, x.proj/maxP*100).toFixed(1)+'%"></div></td><td>'+mv+'</td></tr>';
+      }).join('')
+      + '</table><p class="note">'+t('fc_sub')+'</p></div>';
+    }
   }
   el.innerHTML = '<h2 class="sec">'+t('st_title')+'</h2><p class="note" style="margin-bottom:10px">'+t('st_sub')+'</p>'+chips+body;
+  revealScan();
 }
 function sortStats(key){
   if(S.statSort.key===key) S.statSort.dir*=-1; else S.statSort={key, dir:-1};
