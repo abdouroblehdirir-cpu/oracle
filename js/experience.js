@@ -1,11 +1,13 @@
 /* ============================================================
-   ORACLE Ω — HYPERFIELD experience engine.
-   Layer 1: hyperspace warp starfield, scroll-reactive.
+   ORACLE Ω — QUANTUM NEXUS experience engine.
+   Layer 1: hyperspace warp starfield + quantum dust, scroll-reactive.
    Layer 2: true 5D penteract — 32 vertices / 80 edges, triple
             plane rotation (X·U, Y·V, Z·U), projected
-            5D → 4D → 3D → 2D with depth-shaded edges.
+            5D → 4D → 3D → 2D with depth-shaded edges, additive
+            glow and travelling energy pulses.
    Plus: boot calibration sequence, cursor aura, card sheen,
-   magnetic controls, hero letter cascade, orb parallax.
+   magnetic controls, 3D hover tilt, hero letter cascade,
+   orb parallax.
    Purely decorative — never reads or alters forecast data.
    ============================================================ */
 (function(){
@@ -23,7 +25,7 @@
     ov.className='o5-boot';
     ov.setAttribute('aria-hidden','true');
     ov.innerHTML='<div class="o5-boot-ring"></div><div class="o5-boot-mark">Ω</div>'
-      +'<div class="o5-boot-line"><i></i></div><div class="o5-boot-label">CALIBRATING 5D HYPERFIELD</div>';
+      +'<div class="o5-boot-line"><i></i></div><div class="o5-boot-label">LINKING QUANTUM NEXUS</div>';
     document.body.appendChild(ov);
     var dims=['D1 SPATIAL','D2 BIO-LOAD','D3 LIQUIDITY','D4 TEMPORAL','D5 ENTROPY'];
     var lbl=ov.querySelector('.o5-boot-label');
@@ -101,6 +103,31 @@
   }
 
   /* ============================================================
+     3D HOVER TILT — perspective tilt on glass cards (fine pointers).
+     ============================================================ */
+  if(!reduce && !coarse){
+    var tiltEl=null;
+    var tiltReset=function(el){
+      el.style.removeProperty('--trx'); el.style.removeProperty('--try');
+    };
+    document.addEventListener('pointermove',function(e){
+      if(e.pointerType!=='mouse') return;
+      var el=e.target && e.target.closest ? e.target.closest('.mcard,.spotlight') : null;
+      if(tiltEl && tiltEl!==el) tiltReset(tiltEl);
+      tiltEl=el;
+      if(!el) return;
+      var r=el.getBoundingClientRect();
+      var nx=(e.clientX-r.left)/Math.max(1,r.width)-.5;
+      var ny=(e.clientY-r.top)/Math.max(1,r.height)-.5;
+      el.style.setProperty('--trx',(ny*-3.2).toFixed(2)+'deg');
+      el.style.setProperty('--try',(nx*3.6).toFixed(2)+'deg');
+    },{passive:true});
+    document.addEventListener('pointerout',function(e){
+      if(tiltEl && e.target===tiltEl){ tiltReset(tiltEl); tiltEl=null; }
+    },{passive:true});
+  }
+
+  /* ============================================================
      HERO LETTER CASCADE — reveal hero title letter by letter.
      ============================================================ */
   function cascade(el){
@@ -147,7 +174,7 @@
   }
 
   /* ============================================================
-     HYPERFIELD CANVAS ENGINE — two layers.
+     QUANTUM NEXUS CANVAS ENGINE — two layers.
      ============================================================ */
   if(reduce) return;
   if(document.querySelector('.nx5d')) return;
@@ -184,7 +211,7 @@
     }
   }
   var AXIIS=5;
-  var AXIS_HUE=['255,200,97','79,255,196','157,139,255','255,110,169','255,217,138'];
+  var AXIS_HUE=['0,229,255','0,255,163','139,92,255','255,78,205','122,217,255'];
 
   function rot2(v,i,j,ang){
     var c=Math.cos(ang),s=Math.sin(ang);
@@ -216,16 +243,26 @@
     };
   }
 
-  /* ---------- starfield ---------- */
+  /* ---------- starfield + quantum dust ---------- */
   var stars=[];
+  var dust=[];
   function seed(){
     stars=[];
+    dust=[];
     var n=Math.min(150,Math.max(70,Math.round(W*H/16000)));
     for(var i=0;i<n;i++) stars.push({
       x:(Math.random()*2-1),
       y:(Math.random()*2-1),
       z:Math.random()*.92+.08,
-      c:Math.random()<.4?'255,200,97':(Math.random()<.5?'157,139,255':'255,244,225')
+      c:Math.random()<.4?'0,229,255':(Math.random()<.5?'139,92,255':'230,246,255')
+    });
+    var m=Math.min(46,Math.max(18,Math.round(W*H/42000)));
+    for(var k=0;k<m;k++) dust.push({
+      x:Math.random()*W, y:Math.random()*H,
+      vx:(Math.random()-.5)*.16, vy:(Math.random()-.5)*.16,
+      r:.8+Math.random()*1.6,
+      ph:Math.random()*6.28,
+      c:Math.random()<.45?'0,255,163':(Math.random()<.5?'0,229,255':'255,78,205')
     });
   }
   function resize(){
@@ -243,12 +280,12 @@
   function drawFar(){
     fc.clearRect(0,0,W,H);
     var g=fc.createRadialGradient(W*.84+px*40,H*.2+py*30,0,W*.84+px*40,H*.2+py*30,Math.min(W,H)*.55);
-    g.addColorStop(0,'rgba(255,178,70,.05)');
-    g.addColorStop(1,'rgba(255,178,70,0)');
+    g.addColorStop(0,'rgba(0,229,255,.05)');
+    g.addColorStop(1,'rgba(0,229,255,0)');
     fc.fillStyle=g;fc.fillRect(0,0,W,H);
     g=fc.createRadialGradient(W*.08+px*30,H*.82+py*24,0,W*.08+px*30,H*.82+py*24,Math.min(W,H)*.5);
-    g.addColorStop(0,'rgba(157,139,255,.05)');
-    g.addColorStop(1,'rgba(157,139,255,0)');
+    g.addColorStop(0,'rgba(139,92,255,.055)');
+    g.addColorStop(1,'rgba(139,92,255,0)');
     fc.fillStyle=g;fc.fillRect(0,0,W,H);
     /* hyperspace warp starfield */
     var cx=W*.5, cy=H*.42;
@@ -271,6 +308,22 @@
       fc.lineTo(sx,sy);
       fc.stroke();
     }
+    /* quantum dust — drifting motes that breathe */
+    var t=last*.001;
+    for(var k=0;k<dust.length;k++){
+      var p=dust[k];
+      if(!coarse){
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<0||p.x>W) p.vx*=-1;
+        if(p.y<0||p.y>H) p.vy*=-1;
+      }
+      var br=.5+.5*Math.sin(t*.8+p.ph);
+      var al=.06+.16*br;
+      fc.fillStyle='rgba('+p.c+','+al.toFixed(3)+')';
+      fc.beginPath();
+      fc.arc(p.x+px*8,p.y+py*6,p.r,0,6.2832);
+      fc.fill();
+    }
     warp*=.92;
   }
 
@@ -282,6 +335,7 @@
     var t=time*.001;
     var pts=[];
     for(var i=0;i<V.length;i++) pts[i]=project(rotate5(V[i],t),cx,cy,scale);
+    nc.globalCompositeOperation='lighter';
     for(var e=0;e<E.length;e++){
       var ed=E[e];
       var p1=pts[ed[0]], p2=pts[ed[1]];
@@ -294,10 +348,29 @@
       nc.lineTo(p2.x,p2.y);
       nc.stroke();
     }
+    /* energy pulses travelling along random edges */
+    var pulses=4;
+    for(var q=0;q<pulses;q++){
+      var seedv=(t*.22+q*.37)%1;
+      var ei=Math.floor(((seedv*97.13+q*29.7)%1)*E.length);
+      var ed2=E[ei%E.length];
+      var f2=(seedv*7.31+q*1.7)%1;
+      var pa=pts[ed2[0]], pb=pts[ed2[1]];
+      var qx=pa.x+(pb.x-pa.x)*f2, qy=pa.y+(pb.y-pa.y)*f2;
+      var qd=(pa.d+pb.d)/2;
+      if(qd>.2){
+        var ga=Math.min(.7,(qd-.16)*1.2)*(.6+.4*Math.sin(t*3+q*2.1));
+        nc.fillStyle='rgba(230,250,255,'+Math.max(0,ga).toFixed(3)+')';
+        nc.beginPath();
+        nc.arc(qx,qy,1.6+qd*1.4,0,6.2832);
+        nc.fill();
+      }
+    }
+    nc.globalCompositeOperation='source-over';
     for(var v2=0;v2<pts.length;v2++){
       var p=pts[v2];
       var r=Math.max(.8,2.4*(p.d-.14));
-      nc.fillStyle='rgba(255,217,138,'+Math.min(.8,Math.max(.1,(p.d-.15)*1.5)).toFixed(3)+')';
+      nc.fillStyle='rgba(122,217,255,'+Math.min(.8,Math.max(.1,(p.d-.15)*1.5)).toFixed(3)+')';
       nc.beginPath();
       nc.arc(p.x,p.y,r,0,6.2832);
       nc.fill();

@@ -137,7 +137,7 @@
     }
     const heading=document.createElement('h2');
     heading.className='sec';
-    heading.style.color='#ff8796';
+    heading.style.color='#ff6d92';
     heading.textContent=title||'ORACLE needs a recovery';
     const copy=document.createElement('p');
     copy.className='note';

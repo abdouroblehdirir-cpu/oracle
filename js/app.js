@@ -562,7 +562,7 @@ function renderDashboard(){
   + howItWorks()
   + '<p class="note" style="margin-top:14px">'+t('disp_rule')+'</p>')
   + '<canvas id="dashTrigger" hidden></canvas>';
-  S._riskSegs = [{label:t('r_low'),v:riskDist.low,c:'#00ff88'},{label:t('r_med'),v:riskDist.med,c:'#ffd700'},{label:t('r_high'),v:riskDist.high,c:'#ff3355'}];
+  S._riskSegs = [{label:t('r_low'),v:riskDist.low,c:'#00ffa3'},{label:t('r_med'),v:riskDist.med,c:'#ffb547'},{label:t('r_high'),v:riskDist.high,c:'#ff3d71'}];
   drawDonut('riskDonut', S._riskSegs);
   animateStats();
   revealScan();
@@ -1333,7 +1333,7 @@ function renderMatrix(){
     const x = r.mk[c.k]; if(!x) return '<td class="mx-cell" style="background:rgba(255,255,255,.03);color:var(--dim2)">—</td>';
     const L = 12 + Math.min(1, x.p*1.35)*62;
     const dark = x.p>0.55;
-    return '<td class="mx-cell" style="background:hsla(150,80%,'+L.toFixed(0)+'%,'+(0.22+x.p*0.75).toFixed(2)+');color:'+(dark?'#04120b':'var(--gr)')+'" title="'+esc(x.sel)+' · '+Math.round(x.p*100)+'%" onclick="openMatch(\''+r.m.id+'\')">'+Math.round(x.p*100)+'</td>';
+    return '<td class="mx-cell" style="background:hsla(150,80%,'+L.toFixed(0)+'%,'+(0.22+x.p*0.75).toFixed(2)+');color:'+(dark?'#03121c':'var(--gr)')+'" title="'+esc(x.sel)+' · '+Math.round(x.p*100)+'%" onclick="openMatch(\''+r.m.id+'\')">'+Math.round(x.p*100)+'</td>';
   };
   el.innerHTML = '<h2 class="sec">'+t('mx_title')+'</h2><p class="note" style="margin-bottom:10px">'+t('mx_sub')+'</p>'+chips
   + (rows.length ? '<div class="glass panel" style="overflow-x:auto;padding:10px"><table class="tbl mx">'
@@ -1397,7 +1397,7 @@ function openMatch(mid){
     for(let h=0;h<=5;h++)for(let a=0;a<=5;a++){
       const q = p.matrix[h][a];
       const L = Math.max(0, Math.min(1, q*22));
-      cells.push('<div class="cell" style="background:hsla('+Math.round(250-160*L)+',80%,'+(8+34*L)+'%,1);color:'+(L>0.45?'#04060f':'#9fb0d8')+'" title="'+(h+'-'+a)+': '+(q*100).toFixed(2)+'%">'+(q>0.012?(q*100).toFixed(0):'')+'</div>');
+      cells.push('<div class="cell" style="background:hsla('+Math.round(250-160*L)+',80%,'+(8+34*L)+'%,1);color:'+(L>0.45?'#040814':'#9fb0d8')+'" title="'+(h+'-'+a)+': '+(q*100).toFixed(2)+'%">'+(q>0.012?(q*100).toFixed(0):'')+'</div>');
     }
     heat = '<h4 class="sub">'+t('heat_title')+' <small class="note">'+t('heat_note')+'</small></h4>'
       + '<div class="heat" style="grid-template-columns:repeat(6,1fr);max-width:340px">'+cells.join('')+'</div>';
