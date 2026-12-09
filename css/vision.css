@@ -5,8 +5,8 @@
 
 /* ---- global focus ring ---- */
 :where(a,button,input,select,textarea,[role="button"],[tabindex]):focus-visible{
-  outline:2px solid #ffd98a!important;outline-offset:3px!important;
-  box-shadow:0 0 0 4px rgba(255,200,97,.15)!important
+  outline:2px solid #7ad9ff!important;outline-offset:3px!important;
+  box-shadow:0 0 0 4px rgba(0,229,255,.15)!important
 }
 :where(input,select,textarea){scroll-margin-top:110px}
 :where(.tablewrap,.table-wrap,.exec-table-wrap,.aw-table-wrap){max-width:100%;overflow-x:auto;
