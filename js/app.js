@@ -380,8 +380,8 @@ function renderDashboard(){
 
   el.innerHTML =
   '<section class="ov-hero" aria-label="ORACLE 5D overview">'
-  + '<div class="ov-aurora" aria-hidden="true"></div><div class="ov-hgrid" aria-hidden="true"></div><div class="ov-scan" aria-hidden="true"></div>'
-  + '<div class="ov-core" aria-hidden="true"><span class="ov-ring r1"></span><span class="ov-ring r2"></span><span class="ov-ring r3"></span><span class="ov-cage"></span><b class="ov-nucleus"></b><i class="ov-orb o1"></i><i class="ov-orb o2"></i><i class="ov-orb o3"></i></div>'
+  + '<div class="ov-aurora" aria-hidden="true"></div><div class="ov-beams" aria-hidden="true"></div><div class="ov-hgrid" aria-hidden="true"></div><div class="ov-scan" aria-hidden="true"></div>'
+  + '<canvas class="ov-nebula" id="ovNebula" aria-hidden="true"></canvas><div class="ov-veil" aria-hidden="true"></div>'
   + '<p class="ov-kicker"><span class="ov-live-dot" aria-hidden="true"></span>'+t('hero_kicker')+'</p>'
   + '<h2 class="ov-title">'+t('ov_title')+'</h2>'
   + '<p class="ov-sub">'+t('ov_sub')+'</p>'
@@ -422,6 +422,7 @@ function renderDashboard(){
   + '<canvas id="dashTrigger" hidden></canvas>';
   animateStats();
   revealScan();
+  if(typeof initOvNebula === 'function'){ try{ initOvNebula(document.getElementById('ovNebula')); }catch(e){} }
   if(!S.newsLoaded){
     fetchNews(S.matches.filter(m=>m.state!=='post' && bestPick(m.id))).then(arts=>{ S.news=arts; S.newsLoaded=true;
       if(document.getElementById('modal').classList.contains('on') && S._lastMatch) openMatch(S._lastMatch);
