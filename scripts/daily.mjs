@@ -189,13 +189,15 @@ function providerTime(value){
   const zoned=/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
   return Date.parse(zoned?raw:raw+'Z');
 }
-function archivedOddsFor(match, market, forecastAt){
+/* Locate the fixture in the current odds snapshot once; shared by the single-price
+   lookup and the multi-bookmaker consensus so both always see the same identity checks. */
+function oddsItemFor(match){
   const file=path.join(DATA,'odds.json');
-  if(!fs.existsSync(file)) return {odds:null,reason:'snapshot_missing'};
-  let snap; try{snap=JSON.parse(fs.readFileSync(file,'utf8'));}catch{return {odds:null,reason:'snapshot_invalid'};}
-  if(snap.provider!=='OddFeeds'||!Array.isArray(snap.matches)) return {odds:null,reason:'provider_or_schema_mismatch'};
+  if(!fs.existsSync(file)) return {fail:'snapshot_missing'};
+  let snap; try{snap=JSON.parse(fs.readFileSync(file,'utf8'));}catch{return {fail:'snapshot_invalid'};}
+  if(snap.provider!=='OddFeeds'||!Array.isArray(snap.matches)) return {fail:'provider_or_schema_mismatch'};
   const h=oddsNorm(match.home.name), a=oddsNorm(match.away.name), kick=Date.parse(match.kickoff);
-  if(!h||!a||!Number.isFinite(kick)) return {odds:null,reason:'fixture_identity_invalid'};
+  if(!h||!a||!Number.isFinite(kick)) return {fail:'fixture_identity_invalid'};
   const candidates=snap.matches.map(x=>{
     const providerHome=x.teams&&x.teams.home,providerAway=x.teams&&x.teams.away;
     const homeScore=oddsNameSimilarity(match.home.name,providerHome);
@@ -204,14 +206,18 @@ function archivedOddsFor(match, market, forecastAt){
       exact:homeScore===1&&awayScore===1,alias:homeScore>=0.92&&awayScore>=0.92};
   }).filter(x=>Number.isFinite(x.delta)&&x.delta<=4*60*60*1000&&(x.exact||x.alias))
     .sort((x,y)=>Number(y.exact)-Number(x.exact)||Math.min(y.homeScore,y.awayScore)-Math.min(x.homeScore,x.awayScore)||x.delta-y.delta);
-  if(!candidates.length) return {odds:null,reason:'fixture_not_in_snapshot'};
+  if(!candidates.length) return {fail:'fixture_not_in_snapshot'};
   if(candidates[1]&&Math.abs(candidates[1].delta-candidates[0].delta)<60*1000&&
      Math.abs(Math.min(candidates[1].homeScore,candidates[1].awayScore)-Math.min(candidates[0].homeScore,candidates[0].awayScore))<0.02)
-    return {odds:null,reason:'ambiguous_fixture_match'};
-  const item=candidates[0].item;
+    return {fail:'ambiguous_fixture_match'};
   const identity={matchType:candidates[0].exact?'exact':'high_confidence_alias',
     homeSimilarity:+candidates[0].homeScore.toFixed(3),awaySimilarity:+candidates[0].awayScore.toFixed(3),
     kickoffDifferenceMinutes:+(candidates[0].delta/60000).toFixed(1)};
+  return {snap,item:candidates[0].item,identity};
+}
+function archivedOddsFor(match, market, forecastAt){
+  const o=oddsItemFor(match); if(o.fail) return {odds:null,reason:o.fail};
+  const item=o.item, identity=o.identity, snap=o.snap;
   const map={H:[2,0],D:[3,0],A:[4,0],'1X':[5,0],'12':[6,0],X2:[7,0],BttsY:[10,0],BttsN:[11,0],
     'O1.5':[8,1.5],'U1.5':[9,1.5],'O2.5':[8,2.5],'U2.5':[9,2.5],'O3.5':[8,3.5],'U3.5':[9,3.5]};
   const spec=map[market.key]; if(!spec) return {odds:null,reason:'market_not_mapped'};
@@ -234,6 +240,48 @@ function archivedOddsFor(match, market, forecastAt){
     price:Number(q.price),datetime:q.datetime,snapshotAt:snap.generatedAt,
     ageAtForecastMs:Math.max(0,forecastTs-quoteTs),freshAtForecast:forecastTs-quoteTs<=15*60*1000,
     period:'FT',inplay:false}};
+}
+
+/* External consensus, the only kind that is real and verifiable: the multi-bookmaker
+   market itself. Per market, median pre-kickoff prices across bookmakers are de-vigged
+   (three-way for 1X2, two-way for paired sides, double chance derived from the de-vigged
+   1X2). No external prediction-site or 'AI consensus' feed is scraped — none is free,
+   verifiable and licensed at hourly volume, and the engine never invents inputs. */
+function marketConsensusFor(match, market, forecastAt){
+  const o=oddsItemFor(match); if(o.fail) return null;
+  const collect=(tid,line)=>(o.item.quotes||[])
+    .filter(x=>Number(x.period_id)===1&&Number(x.type_id)===tid
+      &&Math.abs(Number(x.hc||0)-line)<0.001&&Number(x.price)>1&&!x.inplay)
+    .map(x=>({...x,_ts:providerTime(x.datetime)}))
+    .filter(x=>Number.isFinite(x._ts)&&x._ts<=Date.parse(forecastAt));
+  const med=arr=>{const p=arr.map(x=>Number(x.price)).sort((x,y)=>x-y);return p[Math.floor(p.length/2)];};
+  const books=arr=>new Set(arr.map(x=>x.bookmaker&&x.bookmaker.name).filter(Boolean)).size;
+  const threeWay=()=>{
+    const q=[collect(2,0),collect(3,0),collect(4,0)];
+    if(q.some(x=>!x.length)) return null;
+    const imp=q.map(x=>1/med(x)),s=imp[0]+imp[1]+imp[2];
+    return {imp:imp.map(v=>v/s),books:Math.min(...q.map(books))};
+  };
+  const mk=market.key;
+  if(mk==='H'||mk==='D'||mk==='A'){
+    const t=threeWay(); if(!t) return null;
+    return {p:+t.imp[mk==='H'?0:mk==='D'?1:2].toFixed(4),books:t.books,devig:'three-way-1x2'};
+  }
+  const pair={'O1.5':[8,1.5,9,1.5],'U1.5':[9,1.5,8,1.5],'O2.5':[8,2.5,9,2.5],'U2.5':[9,2.5,8,2.5],
+    'O3.5':[8,3.5,9,3.5],'U3.5':[9,3.5,8,3.5],'BttsY':[10,0,11,0],'BttsN':[11,0,10,0]}[mk];
+  if(pair){
+    const a=collect(pair[0],pair[1]),b=collect(pair[2],pair[3]);
+    if(!a.length||!b.length) return null;
+    const ia=1/med(a);
+    return {p:+(ia/(ia+1/med(b))).toFixed(4),books:Math.min(books(a),books(b)),devig:'two-way'};
+  }
+  if(mk==='1X'||mk==='12'||mk==='X2'){
+    const t=threeWay(); if(!t) return null;
+    const [pH,pD,pA]=t.imp;
+    const p=mk==='1X'?pH+pD:mk==='12'?pH+pA:pD+pA;
+    return {p:+p.toFixed(4),books:t.books,devig:'from-three-way-1x2'};
+  }
+  return null;
 }
 
 function stableJSON(value){
@@ -434,7 +482,7 @@ async function buildArchive(day, retro=false){
         if(intel && (intel.home||intel.away||intel.h2h)) base.teamIntel = intel;
         let mk = buildMarkets(p, m, autoCalib).filter(x=>!x.key.startsWith('CS'));
         if(bandCalib.some(b=>b.factor!==1)||groupCalibCache.length||keyCalibCache.length) mk = mk.map(x=>{ let f=bandFactor(x.p)*groupFactor(x.key,x.p)*keyFactor(x.key); f=Math.min(1.15,Math.max(0.85,f)); if(Math.abs(f-1)<1e-9) return x; const p2=Math.min(0.995,Math.max(0.005,x.p*f)); return { ...x, p:p2, risk:riskOf(p2,autoCalib), fair:1/p2 }; });
-        base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), risk:x.risk, reason:x.reason, fair:x.fair!=null?+x.fair.toFixed(2):undefined, odds:oddsResult.odds, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,identity:oddsResult.identity||null,checkedAt:generatedAt.toISOString()} }; });
+        base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); const mkt=marketConsensusFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), risk:x.risk, reason:x.reason, fair:x.fair!=null?+x.fair.toFixed(2):undefined, odds:oddsResult.odds, mkt:mkt||undefined, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,identity:oddsResult.identity||null,checkedAt:generatedAt.toISOString()} }; });
         const CORE_PICK_KEYS = ['H','D','A','1X','X2','12','O1.5','U1.5','O2.5','U2.5','O3.5','U3.5','BttsY','BttsN'];
         const primary = mk.find(x=>CORE_PICK_KEYS.includes(x.key));
         if(primary && primary.p >= 0.5) base.pick = { key:primary.key, label:primary.label, sel:primary.sel, p:+primary.p.toFixed(6), risk:primary.risk, reason:primary.reason };
