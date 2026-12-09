@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 507)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 508)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -155,6 +155,16 @@ function stateChip(m){
 function fixtureCard(m, opts){
   opts = opts || {};
   const lg = leagueMeta(m.league);
+  if(opts.minimal){
+    const done = m.state==='post' || m.completed;
+    const mid = done && m.home.score!=null
+      ? '<span class="mp-score">'+esc(m.home.score)+' \u2013 '+esc(m.away.score)+'</span>'
+      : (m.pick ? '<span class="mp-pick"><b>'+esc(m.pick.sel)+'</b><span>'+pct(m.pick.p)+'</span></span>' : '');
+    return '<article class="fcard mini glass5d rv" data-id="'+esc(m.id)+'" onclick="openFixture(\''+esc(String(m.id))+'\')">'
+      +'<div class="top"><span class="lg">'+lg.c+' '+esc(lg.n)+'</span><span class="mk">'+o5dEat(m.kickoff)+'</span></div>'
+      +'<div class="mp-row"><b>'+esc(m.home.name)+'</b><span class="mx">vs</span><b>'+esc(m.away.name)+'</b>'+mid+'</div>'
+      +'</article>';
+  }
   const x = opts.x12 || x12FromMatch(m);
   const cells = [['1',x.h,'H'],['X',x.d,'D'],['2',x.a,'A']];
   const best = cells.reduce((b,c)=> (c[1]!=null && (b==null || c[1]>b[1])) ? c : b, null);
