@@ -191,28 +191,21 @@
   observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 
-/* ORACLE nav dropdown — single Overview toggle for all pages. */
+/* ORACLE nav dropdown — native details element; JS only adds close polish. */
 (function(){
   'use strict';
-  var btn=document.getElementById('navDropBtn'),menu=document.getElementById('navMenu');
-  if(!btn||!menu)return;
-  function setOpen(open){
-    if(open)menu.removeAttribute('hidden');else menu.setAttribute('hidden','');
-    btn.setAttribute('aria-expanded',open?'true':'false');
-  }
-  window.toggleNavMenu=function(e){
-    if(e)e.stopPropagation();
-    setOpen(menu.hasAttribute('hidden'));
-  };
+  var drop=document.getElementById('navDrop');
+  if(!drop)return;
+  function close(){drop.removeAttribute('open');}
   document.addEventListener('click',function(e){
-    if(menu.hasAttribute('hidden'))return;
-    if(menu.contains(e.target)||btn.contains(e.target))return;
-    setOpen(false);
+    if(!drop.hasAttribute('open'))return;
+    if(drop.contains(e.target))return;
+    close();
   });
   document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&!menu.hasAttribute('hidden')){setOpen(false);btn.focus();}
+    if(e.key==='Escape'&&drop.hasAttribute('open')){close();var s=drop.querySelector('summary');if(s)s.focus();}
   });
-  menu.addEventListener('click',function(e){
-    if(e.target.closest('button[data-v],a'))setOpen(false);
+  drop.addEventListener('click',function(e){
+    if(e.target.closest('button[data-v],a'))close();
   });
 })();
