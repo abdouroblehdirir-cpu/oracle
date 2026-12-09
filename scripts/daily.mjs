@@ -44,7 +44,7 @@ async function fetchTeamSchedule(league, teamId){
       const done=(j.events||[]).filter(e=>e.competitions&&e.competitions[0]&&e.competitions[0].status
         &&e.competitions[0].status.type&&e.competitions[0].status.type.completed)
         .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-      const results=[]; let gf=0,ga=0; const h2h=[];
+      const results=[]; let gf=0,ga=0; const h2h=[]; const recent=[];
       for(const e of done){
         const c=e.competitions[0];
         const me=(c.competitors||[]).find(t=>String(t.team.id)===String(teamId));
@@ -56,11 +56,12 @@ async function fetchTeamSchedule(league, teamId){
         gf+=s; ga+=o;
         results.push(s>o?'W':(s===o?'D':'L'));
         h2h.push({date:e.date,opponentId:String(op.team.id),ownerGoals:s,opponentGoals:o,ownerHome:me.homeAway==='home'});
+        if(recent.length<5) recent.push({date:e.date,gf:s,ga:o});
       }
       if(results.length){
         const splits={home:{gp:0,gf:0,ga:0},away:{gp:0,gf:0,ga:0}};
         for(const e of h2h){const b=e.ownerHome?splits.home:splits.away;b.gp++;b.gf+=e.ownerGoals;b.ga+=e.opponentGoals;}
-        sched={results:{last5:results.join(''),gp:results.length,gf,ga,splits},h2h};
+        sched={results:{last5:results.join(''),gp:results.length,gf,ga,splits,recent},h2h};
       }
     }
   }catch(e){}

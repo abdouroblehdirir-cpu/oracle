@@ -97,8 +97,22 @@ function predictMatch(match,standings,intel){
  const h5=(intel&&intel.home&&intel.home.gp>0)?intel.home:null;
  const a5=(intel&&intel.away&&intel.away.gp>0)?intel.away:null;
  const goalEdge=t5=>clamp(1+0.05*((t5.gf-t5.ga)/Math.max(t5.gf+t5.ga,1)),0.95,1.05);
- const fh=h5?formFactor(h5.last5)*goalEdge(h5):formFactor(match.home.form);
- const fa=a5?formFactor(a5.last5)*goalEdge(a5):formFactor(match.away.form);
+ /* Recency-weighted form: with real per-match last-5 goals, the most recent match counts
+    double the next (0.5^i decay) — still bounded to the same ±5% expected-goals shift. */
+ const recencyEdge=t=>{ if(!t||!Array.isArray(t.recent)||!t.recent.length) return null;
+   let w=0,wgf=0,wga=0;
+   t.recent.forEach((m,i)=>{ const k=Math.pow(0.5,i); w+=k; wgf+=k*m.gf; wga+=k*m.ga; });
+   return clamp(1+0.05*((wgf-wga)/Math.max(wgf+wga,1)),0.95,1.05); };
+ const hEdge=h5?(recencyEdge(h5)||goalEdge(h5)):null;
+ const aEdge=a5?(recencyEdge(a5)||goalEdge(a5)):null;
+ const fh=h5?formFactor(h5.last5)*hEdge:formFactor(match.home.form);
+ const fa=a5?formFactor(a5.last5)*aEdge:formFactor(match.away.form);
+ /* Congestion edge from real last-match dates: a side playing on ≤3 days' rest since its
+    previous completed match gets a bounded −2% expected-goals shift; no bonus for long breaks. */
+ const restEdge=(t,kick)=>{ const r=t&&Array.isArray(t.recent)&&t.recent[0]; if(!r||!kick) return 0;
+   const days=(Date.parse(kick)-Date.parse(r.date))/86400000;
+   return (Number.isFinite(days)&&days>=0&&days<=3)?-0.02:0; };
+ const hRest=restEdge(h5,match.kickoff), aRest=restEdge(a5,match.kickoff);
  /* Verified head-to-head prior from real meetings: bounded to a ±6% expected-goals shift. */
  const hh=(intel&&intel.h2h&&intel.h2h.n>=2)?intel.h2h:null;
  const h2hShift=hh?clamp((hh.gf-hh.ga)/hh.n*0.06,-0.06,0.06):0;
@@ -107,8 +121,8 @@ function predictMatch(match,standings,intel){
  const roleEdge=(rp)=>(!rp||rp.gp<3)?0:clamp((rp.gf-rp.ga)/rp.gp*0.05,-0.05,0.05);
  const hRole=intel&&intel.home&&intel.home.splits?roleEdge(intel.home.splits.home):0;
  const aRole=intel&&intel.away&&intel.away.splits?roleEdge(intel.away.splits.away):0;
- const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa)*(1+h2hShift)*(1+hRole);
- const baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh)*(1-h2hShift)*(1+aRole);
+ const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa)*(1+h2hShift)*(1+hRole)*(1+hRest);
+ const baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh)*(1-h2hShift)*(1+aRole)*(1+aRest);
  const models=[],familyWeights={POI:.22,DC:.18,ELO:.12,NB:.14,FORM:.18,BAY:.16};
  const familyCounts={POI:22,DC:18,ELO:12,NB:14,FORM:18,BAY:16};
  const add=(family,index,name,M,x12=null)=>models.push({key:family+String(index).padStart(2,'0'),family,name,weight:familyWeights[family]/familyCounts[family],M,x12});
@@ -137,7 +151,7 @@ function predictMatch(match,standings,intel){
  totals.h1o15=1-Math.exp(-l1)*(1+l1); totals.h1u15=1-totals.h1o15;
  totals.h2o05=1-Math.exp(-l2); totals.h2u05=1-totals.h2o05;
  totals.h2o15=1-Math.exp(-l2)*(1+l2); totals.h2u15=1-totals.h2o15;
- const intelInputs={home:h5?{last5:h5.last5,gp:h5.gp,gf:h5.gf,ga:h5.ga}:null,away:a5?{last5:a5.last5,gp:a5.gp,gf:a5.gf,ga:a5.ga}:null,h2h:hh,h2hShift:+h2hShift.toFixed(4),roleShifts:{home:+hRole.toFixed(4),away:+aRole.toFixed(4)}};
+ const intelInputs={home:h5?{last5:h5.last5,gp:h5.gp,gf:h5.gf,ga:h5.ga,recent:h5.recent||null}:null,away:a5?{last5:a5.last5,gp:a5.gp,gf:a5.gf,ga:a5.ga,recent:a5.recent||null}:null,h2h:hh,h2hShift:+h2hShift.toFixed(4),roleShifts:{home:+hRole.toFixed(4),away:+aRole.toFixed(4)},restShifts:{home:+hRest.toFixed(4),away:+aRest.toFixed(4)}};
  return {lamH:baseH,lamA:baseA,models,modelCount:100,familyCount:6,matrix:blended.M,totals,x12:x,inputs:{th,ta,sh,sa,ctx,fh,fa,intel:intelInputs}};
 }
 function norm3(o){ const s=o.h+o.d+o.a; return {h:o.h/s, d:o.d/s, a:o.a/s}; }
