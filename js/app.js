@@ -502,6 +502,7 @@ function renderDashboard(){
   +   panelBoard(t('d_safe'), safe.slice(0,8), 'cy')
   +   panelBoard(t('d_value'), value.slice(0,8), '')
   + '</div>'
+  + spotlightPick()
   + resultsStrip()
   + '<div class="grid2" data-rv>'
   +   '<div class="glass panel"><h4 class="sub">'+t('d_riskdist')+'</h4><canvas class="chart" id="riskDonut"></canvas>'
@@ -524,6 +525,22 @@ function renderDashboard(){
       if(document.getElementById('modal').classList.contains('on') && S._lastMatch) openMatch(S._lastMatch);
     }).catch(()=>{});
   }
+}
+function spotlightPick(){
+  const cands = [];
+  S.matches.forEach(m=>{ if(m.state!=='pre') return; const b = bestPick(m.id); if(b && b.p>=0.7) cands.push({m,b}); });
+  cands.sort((a,b)=>b.b.p-a.b.p);
+  if(!cands.length) return '';
+  const {m,b} = cands[0];
+  const pctv = (b.p*100).toFixed(1);
+  return '<h2 class="sec">'+t('sp_title')+'</h2>'
+  + '<div class="glass lift spotlight" data-rv onclick="openMatch(\''+m.id+'\')">'
+  + '<div class="aring spot-ring" style="--pct:'+pctv+'"><b>'+pctv+'</b><small>%</small></div>'
+  + '<div class="spot-main"><span class="tag cy">'+esc(m.flag+' '+m.leagueName)+'</span>'
+  + '<div class="spot-teams">'+esc(m.home.name)+' <b>vs</b> '+esc(m.away.name)+'</div>'
+  + '<div class="note">'+esc(hm(m.kickoff))+' EAT · '+cdSpan(m)+'</div></div>'
+  + '<div class="spot-pick"><span class="lab">'+t('m_pick')+'</span><b class="spot-sel">'+esc(b.sel)+'</b>'+riskChip(b.risk)
+  + (b.reason?'<p class="note">'+esc(String(b.reason).slice(0,130))+'</p>':'')+'</div></div>';
 }
 function howItWorks(){
   const steps = [
@@ -1475,11 +1492,29 @@ document.addEventListener('keydown', e=>{
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); K.open?closeCmdk():openCmdk(); }
   else if(e.key==='/' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openCmdk(); }
   else if(e.key==='Escape' && K.open){ closeCmdk(); }
+  else if(e.key==='Escape'){ closeShelp(); }
   else if(['1','2','3'].includes(e.key) && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){
     go(['dashboard','picks','intel'][+e.key-1]);
   }
   else if(e.key==='n' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){ go('news'); }
+  else if(e.key==='?' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); openShelp(); }
 });
+function openShelp(){
+  let d = document.getElementById('shelp');
+  if(!d){
+    d = document.createElement('div'); d.id='shelp'; d.className='modal';
+    d.onclick = function(ev){ if(ev.target===d) closeShelp(); };
+    document.body.appendChild(d);
+  }
+  if(!d.innerHTML){
+    d.innerHTML = '<div class="mbox shbox"><div class="mhead"><span class="tag cy">⌨</span><h4 class="sub" style="margin:0">'+t('sh_title')+'</h4><button class="mclose" onclick="closeShelp()">✕</button></div>'
+    + [['1 / 2 / 3','sh_views'],['N','sh_news'],['Ctrl + K','sh_cmd'],['/','sh_search'],['?','sh_help'],['Esc','sh_esc']]
+      .map(x=>'<div class="sh-row"><kbd>'+x[0]+'</kbd><span>'+t(x[1])+'</span></div>').join('')
+    + '</div>';
+  }
+  d.classList.add('on');
+}
+function closeShelp(){ const el=document.getElementById('shelp'); if(el) el.classList.remove('on'); }
 
 /* ================= boot ================= */
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));

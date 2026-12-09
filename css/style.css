@@ -418,3 +418,25 @@ table.tbl.ctx{max-width:420px}
 .faq-item summary::after{content:'+';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--gr);transition:transform .25s}
 .faq-item[open] summary::after{content:'−';transform:translateY(-50%) rotate(180deg)}
 .faq-item p{margin:0;padding:0 16px 14px;line-height:1.6}
+
+/* ============ pick of the day spotlight ============ */
+.spotlight{display:flex;align-items:center;gap:22px;padding:20px 24px;cursor:pointer;flex-wrap:wrap;background:linear-gradient(120deg,rgba(0,255,136,.07),rgba(13,21,38,.72) 45%,rgba(0,212,255,.06))}
+.spot-ring{width:110px;height:110px;flex:0 0 auto}
+.spot-ring::before{inset:6px}
+.spot-ring b{font-size:22px;color:var(--gr)}
+.spot-ring small{font-size:10px}
+.spot-main{flex:1;min-width:220px}
+.spot-teams{font-family:var(--disp);font-size:20px;margin:8px 0 6px;letter-spacing:.5px}
+.spot-teams b{color:var(--dim);font-size:14px;margin:0 6px}
+.spot-pick{flex:1;min-width:200px;border-left:1px solid var(--stroke);padding-left:20px}
+.spot-pick .lab{display:block;font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:4px}
+.spot-sel{font-family:var(--disp);font-size:17px;color:var(--gr);display:inline-block;margin-right:10px}
+.spot-pick p{margin:6px 0 0;line-height:1.5}
+@media(max-width:700px){.spot-pick{border-left:none;padding-left:0}}
+
+/* ============ shortcuts overlay ============ */
+.shbox{max-width:380px}
+.sh-row{display:flex;align-items:center;gap:14px;padding:9px 4px;border-bottom:1px dashed var(--stroke)}
+.sh-row:last-child{border-bottom:none}
+.sh-row kbd{font-family:var(--mono);font-size:12px;color:var(--gr);background:rgba(0,255,136,.08);border:1px solid var(--stroke);border-radius:6px;padding:3px 9px;min-width:64px;text-align:center}
+.sh-row span{font-size:13px}
