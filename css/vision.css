@@ -1,11 +1,12 @@
 /* ============================================================
-   ORACLE ÆTHER — layer 5: final calibration, focus, safety.
+   ORACLE Ω — HYPERFIELD · layer 5: final calibration, focus,
+   safety.
    ============================================================ */
 
 /* ---- global focus ring ---- */
 :where(a,button,input,select,textarea,[role="button"],[tabindex]):focus-visible{
-  outline:2px solid #8df3ff!important;outline-offset:3px!important;
-  box-shadow:0 0 0 4px rgba(94,242,255,.15)!important
+  outline:2px solid #ffd98a!important;outline-offset:3px!important;
+  box-shadow:0 0 0 4px rgba(255,200,97,.15)!important
 }
 :where(input,select,textarea){scroll-margin-top:110px}
 :where(.tablewrap,.table-wrap,.exec-table-wrap,.aw-table-wrap){max-width:100%;overflow-x:auto;
@@ -18,7 +19,7 @@ html{scroll-padding-top:92px}
 /* ---- header / itabs stickiness calibration ---- */
 .itabs{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 
-/* ---- readability guards over the animated cosmos ---- */
+/* ---- readability guards over the animated hyperfield ---- */
 main,footer,header{position:relative;z-index:1}
 .mcard,.panel,.stat,.res-card,.research-card,.info-card{isolation:isolate}
 
@@ -40,7 +41,7 @@ main,footer,header{position:relative;z-index:1}
   main{max-width:1680px}
 }
 
-/* ---- reduced-motion: freeze the cosmos ---- */
+/* ---- reduced-motion: freeze the hyperfield ---- */
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto!important}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
@@ -56,20 +57,20 @@ main,footer,header{position:relative;z-index:1}
   .nx5d,.aurora5d,.orb,.grid5d{display:none!important}
 }
 
-/* ---- print: quiet the cosmos ---- */
+/* ---- print: quiet the hyperfield ---- */
 @media print{
   .nx5d,.aurora5d,.orb,.grid5d,.backdrop::after,.totop,.o5-cmd-trigger,#sprog{display:none!important}
   body{background:#fff;color:#000}
 }
 
 /* ============================================================
-   ÆTHER v2 — Singularity safety layer
+   Ω HYPERFIELD — safety layer
    ============================================================ */
 @media(max-width:760px){
   .o5-aura{display:none!important}
   .o5-boot{gap:16px}
   .o5-boot-ring{width:88px;height:88px}
-  .nx5d-core{opacity:.5}
+  .nx5d.nx-warp{opacity:.5}
 }
 @media(prefers-reduced-motion:reduce){
   .o5-boot{display:none!important}

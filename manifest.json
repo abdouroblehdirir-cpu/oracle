@@ -1,12 +1,12 @@
 {
-  "name": "ORACLE 5D — Football Prediction Intelligence",
-  "short_name": "ORACLE 5D",
+  "name": "ORACLE Ω — Hyperfield Football Intelligence",
+  "short_name": "ORACLE Ω",
   "description": "Live football fixtures, real scores and transparent statistical predictions in English and French.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#02040a",
-  "theme_color": "#02040a",
+  "background_color": "#050309",
+  "theme_color": "#050309",
   "lang": "en",
   "dir": "ltr",
   "categories": [
