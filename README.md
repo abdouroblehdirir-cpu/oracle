@@ -23,7 +23,7 @@ The entire site was rebuilt top-to-bottom into six standalone pages sharing one 
 
 ## Operations
 
-- Daily archive/audit: `.github/workflows/daily.yml` (every six hours, manual run available) — also locks and re-audits accumulators each run.
+- Daily archive/audit: `.github/workflows/daily.yml` (every hour, manual run available) — also locks and re-audits accumulators each run.
 - Odds snapshot: `.github/workflows/odds.yml` — requires the `ODDFEEDS_API_KEY` repository secret; without it the workflow safely skips and the site keeps working on ESPN data alone.
 - JavaScript and Node scripts are syntax-validated on push/PR (`.github/workflows/javascript-check.yml`).
 

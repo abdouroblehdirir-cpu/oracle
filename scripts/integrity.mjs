@@ -244,7 +244,7 @@ const report={
 if(!report.prospectiveArchive.eligibleForecastTimeQuotes)report.warnings.push('No eligible forecast-time bookmaker quotes are attached to archived forecast markets.');
 if(!report.audit.eligibleForecastTimeQuotes)report.warnings.push('No eligible forecast-time prices are attached to settled audit records; historical ROI and CLV remain unavailable.');
 if(report.prospectiveArchive.fixturesMissingForecastAt)report.warnings.push('Some archived forecast fixtures do not have a parseable forecast timestamp.');
-if(report.snapshot.ageMs===null||report.snapshot.ageMs>6*60*60*1000)report.warnings.push('The latest bookmaker snapshot is older than six hours or has no valid generation timestamp.');
+if(report.snapshot.ageMs===null||report.snapshot.ageMs>2*60*60*1000)report.warnings.push('The latest bookmaker snapshot is older than two hours or has no valid generation timestamp.');
 if(report.snapshot.linkedOracleFixtures<report.snapshot.targetOracleFixtures)report.warnings.push('Some target ORACLE fixtures are not linked to a provider match in the latest snapshot.');
 if(!report.snapshot.fullTimePrematch.freshQuotes)report.warnings.push('The latest snapshot contains no full-time pre-match quotes fresh within 15 minutes of snapshot generation.');
 if(report.snapshot.quoteFreshness.futureDated)report.warnings.push('Some quote timestamps are later than the snapshot generation time and are excluded from freshness eligibility.');
