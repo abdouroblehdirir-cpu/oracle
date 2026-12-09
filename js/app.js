@@ -301,7 +301,21 @@ function consensusOf(mid){
 }
 function agreeChip(mid){
   const c = consensusOf(mid); if(!c) return '';
-  return '<span class="agree'+(c.n>=18?' hot':c.n>=12?'':' dim')+'" title="'+c.n+'/'+c.total+' '+t('agree_sub')+'">'+c.n+'/'+c.total+'</span>';
+  const pctv = Math.round(c.n/c.total*100);
+  return '<span class="agree aring '+(c.n>=18?'hot':c.n>=12?'':'dim')+'" style="--pct:'+pctv+'" title="'+c.n+'/'+c.total+' '+t('agree_sub')+'"><b>'+c.n+'</b><small>/'+c.total+'</small></span>';
+}
+function animateStats(){
+  if(typeof requestAnimationFrame==='undefined') return;
+  document.querySelectorAll('.stat .v').forEach(el=>{
+    if(el.dataset.an) return; el.dataset.an = '1';
+    const m = (el.textContent||'').match(/^(\d+(?:\.\d+)?)(.*)$/); if(!m) return;
+    const end = parseFloat(m[1]), suf = m[2], dec = (m[1].split('.')[1]||'').length;
+    const t0 = performance.now(), D = 550;
+    const step = t=>{ const k = Math.min(1,(t-t0)/D), e = 1-Math.pow(1-k,3);
+      el.textContent = (end*e).toFixed(dec)+suf;
+      if(k<1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
 }
 function resultsStrip(){
   const done = S.matches.filter(m=>m.state==='post' && m.completed)
@@ -467,6 +481,7 @@ function renderDashboard(){
   + '<canvas id="dashTrigger" hidden></canvas>';
   S._riskSegs = [{label:t('r_low'),v:riskDist.low,c:'#00ff88'},{label:t('r_med'),v:riskDist.med,c:'#ffd700'},{label:t('r_high'),v:riskDist.high,c:'#ff3355'}];
   drawDonut('riskDonut', S._riskSegs);
+  animateStats();
   if(!S.newsLoaded){
     fetchNews(S.matches.filter(m=>m.state!=='post' && bestPick(m.id))).then(arts=>{ S.news=arts; S.newsLoaded=true;
       if(S.view==='dashboard'){ const dn=document.getElementById('dashNews'); if(dn) dn.innerHTML = newsList(4); }
