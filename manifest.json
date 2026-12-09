@@ -1,12 +1,12 @@
 {
-  "name": "ORACLE Ω — Odyssey Football Intelligence",
+  "name": "ORACLE Ω — Atlas Football Intelligence",
   "short_name": "ORACLE Ω",
-  "description": "Live football fixtures, real scores and transparent statistical predictions in English and French.",
+  "description": "A refined football intelligence workspace for verified fixtures, calibrated forecasts and transparent performance evidence.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#050914",
-  "theme_color": "#050914",
+  "background_color": "#07111b",
+  "theme_color": "#07111b",
   "lang": "en",
   "dir": "ltr",
   "categories": [
