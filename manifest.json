@@ -1,12 +1,12 @@
 {
-  "name": "ORACLE Ω — Atlas Football Intelligence",
+  "name": "ORACLE Ω — Nebula 5D Football Intelligence",
   "short_name": "ORACLE Ω",
-  "description": "A refined football intelligence workspace for verified fixtures, calibrated forecasts and transparent performance evidence.",
+  "description": "A futuristic football intelligence workspace for verified fixtures, calibrated statistical forecasts, market evidence and transparent performance auditing.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#07111b",
-  "theme_color": "#07111b",
+  "background_color": "#04060d",
+  "theme_color": "#04060d",
   "lang": "en",
   "dir": "ltr",
   "categories": [
