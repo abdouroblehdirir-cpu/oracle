@@ -1,27 +1,115 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORACLE Ω · Methodology · Quantum Liquid 5D</title><meta name="description" content="ORACLE methodology for probabilistic forecasts, source provenance, calibration, archived odds and performance evaluation."><meta name="theme-color" content="#02040a"><link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/methodology/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/oracle.css?v=400"></head><body>
-<a class="skip-link" href="#main-content">Skip to main content</a><div class="backdrop"></div><div class="orb o1"></div><div class="orb o2"></div><div class="grid5d"></div>
-<header class="glass-header" style="position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,30px);background:rgba(3,6,14,.78);backdrop-filter:blur(24px);border-bottom:1px solid rgba(140,170,255,.14)">
-<a href="../" style="display:flex;align-items:center;gap:11px;color:inherit;text-decoration:none"><div class="mark" style="width:36px;height:36px;display:grid;place-items:center;border-radius:11px;font-family:var(--disp);font-size:18px;font-weight:800;background:linear-gradient(135deg,#081130,#101c48);border:1px solid rgba(0,229,255,.4)">Ω</div><div><b>ORACLE Ω</b><br><small style="font-family:var(--mono);font-size:8px;letter-spacing:.25em;color:var(--dim2)">QUANTUM LIQUID 5D</small></div></a>
-<nav style="margin-left:auto;display:flex;gap:12px;font-size:12px"><a href="../">Overview</a><a href="../methodology/" aria-current="page">Methodology</a><a href="../verify/">Verification</a></nav>
-<span class="clockchip" style="margin-left:12px">EAT · UTC+3</span>
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Methodology — ORACLE Ω Quantum 5D</title>
+<meta name="description" content="How ORACLE Ω builds, locks and audits its 24-configuration statistical forecasts: data sources, markets, evaluation protocol and honest uncertainty. East Africa Time throughout.">
+<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/methodology/">
+<meta name="theme-color" content="#03050a">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=500">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<canvas id="bg5d" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div><div class="orb o3" aria-hidden="true"></div>
+
+<header class="hud">
+  <div class="hud-in">
+    <a class="brand" href="../" style="text-decoration:none">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+          <polygon points="12 6 17.5 9.2 17.5 14.8 12 18 6.5 14.8 6.5 9.2 12 6" stroke="#8b5cf6"></polygon>
+          <circle cx="12" cy="12" r="2" fill="#00f5d4"></circle>
+        </svg>
+        <span class="pulse" aria-hidden="true"></span>
+      </div>
+      <div>
+        <b>ORACLE <span class="chip-tag">QUANTUM 5D</span></b>
+        <small><span class="dot" aria-hidden="true"></span><span class="hidesm">METHODOLOGY</span><span class="hidesm">·</span>EAT UTC+3</small>
+      </div>
+    </a>
+    <nav class="mainnav" aria-label="Main navigation">
+      <a href="../" data-i18n="nav_overview">Overview</a>
+      <a href="../fixtures/" data-i18n="nav_fixtures">Fixtures</a>
+      <a href="../performance/" data-i18n="nav_performance">Performance</a>
+      <a href="../intelligence/" data-i18n="nav_intelligence">Intelligence</a>
+      <a href="./" class="on">Methodology</a>
+      <a href="../verify/">Verification</a>
+    </nav>
+    <div class="hud-tools">
+      <span id="eatClock" aria-label="East Africa Time">--:-- EAT · UTC+3</span>
+      <button id="depthBtn" class="tool-btn" title="Cycle 5D spatial warp"><span class="dot-v" id="depthDot"></span>5D: <span id="depthLabel" style="color:var(--cyan)">HYPER</span></button>
+      <button id="themeBtn" class="tool-btn" title="Toggle theme"><span>LIGHT</span></button>
+    </div>
+  </div>
 </header>
-<main id="main-content" class="info-wrap" style="max-width:1120px;margin:clamp(20px,4vh,52px) auto;padding:clamp(12px,2vw,22px)">
-<section class="glass liquid" style="padding:clamp(20px,4vw,38px);margin-bottom:20px"><p class="eyebrow" style="font:700 10px var(--mono);letter-spacing:.16em;color:#00e5ff;text-transform:uppercase">EVIDENCE STANDARD / MODEL GOVERNANCE</p><h1 style="font:900 clamp(24px,5vw,42px)/1.12 var(--disp);letter-spacing:.02em;margin:12px 0;color:#eef2ff">ORACLE METHODOLOGY</h1><p style="max-width:75ch;color:#9aa8cc;font-size:clamp(14px,1.6vw,17px);line-height:1.7">ORACLE makes football forecasts inspectable. Every probability is read with fixture context, model version, capture time, data provenance and evaluation sample.</p><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:18px"><a href="../verify/" class="btn ghost" style="min-height:42px;padding:10px 14px;border-radius:9px;border:1px solid rgba(0,229,255,.28);color:#aef0ff;text-decoration:none;font:700 10px var(--mono)">VERIFICATION ↗</a><a href="../" class="btn ghost" style="min-height:42px;padding:10px 14px;border-radius:9px;border:1px solid rgba(0,229,255,.28);color:#aef0ff;text-decoration:none;font:700 10px var(--mono)">ORACLE Ω HOME ↗</a></div></section>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
-<article class="glass" style="padding:clamp(16px,2vw,24px)"><h2 style="font:700 14px var(--disp);letter-spacing:.04em;color:#8b5cff;margin:0 0 10px">01 · PROBABILISTIC FORECASTS</h2><p style="color:#9aa8cc;font-size:13px;line-height:1.7">A forecast probability is a model estimate for a defined event. Not certainty, bookmaker price or guarantee. Assess via calibration and proper scoring.</p></article>
-<article class="glass" style="padding:clamp(16px,2vw,24px)"><h2 style="font:700 14px var(--disp);letter-spacing:.04em;color:#8b5cff;margin:0 0 10px">02 · MODEL & VERSION TRACEABILITY</h2><p style="color:#9aa8cc;font-size:13px;line-height:1.7">Outputs are interpretable only with engine identity, version, market definition and forecast timestamp retained.</p></article>
-<article class="glass" style="padding:clamp(16px,2vw,24px)"><h2 style="font:700 14px var(--disp);letter-spacing:.04em;color:#8b5cff;margin:0 0 10px">03 · SOURCE PROVENANCE</h2><p style="color:#9aa8cc;font-size:13px;line-height:1.7">Fixture identity, competition, kickoff, status, source and capture time are core evidence fields.</p></article>
-<article class="glass" style="padding:clamp(16px,2vw,24px)"><h2 style="font:700 14px var(--disp);letter-spacing:.04em;color:#8b5cff;margin:0 0 10px">04 · ODDS ELIGIBILITY</h2><p style="color:#9aa8cc;font-size:13px;line-height:1.7">Archived quote must be valid pre-match full-time, known bookmaker, fresh at forecast time, timestamp ≤ forecast.</p></article>
-<article class="glass" style="padding:clamp(16px,2vw,24px)"><h2 style="font:700 14px var(--disp);letter-spacing:.04em;color:#8b5cff;margin:0 0 10px">05 · PERFORMANCE METRICS</h2><p style="color:#9aa8cc;font-size:13px;line-height:1.7">Brier, log loss, calibration, hit rate, ROI and CLV with eligible prices and settled outcomes.</p></article>
-<article class="glass" style="padding:clamp(16px,2vw,24px)"><h2 style="font:700 14px var(--disp);letter-spacing:.04em;color:#8b5cff;margin:0 0 10px">06 · SAMPLE SIZE & DEPENDENCE</h2><p style="color:#9aa8cc;font-size:13px;line-height:1.7">Small samples unstable. Markets from one fixture are correlated. Prefer clustered uncertainty.</p></article>
-<article class="glass" style="padding:clamp(16px,2vw,24px)"><h2 style="font:700 14px var(--disp);letter-spacing:.04em;color:#8b5cff;margin:0 0 10px">07 · RECORD INTEGRITY</h2><p style="color:#9aa8cc;font-size:13px;line-height:1.7">SHA-256 verification is a tamper-evidence check, not proof of original correctness or accuracy.</p></article>
-<article class="glass" style="padding:clamp(16px,2vw,24px)"><h2 style="font:700 14px var(--disp);letter-spacing:.04em;color:#8b5cff;margin:0 0 10px">08 · MISSING DATA POLICY</h2><p style="color:#9aa8cc;font-size:13px;line-height:1.7">Missing, stale or unverified information remains explicitly unavailable. No invention.</p></article>
-<article class="glass" style="padding:clamp(16px,2vw,24px)"><h2 style="font:700 14px var(--disp);letter-spacing:.04em;color:#8b5cff;margin:0 0 10px">09 · SNAPSHOT FRESHNESS VS FORECAST-TIME</h2><p style="color:#9aa8cc;font-size:13px;line-height:1.7">Fresh relative to snapshot can still be ineligible for older forecast. Separate tests.</p></article>
-<article class="glass" style="padding:clamp(16px,2vw,24px)"><h2 style="font:700 14px var(--disp);letter-spacing:.04em;color:#8b5cff;margin:0 0 10px">10 · ACTUAL MODEL INVENTORY</h2><p style="color:#9aa8cc;font-size:13px;line-height:1.7">24 parameterized configurations across six correlated families (Poisson, Dixon–Coles, Elo-proxy, negative-binomial, form-weighted Poisson, Bayesian-shrinkage) × four variants. Not 24 independent models or AI agents.</p></article>
-</div>
-<div class="glass" style="margin-top:14px;padding:14px 16px;border-left:3px solid #7ad9ff"><strong>Interpretation standard:</strong> No single metric establishes a durable edge. Read performance with sample size, market definition, data quality, forecast-time eligibility and uncertainty.</div>
+
+<main id="main-content">
+  <section class="sec-head rv">
+    <div>
+      <span class="kicker">METHODOLOGY</span>
+      <h2>How Every Number On This Site Is Made</h2>
+      <p>No black boxes. No invented data. This page is the contract between the engine and the reader.</p>
+    </div>
+    <span class="tag cyan">ENGINE oracle5d-24-config-v1</span>
+  </section>
+
+  <section class="g12 rv">
+    <div class="c6 glass5d panel">
+      <span class="kicker">1 · PREDICTION ARCHITECTURE</span>
+      <h3 style="margin:10px 0;font-size:19px">24 configurations, six correlated families</h3>
+      <p class="note">Six statistical families — Poisson (22%), Dixon–Coles (18%), Elo-proxy logistic (12%), negative-binomial (14%), form-weighted Poisson (18%) and heavy-Bayesian shrinkage Poisson (16%) — each in four parameterized variants, produce a weighted-consensus score matrix. Inputs are real league tables (attack/defence strengths with Bayesian shrinkage) and real last-5 form strings. A market is shown only when its inputs exist; nothing is synthesized.</p>
+      <p class="note" style="margin-top:10px">The 24 configurations are correlated specifications sharing the same inputs — not 24 independent models, not AI agents, and not outputs of GPT, Gemini or any frontier model.</p>
+    </div>
+    <div class="c6 glass5d panel">
+      <span class="kicker">2 · MARKETS & FAIR ODDS</span>
+      <h3 style="margin:10px 0;font-size:19px">Every market carries its own evidence</h3>
+      <p class="note">The consensus matrix yields 1X2, double-chance (1X, X2, 12), totals (O/U 1.5, 2.5, 3.5), BTTS yes/no and the five most likely correct scores. Each row shows the ensemble probability, its fair decimal price (1/p) and an uncertainty tier: LOW ≥70%, MEDIUM ≥55%, HIGH VARIANCE below. Probabilities are estimates — never certainty, never betting advice.</p>
+    </div>
+    <div class="c6 glass5d panel">
+      <span class="kicker">3 · DATA SOURCES</span>
+      <h3 style="margin:10px 0;font-size:19px">Free, keyless, public — and dated</h3>
+      <p class="note">Fixtures, results and tables come from ESPN's public soccer feeds. Optional verified bookmaker prices come from OddFeeds, captured exclusively inside GitHub Actions; the API key lives only in a repository secret and is never committed or exposed to the browser. Snapshot quotes are historical observations, not guaranteed executable prices. All timestamps are converted to East Africa Time (Africa/Djibouti, UTC+3) everywhere on the site.</p>
+    </div>
+    <div class="c6 glass5d panel">
+      <span class="kicker">4 · EVALUATION PROTOCOL</span>
+      <h3 style="margin:10px 0;font-size:19px">Prospective only — the future is the judge</h3>
+      <p class="note">Forecasts are archived with SHA-256 provenance before kickoff and scored only against retrieved final results. Retrospective re-predictions are excluded to prevent look-ahead leakage. Diagnostics: Brier score, log loss, expected calibration error (ECE) across five probability bands, realized hit rate and sample-size evidence tiers. Correlated markets are never merged into one accuracy claim. ROI is reported only on eligible archived prices from a single bookmaker snapshot discipline (CLV proxy), and is unavailable while forecast-time prices are missing.</p>
+    </div>
+    <div class="c6 glass5d panel">
+      <span class="kicker">5 · MISSING DATA POLICY</span>
+      <h3 style="margin:10px 0;font-size:19px">Missing stays missing</h3>
+      <p class="note">If a league table is empty, a form string absent, or a bookmaker price unlinked, the dependent number is rendered as unavailable — never imputed, padded or guessed. Accumulator probabilities assume independent legs, which understates correlated risk; profiles are omitted rather than padded with duplicates.</p>
+    </div>
+    <div class="c6 glass5d panel">
+      <span class="kicker">6 · OPERATIONS</span>
+      <h3 style="margin:10px 0;font-size:19px">Automated every six hours, auditable forever</h3>
+      <p class="note">GitHub Actions archives forecasts, scores settled days, rebuilds the cross-date research index, the integrity audit and the hash-chained verification vault. Engine-pick archives exist for D-2, D-1 and today; every run leaves a public commit trail. 18+. Football is uncertain — treat every percentage as an estimate with visible uncertainty.</p>
+    </div>
+  </section>
 </main>
-<footer class="glass-footer">ORACLE Ω · QUANTUM LIQUID 5D · EAT / UTC+3 · TRANSPARENT BY DESIGN · BUILD 400</footer>
-<script src="../js/hyper5d.js?v=400"></script>
-</body></html>
+<div id="toasts" aria-live="polite"></div>
+
+<footer class="site">
+  <div class="foot-in">
+    <div style="display:flex;align-items:center;gap:12px"><b>ORACLE // QUANTUM 5D</b><span>© 2026–2027</span></div>
+    <div class="foot-links">
+      <a href="../">Overview</a><a href="../fixtures/">Fixtures</a><a href="../performance/">Performance</a><a href="../intelligence/">Intelligence</a><a href="../verify/">Verification</a>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">RADICAL TRANSPARENCY</span><span>•</span><span>SHA-256 PROVENANCE</span></div>
+  </div>
+  <div class="foot-note">Probabilities are estimates from parameterized statistical configurations — not certainty and not betting advice. Football outcomes remain uncertain; accumulator probabilities assume independent legs. 18+ · Static website · EAT (UTC+3) throughout.</div>
+</footer>
+
+<script src="../js/i18n.js?v=500"></script>
+<script src="../js/oracle5d.js?v=500"></script>
+</body>
+</html>

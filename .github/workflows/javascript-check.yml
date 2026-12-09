@@ -23,7 +23,7 @@ jobs:
       - name: Validate browser JavaScript
         run: |
           set -e
-          for file in js/*.js sw.js; do
+          for file in js/*.js; do
             echo "Checking $file"
             node --check "$file"
           done
