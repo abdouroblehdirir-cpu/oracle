@@ -56,7 +56,7 @@ async function fetchTeamSchedule(league, teamId){
         gf+=s; ga+=o;
         results.push(s>o?'W':(s===o?'D':'L'));
         h2h.push({date:e.date,opponentId:String(op.team.id),ownerGoals:s,opponentGoals:o,ownerHome:me.homeAway==='home'});
-        if(recent.length<5) recent.push({date:e.date,gf:s,ga:o});
+        if(recent.length<5) recent.push({date:e.date,gf:s,ga:o,op:String(op.team.id)});
       }
       if(results.length){
         const splits={home:{gp:0,gf:0,ga:0},away:{gp:0,gf:0,ga:0}};

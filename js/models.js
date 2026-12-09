@@ -113,6 +113,18 @@ function predictMatch(match,standings,intel){
    const days=(Date.parse(kick)-Date.parse(r.date))/86400000;
    return (Number.isFinite(days)&&days>=0&&days<=3)?-0.02:0; };
  const hRest=restEdge(h5,match.kickoff), aRest=restEdge(a5,match.kickoff);
+ /* Strength of schedule from real opponents: each side's recent opponents are looked up in
+    the real league table; a recent run against stronger-than-average opposition lifts the
+    expected-goals prior, bounded to ±4% and requiring at least 2 findable opponents
+    (cup/European opponents are excluded rather than guessed). */
+ const leagueAvgPPG=(()=>{ let p=0,n=0; standings.forEach(s=>{ if(s.gp>0){ p+=s.pts/s.gp; n++; } }); return n?p/n:0; })();
+ const sosEdge=t=>{ if(!t||!Array.isArray(t.recent)||!leagueAvgPPG) return 0;
+   let w=0,acc=0,found=0;
+   t.recent.forEach((m,i)=>{ const o=teamFromStandings(standings,m.op); if(!o||!o.gp) return;
+     const k=Math.pow(0.5,i); w+=k; acc+=k*(o.pts/o.gp)/leagueAvgPPG; found++; });
+   if(found<2||!w) return 0;
+   return clamp(0.04*(acc/w-1),-0.04,0.04); };
+ const hSos=sosEdge(h5), aSos=sosEdge(a5);
  /* Verified head-to-head prior from real meetings: bounded to a ±6% expected-goals shift. */
  const hh=(intel&&intel.h2h&&intel.h2h.n>=2)?intel.h2h:null;
  const h2hShift=hh?clamp((hh.gf-hh.ga)/hh.n*0.06,-0.06,0.06):0;
@@ -121,8 +133,8 @@ function predictMatch(match,standings,intel){
  const roleEdge=(rp)=>(!rp||rp.gp<3)?0:clamp((rp.gf-rp.ga)/rp.gp*0.05,-0.05,0.05);
  const hRole=intel&&intel.home&&intel.home.splits?roleEdge(intel.home.splits.home):0;
  const aRole=intel&&intel.away&&intel.away.splits?roleEdge(intel.away.splits.away):0;
- const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa)*(1+h2hShift)*(1+hRole)*(1+hRest);
- const baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh)*(1-h2hShift)*(1+aRole)*(1+aRest);
+ const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa)*(1+h2hShift)*(1+hRole)*(1+hRest)*(1+hSos);
+ const baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh)*(1-h2hShift)*(1+aRole)*(1+aRest)*(1+aSos);
  const models=[],familyWeights={POI:.22,DC:.18,ELO:.12,NB:.14,FORM:.18,BAY:.16};
  const familyCounts={POI:22,DC:18,ELO:12,NB:14,FORM:18,BAY:16};
  const add=(family,index,name,M,x12=null)=>models.push({key:family+String(index).padStart(2,'0'),family,name,weight:familyWeights[family]/familyCounts[family],M,x12});
@@ -151,7 +163,7 @@ function predictMatch(match,standings,intel){
  totals.h1o15=1-Math.exp(-l1)*(1+l1); totals.h1u15=1-totals.h1o15;
  totals.h2o05=1-Math.exp(-l2); totals.h2u05=1-totals.h2o05;
  totals.h2o15=1-Math.exp(-l2)*(1+l2); totals.h2u15=1-totals.h2o15;
- const intelInputs={home:h5?{last5:h5.last5,gp:h5.gp,gf:h5.gf,ga:h5.ga,recent:h5.recent||null}:null,away:a5?{last5:a5.last5,gp:a5.gp,gf:a5.gf,ga:a5.ga,recent:a5.recent||null}:null,h2h:hh,h2hShift:+h2hShift.toFixed(4),roleShifts:{home:+hRole.toFixed(4),away:+aRole.toFixed(4)},restShifts:{home:+hRest.toFixed(4),away:+aRest.toFixed(4)}};
+ const intelInputs={home:h5?{last5:h5.last5,gp:h5.gp,gf:h5.gf,ga:h5.ga,recent:h5.recent||null}:null,away:a5?{last5:a5.last5,gp:a5.gp,gf:a5.gf,ga:a5.ga,recent:a5.recent||null}:null,h2h:hh,h2hShift:+h2hShift.toFixed(4),roleShifts:{home:+hRole.toFixed(4),away:+aRole.toFixed(4)},restShifts:{home:+hRest.toFixed(4),away:+aRest.toFixed(4)},sosShifts:{home:+hSos.toFixed(4),away:+aSos.toFixed(4)}};
  return {lamH:baseH,lamA:baseA,models,modelCount:100,familyCount:6,matrix:blended.M,totals,x12:x,inputs:{th,ta,sh,sa,ctx,fh,fa,intel:intelInputs}};
 }
 function norm3(o){ const s=o.h+o.d+o.a; return {h:o.h/s, d:o.d/s, a:o.a/s}; }
