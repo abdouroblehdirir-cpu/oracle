@@ -141,3 +141,50 @@ footer b{color:#d8eaf3}
  .odyssey-top,.odyssey-rail a,.odyssey-rail button{transition:none}
 }
 @media(forced-colors:active){.odyssey-rail a,.odyssey-rail button,.odyssey-top{border:1px solid ButtonText}}
+
+
+/* Hero composition: a calm observatory with one clear focal point. */
+.odyssey-rail{top:68px}
+.itabs{top:120px}
+.hero5d{margin:8px 0 24px;padding:clamp(26px,4.5vw,54px);min-height:300px;border-radius:24px;border:1px solid rgba(147,184,211,.2);
+ background:radial-gradient(ellipse at 82% 18%,rgba(114,228,244,.13),transparent 38%),radial-gradient(ellipse at 10% 100%,rgba(169,154,255,.1),transparent 42%),linear-gradient(135deg,rgba(15,29,48,.97),rgba(7,14,27,.97) 68%,rgba(12,21,38,.97));
+ box-shadow:0 24px 70px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.045)}
+.hero5d::before{background:radial-gradient(520px 240px at var(--pointer-x,84%) var(--pointer-y,26%),rgba(114,228,244,.09),transparent 70%);animation:none}
+.hero5d::after{background:linear-gradient(90deg,transparent,rgba(114,228,244,.32),rgba(169,154,255,.25),transparent)}
+.hero-kicker{font:700 10px var(--mono);letter-spacing:.16em;color:#a8c1d0}
+.hk-dot{background:#8be0bd;box-shadow:0 0 12px rgba(139,224,189,.45)}
+.hero-title{max-width:900px;font-family:var(--font);font-size:clamp(30px,5.2vw,58px);font-weight:700;letter-spacing:-.055em;line-height:1.04;
+ background:linear-gradient(100deg,#f0f7fb 4%,#b6eaf0 50%,#c4b9ff 100%);background-size:100% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:none;filter:none}
+.hero-sub{max-width:70ch;color:#b3c3d1;font-size:clamp(14px,1.5vw,16px);margin-top:15px}
+.hero-actions{gap:10px;margin-top:22px}
+.hero-actions .btn{min-height:46px;padding:12px 17px;border-radius:11px;background:linear-gradient(135deg,#a8e7ed,#a9a2ef);border:1px solid transparent;color:#07121d;font:700 11px var(--font);letter-spacing:.02em;box-shadow:0 8px 22px rgba(114,228,244,.12)}
+.hero-actions .btn.ghost{background:rgba(255,255,255,.035);border-color:rgba(147,184,211,.22);color:#d5e6ee;box-shadow:none}
+.hero-actions .btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.hero-chips{gap:7px;margin-top:22px}
+.hero-chips .tag{border-radius:8px;background:rgba(255,255,255,.045);border:1px solid rgba(147,184,211,.16);color:#b8cbd8;font:600 9px var(--mono);letter-spacing:.04em}
+.trust-strip{gap:12px 20px;margin-top:20px}
+.tr-item{font-family:var(--font);font-size:11px;color:#9eb1c2}
+.tr-item i{filter:none;opacity:.85}
+.hero-ed{color:#91a6b8;font-size:10px}
+.ed-date{color:#b9e5ed;text-shadow:none}
+.nx-core{border-radius:18px;border-color:rgba(147,184,211,.13);background:rgba(9,18,32,.48)}
+.deck-h{font-family:var(--font);letter-spacing:-.02em}
+.deck-h .dh-num{color:#8ca8b9}
+.nx-dims .panel,.nx-dims .glass{border-radius:15px}
+.spotlight{border-radius:18px;border-color:rgba(114,228,244,.2);background:linear-gradient(120deg,rgba(17,35,52,.94),rgba(10,18,33,.96))}
+.mcard-estimate{margin-top:11px}
+.mcard-estimate-label{color:#9eafc0}
+.mcard-estimate-label b{color:#dceff4}
+.mcard-meter{background:rgba(255,255,255,.07);border-radius:99px}
+.mcard-meter span{background:linear-gradient(90deg,#73d9e6,#a99aff);border-radius:99px}
+.mcard-estimate-foot{color:#879caf}
+@media(max-width:760px){
+ .odyssey-rail{top:104px}
+ .itabs{top:154px}
+ .hero5d{padding:24px 18px;min-height:unset;border-radius:18px}
+ .hero-title{font-size:clamp(29px,8vw,42px)}
+ .hero-actions{display:grid;grid-template-columns:1fr}
+ .hero-actions .btn{width:100%}
+ .trust-strip{gap:10px 14px}
+}
+@media(prefers-reduced-motion:reduce){.hero5d::before{animation:none}.hero-actions .btn:hover{transform:none}}
