@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=509">
+<link rel="stylesheet" href="../css/oracle.css?v=510">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -90,6 +90,11 @@
       <p class="note">If a league table is empty, a form string absent, or a bookmaker price unlinked, the dependent number is rendered as unavailable — never imputed, padded or guessed. Accumulator probabilities assume independent legs, which understates correlated risk; profiles are omitted rather than padded with duplicates.</p>
     </div>
     <div class="c6 glass5d panel">
+      <span class="kicker">7 · AUTO-CALIBRATION</span>
+      <h3 style="margin:10px 0;font-size:19px">Continuously recalibrated — honestly, never to 100%</h3>
+      <p class="note">Every run re-scores all settled forecasts and recomputes calibration diagnostics (Brier, log loss, ECE, regime and drift watches). The realized-versus-predicted gap over the most recent 30 resolved forecasts feeds a bounded ±10% risk-tier adjustment applied to new forecasts — probabilities themselves are never inflated. New forecasts also absorb team intel from real ESPN data: last-5 results with goals scored/conceded, home/away splits and verified head-to-head records (a ±6% bounded expected-goals prior). A 100% hit rate is mathematically unattainable: football is stochastic, and a perfectly calibrated model whose average prediction is 50% will realize about 50%. Any site promising certainty would be fabricating results. This engine auto-calibrates toward realistic probabilities forever — never toward a fake certainty.</p>
+    </div>
+    <div class="c6 glass5d panel">
       <span class="kicker">6 · OPERATIONS</span>
       <h3 style="margin:10px 0;font-size:19px">Automated every six hours, auditable forever</h3>
       <p class="note">GitHub Actions archives forecasts, scores settled days, rebuilds the cross-date research index, the integrity audit and the hash-chained verification vault. Engine-pick archives exist for D-2, D-1 and today; every run leaves a public commit trail. 18+. Football is uncertain — treat every percentage as an estimate with visible uncertainty.</p>
@@ -111,7 +116,7 @@
   <div class="foot-note">Probabilities are estimates from parameterized statistical configurations — not certainty and not betting advice. Football outcomes remain uncertain; accumulator probabilities assume independent legs. 18+ · Static website · EAT (UTC+3) throughout.</div>
 </footer>
 
-<script src="../js/i18n.js?v=509"></script>
-<script src="../js/oracle5d.js?v=509"></script>
+<script src="../js/i18n.js?v=510"></script>
+<script src="../js/oracle5d.js?v=510"></script>
 </body>
 </html>

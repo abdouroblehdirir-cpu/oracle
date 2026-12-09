@@ -25,6 +25,67 @@ const LEAGUES = ['eng.1','eng.2','esp.1','esp.2','ita.1','ita.2','ger.1','ger.2'
   'uefa.champions','uefa.europa','uefa.europa.conf'];
 const SB = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const ST = 'https://site.api.espn.com/apis/v2/sports/soccer/';
+
+const TEAM_SCHED_CACHE = new Map();
+async function pool(items, size, fn){ const out=new Array(items.length); let i=0;
+  await Promise.all(Array.from({length:Math.max(1,Math.min(size,items.length))},async()=>{
+    while(i<items.length){ const idx=i++; try{ out[idx]=await fn(items[idx]); }catch(e){ out[idx]=null; } }
+  }));
+  return out;
+}
+async function fetchTeamSchedule(league, teamId){
+  const key=league+':'+String(teamId);
+  if(TEAM_SCHED_CACHE.has(key)) return TEAM_SCHED_CACHE.get(key);
+  let sched={results:null,h2h:[]};
+  try{
+    const r=await fetch(SB+league+'/teams/'+teamId+'/schedule',{signal:AbortSignal.timeout(15000)});
+    if(r.ok){
+      const j=await r.json();
+      const done=(j.events||[]).filter(e=>e.competitions&&e.competitions[0]&&e.competitions[0].status
+        &&e.competitions[0].status.type&&e.competitions[0].status.type.completed)
+        .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+      const results=[]; let gf=0,ga=0; const h2h=[];
+      for(const e of done){
+        const c=e.competitions[0];
+        const me=(c.competitors||[]).find(t=>String(t.team.id)===String(teamId));
+        const op=(c.competitors||[]).find(t=>t!==me);
+        if(!me||!op) continue;
+        const s=me.score&&me.score.value!=null?Number(me.score.value):null;
+        const o=op.score&&op.score.value!=null?Number(op.score.value):null;
+        if(s==null||o==null) continue;
+        gf+=s; ga+=o;
+        results.push(s>o?'W':(s===o?'D':'L'));
+        h2h.push({date:e.date,opponentId:String(op.team.id),ownerGoals:s,opponentGoals:o,ownerHome:me.homeAway==='home'});
+      }
+      if(results.length) sched={results:{last5:results.join(''),gp:results.length,gf,ga},h2h};
+    }
+  }catch(e){}
+  TEAM_SCHED_CACHE.set(key,sched);
+  return sched;
+}
+function buildFixtureIntel(homeSched, awaySched, homeId, awayId){
+  let h2h=null;
+  const meet=[]; const seenDates=new Set();
+  for(const e of (homeSched.h2h||[])) if(e.opponentId===String(awayId) && !seenDates.has(e.date)){
+    seenDates.add(e.date);
+    meet.push({date:e.date, homeGoals:e.ownerHome?e.ownerGoals:e.opponentGoals, awayGoals:e.ownerHome?e.opponentGoals:e.ownerGoals, fixtureHomeWasEventHome:e.ownerHome});
+  }
+  for(const e of (awaySched.h2h||[])) if(e.opponentId===String(homeId) && !seenDates.has(e.date)){
+    seenDates.add(e.date);
+    meet.push({date:e.date, homeGoals:e.ownerHome?e.ownerGoals:e.opponentGoals, awayGoals:e.ownerHome?e.opponentGoals:e.ownerGoals, fixtureHomeWasEventHome:!e.ownerHome});
+  }
+  if(meet.length){
+    meet.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const last=meet.slice(0,5); let gf=0,ga=0,w=0,d=0,l=0;
+    for(const m of last){
+      const fg=m.fixtureHomeWasEventHome?m.homeGoals:m.awayGoals;
+      const ag=m.fixtureHomeWasEventHome?m.awayGoals:m.homeGoals;
+      gf+=fg; ga+=ag; if(fg>ag)w++; else if(fg===ag)d++; else l++;
+    }
+    h2h={n:last.length, homeW:w, draws:d, awayW:l, gf, ga};
+  }
+  return {home:homeSched.results, away:awaySched.results, h2h};
+}
 const SOURCE_CALLS={espnScoreboard:{attempts:0,successes:0,failures:0,events:0},espnStandings:{attempts:0,successes:0,empty:0,failures:0,seasonFallbacks:0}};
 
 const ymd = d => d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
@@ -247,6 +308,35 @@ async function buildArchive(day, retro=false){
   const matches = boards.flat().sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)));
   const tables = await tablesFor([...new Set(matches.map(m=>m.league))]);
   const standingsRetrievedAt = new Date().toISOString();
+  /* Team intel: real last-5 results with goals + verified H2H from ESPN team schedules. */
+  const eligiblePre = matches.filter(m=>!retro && m.state==='pre' && Number.isFinite(Date.parse(m.kickoff)) && Date.parse(m.kickoff)>generatedAt.getTime());
+  const teamIds=[...new Set(eligiblePre.flatMap(m=>[String(m.home.id),String(m.away.id)].map(id=>m.league+':'+id)))];
+  await pool(teamIds, 6, async key=>{
+    const [lg,id]=key.split(':');
+    await fetchTeamSchedule(lg,id);
+    return null;
+  });
+  const intelMap=new Map();
+  for(const m of eligiblePre){
+    intelMap.set(String(m.id), buildFixtureIntel(
+      TEAM_SCHED_CACHE.get(m.league+':'+String(m.home.id))||{results:null,h2h:[]},
+      TEAM_SCHED_CACHE.get(m.league+':'+String(m.away.id))||{results:null,h2h:[]},
+      m.home.id, m.away.id));
+  }
+  /* Auto-calibration: bounded risk-tier adjustment from the most recent 30 resolved forecasts. */
+  let autoCalib=1, autoCalibMeta=null;
+  try{
+    const prevAudit=JSON.parse(fs.readFileSync(path.join(DATA,'audit.json'),'utf8'));
+    const rows=[]; Object.values(prevAudit.marketPicks||{}).forEach(rs=>rows.push(...(rs||[])));
+    rows.sort((a,b)=>String(b.forecastAt||'').localeCompare(String(a.forecastAt||'')));
+    const recent=rows.filter(r=>r.resolved!==null&&r.resolved!==undefined).slice(0,30);
+    if(recent.length>=20){
+      const meanP=recent.reduce((s2,r)=>s2+Number(r.p),0)/recent.length;
+      const hitRate=recent.filter(r=>r.resolved===true).length/recent.length;
+      autoCalib=Math.min(1.1,Math.max(0.9,1+(hitRate-meanP)));
+      autoCalibMeta={sample:recent.length,meanProbability:+meanP.toFixed(4),realizedHitRate:+hitRate.toFixed(4),riskTierFactor:+autoCalib.toFixed(3),note:'Bounded ±10% risk-tier adjustment; probabilities themselves are never inflated.'};
+    }
+  }catch(e){}
   const out = matches.map(m=>{
     const prior = previousById.get(String(m.id));
     const base = { id:m.id, league:m.league, kickoff:m.kickoff, state:m.state, completed:m.completed,
@@ -266,10 +356,12 @@ async function buildArchive(day, retro=false){
     }
     const kickoffMs = Date.parse(m.kickoff);
     const eligible = !retro && m.state==='pre' && Number.isFinite(kickoffMs) && kickoffMs>generatedAt.getTime();
+    const intel = intelMap.get(String(m.id)) || null;
     if(eligible){
-      const p = predictMatch(m, tables[m.league]||[]);
+      const p = predictMatch(m, tables[m.league]||[], intel);
       if(p){
-        const mk = buildMarkets(p, m).filter(x=>!x.key.startsWith('CS'));
+        if(intel && (intel.home||intel.away||intel.h2h)) base.teamIntel = intel;
+        const mk = buildMarkets(p, m, autoCalib).filter(x=>!x.key.startsWith('CS'));
         base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), risk:x.risk, reason:x.reason, fair:x.fair!=null?+x.fair.toFixed(2):undefined, odds:oddsResult.odds, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,identity:oddsResult.identity||null,checkedAt:generatedAt.toISOString()} }; });
         const CORE_PICK_KEYS = ['H','D','A','1X','X2','12','O1.5','U1.5','O2.5','U2.5','O3.5','U3.5','BttsY','BttsN'];
         const primary = mk.find(x=>CORE_PICK_KEYS.includes(x.key));
@@ -299,7 +391,7 @@ async function buildArchive(day, retro=false){
   }
   out.sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)));
   const archive = { date:d, generated:previous&&previous.generated||generatedAt.toISOString(),
-    updated:generatedAt.toISOString(), retro, engine:'oracle5d-100-config-v2', marketsVersion:'prospective-market-v2', matches:out };
+    updated:generatedAt.toISOString(), retro, engine:'oracle5d-100-config-v2', marketsVersion:'prospective-market-v2', autoCalibration:autoCalibMeta, matches:out };
   fs.writeFileSync(archivePath, JSON.stringify(archive));
   return archive;
 }

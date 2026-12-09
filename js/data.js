@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 509)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 510)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -212,12 +212,20 @@ function fixtureDetail(m){
       +(note?'<p class="note" style="margin:0 0 8px">'+note+'</p>':'')
       +'<div class="tblwrap"><table class="tbl"><tr><th>Market</th><th class="num">Probability</th><th>Why this pick</th><th class="num">Fair odds</th><th class="num">Verified price</th><th>Risk</th></tr>'+list.map(row).join('')+'</table></div>'
     : '';
+  const ti = m.teamIntel || null;
+  const intelBits = ti ? [
+    ti.home ? '<span class="tag cyan">'+esc(ti.home.last5)+' · '+esc(m.home.name)+' last5 GF '+ti.home.gf+' GA '+ti.home.ga+'</span>' : '',
+    ti.away ? '<span class="tag violet">'+esc(ti.away.last5)+' · '+esc(m.away.name)+' last5 GF '+ti.away.gf+' GA '+ti.away.ga+'</span>' : '',
+    ti.h2h ? '<span class="tag">H2H ×'+ti.h2h.n+' · '+ti.h2h.homeW+'W '+ti.h2h.draws+'D '+ti.h2h.awayW+'L (home view) · goals '+ti.h2h.gf+'–'+ti.h2h.ga+'</span>' : ''
+  ].filter(Boolean).join('') : '';
+  const intelStrip = intelBits ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><span class="kicker" style="font-size:9px">TEAM INTEL</span>'+intelBits+'</div>' : '';
   const x = x12FromMatch(m);
   const eng = m.forecastAt || (m.oddsAudit && m.oddsAudit.checkedAt) || (m.generatedAt) || null;
   return '<div class="top" style="display:flex;justify-content:space-between;gap:10px;font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3)">'
     +'<span>'+lg.c+' '+esc(lg.n)+' · '+esc(String(m.id))+'</span>'+stateChip(m)+'</div>'
     +'<h3 style="margin:12px 0 4px;font-size:22px">'+esc(m.home.name)+' <span style="color:var(--ink-4)">vs</span> '+esc(m.away.name)+'</h3>'
     +'<p class="note">Kickoff '+o5dEat(m.kickoff)+' · forecast locked '+o5dEat(eng)+' · engine '+esc(m.engine||'oracle5d-100-config-v2')+'</p>'
+    +intelStrip
     +'<div class="x12" style="margin:14px 0">'
     +'<div class="cell"><small>HOME 1</small><b>'+(x.h!=null?pct(x.h):'—')+'</b></div>'
     +'<div class="cell"><small>DRAW X</small><b>'+(x.d!=null?pct(x.d):'—')+'</b></div>'
