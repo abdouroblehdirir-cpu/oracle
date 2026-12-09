@@ -399,10 +399,12 @@ function resultsStrip(){
     + '<div class="rc-pick">'+esc(b.sel)+' · '+pct(b.p,true)+'</div></div>').join('')+'</div>';
 }
 function matchCard(m, compact){
-  const p = S.preds[m.id], b = bestPick(m.id);
+  const b = bestPick(m.id);
   const live = m.state==='in';
-  return '<div class="glass lift mcard'+(live?' live':'')+'" onclick="openMatch(\''+m.id+'\')">'
-    + '<div class="lg"><span class="dot"></span>'+esc(m.flag+' '+m.leagueName)+(m.headline?'<span style="margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%">'+esc(m.headline)+'</span>':'')+'</div>'
+  const estimate = b ? Math.max(0,Math.min(100,Math.round(b.p*S.calib*100))) : 0;
+  const state = m.state==='in' ? 'live' : m.state==='post' ? 'finished' : 'upcoming';
+  return '<div class="glass lift mcard'+(live?' live':'')+'" data-state="'+state+'"'+(b?' data-risk="'+esc(b.risk)+'"':'')+' onclick="openMatch(\\''+m.id+'\\')">'
+    + '<div class="lg"><span class="dot"></span>'+esc(m.flag+' '+m.leagueName)+(m.headline?'<span class="mcard-headline">'+esc(m.headline)+'</span>':'')+'</div>'
     + '<div class="teams">'
     + trow(m.home, live||m.completed)
     + trow(m.away, live||m.completed)
@@ -410,7 +412,11 @@ function matchCard(m, compact){
     + '<div class="meta"><span class="tm">'+hm(m.kickoff)+'</span>'+cdSpan(m)
     + '<span class="st '+m.state+'">'+stLabel(m)+'</span></div>'
     + (b ? '<div class="pickbar"><span class="lab">'+t('m_pick')+'</span><span class="sel">'+esc(b.sel)+'</span>'
-        + '<span class="pp">'+pct(b.p,true)+'</span>'+riskChip(b.risk)+'</div>' : '')
+        + '<span class="pp">'+pct(b.p,true)+'</span>'+riskChip(b.risk)+'</div>'
+        + '<div class="mcard-estimate" role="group" aria-label="Calibrated model probability">'
+        + '<div class="mcard-estimate-label"><span>MODEL ESTIMATE</span><b>'+pct(b.p,true)+'</b></div>'
+        + '<div class="mcard-meter" role="progressbar" aria-label="Calibrated model probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+estimate+'"><span style="width:'+estimate+'%"></span></div>'
+        + '<div class="mcard-estimate-foot"><span>Calibrated probability</span><span>Not a certainty</span></div></div>' : '')
     + (b ? '<div class="agree-row"><span class="lab">'+t('lb_title').split('—')[0].trim()+'</span>'+agreeChip(m.id)+'</div>' : '')
     + '</div>';
 }
