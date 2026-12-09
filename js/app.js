@@ -439,7 +439,8 @@ function renderDashboard(){
   + '<h2 class="sec" style="display:flex;align-items:center;gap:10px">'+t('news_title')+'<button class="btn ghost" style="font-size:12px;padding:2px 10px" onclick="go(\'news\')">'+t('view_all')+' →</button></h2><div id="dashNews">'+(S.news.length? newsList(4) : skels(3))+'</div>'
   + '<p class="note" style="margin-top:14px">'+t('disp_rule')+'</p>')
   + '<canvas id="dashTrigger" hidden></canvas>';
-  drawDonut('riskDonut', [{label:t('r_low'),v:riskDist.low,c:'#00ff88'},{label:t('r_med'),v:riskDist.med,c:'#ffd700'},{label:t('r_high'),v:riskDist.high,c:'#ff3355'}]);
+  S._riskSegs = [{label:t('r_low'),v:riskDist.low,c:'#00ff88'},{label:t('r_med'),v:riskDist.med,c:'#ffd700'},{label:t('r_high'),v:riskDist.high,c:'#ff3355'}];
+  drawDonut('riskDonut', S._riskSegs);
   if(!S.newsLoaded){
     fetchNews(S.matches.filter(m=>m.state!=='post' && bestPick(m.id))).then(arts=>{ S.news=arts; S.newsLoaded=true;
       if(S.view==='dashboard'){ const dn=document.getElementById('dashNews'); if(dn) dn.innerHTML = newsList(4); }
@@ -1352,4 +1353,4 @@ setInterval(()=>{ if(S.view==='dashboard'||S.view==='picks'){ const oldScores={}
 }}, 60000);
 setInterval(()=>{ if(!S.loading) loadAll(); }, 5*60*1000);
 setInterval(renderClock, 30000);
-window.addEventListener('resize', ()=>{ if(S.view==='dashboard') drawDonut('riskDonut',[{v:1,c:'#22d3ee'}]); });
+window.addEventListener('resize', ()=>{ if(S.view==='dashboard' && S._riskSegs) drawDonut('riskDonut', S._riskSegs); });

@@ -280,3 +280,27 @@ footer b{color:var(--gr);font-family:var(--disp);font-size:11px;letter-spacing:1
   opacity:0;pointer-events:none;transform:translateY(12px);transition:all .3s}
 .totop.on{opacity:1;pointer-events:auto;transform:none}
 .totop:hover{box-shadow:0 0 14px rgba(0,255,136,.3);border-color:var(--gr)}
+/* ---- 2026 remaster polish layer ---- */
+.sec::before{content:'';width:18px;height:2px;background:linear-gradient(90deg,var(--gr),var(--cy));
+  border-radius:2px;box-shadow:0 0 8px rgba(0,255,136,.6);flex:none}
+.stat{transition:transform .22s ease,border-color .22s,box-shadow .22s}
+.stat:hover{transform:translateY(-2px);border-color:rgba(0,255,136,.45);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px rgba(0,255,136,.12)}
+.stat .v{background:linear-gradient(180deg,#eafff4,#6fffc0);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;text-shadow:none}
+.mcard.live{border-left:2px solid var(--rd);box-shadow:inset 3px 0 14px -6px rgba(255,51,85,.45)}
+.pickbar{position:relative;overflow:hidden}
+.pickbar::after{content:'';position:absolute;top:0;left:-70%;width:40%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,.10),transparent);animation:scanLine 5.5s linear infinite;pointer-events:none}
+.btn:active{transform:scale(.97)}
+.chip:active,.addbtn:active,.itab:active{transform:scale(.95)}
+.mbox{animation:modalIn .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.itab{border-radius:7px 7px 0 0;position:relative}
+.itab.on::after{content:'';position:absolute;bottom:-1px;left:10%;width:80%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gr),transparent);box-shadow:0 0 8px rgba(0,255,136,.7)}
+.tbl th{position:sticky;top:0;z-index:2}
+.news{contain:paint}
+.mcd{font-weight:700}
+.empty{border:1px dashed rgba(0,255,136,.15);border-radius:var(--r)}
+@media(max-width:760px){.totop{bottom:14px;right:14px;padding:7px 11px;font-size:9px}
+  .tk-lab{padding:0 6px}.mcd{margin:0 4px}}
