@@ -1,12 +1,12 @@
 {
-  "name": "ORACLE Ω — Hyperfield Football Intelligence",
+  "name": "ORACLE Ω — Odyssey Football Intelligence",
   "short_name": "ORACLE Ω",
   "description": "Live football fixtures, real scores and transparent statistical predictions in English and French.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#030614",
-  "theme_color": "#030614",
+  "background_color": "#050914",
+  "theme_color": "#050914",
   "lang": "en",
   "dir": "ltr",
   "categories": [
