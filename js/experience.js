@@ -90,7 +90,7 @@
     var magEl=null;
     document.addEventListener('pointermove',function(e){
       if(e.pointerType!=='mouse') return;
-      var el=e.target && e.target.closest ? e.target.closest('.btn,.addbtn,.lang-btn,.o5-cmd-trigger') : null;
+      var el=e.target && e.target.closest ? e.target.closest('.btn,.addbtn,.lang-btn') : null;
       if(magEl && magEl!==el){ magEl.style.removeProperty('--mgx'); magEl.style.removeProperty('--mgy'); }
       magEl=el;
       if(!el) return;

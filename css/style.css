@@ -406,7 +406,7 @@ footer b{color:var(--cy);font-family:var(--disp);font-size:11px;letter-spacing:1
   flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--dim);text-transform:uppercase}
 .resource-rail a{color:var(--dim);text-decoration:none;border:1px solid var(--stroke);border-radius:8px;padding:5px 11px;transition:all .2s}
 .resource-rail a:hover{color:var(--cy);border-color:rgba(255,200,97,.45);background:rgba(255,200,97,.06)}
-.resource-rail button{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--gr);
+.resource-rail button{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--gr);
   background:rgba(79,255,196,.06);border:1px solid rgba(79,255,196,.32);border-radius:8px;padding:6px 12px;cursor:pointer;text-transform:uppercase}
 .resource-rail button:hover{background:rgba(79,255,196,.14);box-shadow:var(--glow-gr)}
 
