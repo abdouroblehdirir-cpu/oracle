@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T21:20:47.430Z",
+  "generated": "2026-12-09T21:29:46.782Z",
   "engine": "oracle5d-100-config-v2",
   "legSizes": [
     6,
@@ -83,7 +83,8 @@
           "p": 0.836713
         }
       ],
-      "digest": "ceee9e4b691c56e4e78c108e888d5f6e74fdf4fcea9732ad911bed31e7b22d6a"
+      "digest": "ceee9e4b691c56e4e78c108e888d5f6e74fdf4fcea9732ad911bed31e7b22d6a",
+      "legsSettled": 0
     },
     {
       "date": "2026-12-11",
@@ -168,7 +169,8 @@
           "p": 0.830703
         }
       ],
-      "digest": "48a2fa9cc570cf9ad5952a22bab801c7e39a239f60634d106d21d2db1e5a5557"
+      "digest": "48a2fa9cc570cf9ad5952a22bab801c7e39a239f60634d106d21d2db1e5a5557",
+      "legsSettled": 0
     },
     {
       "date": "2026-12-11",
@@ -263,7 +265,8 @@
           "p": 0.826833
         }
       ],
-      "digest": "514112a5b78f1cbf2c37d221fc6e8a77e5117fc152d988d09a21a6de1738d976"
+      "digest": "514112a5b78f1cbf2c37d221fc6e8a77e5117fc152d988d09a21a6de1738d976",
+      "legsSettled": 0
     },
     {
       "date": "2026-12-11",
@@ -378,7 +381,8 @@
           "p": 0.823992
         }
       ],
-      "digest": "43906a819a11eeeea0543023edb021c70e45e6db09ac190a7ec7b1190b1ec373"
+      "digest": "43906a819a11eeeea0543023edb021c70e45e6db09ac190a7ec7b1190b1ec373",
+      "legsSettled": 0
     },
     {
       "date": "2026-12-11",
@@ -543,7 +547,8 @@
           "p": 0.802388
         }
       ],
-      "digest": "89d76bd502ee54357a5dcd07ed088d1fe33ae2f8fdb07968cb1dc532f6fcfb73"
+      "digest": "89d76bd502ee54357a5dcd07ed088d1fe33ae2f8fdb07968cb1dc532f6fcfb73",
+      "legsSettled": 0
     },
     {
       "date": "2026-12-11",
@@ -758,7 +763,8 @@
           "p": 0.772209
         }
       ],
-      "digest": "2787ea59e7a252d1ec184a04fade30a84c1f70d5c8e82917ec13158dff21c874"
+      "digest": "2787ea59e7a252d1ec184a04fade30a84c1f70d5c8e82917ec13158dff21c874",
+      "legsSettled": 0
     },
     {
       "date": "2026-12-10",
@@ -2278,6 +2284,6 @@
     "pending": 18,
     "hit": 0,
     "miss": 0,
-    "newlyLocked": 6
+    "newlyLocked": 0
   }
 }

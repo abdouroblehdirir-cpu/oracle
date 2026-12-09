@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T21:20:47.515Z",
+  "generatedAt": "2026-12-09T21:29:46.862Z",
   "methodology": "continuous-walk-forward-backtest-v1",
   "note": "Every locked, archived, published forecast is re-scored against the retrieved final result on each pipeline run. Nothing is re-predicted with hindsight; samples are small and sample-dependent. A calibrated engine realizes roughly its mean stated probability.",
   "window": {
