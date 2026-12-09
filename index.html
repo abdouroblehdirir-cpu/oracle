@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/oracle.css?v=504">
+<link rel="stylesheet" href="css/oracle.css?v=505">
 </head>
 <body>
 <div id="boot" aria-hidden="true"><div class="bmark">ORACLE <span>Ω</span></div></div>
@@ -153,10 +153,13 @@
       <p class="note" style="margin:8px 0 12px" id="liveStatus">Scanning ESPN feeds automatically…</p>
       <div id="liveFeed" style="display:flex;flex-direction:column;gap:8px;min-height:80px"></div>
     </div>
-    <div class="c7 glass5d panel" style="display:flex;flex-direction:column">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div class="c7 glass5d panel" id="newsPanel" style="display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <span class="kicker">DAILY MATCH NEWS · TIED TO TODAY'S PICKS</span>
-        <span class="tag cyan">AUTO · 5 MIN CACHE</span>
+        <span style="display:inline-flex;align-items:center;gap:8px">
+          <span class="tag cyan">AUTO · 5 MIN CACHE</span>
+          <button type="button" class="pill" id="newsToggle" aria-expanded="true" aria-controls="newsFeed" style="flex:none">HIDE ▲</button>
+        </span>
       </div>
       <p class="note" style="margin:8px 0 12px" id="newsStatus">Matching headlines to today's predicted fixtures…</p>
       <div id="newsFeed" style="display:flex;flex-direction:column;gap:10px;min-height:80px"></div>
@@ -200,10 +203,10 @@
   </div>
 </footer>
 
-<script src="js/i18n.js?v=504"></script>
-<script src="js/api.js?v=504"></script>
-<script src="js/data.js?v=504"></script>
-<script src="js/oracle5d.js?v=504"></script>
+<script src="js/i18n.js?v=505"></script>
+<script src="js/api.js?v=505"></script>
+<script src="js/data.js?v=505"></script>
+<script src="js/oracle5d.js?v=505"></script>
 <script>
 (async function(){
   const research = await loadResearch();
@@ -292,6 +295,22 @@
   }catch(e){
     const status = document.getElementById('newsStatus');
     if(status) status.textContent = 'News feed temporarily unreachable — automatic retry on next visit.';
+  }
+
+  /* ---------- NEWS PANEL VISIBILITY TOGGLE (persisted) ---------- */
+  const newsPanel = document.getElementById('newsPanel');
+  const newsToggle = document.getElementById('newsToggle');
+  if(newsPanel && newsToggle){
+    const setNewsOpen = open => {
+      newsPanel.classList.toggle('news-closed', !open);
+      newsToggle.textContent = open ? 'HIDE ▲' : 'SHOW ▼';
+      newsToggle.setAttribute('aria-expanded', String(open));
+      try{ localStorage.setItem('o5dNewsOpen', open ? '1' : '0'); }catch(e){}
+    };
+    let newsOpen = true;
+    try{ newsOpen = localStorage.getItem('o5dNewsOpen') !== '0'; }catch(e){}
+    setNewsOpen(newsOpen);
+    newsToggle.addEventListener('click', ()=> setNewsOpen(newsPanel.classList.contains('news-closed')));
   }
 })();
 </script>
