@@ -276,6 +276,11 @@ function resolvePick(pick, m){
   if(k==='AO0.5') return a>0; if(k==='AU0.5') return a===0;
   if(k==='AO1.5') return a>1.5; if(k==='AU1.5') return a<1.5;
   if(k==='BttsY') return h>0&&a>0; if(k==='BttsN') return h===0||a===0;
+  const hm=k&&k.match(/^(O|U)(\d(?:\.5)?)H([12])$/);
+  if(hm){ const h1h=Number(m.home.h1), h1a=Number(m.away.h1);
+    if(!Number.isFinite(h1h)||!Number.isFinite(h1a)) return null;
+    const seg=hm[3]==='1' ? h1h+h1a : tot-(h1h+h1a), line=parseFloat(hm[2]);
+    return hm[1]==='O' ? seg>line : seg<line; }
   if(k && k.startsWith('CS')){ const mm=k.slice(2).match(/^(\d+)(\d+)$/); return mm && +mm[1]===h && +mm[2]===a; }
   return null;
 }

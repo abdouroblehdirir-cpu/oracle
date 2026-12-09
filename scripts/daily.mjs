@@ -446,7 +446,8 @@ async function buildArchive(day, retro=false){
   return archive;
 }
 const grpOf = k => ['H','D','A'].includes(k) ? '1X2' : ['1X','X2','12'].includes(k) ? 'DC'
-  : k.startsWith('Btts') ? 'BTTS' : k.includes('.') ? 'O/U' : k.startsWith('CS') ? 'CS' : '1X2';
+  : k.startsWith('Btts') ? 'BTTS' : /^(O|U)\d(\.5)?H[12]$/.test(k) ? 'Half O/U'
+  : /^(H|A)[OU]/.test(k) ? 'Team Totals' : k.includes('.') ? 'O/U' : k.startsWith('CS') ? 'CS' : '1X2';
 async function auditPast(n=7){
   const auditPath = path.join(DATA, 'audit.json');
   let audit = fs.existsSync(auditPath)
@@ -488,6 +489,25 @@ async function auditPast(n=7){
     const results = {};
     const archiveLeagues = [...new Set((arch.matches||[]).map(m=>m.league).filter(s=>LEAGUES.includes(s)))];
     await Promise.all(archiveLeagues.map(async s=>{ try{ (await scoreboard(s,day)).forEach(m=>{results[m.id]=m;}); }catch{} }));
+    /* Half markets settle only from verified half-time linescores (ESPN event summary),
+       bounded per run — leftovers settle on a later run, never guessed. */
+    const HALF_CALL_BUDGET=40; let halfCalls=0;
+    await Promise.all((arch.matches||[]).filter(m=>{
+      const result=results[m.id];
+      return result&&result.completed&&Array.isArray(m.markets)&&m.markets.some(s=>/^(O|U)\d(\.5)?H[12]$/.test(s.key));
+    }).slice(0,HALF_CALL_BUDGET).map(async m=>{
+      if(halfCalls>=HALF_CALL_BUDGET) return; halfCalls++;
+      try{
+        const j=await getJSON(`${SB}${m.league}/summary?event=${m.id}`);
+        const comps=(j.header&&j.header.competitions&&j.header.competitions[0]&&j.header.competitions[0].competitors)||[];
+        for(const c of comps){
+          const ht=c.linescores&&c.linescores[0]&&parseFloat(c.linescores[0].displayValue);
+          if(!Number.isFinite(ht)) return;
+          const side=String(c.homeAway);
+          if(side==='home') results[m.id].home.h1=ht; else if(side==='away') results[m.id].away.h1=ht;
+        }
+      }catch{}
+    }));
     const rows = audit.marketPicks[d] || [];
     const seen = new Set(rows.map(x=>x.id));
     const rowById = new Map(rows.map(x=>[x.id,x]));
