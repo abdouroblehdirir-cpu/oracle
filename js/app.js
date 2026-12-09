@@ -1611,8 +1611,8 @@ document.addEventListener('keydown', e=>{
   else if(e.key==='/' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openCmdk(); }
   else if(e.key==='Escape' && K.open){ closeCmdk(); }
   else if(e.key==='Escape'){ closeShelp(); }
-  else if(['1','2','3'].includes(e.key) && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){
-    go(['dashboard','picks','intel'][+e.key-1]);
+  else if(['1','2','3','4','5'].includes(e.key) && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){
+    go(['dashboard','picks','performance','intel','research'][+e.key-1]);
   }
   else if(e.key==='n' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){ go('news'); }
   else if(e.key==='?' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); openShelp(); }
@@ -1626,7 +1626,7 @@ function openShelp(){
   }
   if(!d.innerHTML){
     d.innerHTML = '<div class="mbox shbox"><div class="mhead"><span class="tag cy">⌨</span><h4 class="sub" style="margin:0">'+t('sh_title')+'</h4><button class="mclose" onclick="closeShelp()">✕</button></div>'
-    + [['1 / 2 / 3','sh_views'],['N','sh_news'],['Ctrl + K','sh_cmd'],['/','sh_search'],['?','sh_help'],['Esc','sh_esc']]
+    + [['1–5','sh_views'],['N','sh_news'],['Ctrl + K','sh_cmd'],['/','sh_search'],['?','sh_help'],['Esc','sh_esc']]
       .map(x=>'<div class="sh-row"><kbd>'+x[0]+'</kbd><span>'+t(x[1])+'</span></div>').join('')
     + '</div>';
   }
