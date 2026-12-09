@@ -520,11 +520,15 @@ function renderDashboard(){
   S.matches.forEach(m=>{ const b=bestPick(m.id); if(b&&b.risk==='high') riskDist.high++; });
 
   el.innerHTML =
-  '<div class="hero5d"><div class="globe3d" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b class="g3-core"></b></div><h2 class="hero-title">'+t('hero_title')+'</h2><p class="hero-sub">'+t('hero_sub')+'</p>'
+  '<div class="hero5d"><div class="globe3d" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b class="g3-core"></b></div><p class="hero-kicker"><span class="hk-dot" aria-hidden="true"></span>'+t('hero_kicker')+'</p><h2 class="hero-title">'+t('hero_title')+'</h2><p class="hero-sub">'+t('hero_sub')+'</p>'
+  + '<div class="hero-dims" aria-hidden="true">'+dimsRail()+'</div>'
   + '<div class="hero-actions"><button class="btn" onclick="go(\'picks\')">EXPLORE FIXTURES <span aria-hidden="true">↗</span></button><button class="btn ghost" onclick="go(\'performance\')">VIEW PERFORMANCE <span aria-hidden="true">→</span></button></div>'
   + '<div class="hero-chips"><span class="tag gr">24 CONFIGURATIONS</span><span class="tag cy">'+O5D_LEAGUES.length+' '+t('leagues')+'</span><span class="tag">'+t('audit_title')+'</span><span class="tag pk">100% FREE</span></div>'
   + '<div class="trust-strip">'+[['🔓','tr_1'],['💸','tr_2'],['🔍','tr_3'],['🌐','tr_4']].map(x=>'<span class="tr-item"><i>'+x[0]+'</i>'+t(x[1])+'</span>').join('')+'</div>'
   + '<div class="hero-ed"><span class="ed-date">'+esc(ymdEAT(new Date()))+' \u00b7 EAT</span><span class="rotw"><b>'+t('rot_a')+'</b><b>'+t('rot_b').replace('{n}', String((serverMarketMetrics()||{}).n || auditMetrics().n || stats.n || 0))+'</b><b>'+t('rot_c')+'</b></span></div></div>'
+  + '<h2 class="sec" data-rv>'+t('dims_title')+'</h2>'
+  + '<p class="note" data-rv style="margin:-4px 0 12px">'+t('dims_sub')+'</p>'
+  + '<div class="grid3 nx-dims" data-rv>'+dimsDeck()+'</div>'
   + '<h2 class="sec">'+t('d_engine')+'</h2>'
   + '<div class="hero">'
   + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
@@ -660,6 +664,14 @@ function newsList(n){
     || '<div class="glass empty"><div class="ic">📰</div>No verified news directly related to today\'s picks yet</div>';
 }
 function stat(k,v,s){ return '<div class="glass panel stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; }
+function dimsRail(){
+  const names=[t('dim1t'),t('dim2t'),t('dim3t'),t('dim4t'),t('dim5t')];
+  return names.map((n,i)=>'<span class="hd-item"><span class="hd-k">D'+(i+1)+'</span><span class="hd-l">'+esc(n)+'</span><span class="hd-bar"><i style="animation-delay:'+(i*.35)+'s"></i></span></span>').join('');
+}
+function dimsDeck(){
+  const dims=[[t('dim1t'),t('dim1d')],[t('dim2t'),t('dim2d')],[t('dim3t'),t('dim3d')],[t('dim4t'),t('dim4d')],[t('dim5t'),t('dim5d')]];
+  return dims.map((d,i)=>'<div class="glass nx-dim"><span class="nd-num">D'+(i+1)+'</span><span class="nd-scan" aria-hidden="true"></span><h3 class="hw-h">'+esc(d[0])+'</h3><p class="note">'+esc(d[1])+'</p></div>').join('');
+}
 function panelBoard(title, arr, cls){
   return '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+title+' <span class="tag '+cls+'">'+arr.length+'</span></h4>'
   + (arr.length? arr.map(({m,b})=>'<div class="mrow"><span class="mn">'+esc(m.home.abbr+' v '+m.away.abbr)+'</span>'
