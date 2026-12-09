@@ -403,7 +403,7 @@ function matchCard(m, compact){
   const live = m.state==='in';
   const estimate = b ? Math.max(0,Math.min(100,Math.round(b.p*S.calib*100))) : 0;
   const state = m.state==='in' ? 'live' : m.state==='post' ? 'finished' : 'upcoming';
-  return '<div class="glass lift mcard'+(live?' live':'')+'" data-state="'+state+'"'+(b?' data-risk="'+esc(b.risk)+'"':'')+' onclick="openMatch(\\''+m.id+'\\')">'
+  return '<div class="glass lift mcard'+(live?' live':'')+'" data-state="'+state+'"'+(b?' data-risk="'+esc(b.risk)+'"':'')+' onclick="openMatch(\''+m.id+'\')">'
     + '<div class="lg"><span class="dot"></span>'+esc(m.flag+' '+m.leagueName)+(m.headline?'<span class="mcard-headline">'+esc(m.headline)+'</span>':'')+'</div>'
     + '<div class="teams">'
     + trow(m.home, live||m.completed)
