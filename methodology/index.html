@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=520">
+<link rel="stylesheet" href="../css/oracle.css?v=521">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -92,7 +92,7 @@
     <div class="c6 glass5d panel">
       <span class="kicker">7 · AUTO-CALIBRATION</span>
       <h3 style="margin:10px 0;font-size:19px">Continuously recalibrated — honestly, never to 100%</h3>
-      <p class="note">Every run re-scores all settled forecasts and recomputes calibration diagnostics (Brier, log loss, ECE, regime and drift watches). The realized-versus-predicted gap over the most recent 30 resolved forecasts feeds a bounded ±10% risk-tier adjustment applied to new forecasts — probabilities themselves are never inflated. The continuous back-test closes the loop twice: band-wise corrections (observed versus predicted per probability band, bounded ±10% and shrunk by sample size) and market-group × band corrections (per-cell factors for the 1X2 / DC / BTTS / O-U / correct-score groups, also bounded and shrunk, with the combined correction clamped to ±15% total) reshape every new forecast's market probabilities on the next run. New forecasts also absorb team intel from real ESPN data: recency-weighted last-5 results (with real per-match goals, the most recent match counts double the next, still bounded to a ±5% expected-goals shift), a bounded −2% congestion adjustment when a side plays on ≤3 days' rest since its previous completed match, real home/away role splits (each side's goal difference in its fixture-day role, a ±5% bounded expected-goals shift requiring at least 3 role games), a strength-of-schedule adjustment (recent opponents looked up in the real league table; a run against stronger-than-average opposition lifts the prior, bounded ±4% and requiring at least 2 findable opponents — cup/European opponents are excluded rather than guessed) and verified head-to-head records (a ±6% bounded expected-goals prior). A 100% hit rate is mathematically unattainable: football is stochastic, and a perfectly calibrated model whose average prediction is 50% will realize about 50%. Any site promising certainty would be fabricating results. This engine auto-calibrates toward realistic probabilities forever — never toward a fake certainty.</p>
+      <p class="note">Every run re-scores all settled forecasts and recomputes calibration diagnostics (Brier, log loss, ECE, regime and drift watches). The realized-versus-predicted gap over the most recent 30 resolved forecasts feeds a bounded ±10% risk-tier adjustment applied to new forecasts — probabilities themselves are never inflated. The continuous back-test closes the loop on three levels: band-wise corrections (observed versus predicted per probability band, bounded ±10% and shrunk by sample size), market-group × band corrections (per-cell factors for the 1X2 / DC / BTTS / O-U / Team Totals / Half O-U / correct-score groups, also bounded and shrunk) and exact-market-key corrections (per key, minimum 20 resolved rows and shrunk harder, bounded ±10%) — with the combined correction clamped to ±15% total. All learned factors are published in the archive meta for audit. New forecasts also absorb team intel from real ESPN data: recency-weighted last-5 results (with real per-match goals, the most recent match counts double the next, still bounded to a ±5% expected-goals shift), a bounded −2% congestion adjustment when a side plays on ≤3 days' rest since its previous completed match, real home/away role splits (each side's goal difference in its fixture-day role, a ±5% bounded expected-goals shift requiring at least 3 role games), a strength-of-schedule adjustment (recent opponents looked up in the real league table; a run against stronger-than-average opposition lifts the prior, bounded ±4% and requiring at least 2 findable opponents — cup/European opponents are excluded rather than guessed) and verified head-to-head records (a ±6% bounded expected-goals prior). A 100% hit rate is mathematically unattainable: football is stochastic, and a perfectly calibrated model whose average prediction is 50% will realize about 50%. Any site promising certainty would be fabricating results. This engine auto-calibrates toward realistic probabilities forever — never toward a fake certainty.</p>
     </div>
     <div class="c6 glass5d panel">
       <span class="kicker">6 · OPERATIONS</span>
@@ -116,7 +116,7 @@
   <div class="foot-note">Probabilities are estimates from parameterized statistical configurations — not certainty and not betting advice. Football outcomes remain uncertain; accumulator probabilities assume independent legs. 18+ · Static website · EAT (UTC+3) throughout.</div>
 </footer>
 
-<script src="../js/i18n.js?v=520"></script>
-<script src="../js/oracle5d.js?v=520"></script>
+<script src="../js/i18n.js?v=521"></script>
+<script src="../js/oracle5d.js?v=521"></script>
 </body>
 </html>
