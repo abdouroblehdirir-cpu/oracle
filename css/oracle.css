@@ -429,3 +429,10 @@ html.light .resp-item{background:rgba(3,5,10,.02)}
   nav.mainnav{order:3;width:100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
   nav.mainnav::-webkit-scrollbar{display:none}
 }
+
+/* Freshness pill (data.js watcher) */
+#o5d-fresh{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;background:linear-gradient(90deg,rgba(0,245,212,.16),rgba(139,92,246,.16));border:1px solid rgba(0,245,212,.45);color:var(--cyan);font:600 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;padding:11px 18px;border-radius:999px;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 30px rgba(0,0,0,.45);animation:o5dFreshIn .4s ease}
+#o5d-fresh:hover{border-color:var(--cyan);color:#fff}
+#o5d-fresh:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@keyframes o5dFreshIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@media (prefers-reduced-motion:reduce){#o5d-fresh{animation:none}}
