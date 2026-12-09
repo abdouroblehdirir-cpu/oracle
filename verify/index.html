@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/creative.css?v=203">
 <link rel="stylesheet" href="../css/nexus-pages.css?v=203"><link rel="stylesheet" href="../css/vision.css?v=203">
+<link rel="stylesheet" href="../css/odyssey.css?v=204">
 </head><body>
 <a class="skip-link" href="#main-content">Skip to main content</a><div class="research-subnav"><a class="brand-back" href="../">← ORACLE Ω</a><nav aria-label="Platform and research navigation"><a href="../">Overview</a><a href="../guide/">Platform Guide</a><a href="../methodology/">Methodology</a><a href="../execution/">Execution Audit</a><a href="../verify/" aria-current="page">Verification</a><a href="../compare/">Accountability</a><a href="../history/">Historical Lab</a></nav><span>EAT · UTC+3</span></div><div class="backdrop"></div><div class="grid5d"></div>
 <main id="main-content" class="verify-wrap"><section class="verify-card">
@@ -29,4 +30,5 @@ const markets=(f.markets||[]).map(m=>'<tr><td>'+esc(m.key)+'</td><td>'+esc(m.p==
 root.innerHTML='<h2 class="verify-status '+cls+'">'+status+'</h2><div class="verify-grid">'+stat('Fixture',((f.home&&f.home.name)||'Home')+' vs '+((f.away&&f.away.name)||'Away'))+stat('Competition',f.league||'N/A')+stat('Kickoff',f.kickoff||'N/A')+stat('Forecast captured',p.capturedAt||f.forecastAt||'N/A')+stat('Source',p.source||'N/A')+stat('Engine / version',p.model||'N/A')+stat('Hash algorithm',p.hashAlgorithm||'None')+stat('Market version',p.marketsVersion||'N/A')+'</div><h3>Market probabilities</h3><table style="width:100%;text-align:left"><thead><tr><th>Market</th><th>Forecast probability</th></tr></thead><tbody>'+markets+'</tbody></table><h3>Stored SHA-256 digest</h3><pre>'+esc(p.digest||'No digest stored')+'</pre><h3>Recomputed digest</h3><pre>'+esc(actual)+'</pre><p class="verify-note">Record status: '+esc(f.state||'Archive state not specified')+'. A verified digest is an integrity check, not an outcome-performance certification.</p>';}catch(e){root.innerHTML='<p class="verify-status bad">'+esc(e.message)+'</p>';}}
 $('lookup').addEventListener('submit',e=>{e.preventDefault();verify($('date').value,$('fixture').value.trim());});
 const q=new URLSearchParams(location.search);if(q.has('date')&&q.has('fixture')){$('date').value=q.get('date');$('fixture').value=q.get('fixture');verify(q.get('date'),q.get('fixture'));}
-</script></body></html>
+</script><script src="../js/odyssey.js?v=204"></script>
+</body></html>
