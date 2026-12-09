@@ -50,7 +50,9 @@
 </header>
 <main id="main-content">
   <section class="page on" id="pg-dashboard" aria-label="Dashboard"><div id="v-dashboard"></div>
-    <div class="resource-rail"><span>RESEARCH &amp; GOVERNANCE</span><a href="guide/">Platform Guide</a><a href="methodology/">Methodology</a><a href="execution/">Execution Audit</a><a href="verify/">Verification</a><a href="compare/">Accountability</a><a href="history/">Historical Lab</a><button onclick="go('research')">Research Hub ↑</button></div>
+    <div class="resource-rail"><button type="button" class="op-toggle" aria-expanded="false" aria-controls="opLinks" onclick="var l=document.getElementById('opLinks'),o=l.classList.toggle('on');this.setAttribute('aria-expanded',o);this.classList.toggle('on',o);">OTHER PAGES<span class="op-caret" aria-hidden="true">▾</span></button>
+      <div class="op-links" id="opLinks"><a href="guide/">Platform Guide</a><a href="methodology/">Methodology</a><a href="execution/">Execution Audit</a><a href="verify/">Verification</a><a href="compare/">Accountability</a><a href="history/">Historical Lab</a><button onclick="go('research')">Research Hub ↑</button></div>
+    </div>
   </section>
   <section class="page" id="pg-picks" aria-label="Fixtures and picks"><div id="v-accas"></div><div id="v-matches"></div><div id="v-acca"></div></section>
   <section class="page" id="pg-performance" aria-label="Performance and audit"><div id="v-audit"></div></section>
