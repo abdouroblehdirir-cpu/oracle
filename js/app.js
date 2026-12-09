@@ -393,7 +393,7 @@ function resultsStrip(){
     .map(m=>{ const b = bestPick(m.id); if(!b) return null; const hit = resolvePick(b, m); return hit==null ? null : {m, b, hit}; })
     .filter(Boolean).slice(0,4);
   if(!done.length) return '';
-  return '<h2 class="sec">'+t('d_results')+'</h2><div class="grid3 res-grid">'
+  return deckH('06', 'd_results')+'<div class="grid3 res-grid">'
   + done.map(({m,b,hit})=>'<div class="glass lift res-card '+(hit?'win':'lose')+'" onclick="openMatch(\''+m.id+'\')">'
     + '<div class="rc-top"><span class="tag">'+esc(m.leagueName)+'</span>'+(hit?'<span class="hit">✓ '+t('hits')+'</span>':'<span class="miss">✗</span>')+'</div>'
     + '<div class="rc-teams"><span>'+esc(m.home.abbr||m.home.name)+'</span><b class="rc-score">'+esc(m.home.score)+'–'+esc(m.away.score)+'</b><span>'+esc(m.away.abbr||m.away.name)+'</span></div>'
@@ -526,10 +526,12 @@ function renderDashboard(){
   + '<div class="hero-chips"><span class="tag gr">24 CONFIGURATIONS</span><span class="tag cy">'+O5D_LEAGUES.length+' '+t('leagues')+'</span><span class="tag">'+t('audit_title')+'</span><span class="tag pk">100% FREE</span></div>'
   + '<div class="trust-strip">'+[['🔓','tr_1'],['💸','tr_2'],['🔍','tr_3'],['🌐','tr_4']].map(x=>'<span class="tr-item"><i>'+x[0]+'</i>'+t(x[1])+'</span>').join('')+'</div>'
   + '<div class="hero-ed"><span class="ed-date">'+esc(ymdEAT(new Date()))+' \u00b7 EAT</span><span class="rotw"><b>'+t('rot_a')+'</b><b>'+t('rot_b').replace('{n}', String((serverMarketMetrics()||{}).n || auditMetrics().n || stats.n || 0))+'</b><b>'+t('rot_c')+'</b></span></div></div>'
-  + '<h2 class="sec" data-rv>'+t('dims_title')+'</h2>'
+  + deckH('01', 'dims_title')
   + '<p class="note" data-rv style="margin:-4px 0 12px">'+t('dims_sub')+'</p>'
   + '<div class="grid3 nx-dims" data-rv>'+dimsDeck()+'</div>'
-  + '<h2 class="sec">'+t('d_engine')+'</h2>'
+  + deckH('02', 'dk_core')
+  + '<div class="nx-core" data-rv><span class="nc-corn a" aria-hidden="true"></span><span class="nc-corn b" aria-hidden="true"></span>'
+  + '<div class="nx-core-head"><span class="nch-k">Ω · '+t('dk_core_k')+'</span><span class="nch-status"><span class="pulse-dot"></span>'+(S.loading?t('autoscan'):'ONLINE')+'</span></div>'
   + '<div class="hero">'
   + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
   + stat(t('s_live'), S.liveCount, t('v_liveok')+' · ESPN')
@@ -545,9 +547,10 @@ function renderDashboard(){
   + (S.standingsHealth && S.standingsHealth.total && S.standingsHealth.ok<S.standingsHealth.total
       ? ' · '+t('st_standings')+': '+S.standingsHealth.ok+'/'+S.standingsHealth.total+(S.standingsHealth.fallback?' · snapshot':'') : '')+'</div>'
   + dataHealthHTML()
+  + '</div>'
   + (S.loading ? skels(6) :
-    (live.length? '<h2 class="sec">'+t('d_live')+'</h2><div class="grid3">'+live.slice(0,6).map(m=>matchCard(m)).join('')+'</div>' : '')
-  + '<h2 class="sec">'+t('d_picks')+'</h2>'
+    (live.length? deckH('03', 'd_live')+'<div class="grid3">'+live.slice(0,6).map(m=>matchCard(m)).join('')+'</div>' : '')
+  + deckH('04', 'd_picks')
   + '<div class="grid2" style="margin-bottom:14px" data-rv>'
   +   panelBoard(t('d_safe'), safe.slice(0,8), 'cy')
   +   panelBoard(t('d_value'), value.slice(0,8), '')
@@ -555,6 +558,7 @@ function renderDashboard(){
   + recentStrip()
   + spotlightPick()
   + resultsStrip()
+  + deckH('07', 'dk_risk')
   + '<div class="grid2" data-rv>'
   +   '<div class="glass panel"><h4 class="sub">'+t('d_riskdist')+'</h4><canvas class="chart" id="riskDonut"></canvas>'
   +     '<div class="legend"><span><b>'+t('r_low')+'</b> ≥70%</span><span><b>'+t('r_med')+'</b> 55–69%</span><span><b>'+t('r_high')+'</b> &lt;55%</span></div></div>'
@@ -562,9 +566,9 @@ function renderDashboard(){
   +     (upcoming.length? upcoming.map(m=>'<div class="mrow" style="cursor:pointer" onclick="openMatch(\''+m.id+'\')"><span class="mn">'+esc(hm(m.kickoff))+' · '+esc(m.leagueName)+'</span><span class="msel">'+esc(m.home.name)+' — '+esc(m.away.name)+'</span>'+cdSpan(m)+(bestPick(m.id)?'<span class="mpc">'+pct(bestPick(m.id).p,true)+'</span>':'')+'</div>').join('') : '<div class="empty"><div class="ic">🗓️</div>—</div>')
   +   '</div>'
   + '</div>'
-  + '<h2 class="sec" style="display:flex;align-items:center;gap:10px">'+t('news_title')+'<button class="btn ghost" style="font-size:12px;padding:2px 10px" onclick="go(\'news\')">'+t('view_all')+' →</button></h2><div id="dashNews">'+(S.news.length? newsList(4) : skels(3))+'</div>'
+  + deckH('08', 'news_title', '<button class="btn ghost" style="font-size:12px;padding:2px 10px" onclick="go(\'news\')">'+t('view_all')+' →</button>')+'<div id="dashNews">'+(S.news.length? newsList(4) : skels(3))+'</div>'
   + howItWorks()
-  + '<p class="note" style="margin-top:14px">'+t('disp_rule')+'</p>')
+  + '<div class="nx-disclaimer" data-rv><span class="nd-ic" aria-hidden="true">⛨</span><p class="note">'+t('disp_rule')+'</p></div>')
   + '<canvas id="dashTrigger" hidden></canvas>';
   S._riskSegs = [{label:t('r_low'),v:riskDist.low,c:'#00ffa3'},{label:t('r_med'),v:riskDist.med,c:'#ffb547'},{label:t('r_high'),v:riskDist.high,c:'#ff3d71'}];
   drawDonut('riskDonut', S._riskSegs);
@@ -584,7 +588,7 @@ function spotlightPick(){
   if(!cands.length) return '';
   const {m,b} = cands[0];
   const pctv = (b.p*100).toFixed(1);
-  return '<h2 class="sec">'+t('sp_title')+'</h2>'
+  return deckH('05', 'sp_title')
   + '<div class="glass lift spotlight" data-rv onclick="openMatch(\''+m.id+'\')">'
   + '<div class="aring spot-ring" style="--pct:'+pctv+'"><b>'+pctv+'</b><small>%</small></div>'
   + '<div class="spot-main"><span class="tag cy">'+esc(m.flag+' '+m.leagueName)+'</span>'
@@ -599,7 +603,7 @@ function howItWorks(){
     ['hw_2t','hw_2d','◈'],
     ['hw_3t','hw_3d','⟳']
   ];
-  return '<h2 class="sec" data-rv>'+t('hw_t')+'</h2><div class="grid3 hw-grid" data-rv>'
+  return deckH('09', 'hw_t')+'<div class="grid3 hw-grid" data-rv>'
   + steps.map((s,i)=>'<div class="glass hw-card"><span class="hw-step">0'+(i+1)+'</span><span class="hw-ic">'+s[2]+'</span>'
     + '<h3 class="hw-h">'+t(s[0])+'</h3><p class="note hw-d">'+t(s[1])+'</p></div>').join('')+'</div>';
 }
@@ -671,6 +675,9 @@ function dimsRail(){
 function dimsDeck(){
   const dims=[[t('dim1t'),t('dim1d')],[t('dim2t'),t('dim2d')],[t('dim3t'),t('dim3d')],[t('dim4t'),t('dim4d')],[t('dim5t'),t('dim5d')]];
   return dims.map((d,i)=>'<div class="glass nx-dim"><span class="nd-num">D'+(i+1)+'</span><span class="nd-scan" aria-hidden="true"></span><h3 class="hw-h">'+esc(d[0])+'</h3><p class="note">'+esc(d[1])+'</p></div>').join('');
+}
+function deckH(num, key, extra){
+  return '<div class="deck-h" data-rv><span class="dh-num">'+num+'</span><h2 class="dh-t">'+t(key)+'</h2><span class="dh-line" aria-hidden="true"></span>'+(extra||'')+'</div>';
 }
 function panelBoard(title, arr, cls){
   return '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+title+' <span class="tag '+cls+'">'+arr.length+'</span></h4>'
