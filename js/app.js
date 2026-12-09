@@ -46,7 +46,11 @@ window.addEventListener('popstate',()=>{
   const requested=new URLSearchParams(location.search).get('view')||'dashboard';
   go(requested,{skipHistory:true});
 });
-function renderAll(){ applyLang(); renderView(); renderClock(); }
+const VIEW_TITLE = {dashboard:'nav_overview',picks:'nav_fixtures',performance:'nav_performance',intel:'nav_intelligence',research:'nav_research'};
+function renderAll(){ applyLang(); renderView(); renderClock(); syncTitle(); }
+function syncTitle(){
+  try{ document.title = 'ORACLE 5D — '+t(VIEW_TITLE[S.view] || 'nav_overview'); }catch(e){}
+}
 
 /* ================= data pipeline ================= */
 async function loadServerAudit(){
@@ -610,8 +614,12 @@ function gradedBeads(){
   const last = rows.slice(-14);
   if(!last.length) return '';
   const hits = last.filter(x=>x.hit).length;
+  let streak = 0;
+  for(let i = rows.length-1; i >= 0; i--){ if(rows[i].hit === rows[rows.length-1].hit) streak++; else break; }
+  const onWin = rows[rows.length-1].hit;
   return '<div class="glass panel" style="margin-bottom:16px"><h4 class="sub" style="margin-top:0">'+t('beads_title')
-  + ' <span class="tag gr">'+hits+'/'+last.length+'</span></h4>'
+  + ' <span class="tag gr">'+hits+'/'+last.length+'</span>'
+  + ' <span class="tag '+(onWin?'gr':'')+'" style="'+(onWin?'':'color:var(--rd);border-color:rgba(255,51,85,.4)')+'">'+(onWin?'▲ ':'▼ ')+t('streak')+' '+streak+'</span></h4>'
   + '<div class="beads">'+last.map(x=>'<i class="'+(x.hit?'on':'off')+'" title="'+x.d+' · '+pct(x.p,true)+'"></i>').join('')+'</div></div>';
 }
 function shiftDate(n){ S.date = addDays(S.date, n); loadAll(); }
@@ -655,7 +663,7 @@ function renderTracker(){
       + '<div class="teams">'+trow(m.home,true)+trow(m.away,true)+'</div>'
       + (b? '<div class="pickbar"><span class="lab">'+t('m_pick')+'</span><span class="sel">'+esc(b.sel)+'</span><span class="pp">'+pct(b.p,true)+'</span>'+riskChip(b.risk)+'</div>' : '')
       + '<div class="meta"><span class="tm">'+(pp&&pa? 'Poss. '+pp.val+'–'+pa.val : '')+'</span>'+stEl+'</div></div>';
-    }).join('') : '<div class="glass empty"><div class="ic">📡</div>'+t('no_live')+'</div>')
+    }).join('') : '<div class="glass empty"><div class="ic">📡</div>'+t('no_live')+'<div style="margin-top:12px"><button class="btn ghost" onclick="go(\'picks\')">'+t('nav_fixtures')+' →</button></div></div>')
    + '<h2 class="sec">'+t('soon')+'</h2><div class="grid3">'+S.matches.filter(m=>m.state==='pre').slice(0,6).map(m=>matchCard(m)).join('')+'</div>';
 }
 
