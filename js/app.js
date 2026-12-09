@@ -26,7 +26,7 @@ function saveCalib(){ o5dStorageSet('o5d.calib', String(S.calib)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function pct(p, adj){ const v=Math.min(1,Math.max(0,p*(adj?S.calib:1))); return Math.round(v*100)+'%'; }
 function pctn(p){ return Math.round(p*100); }
-const PAGE_OF = {dashboard:'dashboard',picks:'picks',performance:'performance',intel:'intel',research:'research',matches:'picks',acca:'picks',tracker:'dashboard',news:'intel',models:'intel',stats:'intel',matrix:'intel',audit:'performance'};
+const PAGE_OF = {dashboard:'dashboard',picks:'picks',performance:'performance',intel:'intel',research:'research',marketlab:'intel',matches:'picks',acca:'picks',tracker:'dashboard',news:'intel',models:'intel',stats:'intel',matrix:'intel',audit:'performance'};
 function go(v, options={}){
   const requested=PAGE_OF[v]?v:'dashboard';
   const page=PAGE_OF[requested];
@@ -46,7 +46,7 @@ window.addEventListener('popstate',()=>{
   const requested=new URLSearchParams(location.search).get('view')||'dashboard';
   go(requested,{skipHistory:true});
 });
-const VIEW_TITLE = {dashboard:'nav_overview',picks:'nav_fixtures',performance:'nav_performance',intel:'nav_intelligence',research:'nav_research'};
+const VIEW_TITLE = {dashboard:'nav_overview',picks:'nav_fixtures',performance:'nav_performance',intel:'nav_intelligence',research:'nav_research',marketlab:'nav_intelligence'};
 function renderAll(){ applyLang(); renderView(); renderClock(); syncTitle(); footStatus(); }
 function syncTitle(){
   try{ document.title = 'ORACLE 5D — '+t(VIEW_TITLE[S.view] || 'nav_overview'); }catch(e){}
@@ -330,14 +330,15 @@ function loadAutoAcca(id){
 }
 /* ================= page 2 · intelligence ================= */
 function renderIntel(){
-  const tabs = [['models','nav_models'],['stats','nav_stats'],['matrix','nav_matrix'],['news','tab_news']];
+  const tabs = [['models','nav_models'],['marketlab','MARKET LAB'],['stats','nav_stats'],['matrix','nav_matrix'],['news','tab_news']];
   const bar = document.getElementById('intelTabs');
   if(bar) bar.innerHTML = tabs.map(x=>'<button class="itab'+(S.intelTab===x[0]?' on':'')+'" onclick="go(\''+x[0]+'\')">'+t(x[1])+'</button>').join('');
-  ['models','stats','matrix','news'].forEach(p=>{
+  ['models','marketlab','stats','matrix','news'].forEach(p=>{
     const el = document.getElementById('v-'+p); if(!el) return;
     el.classList.toggle('on', p===S.intelTab);
   });
   if(S.intelTab==='models') renderModels();
+  else if(S.intelTab==='marketlab') renderMarketLab();
   else if(S.intelTab==='stats') renderStats();
   else if(S.intelTab==='matrix') renderMatrix();
   else renderNews();
