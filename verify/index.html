@@ -1,41 +1,163 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ORACLE Ω · Verification · Quantum Liquid 5D</title><meta name="description" content="Read-only verification of ORACLE archived forecasts and their SHA-256 provenance fingerprints."><meta name="theme-color" content="#02040a">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=400">
-</head><body>
-<a class="skip-link" href="#main-content">Skip to main content</a><div class="backdrop"></div><div class="orb o1"></div><div class="orb o2"></div><div class="grid5d"></div>
-<header style="position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,30px);background:rgba(3,6,14,.78);backdrop-filter:blur(24px);border-bottom:1px solid rgba(140,170,255,.14)">
-<a href="../" style="display:flex;align-items:center;gap:11px;color:inherit;text-decoration:none"><div style="width:36px;height:36px;display:grid;place-items:center;border-radius:11px;font-family:var(--disp);font-size:18px;font-weight:800;background:linear-gradient(135deg,#081130,#101c48);border:1px solid rgba(0,229,255,.4)">Ω</div><div><b>ORACLE Ω</b><br><small style="font-family:var(--mono);font-size:8px;letter-spacing:.25em;color:var(--dim2)">QUANTUM LIQUID 5D</small></div></a>
-<nav style="margin-left:auto;display:flex;gap:12px;font-size:12px"><a href="../">Overview</a><a href="../methodology/">Methodology</a><a href="../verify/" aria-current="page">Verification</a></nav>
-<span class="clockchip" style="margin-left:12px">EAT · UTC+3</span>
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Verification — ORACLE Ω Quantum 5D</title>
+<meta name="description" content="Independently verifiable forecast provenance: SHA-256 hash chain, verification vault, source digests and integrity warnings. East Africa Time throughout.">
+<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/verify/">
+<meta name="theme-color" content="#03050a">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=500">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<canvas id="bg5d" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div><div class="orb o3" aria-hidden="true"></div>
+
+<header class="hud">
+  <div class="hud-in">
+    <a class="brand" href="../" style="text-decoration:none">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+          <polygon points="12 6 17.5 9.2 17.5 14.8 12 18 6.5 14.8 6.5 9.2 12 6" stroke="#8b5cf6"></polygon>
+          <circle cx="12" cy="12" r="2" fill="#00f5d4"></circle>
+        </svg>
+        <span class="pulse" aria-hidden="true"></span>
+      </div>
+      <div>
+        <b>ORACLE <span class="chip-tag">QUANTUM 5D</span></b>
+        <small><span class="dot" aria-hidden="true"></span><span class="hidesm">VERIFICATION VAULT</span><span class="hidesm">·</span>EAT UTC+3</small>
+      </div>
+    </a>
+    <nav class="mainnav" aria-label="Main navigation">
+      <a href="../" data-i18n="nav_overview">Overview</a>
+      <a href="../fixtures/" data-i18n="nav_fixtures">Fixtures</a>
+      <a href="../performance/" data-i18n="nav_performance">Performance</a>
+      <a href="../intelligence/" data-i18n="nav_intelligence">Intelligence</a>
+      <a href="../methodology/">Methodology</a>
+      <a href="./" class="on">Verification</a>
+    </nav>
+    <div class="hud-tools">
+      <span id="eatClock" aria-label="East Africa Time">--:-- EAT · UTC+3</span>
+      <button id="depthBtn" class="tool-btn" title="Cycle 5D spatial warp"><span class="dot-v" id="depthDot"></span>5D: <span id="depthLabel" style="color:var(--cyan)">HYPER</span></button>
+      <button id="themeBtn" class="tool-btn" title="Toggle theme"><span>LIGHT</span></button>
+    </div>
+  </div>
 </header>
-<main id="main-content" style="max-width:920px;margin:5vh auto;padding:20px">
-<section class="glass liquid" style="padding:24px">
-<p style="color:var(--dim);font-size:13px"><a href="../">← ORACLE Ω HOME</a></p>
-<h1 style="font-family:var(--disp);letter-spacing:.08em;margin:12px 0">INDEPENDENT FORECAST VERIFICATION</h1>
-<p style="color:var(--dim);font-size:13px;line-height:1.6">Read-only inspection of a published daily archive. Enter the archive date and exact fixture ID to inspect the forecast record, its provenance fields and its SHA-256 digest.</p>
-<form id="lookup" style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin:18px 0">
-<label style="display:grid;gap:6px;color:var(--dim);font-size:13px">Archive date (EAT)<input id="date" type="date" required style="padding:12px;border-radius:8px;background:#0a142e;color:#eef2ff;border:1px solid #12305c"></label>
-<label style="display:grid;gap:6px;color:var(--dim);font-size:13px">Fixture ID<input id="fixture" placeholder="Exact archived fixture ID" required style="padding:12px;border-radius:8px;background:#0a142e;color:#eef2ff;border:1px solid #12305c"></label>
-<button type="submit" class="btn" style="align-self:end">VERIFY FORECAST</button>
-</form>
-<div id="result" aria-live="polite"><p style="color:var(--dim)">No forecast selected yet.</p></div>
-<p style="color:var(--dim);font-size:13px;line-height:1.6;margin-top:16px">A valid digest shows that the archived forecast fields match the digest stored with that record. It does not prove the source feed was truthful or that a prediction was accurate. No betting advice.</p>
-</section>
+
+<main id="main-content">
+  <section class="sec-head rv">
+    <div>
+      <span class="kicker">VERIFICATION · <span id="stamp">—</span></span>
+      <h2>Trust, But Verify — Here Is The Math</h2>
+      <p>Every archived forecast carries a SHA-256 provenance hash, and every pipeline run is chained into a public verification vault. Nothing on this site requires you to take our word for anything.</p>
+    </div>
+    <span class="tag low" id="chainChip">CHAIN: —</span>
+  </section>
+
+  <section class="stat-strip rv" aria-label="Vault status">
+    <div class="glass5d kpi flat"><small>MANIFESTS IN VAULT</small><div class="val" id="vMan">—</div><div class="sub">hash-chained pipeline runs</div></div>
+    <div class="glass5d kpi flat"><small>CHAIN STATUS</small><div class="val" id="vChain" style="color:var(--emerald)">—</div><div class="sub" id="vBroken">0 broken links</div></div>
+    <div class="glass5d kpi flat"><small>EVIDENCE FILES</small><div class="val" id="vFiles">—</div><div class="sub" id="vDrift">drift: —</div></div>
+    <div class="glass5d kpi flat"><small>ALGORITHM</small><div class="val">SHA-256</div><div class="sub">forecasts + manifests</div></div>
+  </section>
+
+  <section class="g12 rv">
+    <div class="c7 glass5d panel">
+      <span class="kicker">FORECAST PROVENANCE AUDIT</span>
+      <div class="tblwrap" style="margin-top:12px"><table class="tbl" id="provTable"></table></div>
+      <p class="note" style="margin-top:10px" id="provNote">—</p>
+    </div>
+    <div class="c5 glass5d panel">
+      <span class="kicker">SOURCE DIGESTS</span>
+      <div id="digests" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section class="g12 rv">
+    <div class="c6 glass5d panel">
+      <span class="kicker">HOW TO VERIFY INDEPENDENTLY</span>
+      <div class="note" style="margin-top:10px;display:flex;flex-direction:column;gap:12px">
+        <div class="panel-vice" style="padding:12px 14px">1 · Open any archived forecast file in <span style="color:var(--cyan)">data/archive-*.json</span> — every market row carries its pre-kickoff timestamp and engine version.</div>
+        <div class="panel-vice" style="padding:12px 14px">2 · Recompute the SHA-256 of the published evidence files and compare against <span style="color:var(--cyan)">data/vault/latest-verification.json</span>.</div>
+        <div class="panel-vice" style="padding:12px 14px">3 · Walk the manifest chain backwards through <span style="color:var(--cyan)">data/vault/manifest-*.json</span> — each manifest commits the previous hash, so silent edits break the chain.</div>
+        <div class="panel-vice" style="padding:12px 14px">4 · Git history is the revision truth: every pipeline run is a public commit with an EAT-convertible timestamp.</div>
+      </div>
+    </div>
+    <div class="c6 glass5d panel">
+      <span class="kicker">INTEGRITY WARNINGS & SNAPSHOTS</span>
+      <div id="verifyWarn" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
+    </div>
+  </section>
 </main>
-<footer class="glass-footer">ORACLE Ω · QUANTUM LIQUID 5D · EAT / UTC+3 · BUILD 400</footer>
+<div id="toasts" aria-live="polite"></div>
+
+<footer class="site">
+  <div class="foot-in">
+    <div style="display:flex;align-items:center;gap:12px"><b>ORACLE // QUANTUM 5D</b><span>© 2026–2027</span></div>
+    <div class="foot-links">
+      <a href="../">Overview</a><a href="../fixtures/">Fixtures</a><a href="../performance/">Performance</a><a href="../intelligence/">Intelligence</a><a href="../methodology/">Methodology</a>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">100% RADICAL TRANSPARENCY</span><span>•</span><span>PRE-KICKOFF LOCK</span></div>
+  </div>
+  <div class="foot-note">The manifest chain detects accidental edits and broken links; git commit history provides the revision truth. Historical snapshot prices are not guaranteed executable prices. 18+ · EAT (UTC+3) throughout.</div>
+</footer>
+
+<script src="../js/i18n.js?v=500"></script>
+<script src="../js/data.js?v=500"></script>
+<script src="../js/oracle5d.js?v=500"></script>
 <script>
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
-function stable(v){if(Array.isArray(v))return '['+v.map(x=>x===undefined?'null':stable(x)).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}';return JSON.stringify(v);}
-function payload(f){const p=f.forecastIntegrity||{};return {schema:'oracle-forecast-v1',fixture:{id:String(f.id),league:String(f.league),kickoff:String(f.kickoff),homeId:String(f.home&&f.home.id),awayId:String(f.away&&f.away.id)},forecastAt:f.forecastAt||p.capturedAt||null,capturedAt:p.capturedAt||null,source:p.source||null,model:p.model||null,marketsVersion:p.marketsVersion||null,quality:p.quality||null,x12:f.x12||null,pick:f.pick?{key:f.pick.key,p:f.pick.p,risk:f.pick.risk||null}:null,markets:(f.markets||[]).map(m=>({key:m.key,p:m.p})).sort((a,b)=>String(a.key).localeCompare(String(b.key)))};}
-async function digest(f){if(!crypto.subtle)throw new Error('Web Crypto is unavailable in this browser context.');const bytes=new TextEncoder().encode(stable(payload(f)));const hash=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');}
-function stat(k,v){return '<div class="glass" style="padding:14px"><small style="display:block;color:#8b93b8">'+esc(k)+'</small><b style="display:block;margin-top:6px;overflow-wrap:anywhere">'+esc(v)+'</b></div>';}
-async function verify(date,id){const root=$('result');root.innerHTML='<p style="color:var(--dim)">Loading published archive…</p>';try{const r=await fetch('../data/archive-'+encodeURIComponent(date)+'.json',{cache:'no-store'});if(!r.ok)throw new Error('Archive not found (HTTP '+r.status+').');const archive=await r.json();const f=(archive.matches||[]).find(x=>String(x.id)===id);if(!f)throw new Error('Fixture ID not found in this archive.');const p=f.forecastIntegrity||{};let status='UNHASHED LEGACY RECORD',cls='unknown',actual='Not available';if(p.digest&&p.hashAlgorithm==='SHA-256'){actual=await digest(f);const good=actual===p.digest;status=good?'HASH VERIFIED':'HASH MISMATCH';cls=good?'ok':'bad';}else if(p.digest){status='UNSUPPORTED HASH ALGORITHM';cls='unknown';}
-const markets=(f.markets||[]).map(m=>'<tr><td>'+esc(m.key)+'</td><td>'+esc(m.p==null?'N/A':(Number(m.p)*100).toFixed(2)+'%')+'</td></tr>').join('');
-root.innerHTML='<h2 class="verify-status '+cls+'" style="font-weight:800;letter-spacing:.08em">'+status+'</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0">'+stat('Fixture',((f.home&&f.home.name)||'Home')+' vs '+((f.away&&f.away.name)||'Away'))+stat('Competition',f.league||'N/A')+stat('Kickoff',f.kickoff||'N/A')+stat('Forecast captured',p.capturedAt||f.forecastAt||'N/A')+stat('Source',p.source||'N/A')+stat('Engine / version',p.model||'N/A')+stat('Hash algorithm',p.hashAlgorithm||'None')+stat('Market version',p.marketsVersion||'N/A')+'</div><h3>Market probabilities</h3><table style="width:100%;text-align:left"><thead><tr><th>Market</th><th>Forecast probability</th></tr></thead><tbody>'+markets+'</tbody></table><h3>Stored SHA-256 digest</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#081026;padding:14px;border-radius:10px;color:#cdd6ea">'+esc(p.digest||'No digest stored')+'</pre><h3>Recomputed digest</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#081026;padding:14px;border-radius:10px;color:#cdd6ea">'+esc(actual)+'</pre><p style="color:var(--dim);font-size:13px">Record status: '+esc(f.state||'Archive state not specified')+'. A verified digest is an integrity check, not an outcome-performance certification.</p>';}catch(e){root.innerHTML='<p style="color:var(--rd);font-weight:800">'+esc(e.message)+'</p>';}}
-$('lookup').addEventListener('submit',e=>{e.preventDefault();verify($('date').value,$('fixture').value.trim());});
-const q=new URLSearchParams(location.search);if(q.has('date')&&q.has('fixture')){$('date').value=q.get('date');$('fixture').value=q.get('fixture');verify(q.get('date'),q.get('fixture'));}
+(async function(){
+  const vault = await loadVault();
+  const integrity = await loadIntegrity();
+
+  if(vault){
+    document.getElementById('stamp').textContent = 'CHECKED '+o5dEat(vault.checkedAt).toUpperCase();
+    document.getElementById('vMan').textContent = vault.manifests;
+    document.getElementById('vChain').textContent = String(vault.chainStatus||'—').toUpperCase();
+    document.getElementById('vFiles').textContent = vault.currentEvidenceFiles;
+    document.getElementById('vDrift').textContent = 'drift: '+String(vault.driftStatus||'—');
+    document.getElementById('vBroken').textContent = ((vault.broken&&vault.broken.length)?vault.broken.length:0)+' broken links';
+    const chip = document.getElementById('chainChip');
+    chip.textContent = 'CHAIN: '+String(vault.chainStatus||'—').toUpperCase();
+    const ok = vault.chainStatus==='valid' && vault.driftStatus==='clean';
+    chip.className = ok ? 'tag low' : 'tag high';
+  }
+
+  if(integrity){
+    const a = integrity.audit||{}, pa = integrity.prospectiveArchive||{}, sn = integrity.snapshot||{};
+    document.getElementById('provTable').innerHTML =
+      '<tr><th>Dimension</th><th class="num">Value</th></tr>'
+      +[['Audit records',a.records],['Distinct fixtures',a.distinctFixtures],['Forecast-timestamped',a.forecastTimestamped],['Records with attached odds',a.recordsWithAttachedOdds],['Eligible for evaluation',a.eligibleForEvaluation]]
+      .map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td class="num"><b>'+esc(r[1]!=null?r[1]:'—')+'</b></td></tr>'; }).join('')
+      +'<tr><td>Prospective archive files</td><td class="num"><b>'+esc(pa.archiveFiles!=null?pa.archiveFiles:'—')+'</b></td></tr>'
+      +'<tr><td>Prospective market rows</td><td class="num"><b>'+esc(pa.marketRows!=null?pa.marketRows:'—')+'</b></td></tr>'
+      +'<tr><td>Fixtures missing forecast time</td><td class="num"><b>'+esc(pa.fixturesMissingForecastAt!=null?pa.fixturesMissingForecastAt:'—')+'</b></td></tr>';
+    document.getElementById('provNote').textContent = 'Methodology: '+String((integrity.methodology&&integrity.methodology.eligibleQuoteRule)||'prospective-market-v1');
+    const dg = document.getElementById('digests');
+    const ds = integrity.sourceDigests||{};
+    const rows = Object.keys(ds).map(function(k){
+      const v = String(ds[k]);
+      return '<div class="panel-vice" style="padding:11px 13px"><div class="note" style="letter-spacing:.1em">'+esc(k.replace(/([A-Z])/g,' $1').replace(/^./,function(c){return c.toUpperCase();}))+'</div>'
+        +'<div class="mono" style="font-size:10px;word-break:break-all;color:var(--cyan);margin-top:4px">'+esc(v)+'</div></div>';
+    }).join('');
+    dg.innerHTML = rows || '<p class="note">No source digests published yet.</p>';
+    const warn = document.getElementById('verifyWarn');
+    const items = (integrity.warnings||[]).map(function(w){ return '<div class="warnbox">⚠ '+esc(w)+'</div>'; });
+    if(sn.generatedAt){
+      items.unshift('<div class="okbox">✓ OddFeeds snapshot '+esc(sn.generatedAt)+' · '+esc(sn.selectedMatches!=null?sn.selectedMatches:'—')+' matches selected · '+esc(sn.linkedOracleFixtures!=null?sn.linkedOracleFixtures:'—')+' linked to ORACLE fixtures · target coverage '+esc(sn.oracleTargetCoverage!=null?sn.oracleTargetCoverage:'—')+'</div>');
+    }
+    warn.innerHTML = items.length ? items.join('') : '<div class="okbox">✓ No integrity warnings recorded.</div>';
+  }
+  window.o5dReveal();
+})();
 </script>
-<script src="../js/hyper5d.js?v=400"></script>
-</body></html>
+</body>
+</html>

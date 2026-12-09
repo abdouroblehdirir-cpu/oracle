@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Performance — ORACLE Ω Quantum 5D</title>
+<meta name="description" content="Prospective performance dashboard: market-by-market evaluation, calibration diagnostics, data quality and forecast audit. East Africa Time throughout.">
+<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/performance/">
+<meta name="theme-color" content="#03050a">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=500">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<canvas id="bg5d" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div><div class="orb o3" aria-hidden="true"></div>
+
+<header class="hud">
+  <div class="hud-in">
+    <a class="brand" href="../" style="text-decoration:none">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+          <polygon points="12 6 17.5 9.2 17.5 14.8 12 18 6.5 14.8 6.5 9.2 12 6" stroke="#8b5cf6"></polygon>
+          <circle cx="12" cy="12" r="2" fill="#00f5d4"></circle>
+        </svg>
+        <span class="pulse" aria-hidden="true"></span>
+      </div>
+      <div>
+        <b>ORACLE <span class="chip-tag">QUANTUM 5D</span></b>
+        <small><span class="dot" aria-hidden="true"></span><span class="hidesm">PERFORMANCE & AUDIT</span><span class="hidesm">·</span>EAT UTC+3</small>
+      </div>
+    </a>
+    <nav class="mainnav" aria-label="Main navigation">
+      <a href="../" data-i18n="nav_overview">Overview</a>
+      <a href="../fixtures/" data-i18n="nav_fixtures">Fixtures</a>
+      <a href="./" class="on" data-i18n="nav_performance">Performance</a>
+      <a href="../intelligence/" data-i18n="nav_intelligence">Intelligence</a>
+      <a href="../methodology/">Methodology</a>
+      <a href="../verify/">Verification</a>
+    </nav>
+    <div class="hud-tools">
+      <span id="eatClock" aria-label="East Africa Time">--:-- EAT · UTC+3</span>
+      <button id="depthBtn" class="tool-btn" title="Cycle 5D spatial warp"><span class="dot-v" id="depthDot"></span>5D: <span id="depthLabel" style="color:var(--cyan)">HYPER</span></button>
+      <button id="themeBtn" class="tool-btn" title="Toggle theme"><span>LIGHT</span></button>
+      <button class="tool-btn" id="langBtn" onclick="toggleLang()" aria-label="Change language">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="sec-head rv">
+    <div>
+      <span class="kicker">FORECAST AUDIT · <span id="stamp">—</span></span>
+      <h2>Performance, Judged Only By The Future</h2>
+      <p>Every number here comes from forecasts archived before kickoff and scored against retrieved final results. Retrospective re-predictions are excluded to prevent future-information leakage.</p>
+    </div>
+    <span class="tag cyan" id="methodChip">PROSPECTIVE-MARKET-V1</span>
+  </section>
+
+  <section class="stat-strip rv" aria-label="Headline diagnostics">
+    <div class="glass5d kpi flat"><small>RESOLVED FORECASTS</small><div class="val" id="pN">—</div><div class="sub" id="pHits">— hits</div></div>
+    <div class="glass5d kpi accent flat"><small>REALISED HIT RATE</small><div class="val" id="pRate">—</div><div class="sub" id="pMean">mean p —</div></div>
+    <div class="glass5d kpi flat"><small>BRIER SCORE</small><div class="val" id="pBrier">—</div><div class="sub">lower is better</div></div>
+    <div class="glass5d kpi flat"><small>LOG LOSS</small><div class="val" id="pLog">—</div><div class="sub">lower is better</div></div>
+  </section>
+
+  <section class="g12 rv" aria-label="Market performance">
+    <div class="c8 glass5d panel">
+      <span class="kicker">MARKET-BY-MARKET PROSPECTIVE PERFORMANCE</span>
+      <p class="note" style="margin:8px 0 14px">Each market is evaluated separately. Samples are not interchangeable; correlated markets must not be combined into one accuracy claim.</p>
+      <div class="tblwrap"><table class="tbl" id="mktTable">
+        <tr><th>Market</th><th class="num">N</th><th class="num">Hits</th><th class="num">Hit rate</th><th class="num">Mean p</th><th class="num">Brier</th><th class="num">Log loss</th><th>Uncertainty</th></tr>
+      </table></div>
+    </div>
+    <div class="c4" style="display:flex;flex-direction:column;gap:18px">
+      <div class="glass5d panel">
+        <span class="kicker">CALIBRATION BANDS</span>
+        <p class="note" style="margin:8px 0 12px">Cyan = predicted band mean, amber = observed rate. Alignment means calibration.</p>
+        <div id="calib" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+      <div class="glass5d panel">
+        <span class="kicker">FORECAST INTEGRITY</span>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+          <div class="kpi"><small>SHA-256 VERIFIED</small><div class="val" id="fVer">—</div></div>
+          <div class="kpi"><small>FAILED</small><div class="val" id="fFail">—</div></div>
+        </div>
+        <p class="note" id="fStatus" style="margin-top:10px">—</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="g12 rv" aria-label="Operations">
+    <div class="c7 glass5d panel">
+      <span class="kicker">OPERATIONS HISTORY · LAST 60 RUNS</span>
+      <p class="note" style="margin:8px 0 12px">Selections archived per run (bar height) — the audit pipeline runs every six hours on GitHub Actions.</p>
+      <div id="opsChart" style="display:flex;align-items:flex-end;gap:3px;height:120px"></div>
+      <div class="note" style="display:flex;justify-content:space-between;margin-top:8px"><span id="opsFrom">—</span><span id="opsTo">—</span></div>
+    </div>
+    <div class="c5 glass5d panel">
+      <span class="kicker">DATA QUALITY & ANOMALY WATCH</span>
+      <div class="tblwrap" style="margin-top:12px"><table class="tbl" id="dqTable"></table></div>
+      <div id="anomaly" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <section class="glass5d panel rv" aria-label="Integrity warnings">
+    <span class="kicker">TRANSPARENT UNCERTAINTY</span>
+    <div id="warnings" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+</main>
+<div id="toasts" aria-live="polite"></div>
+
+<footer class="site">
+  <div class="foot-in">
+    <div style="display:flex;align-items:center;gap:12px"><b>ORACLE // QUANTUM 5D</b><span>© 2026–2027</span></div>
+    <div class="foot-links">
+      <a href="../">Overview</a><a href="../fixtures/">Fixtures</a><a href="../intelligence/">Intelligence</a><a href="../methodology/">Methodology</a><a href="../verify/">Verification</a>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">SAMPLE-DEPENDENT</span><span>•</span><span>NOT A GUARANTEE</span></div>
+  </div>
+  <div class="foot-note">Diagnostics are sample-dependent and change as archives grow; small samples carry wide uncertainty and are labelled as such. ROI is unavailable until verified bookmaker prices are archived at forecast time. 18+ · EAT (UTC+3) throughout.</div>
+</footer>
+
+<script src="../js/i18n.js?v=500"></script>
+<script src="../js/api.js?v=500"></script>
+<script src="../js/data.js?v=500"></script>
+<script src="../js/oracle5d.js?v=500"></script>
+<script>
+(async function(){
+  const research = await loadResearch();
+  const audit = await loadAudit();
+  const integrity = await loadIntegrity();
+
+  if(audit){
+    const s = document.getElementById('stamp');
+    if(s) s.textContent = 'UPDATED '+o5dEat(audit.updated).toUpperCase();
+    const mc = document.getElementById('methodChip');
+    if(mc && audit.methodology) mc.textContent = String(audit.methodology).toUpperCase();
+    if(audit.forecastIntegrity){
+      document.getElementById('fVer').textContent = audit.forecastIntegrity.verified;
+      document.getElementById('fFail').textContent = audit.forecastIntegrity.failed;
+      document.getElementById('fStatus').textContent = 'Status: '+String(audit.forecastIntegrity.status||'—').replace(/_/g,' ')
+        +' · '+audit.forecastIntegrity.legacyWithoutHash+' legacy rows without hash (grandfathered, never re-hashed).';
+    }
+    if(audit.dataQuality){
+      const dq = audit.dataQuality;
+      document.getElementById('dqTable').innerHTML =
+        '<tr><th>Dimension</th><th class="num">Value</th></tr>'
+        +[['Archives',dq.archives],['Fixtures',dq.fixtures],['Missing league',dq.fixturesMissingLeague],['Missing kickoff',dq.fixturesMissingKickoff],['Missing forecast time',dq.fixturesMissingForecastAt],['Missing engine',dq.fixturesMissingEngine]]
+        .map(r=>'<tr><td>'+esc(r[0])+'</td><td class="num"><b>'+esc(r[1])+'</b></td></tr>').join('');
+    }
+    if(Array.isArray(audit.operationsHistory) && audit.operationsHistory.length){
+      const ops = audit.operationsHistory.slice(-60);
+      const max = Math.max.apply(null, ops.map(o=>o.selections||0).concat([1]));
+      document.getElementById('opsChart').innerHTML = ops.map(o=>
+        '<div title="'+esc(o.archiveDate)+' · '+esc(o.selections)+' selections" style="flex:1;background:linear-gradient(180deg,var(--cyan),var(--violet));opacity:.8;border-radius:3px 3px 0 0;height:'+Math.max(4,(o.selections||0)/max*100)+'%"></div>').join('');
+      document.getElementById('opsFrom').textContent = ops[0].archiveDate;
+      document.getElementById('opsTo').textContent = ops[ops.length-1].archiveDate;
+    }
+  }
+
+  if(research){
+    const o = research.overall || {};
+    document.getElementById('pN').textContent = o.n!=null ? o.n : '—';
+    document.getElementById('pHits').textContent = (o.hits!=null?o.hits:'—')+' hits';
+    document.getElementById('pRate').textContent = o.hitRate!=null ? pct(o.hitRate) : '—';
+    document.getElementById('pMean').textContent = 'mean p '+(o.meanProbability!=null?pct(o.meanProbability):'—');
+    document.getElementById('pBrier').textContent = o.brier!=null ? o.brier.toFixed(4) : '—';
+    document.getElementById('pLog').textContent = o.logLoss!=null ? o.logLoss.toFixed(4) : '—';
+
+    const tbl = document.getElementById('mktTable');
+    (research.byMarket||[]).forEach(m=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td><b>'+esc(m.key)+'</b></td><td class="num">'+m.n+'</td><td class="num">'+m.hits+'</td>'
+        +'<td class="num">'+(m.hitRate!=null?pct(m.hitRate):'—')+'</td>'
+        +'<td class="num">'+(m.meanProbability!=null?pct(m.meanProbability):'—')+'</td>'
+        +'<td class="num">'+(m.brier!=null?m.brier.toFixed(3):'—')+'</td>'
+        +'<td class="num">'+(m.logLoss!=null?m.logLoss.toFixed(3):'—')+'</td>'
+        +'<td><span class="tag '+(m.uncertainty && m.uncertainty.status==='ok' ? 'low':'ghost')+'">'+esc(String(m.uncertainty?m.uncertainty.status:'—').replace(/_/g,' '))+'</span></td>';
+      tbl.appendChild(tr);
+    });
+
+    const cal = o.calibration || ((research.byMarket||[])[0] && research.byMarket[0].calibration) || [];
+    document.getElementById('calib').innerHTML = cal.length ? cal.map(b=>{
+      if(b.meanProbability==null) return '<div><div class="note" style="display:flex;justify-content:space-between"><span>BAND '+esc(b.band)+'</span><span>no resolved data</span></div><div class="bar"><i data-w="0"></i></div></div>';
+      const obs = b.observedRate||0;
+      return '<div><div class="note" style="display:flex;justify-content:space-between"><span>BAND '+esc(b.band)+' · N '+b.n+'</span><span style="color:var(--cyan)">pred '+pct(b.meanProbability,0)+' → obs '+pct(obs,0)+'</span></div>'
+        +'<div class="bar"><i data-w="'+(b.meanProbability*100).toFixed(1)+'"></i></div>'
+        +'<div class="bar amber" style="margin-top:3px"><i data-w="'+(obs*100).toFixed(1)+'"></i></div></div>';
+    }).join('') : '<p class="note">Calibration bands populate once resolved forecasts span multiple probability ranges.</p>';
+    animateBars(document);
+  }
+
+  const warnHost = document.getElementById('warnings');
+  const warnings = (integrity && Array.isArray(integrity.warnings)) ? integrity.warnings : [];
+  const anomaly = audit && audit.anomalyWatch;
+  const items = warnings.map(w=>'<div class="warnbox">⚠ '+esc(w)+'</div>');
+  if(anomaly){
+    const a = anomaly.archive || {};
+    items.push('<div class="okbox">✓ Anomaly watch ('+esc(o5dEat(anomaly.generatedAt))+'): '+esc(a.selections!=null?a.selections:'—')+' selections in latest archive · '+esc(a.missingOdds!=null?a.missingOdds:'—')+' without verified prices · '+esc(a.duplicateFixtureIds||0)+' duplicate fixtures · settlement backlog '+esc(a.settlementBacklog||0)+'</div>');
+  }
+  warnHost.innerHTML = items.length ? items.join('') : '<div class="okbox">✓ No integrity warnings recorded.</div>';
+  window.o5dReveal();
+})();
+</script>
+</body>
+</html>

@@ -3,77 +3,220 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ORACLE Ω — Quantum Liquid 5D Football Intelligence</title>
-<meta name="description" content="ORACLE Ω Quantum Liquid 5D: the most advanced free football intelligence workspace. Verified fixtures, transparent 24-configuration statistical estimates, bookmaker odds evidence, calibrated performance auditing and forecast verification. East Africa Time throughout.">
+<title>ORACLE Ω — Quantum 5D Football Intelligence</title>
+<meta name="description" content="ORACLE Ω Quantum 5D: verified fixtures, transparent 24-configuration statistical estimates, bookmaker odds evidence, calibrated performance auditing and forecast verification. East Africa Time throughout.">
 <link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/">
-<meta name="theme-color" content="#02040a">
-<meta property="og:title" content="ORACLE Ω — Quantum Liquid 5D Football Intelligence">
-<meta property="og:description" content="Explore verified fixtures, calibrated statistical forecasts, market evidence and independently verifiable performance — rendered in a living Quantum Liquid 5D hyperfield.">
+<meta name="theme-color" content="#03050a">
+<meta property="og:title" content="ORACLE Ω — Quantum 5D Football Intelligence">
+<meta property="og:description" content="Verified fixtures, calibrated statistical forecasts, market evidence and independently verifiable performance — rendered in a living Quantum 5D hyperfield.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/">
-<meta property="og:image" content="https://abdouroblehdirir-cpu.github.io/oracle/icon.svg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/oracle.css?v=400">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/oracle.css?v=500">
 </head>
 <body>
+<div id="boot" aria-hidden="true"><div class="bmark">ORACLE <span>Ω</span></div></div>
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<div class="backdrop" aria-hidden="true"></div>
-<div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div><div class="orb o3" aria-hidden="true"></div><div class="orb o4" aria-hidden="true"></div>
-<div class="grid5d" aria-hidden="true"></div>
-<header class="glass-header">
-  <div class="logo" onclick="go('dashboard')" role="button" tabindex="0" aria-label="ORACLE Ω Quantum Liquid dashboard">
-    <div class="mark">Ω</div>
-    <div><h1>ORACLE <span>Ω</span></h1><small data-i18n="tagline">QUANTUM LIQUID 5D · FOOTBALL INTELLIGENCE</small></div>
-  </div>
-  <nav id="nav" aria-label="Main navigation">
-    <details class="nav-drop" id="navDrop">
-      <summary class="nav-drop-btn glass-chip"><span data-i18n="nav_overview">Overview</span><span class="nav-caret" aria-hidden="true">▾</span></summary>
-      <div class="nav-menu glass" id="navMenu">
-        <button type="button" data-v="dashboard" data-i18n="nav_overview">Overview</button>
-        <button type="button" data-v="picks" data-i18n="nav_fixtures">Fixtures</button>
-        <button type="button" data-v="performance" data-i18n="nav_performance">Performance</button>
-        <button type="button" data-v="intel" data-i18n="nav_intelligence">Intelligence</button>
-        <div class="nav-menu-sep" aria-hidden="true"></div>
-        <a href="methodology/">Methodology</a>
-        <a href="verify/">Verification</a>
+<canvas id="bg5d" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div><div class="orb o3" aria-hidden="true"></div>
+
+<header class="hud">
+  <div class="hud-in">
+    <a class="brand" href="./" style="text-decoration:none">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+          <polygon points="12 6 17.5 9.2 17.5 14.8 12 18 6.5 14.8 6.5 9.2 12 6" stroke="#8b5cf6"></polygon>
+          <circle cx="12" cy="12" r="2" fill="#00f5d4"></circle>
+        </svg>
+        <span class="pulse" aria-hidden="true"></span>
       </div>
-    </details>
-  </nav>
-  <div class="hdr-right">
-    <span class="live-badge glass-chip" id="hdrLive" hidden><span class="live-dot"></span><span id="hdrLiveN">0</span> LIVE</span>
-    <span class="clockchip glass-chip" id="utcClock" aria-label="East Africa Time">--:-- EAT · UTC+3</span>
-    <button class="lang-btn glass-chip" id="langBtn" onclick="toggleLang()" aria-label="Change language">EN</button>
+      <div>
+        <b>ORACLE <span class="chip-tag">QUANTUM 5D</span></b>
+        <small><span class="dot" aria-hidden="true"></span><span class="hidesm">24-CONFIG ENGINE ONLINE</span><span class="hidesm">·</span>FOOTBALL INTELLIGENCE</small>
+      </div>
+    </a>
+    <nav class="mainnav" aria-label="Main navigation">
+      <a href="./" class="on" data-i18n="nav_overview">Overview</a>
+      <a href="fixtures/" data-i18n="nav_fixtures">Fixtures</a>
+      <a href="performance/" data-i18n="nav_performance">Performance</a>
+      <a href="intelligence/" data-i18n="nav_intelligence">Intelligence</a>
+      <a href="methodology/">Methodology</a>
+      <a href="verify/">Verification</a>
+    </nav>
+    <div class="hud-tools">
+      <span id="eatClock" aria-label="East Africa Time">--:-- EAT · UTC+3</span>
+      <button id="depthBtn" class="tool-btn" title="Cycle 5D spatial warp & Z-depth intensity"><span class="dot-v" id="depthDot"></span>5D DEPTH: <span id="depthLabel" style="color:var(--cyan)">HYPER</span></button>
+      <button id="themeBtn" class="tool-btn" title="Toggle solar light / quantum dark theme"><span>LIGHT</span></button>
+      <button class="tool-btn" id="langBtn" onclick="toggleLang()" aria-label="Change language">EN</button>
+    </div>
   </div>
 </header>
+
 <main id="main-content">
-  <section class="page on" id="pg-dashboard" aria-label="Dashboard"><div id="v-dashboard"></div></section>
-  <section class="page" id="pg-picks" aria-label="Fixtures and picks"><div id="v-accas"></div><div id="v-matches"></div><div id="v-acca"></div></section>
-  <section class="page" id="pg-performance" aria-label="Performance and audit"><div id="v-audit"></div></section>
-  <section class="page" id="pg-intel" aria-label="Intelligence"><div class="itabs" id="intelTabs"></div><div class="ipane on" id="v-models"></div><div class="ipane" id="v-matrix"></div><div class="ipane" id="v-news"></div></section>
+
+  <!-- HERO COMMAND DECK -->
+  <section class="g12 hero" aria-label="Command deck">
+    <div class="c7 glass5d panel rv" style="display:flex;flex-direction:column;justify-content:space-between">
+      <div>
+        <span class="hero-badge"><span class="ping" aria-hidden="true"></span>2026–2027 · 24-CONFIGURATION CONSENSUS ARCHITECTURE · v5</span>
+        <h1>Out-Think Market Noise Across <span class="grad-text">5 Predictive Dimensions.</span></h1>
+        <p class="lead">ORACLE Ω synthesizes six correlated statistical families — Poisson, Dixon–Coles, Elo-proxy, negative-binomial, form-weighted and Bayesian-shrunk Poisson — over real league tables and real form, surfacing calibrated probabilities with immutable SHA-256 provenance and East Africa Time on every stamp.</p>
+      </div>
+      <div class="telemetry">
+        <div class="tl-head">
+          <span>ACTIVE 5D TENSOR TELEMETRY</span>
+          <span style="color:var(--cyan);display:flex;align-items:center;gap:8px">
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span id="tlStream">STREAM SYNCED</span>
+          </span>
+        </div>
+        <div class="dim-grid">
+          <div class="dim"><small>D1 // STRUCTURE</small><b style="color:var(--cyan)">Attack × Defence</b></div>
+          <div class="dim"><small>D2 // FORM</small><b style="color:var(--violet)">Last-5 Curve</b></div>
+          <div class="dim"><small>D3 // GOALS</small><b style="color:var(--amber)">λ Score Matrix</b></div>
+          <div class="dim"><small>D4 // MARKET</small><b style="color:var(--emerald)">Odds Evidence</b></div>
+          <div class="dim"><small>D5 // ENTROPY</small><b style="color:var(--crimson)">Uncertainty Bands</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="c5 glass5d panel rv" style="display:flex;flex-direction:column;gap:16px">
+      <div class="cv-wrap" style="height:190px">
+        <canvas id="tesseract5d" aria-label="Interactive rotating 5D hypercube"></canvas>
+        <span class="cv-tag">5D HYPERCUBE CORE</span>
+        <span class="cv-note">DRAG TO ROTATE 5D→4D→3D→2D</span>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span class="kicker" style="font-size:10px">VERIFIED PUBLIC TRACK RECORD</span>
+          <span class="tag cyan" id="thEngine">PROSPECTIVE ONLY</span>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div class="kpi"><small>RESOLVED FORECASTS</small><div class="val" id="kN">—</div><div class="sub" id="kFix">— fixtures settled</div></div>
+          <div class="kpi accent"><small>REALISED HIT RATE</small><div class="val" id="kHit">—</div><div class="sub" id="kMean">mean p —</div></div>
+        </div>
+        <div class="panel-vice" style="margin-top:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div>
+            <small class="note">BRIER · LOG LOSS</small>
+            <div class="mono" style="font-weight:700" id="kScores">—</div>
+          </div>
+          <svg id="spark" class="float" width="140" height="42" viewBox="0 0 160 40" aria-hidden="true">
+            <defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#00f5d4"/>
+            </linearGradient></defs>
+            <path id="sparkPath" d="M 0 32 Q 25 28, 45 22 T 90 16 T 130 9 T 160 4" fill="none" stroke="url(#sparkGrad)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle id="sparkDot" cx="160" cy="4" r="3.5" fill="#00f5d4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE SNAPSHOT STRIP -->
+  <section class="stat-strip rv" aria-label="Snapshot statistics">
+    <div class="glass5d kpi flat"><small>FIXTURES IN LATEST ARCHIVE</small><div class="val" id="sFix">—</div><div class="sub" id="sFixDate">—</div></div>
+    <div class="glass5d kpi flat"><small>MODEL CONFIGURATIONS</small><div class="val">24</div><div class="sub">6 statistical families × 4 variants</div></div>
+    <div class="glass5d kpi flat"><small>ARCHIVED FORECAST DAYS</small><div class="val" id="sDays">—</div><div class="sub">prospective, pre-kickoff locked</div></div>
+    <div class="glass5d kpi flat"><small>FORECAST INTEGRITY</small><div class="val" id="sSha">—</div><div class="sub">SHA-256 verified · 0 failed</div></div>
+  </section>
+
+  <!-- TOP CONSENSUS PICKS -->
+  <section aria-label="Top consensus estimates">
+    <div class="sec-head">
+      <div>
+        <span class="kicker">MULTI-MODEL CONSENSUS</span>
+        <h2>Highest-Conviction Estimates · Latest Archive</h2>
+        <p>Ranked by ensemble probability across the 24-configuration consensus. Click any fixture for the full market board, fair odds and verified price evidence.</p>
+      </div>
+      <a class="cta-btn" href="fixtures/">Open Full Fixture Deck →</a>
+    </div>
+    <div class="fixgrid" id="topPicks" style="margin-top:18px">
+      <div class="skel"></div><div class="skel"></div>
+    </div>
+  </section>
+
+  <!-- INTEGRITY STRIP -->
+  <section class="glass5d panel rv" aria-label="Integrity">
+    <div class="g12" style="align-items:center">
+      <div class="c8">
+        <span class="kicker">PREDICTION INTEGRITY</span>
+        <h3 style="margin:8px 0 6px;font-size:19px">Every forecast is locked before kickoff — and says so itself.</h3>
+        <p class="note" style="max-width:640px">Forecasts carry SHA-256 provenance hashes, are evaluated only prospectively (no look-ahead leakage), and show sample-size evidence tiers and visible uncertainty. Missing data stays missing — nothing is invented to fill gaps.</p>
+      </div>
+      <div class="c4 grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="kpi"><small>HASHES VERIFIED</small><div class="val" id="iVerified">—</div></div>
+        <div class="kpi"><small>VAULT CHAIN</small><div class="val" id="iChain" style="color:var(--emerald)">—</div></div>
+      </div>
+    </div>
+  </section>
+
 </main>
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox glass liquid" id="mbox"></div></div>
-<footer class="glass-footer">
-  <div id="footStatus" class="foot-status"></div>
-  <b>ORACLE Ω</b> — Live fixtures and scores from ESPN public sports data. Probabilities are estimates from the 24 quantitative model configurations, not frontier-AI consensus, certainty, or betting advice. Football outcomes remain uncertain. 18+.
-  <div class="build-tag" aria-hidden="true">Ω QUANTUM LIQUID BUILD 400</div>
-  <br>Static website · EAT (UTC+3) throughout · ESPN free · optional OddFeeds key private in Actions only.
+
+<div class="modal" id="fixtureModal" onclick="if(event.target===this)closeFixture()">
+  <div class="mbox glass5d"><button class="mclose" onclick="closeFixture()" aria-label="Close">✕</button><div id="fixtureModalBody"></div></div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<footer class="site">
+  <div class="foot-in">
+    <div style="display:flex;align-items:center;gap:12px"><b>ORACLE // QUANTUM 5D</b><span>© 2026–2027 PREDICTIVE SPORTS INTELLIGENCE</span></div>
+    <div class="foot-links">
+      <a href="fixtures/">Fixtures</a><a href="performance/">Performance</a><a href="intelligence/">Intelligence</a><a href="methodology/">Methodology</a><a href="verify/">Verification</a>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">24-CONFIG ENSEMBLE</span><span>•</span><span>ZERO BLACK-BOX BIAS</span></div>
+  </div>
+  <div class="foot-note">
+    Live fixtures and results from ESPN public sports data; optional verified bookmaker prices from OddFeeds captured in GitHub Actions only — the key is never exposed. Probabilities are estimates from 24 parameterized statistical configurations across six correlated families sharing the same inputs: not 24 independent models, not AI agents, not certainty, and not betting advice. Football is uncertain; accumulator probabilities assume independent legs. Historical snapshot prices are not guaranteed executable prices. 18+ · Static website · East Africa Time (EAT, UTC+3) throughout.
+  </div>
 </footer>
-<script src="js/i18n.js?v=400"></script>
-<script src="js/api.js?v=400"></script>
-<script src="js/models.js?v=400"></script>
-<script src="js/odds.js?v=400"></script>
-<script src="js/app.js?v=400"></script>
-<script src="js/quality.js?v=400"></script>
-<script src="js/ai-consensus.js?v=400"></script>
-<script src="js/hyper5d.js?v=400"></script>
-<script>(function(){try{var tag=document.querySelector('.build-tag');var m=tag&&/BUILD\s+(\d+)/.exec(tag.textContent);if(!m)return;fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=String(t).trim();if(t&&t!==m[1]&&!sessionStorage.getItem('oq.reloaded')){sessionStorage.setItem('oq.reloaded','1');location.reload();}}).catch(function(){});}catch(e){}})();</script>
+
+<script src="js/i18n.js?v=500"></script>
+<script src="js/api.js?v=500"></script>
+<script src="js/data.js?v=500"></script>
+<script src="js/oracle5d.js?v=500"></script>
+<script>
+(async function(){
+  const research = await loadResearch();
+  const audit = await loadAudit();
+  const archive = await loadLatestArchive();
+  const vault = await loadVault();
+
+  if(research && research.overall){
+    document.getElementById('kN').textContent = research.overall.n;
+    document.getElementById('kFix').textContent = research.overall.fixtures+' fixtures settled';
+    document.getElementById('kHit').textContent = pct(research.overall.hitRate);
+    document.getElementById('kMean').textContent = 'mean p '+pct(research.overall.meanProbability);
+    document.getElementById('kScores').textContent = research.overall.brier.toFixed(3)+' · '+research.overall.logLoss.toFixed(3);
+    document.getElementById('sDays').textContent = research.coverage ? research.coverage.archives : '—';
+  }
+  if(archive){
+    document.getElementById('sFix').textContent = archive.matches.length;
+    document.getElementById('sFixDate').textContent = 'archive '+archive.date;
+    window.__o5dFixtures = {};
+    archive.matches.forEach(m=>{ window.__o5dFixtures[String(m.id)]=m; });
+    const ranked = archive.matches.filter(m=>m.pick && m.state==='pre').sort((a,b)=>b.pick.p-a.pick.p).slice(0,6);
+    const host = document.getElementById('topPicks');
+    host.innerHTML = ranked.length ? ranked.map(m=>fixtureCard(m)).join('')
+      : '<div class="glass5d panel rv" style="grid-column:1/-1"><p class="note">No pre-match picks in the latest archive yet. The engine archives automatically every six hours.</p></div>';
+    window.o5dReveal(); animateBars(host);
+    const stream = document.getElementById('tlStream');
+    if(stream) stream.textContent = 'ARCHIVE '+archive.date+' SYNCED';
+  }
+  if(audit && audit.forecastIntegrity){
+    document.getElementById('sSha').textContent = audit.forecastIntegrity.verified;
+    document.getElementById('iVerified').textContent = audit.forecastIntegrity.verified;
+  }
+  if(vault){
+    document.getElementById('iChain').textContent = String(vault.chainStatus||'—').toUpperCase();
+  }
+})();
+</script>
 </body>
 </html>

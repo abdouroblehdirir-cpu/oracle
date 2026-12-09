@@ -1,22 +1,23 @@
-# ORACLE Ω · NEBULA 5D — Football Prediction Intelligence
+# ORACLE Ω · QUANTUM 5D — Football Prediction Intelligence
 
-A static, bilingual (English/French) football intelligence workspace running on GitHub Pages. Live fixtures, scores, standings and news come from ESPN's public soccer feeds. No app server, no API key, no fees.
+A static, football intelligence workspace running on GitHub Pages. Live fixtures, scores, standings and results come from ESPN's public soccer feeds; optional verified bookmaker prices come from OddFeeds captured in GitHub Actions only. No app server, no API key in the browser, no fees.
 
-## What was rebuilt (Nebula 5D, build 300)
+## Quantum 5D presentation layer (build 500)
 
-The entire presentation layer was rebuilt into a single futuristic design system:
+The entire site was rebuilt top-to-bottom into six standalone pages sharing one futuristic design system:
 
-- `css/oracle.css` — one unified design system (nebula palette, animated aurora/hypergrid backdrop, glass panels, animated gradients, reveal-on-scroll, full responsive + reduced-motion support). Replaces seven legacy stylesheets.
-- `js/hyper5d.js` — the Nebula 5D experience engine: canvas starfield, a rotating 5D hypercube projected 5D→4D→3D→2D, pointer parallax, boot sequence, scroll progress and custom cursor. Replaces four legacy decorative scripts. Purely cosmetic — it never touches prediction data, pauses for `prefers-reduced-motion` and hidden tabs.
-- Consolidated structure: four minimal SPA views (Overview, Fixtures, Performance, Intelligence) plus two focused portals (methodology, verification) on the same design system; redundant portals removed.
+- `css/oracle.css` — Quantum 5D design system: liquid-glass kinetic surfaces with pointer-tracked glow, animated spatial field (canvas particles + perspective grid), chromatic telemetry, cyan/violet/amber/crimson palette, Syne + Space Grotesk + Inter + JetBrains Mono, dark-native with a solar light theme, full responsive layout and `prefers-reduced-motion` support.
+- `js/oracle5d.js` — the spatial experience engine: living background field with three depth modes (CALM / HYPER / QUANTUM), an interactive 5D tesseract projected 5D→4D→3D→2D (drag to rotate), EAT clock, scroll reveal, toasts and theme toggle. Purely cosmetic — it never touches prediction data, pauses for hidden tabs.
+- Pages: **Overview** (`index.html`), **Fixtures** (`fixtures/`), **Performance** (`performance/`), **Intelligence** (`intelligence/` with a live in-browser fixture simulator), **Methodology** (`methodology/`), **Verification** (`verify/`).
+- `js/data.js` — shared verified-data layer; every displayed timestamp is East Africa Time (`Africa/Djibouti`, UTC+3), including kickoff, archive dates and audit stamps on all pages.
 
 ## Preserved foundations (untouched logic)
 
-- **24-model prediction architecture** — `js/models.js`: six statistical families (Poisson, Dixon–Coles, Elo-proxy, negative-binomial, form-weighted Poisson, Bayesian shrinkage) × four parameter variants, weighted-consensus score matrix. Real league tables + real form inputs only; no synthetic fixtures.
-- **Verified fixtures, odds, markets and history** — `data/` (daily archives, `odds.json`, `audit.json`, `integrity.json`, research history, verification vault), `js/api.js` (ESPN), `js/odds.js` (OddFeeds snapshot display), `js/market-lab.js`, `js/quality.js`, `js/ai-consensus.js`.
+- **24-model prediction architecture** — `js/models.js`: six statistical families (Poisson, Dixon–Coles, Elo-proxy, negative-binomial, form-weighted Poisson, Bayesian shrinkage) × four parameter variants, weighted-consensus score matrix. Real league tables + real form inputs only; no synthetic fixtures. The Intelligence page runs the exact production `predictMatch` engine live in the browser.
+- **Verified fixtures, odds, markets and history** — `data/` (daily archives, `odds.json`, `audit.json`, `integrity.json`, research history, verification vault), `js/api.js` (ESPN), `js/odds.js` (OddFeeds snapshot helpers).
 - **Prediction integrity & transparency** — SHA-256 forecast provenance, prospective-only evaluation (no look-ahead leakage), missing-data-remains-missing policy, Brier/log-loss/ECE calibration diagnostics, sample-size evidence tiers, anomaly watch.
-- **Performance dashboard & forecast audit** — market-by-market prospective evaluation, CLV (same-bookmaker pre-kickoff snapshot proxy), realized flat-stake ROI on eligible archived prices, walk-forward browser-local diagnostics.
-- **East Africa Time (EAT, UTC+3)** — every displayed timestamp, archive date, kickoff and audit stamp uses `Africa/Djibouti` (UTC+3), including all portal pages.
+- **Performance dashboard & forecast audit** — market-by-market prospective evaluation, CLV (same-bookmaker pre-kickoff snapshot proxy), realized flat-stake ROI on eligible archived prices.
+- **East Africa Time (EAT, UTC+3)** — every displayed timestamp across all six pages.
 
 ## Operations
 

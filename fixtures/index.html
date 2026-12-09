@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Fixtures — ORACLE Ω Quantum 5D</title>
+<meta name="description" content="Verified fixture deck with 24-configuration ensemble probabilities, fair odds and verified bookmaker price evidence. East Africa Time throughout.">
+<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/fixtures/">
+<meta name="theme-color" content="#03050a">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=500">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<canvas id="bg5d" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div><div class="orb o3" aria-hidden="true"></div>
+
+<header class="hud">
+  <div class="hud-in">
+    <a class="brand" href="../" style="text-decoration:none">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+          <polygon points="12 6 17.5 9.2 17.5 14.8 12 18 6.5 14.8 6.5 9.2 12 6" stroke="#8b5cf6"></polygon>
+          <circle cx="12" cy="12" r="2" fill="#00f5d4"></circle>
+        </svg>
+        <span class="pulse" aria-hidden="true"></span>
+      </div>
+      <div>
+        <b>ORACLE <span class="chip-tag">QUANTUM 5D</span></b>
+        <small><span class="dot" aria-hidden="true"></span><span class="hidesm">FIXTURE DECK</span><span class="hidesm">·</span>EAT UTC+3</small>
+      </div>
+    </a>
+    <nav class="mainnav" aria-label="Main navigation">
+      <a href="../" data-i18n="nav_overview">Overview</a>
+      <a href="./" class="on" data-i18n="nav_fixtures">Fixtures</a>
+      <a href="../performance/" data-i18n="nav_performance">Performance</a>
+      <a href="../intelligence/" data-i18n="nav_intelligence">Intelligence</a>
+      <a href="../methodology/">Methodology</a>
+      <a href="../verify/">Verification</a>
+    </nav>
+    <div class="hud-tools">
+      <span id="eatClock" aria-label="East Africa Time">--:-- EAT · UTC+3</span>
+      <button id="depthBtn" class="tool-btn" title="Cycle 5D spatial warp"><span class="dot-v" id="depthDot"></span>5D: <span id="depthLabel" style="color:var(--cyan)">HYPER</span></button>
+      <button id="themeBtn" class="tool-btn" title="Toggle theme"><span>LIGHT</span></button>
+      <button class="tool-btn" id="langBtn" onclick="toggleLang()" aria-label="Change language">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="sec-head rv">
+    <div>
+      <span class="kicker">FIXTURE DECK · <span id="archDate">—</span></span>
+      <h2>Every Verified Fixture × Every Market</h2>
+      <p>Forecasts are locked before kickoff with SHA-256 provenance. Filter by dimension, inspect any fixture for the full probability board, fair odds and verified bookmaker price evidence.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <span class="pill" id="countChip">— fixtures</span>
+      <span class="pill" id="oddsChip">ODDS: —</span>
+    </div>
+  </section>
+
+  <section class="rv" aria-label="Filters">
+    <div class="glass5d panel" style="display:flex;flex-direction:column;gap:12px">
+      <div class="pillrow" id="leaguePills"></div>
+      <div class="pillrow" id="tierPills">
+        <button class="pill on" data-tier="all">ALL SIGNALS</button>
+        <button class="pill" data-tier="low">LOW RISK ≥70%</button>
+        <button class="pill" data-tier="med">MEDIUM ≥55%</button>
+        <button class="pill" data-tier="live">LIVE / FINAL</button>
+      </div>
+      <div class="field"><input type="text" id="q" placeholder="Search teams, leagues, markets…" aria-label="Search fixtures"></div>
+    </div>
+  </section>
+
+  <section aria-label="Fixtures grid">
+    <div class="fixgrid" id="fixGrid">
+      <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="fixtureModal" onclick="if(event.target===this)closeFixture()">
+  <div class="mbox glass5d"><button class="mclose" onclick="closeFixture()" aria-label="Close">✕</button><div id="fixtureModalBody"></div></div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<footer class="site">
+  <div class="foot-in">
+    <div style="display:flex;align-items:center;gap:12px"><b>ORACLE // QUANTUM 5D</b><span>© 2026–2027</span></div>
+    <div class="foot-links">
+      <a href="../">Overview</a><a href="../performance/">Performance</a><a href="../intelligence/">Intelligence</a><a href="../methodology/">Methodology</a><a href="../verify/">Verification</a>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">PROSPECTIVE ONLY</span><span>•</span><span>NO LOOK-AHEAD LEAKAGE</span></div>
+  </div>
+  <div class="foot-note">Probabilities are estimates from 24 parameterized statistical configurations — not certainty, not betting advice. Verified prices are historical OddFeeds snapshot observations, not guaranteed executable prices. Missing prices stay missing. 18+ · EAT (UTC+3) throughout.</div>
+</footer>
+
+<script src="../js/i18n.js?v=500"></script>
+<script src="../js/api.js?v=500"></script>
+<script src="../js/data.js?v=500"></script>
+<script src="../js/oracle5d.js?v=500"></script>
+<script>
+'use strict';
+let ALL = [], oddsSnap = null;
+const F = {league:'all', tier:'all', q:''};
+
+(async function(){
+  const archive = await loadLatestArchive();
+  const grid = document.getElementById('fixGrid');
+  if(!archive){ grid.innerHTML = '<div class="glass5d panel rv" style="grid-column:1/-1"><p class="note">Archive unavailable. The daily workflow publishes archives every six hours.</p></div>'; return; }
+  ALL = archive.matches;
+  document.getElementById('archDate').textContent = 'ARCHIVE '+archive.date;
+  document.getElementById('countChip').textContent = ALL.length+' fixtures';
+  ALL.forEach(m=>{ window.__o5dFixtures[String(m.id)]=m; });
+
+  const leagues = [...new Set(ALL.map(m=>m.league))];
+  const lp = document.getElementById('leaguePills');
+  lp.innerHTML = '<button class="pill on" data-lg="all">ALL DIMENSIONS ('+leagues.length+')</button>'
+    + leagues.map(l=>{ const meta=leagueMeta(l); return '<button class="pill" data-lg="'+esc(l)+'">'+meta.c+' '+esc(meta.n).toUpperCase()+'</button>'; }).join('');
+  lp.addEventListener('click', e=>{
+    const b = e.target.closest('[data-lg]'); if(!b) return;
+    lp.querySelectorAll('.pill').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    F.league = b.dataset.lg; render();
+  });
+  document.getElementById('tierPills').addEventListener('click', e=>{
+    const b = e.target.closest('[data-tier]'); if(!b) return;
+    document.querySelectorAll('#tierPills .pill').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    F.tier = b.dataset.tier; render();
+  });
+  document.getElementById('q').addEventListener('input', e=>{ F.q = e.target.value.trim().toLowerCase(); render(); });
+
+  render();
+
+  try{
+    oddsSnap = await oj('data/odds.json');
+    const chip = document.getElementById('oddsChip');
+    if(chip) chip.textContent = 'ODDS: ODDFEEDS · '+(oddsSnap.matches?oddsSnap.matches.length:0)+' SNAPSHOT MATCHES';
+  }catch(e){
+    const chip = document.getElementById('oddsChip');
+    if(chip) chip.textContent = 'ODDS: SNAPSHOT UNAVAILABLE';
+  }
+})();
+
+function passTier(m){
+  if(F.tier==='live') return m.state==='in' || m.state==='post' || m.completed;
+  const p = m.pick ? m.pick.p : null;
+  if(F.tier==='low') return p!=null && p>=0.70;
+  if(F.tier==='med') return p!=null && p>=0.55;
+  return true;
+}
+function passQ(m){
+  if(!F.q) return true;
+  const hay = (m.home.name+' '+m.away.name+' '+m.league+' '+(m.pick?m.pick.sel:'')).toLowerCase();
+  return hay.includes(F.q);
+}
+function render(){
+  const list = ALL.filter(m=>(F.league==='all'||m.league===F.league) && passTier(m) && passQ(m));
+  const grid = document.getElementById('fixGrid');
+  grid.innerHTML = list.length ? list.map(m=>fixtureCard(m)).join('')
+    : '<div class="glass5d panel rv" style="grid-column:1/-1"><p class="note">No fixtures match this filter combination. Missing data stays missing — nothing is padded.</p></div>';
+  window.o5dReveal(); animateBars(grid);
+}
+
+/* verified bookmaker price comparison inside the inspector */
+const ODDS_LABELS = {2:'1 · Home',3:'X · Draw',4:'2 · Away',5:'1X',6:'12',7:'X2',8:'Over',9:'Under',10:'BTTS Yes',11:'BTTS No'};
+function oddsRowsFor(m){
+  if(!oddsSnap || !Array.isArray(oddsSnap.matches)) return '<p class="note">No odds snapshot available — price evidence is shown as missing, never invented.</p>';
+  const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|cf|afc|sc|club|deportivo|football|soccer)\b/g,'').replace(/[^a-z0-9]/g,'');
+  const h=norm(m.home.name), a=norm(m.away.name), kick=+new Date(m.kickoff);
+  if(!h||!a||!Number.isFinite(kick)) return '<p class="note">Fixture identity could not be matched to the snapshot.</p>';
+  let best=null, bd=Infinity;
+  for(const it of oddsSnap.matches){
+    if(norm(it.teams&&it.teams.home)!==h || norm(it.teams&&it.teams.away)!==a) continue;
+    const raw=String(it.start||'');
+    const ts=Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(raw)?raw:raw+'Z');
+    const d=Math.abs(ts-kick);
+    if(Number.isFinite(d)&&d<=4*60*60*1000&&d<bd){best=it;bd=d;}
+  }
+  if(!best) return '<p class="note">No verified bookmaker price available for this fixture in the snapshot — shown as missing, never invented.</p>';
+  const groups={};
+  (best.quotes||[]).forEach(q=>{
+    const t=Number(q.type_id);
+    if(!ODDS_LABELS[t] || Number(q.price)<=1) return;
+    if(![0,1,6].includes(Number(q.period_id))) return;
+    if([2,3,4,5,6,7].includes(t) && Number(q.hc||0)!==0) return;
+    const k=t+'|'+(q.hc||0)+'|'+(q.inplay?'LIVE':'PRE');
+    (groups[k]=groups[k]||[]).push(q);
+  });
+  const rows=Object.entries(groups).map(([k,arr])=>{
+    const parts=k.split('|');
+    const type=Number(parts[0]), mode=parts[2];
+    const b=arr.reduce((x,y)=>Number(y.price)>Number(x.price)?y:x);
+    return '<tr><td><b>'+esc(ODDS_LABELS[type])+'</b></td>'
+      +'<td>'+esc(b.bookmaker&&b.bookmaker.name||'—')+'</td>'
+      +'<td class="num"><b>'+Number(b.price).toFixed(2)+'</b></td>'
+      +'<td>'+(mode==='PRE'?'<span class="tag cyan">PRE-MATCH</span>':'<span class="tag miss">IN-PLAY AT SNAPSHOT</span>')+'</td>'
+      +'<td class="note">'+esc(b.datetime||'—')+'</td></tr>';
+  }).join('');
+  return '<p class="note" style="margin:12px 0 6px">VERIFIED BOOKMAKER PRICES · OddFeeds snapshot '+esc(oddsSnap.generatedAt||'')+' · '+Object.keys(groups).length+' quoted lines</p>'
+    +'<div class="tblwrap"><table class="tbl"><tr><th>Market</th><th>Best book</th><th class="num">Decimal</th><th>Mode</th><th>Quote time</th></tr>'+rows+'</table></div>'
+    +'<p class="note" style="margin-top:10px">Historical snapshot observations — not guaranteed executable prices. EV is never computed on stale or in-play quotes.</p>';
+}
+const _detail = fixtureDetail;
+fixtureDetail = function(m){
+  return _detail(m) + '<hr class="divider" style="margin:18px 0">' + oddsRowsFor(m);
+};
+</script>
+</body>
+</html>
