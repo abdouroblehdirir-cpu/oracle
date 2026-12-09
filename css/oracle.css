@@ -326,6 +326,7 @@ footer.site{position:relative;z-index:10;border-top:1px solid var(--line);backgr
 .news-item:hover{border-color:rgba(0,245,212,.5);background:rgba(0,245,212,.04);transform:translateX(3px)}
 .news-item b{font-size:13px;font-weight:600;font-family:var(--font-body);line-height:1.45}
 .news-item .note{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#newsFeed{display:flex;flex-direction:column;gap:10px;min-height:80px}
 .news-closed #newsFeed,.news-closed #newsStatus{display:none}
 html.light .live-row,html.light .news-item{background:rgba(3,5,10,.03)}
 
