@@ -231,3 +231,39 @@
 
 /* ---- hero deck title layering ---- */
 .hero5d .hero-title{position:relative}
+
+/* ============================================================
+   Ω COMMAND DECK — kicker, dimension rail, dimension cards
+   ============================================================ */
+.hero-kicker{display:inline-flex;align-items:center;gap:9px;font:700 10px var(--mono);letter-spacing:.28em;color:var(--cy);
+  text-transform:uppercase;margin-bottom:16px;padding:6px 14px;border:1px solid rgba(0,229,255,.28);border-radius:999px;
+  background:rgba(0,229,255,.06);box-shadow:0 0 18px rgba(0,229,255,.12)}
+.hk-dot{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 9px var(--gr);animation:blink 1.6s infinite;flex:none}
+.hero-dims{display:flex;gap:16px;flex-wrap:wrap;margin-top:22px}
+.hd-item{display:inline-flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.hd-k{color:var(--pu);font-weight:700}
+.hd-bar{width:54px;height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+.hd-bar i{position:absolute;top:0;bottom:0;left:-60%;width:55%;border-radius:inherit;
+  background:linear-gradient(90deg,transparent,var(--cy),transparent);animation:hdScan 3.2s ease-in-out infinite}
+@keyframes hdScan{0%{left:-60%}60%,100%{left:110%}}
+.nx-dim{position:relative;padding:20px 18px 16px;overflow:hidden}
+.nx-dim::before{content:'';position:absolute;top:0;left:0;width:16px;height:16px;pointer-events:none;
+  border-top:1px solid rgba(0,229,255,.65);border-left:1px solid rgba(0,229,255,.65)}
+.nx-dim::after{content:'';position:absolute;bottom:0;right:0;width:16px;height:16px;pointer-events:none;
+  border-bottom:1px solid rgba(139,92,255,.65);border-right:1px solid rgba(139,92,255,.65)}
+.nx-dim .nd-num{position:absolute;top:12px;right:14px;font:700 11px var(--mono);letter-spacing:.18em;color:var(--cy);opacity:.85}
+.nd-scan{position:absolute;top:0;left:-70%;width:40%;height:100%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(0,229,255,.08),transparent);transform:skewX(-18deg);animation:ndScan 4.5s linear infinite}
+@keyframes ndScan{0%{left:-70%}100%{left:135%}}
+.glass.nx-dim{transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
+.glass.nx-dim:hover{transform:translateY(-3px);border-color:rgba(0,229,255,.5);box-shadow:var(--glow-cy)}
+.nx-dims>.nx-dim{animation:cardIn .55s var(--ease) backwards}
+.nx-dims>.nx-dim:nth-child(2){animation-delay:.07s}
+.nx-dims>.nx-dim:nth-child(3){animation-delay:.14s}
+.nx-dims>.nx-dim:nth-child(4){animation-delay:.21s}
+.nx-dims>.nx-dim:nth-child(5){animation-delay:.28s}
+@media(prefers-reduced-motion:reduce){
+  .nd-scan,.hd-bar i{display:none}
+  .nx-dims>.nx-dim{animation:none}
+  .glass.nx-dim:hover{transform:none}
+}
