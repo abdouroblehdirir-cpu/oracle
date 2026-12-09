@@ -920,11 +920,36 @@ function auditMetrics(){
 }
 
 /* ================= audit & backtest ================= */
+function integrityCoverageHTML(){
+  const v=S.serverVault;
+  if(!v||!v.audit||!v.snapshot) return '<section class="odyssey-integrity glass panel" aria-label="Forecast pricing integrity"><div class="oi-head"><span class="oi-kicker">FORECAST INTEGRITY</span><span class="oi-state oi-unknown">VERIFICATION REPORT UNAVAILABLE</span></div><p class="note">The latest integrity report could not be loaded. Pricing coverage is not assumed.</p></section>';
+  const a=v.audit, ar=v.prospectiveArchive||{}, s=v.snapshot;
+  const pct=(n,d)=>d>0?(100*n/d).toFixed(1)+'%':'—';
+  const count=(x)=>Number.isFinite(Number(x))?Number(x).toLocaleString('en-US'):'—';
+  const attached=Number(a.recordsWithAttachedOdds||0), records=Number(a.records||0), eligible=Number(a.eligibleForecastTimeQuotes||0);
+  const archiveAttached=Number(ar.recordsWithAttachedOdds||0), archiveRecords=Number(ar.marketRows||0), links=Number(s.linkedOracleFixtures||0), targets=Number(s.targetOracleFixtures||0);
+  const stamp=s.generatedAt?new Date(s.generatedAt):null;
+  const stampText=stamp&&!Number.isNaN(stamp.getTime())?stamp.toLocaleString('en-GB',{timeZone:'Africa/Djibouti',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}):'Timestamp unavailable';
+  const complete=records>0&&eligible>0;
+  return '<section class="odyssey-integrity glass panel" aria-label="Forecast pricing integrity">'
+   +'<div class="oi-head"><span class="oi-kicker">FORECAST INTEGRITY / PRICE EVIDENCE</span><span class="oi-state '+(complete?'oi-good':'oi-warning')+'">'+(complete?'ELIGIBLE PRICE EVIDENCE PRESENT':'PRICE ATTACHMENT GAP')+'</span></div>'
+   +'<p class="oi-lead">'+(complete?'Forecast-time bookmaker evidence is attached to published records.':'The provider snapshot is available, but verified snapshot quotes are not currently attached to published forecast records. Expected value and ROI must remain unavailable until eligible prices are archived.')+'</p>'
+   +'<div class="oi-grid">'
+   +'<div class="oi-metric"><small>Published audit records with odds</small><b>'+count(attached)+' / '+count(records)+'</b><span>'+pct(attached,records)+' attached</span></div>'
+   +'<div class="oi-metric"><small>Eligible forecast-time quotes</small><b>'+count(eligible)+'</b><span>Fresh, pre-match and time-valid</span></div>'
+   +'<div class="oi-metric"><small>Archive records with odds</small><b>'+count(archiveAttached)+' / '+count(archiveRecords)+'</b><span>'+pct(archiveAttached,archiveRecords)+' attached</span></div>'
+   +'<div class="oi-metric"><small>Latest snapshot fixture links</small><b>'+count(links)+' / '+count(targets)+'</b><span>'+count(s.quoteRows)+' quote rows · '+count(s.uniqueBookmakers)+' bookmakers</span></div>'
+   +'</div>'
+   +'<div class="oi-foot"><span>Snapshot generated: '+esc(stampText)+' · '+esc(s.provider||'Provider unknown')+'</span><span>Snapshot quotes are not forecast-time attached prices.</span></div>'
+   +'</section>';
+}
+
 function renderAudit(){
   const el = document.getElementById('v-audit');
   const dates = Object.keys(S.audit.picks).sort().reverse().slice(0,4);
   const stats = S.audit.stats;
   el.innerHTML = '<p class="eyebrow">ORACLE PERFORMANCE CENTRE / SETTLED EVIDENCE</p><h2 class="sec">Performance &amp; Audit</h2><p class="note" style="margin-bottom:14px">'+t('audit_sub')+'</p>'
+  + integrityCoverageHTML()
   + '<div class="hero" style="margin-bottom:16px">'
   + stat(t('mm_n'), auditMetrics().n, '—')
   + stat(t('hits'), auditMetrics().n?auditMetrics().hits:'—', t('ft_aud'))
