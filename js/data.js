@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 514)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 515)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -215,11 +215,11 @@ function fixtureDetail(m){
     : '';
   const ti = m.teamIntel || null;
   const intelBits = ti ? [
-    ti.home ? '<span class="tag cyan">'+esc(ti.home.last5)+' · '+esc(m.home.name)+' last5 GF '+ti.home.gf+' GA '+ti.home.ga+'</span>' : '',
-    ti.away ? '<span class="tag violet">'+esc(ti.away.last5)+' · '+esc(m.away.name)+' last5 GF '+ti.away.gf+' GA '+ti.away.ga+'</span>' : '',
-    ti.h2h ? '<span class="tag">H2H ×'+ti.h2h.n+' · '+ti.h2h.homeW+'W '+ti.h2h.draws+'D '+ti.h2h.awayW+'L (home view) · goals '+ti.h2h.gf+'–'+ti.h2h.ga+'</span>' : ''
+    ti.home ? '<span class="tag cyan">'+esc(ti.home.last5)+' · '+esc(m.home.name)+' '+esc(t('intel_last5'))+' GF '+ti.home.gf+' GA '+ti.home.ga+'</span>' : '',
+    ti.away ? '<span class="tag violet">'+esc(ti.away.last5)+' · '+esc(m.away.name)+' '+esc(t('intel_last5'))+' GF '+ti.away.gf+' GA '+ti.away.ga+'</span>' : '',
+    ti.h2h ? '<span class="tag">H2H ×'+ti.h2h.n+' · '+ti.h2h.homeW+'W '+ti.h2h.draws+'D '+ti.h2h.awayW+'L ('+esc(t('intel_h2h_home'))+') · goals '+ti.h2h.gf+'–'+ti.h2h.ga+'</span>' : ''
   ].filter(Boolean).join('') : '';
-  const intelStrip = intelBits ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><span class="kicker" style="font-size:9px">TEAM INTEL</span>'+intelBits+'</div>' : '';
+  const intelStrip = intelBits ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><span class="kicker" style="font-size:9px">'+esc(t('intel_kicker'))+'</span>'+intelBits+'</div>' : '';
   const x = x12FromMatch(m);
   const eng = m.forecastAt || (m.oddsAudit && m.oddsAudit.checkedAt) || (m.generatedAt) || null;
   return '<div class="top" style="display:flex;justify-content:space-between;gap:10px;font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3)">'
@@ -232,9 +232,9 @@ function fixtureDetail(m){
     +'<div class="cell"><small>DRAW X</small><b>'+(x.d!=null?pct(x.d):'—')+'</b></div>'
     +'<div class="cell"><small>AWAY 2</small><b>'+(x.a!=null?pct(x.a):'—')+'</b></div></div>'
     +(all.length
-      ? board('✅ Safe Value · true low risk','Highest hit-rate consensus picks (probability ≥70%) across all markets for this fixture.',safe)
-        + board('🎯 High Value · strongest conviction','Top-ranked medium-risk consensus picks (probability ≥55%) — stronger prices, visible variance.',value)
-        + board('Full Board · remaining markets','Lower-probability outcomes shown for completeness — nothing hidden.',rest)
+      ? board(t('board_safe'),t('board_safe_note'),safe)
+        + board(t('board_high'),t('board_high_note'),value)
+        + board(t('board_full'),t('board_full_note'),rest)
       : '<p class="note">No market rows stored for this fixture.</p>')
     +'<p class="note" style="margin-top:12px">Probabilities are estimates from the 100-configuration statistical ensemble with visible uncertainty — not guarantees and not betting advice. Prices are historical snapshot observations. Half-time markets are model estimates from the goal-process split and resolve as UNRESOLVED in audits.</p>';
 }
@@ -268,7 +268,7 @@ window.closeFixture = function(){ const mo=document.getElementById('fixtureModal
         b.id='o5d-fresh';
         b.type='button';
         b.setAttribute('aria-label','New engine run published — reload page');
-        b.textContent='⟳ NEW ENGINE RUN PUBLISHED — RELOAD';
+        b.textContent=t('fresh_pill');
         b.addEventListener('click',function(){ location.reload(); });
         document.body.appendChild(b);
       }
