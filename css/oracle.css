@@ -835,35 +835,27 @@ footer b{color:var(--tx);font-family:var(--disp);letter-spacing:.1em;font-size:1
   background-size:100% 260%;animation:ovscan 6.5s ease-in-out infinite;
 }
 @keyframes ovscan{0%{background-position:0 -130%}100%{background-position:0 230%}}
-.ov-core{position:relative;width:132px;height:132px;margin:0 auto 16px;transform-style:preserve-3d;animation:ovspin 16s linear infinite}
-@keyframes ovspin{to{transform:rotateX(360deg) rotateY(-720deg)}}
-.ov-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(0,229,255,.55);box-shadow:inset 0 0 18px rgba(0,229,255,.25)}
-.ov-ring.r1{transform:rotateX(70deg)}
-.ov-ring.r2{transform:rotateY(64deg);border-color:rgba(139,92,246,.55)}
-.ov-ring.r3{transform:rotateX(-28deg) rotateY(28deg);border-color:rgba(255,79,216,.4)}
-.ov-cage{position:absolute;inset:14%;border:1px solid rgba(255,255,255,.22);border-radius:18px;animation:ovcage 9s linear infinite}
-@keyframes ovcage{to{transform:rotateX(360deg) rotateY(360deg)}}
-.ov-nucleus{
-  position:absolute;inset:33%;border-radius:50%;
-  background:radial-gradient(circle at 34% 32%,#d8fbff,var(--cy) 46%,#083c5c 95%);
-  box-shadow:0 0 24px rgba(0,229,255,.6),0 0 80px rgba(139,92,246,.35);
-  animation:ovpulse 2.6s ease-in-out infinite;
+.ov-beams{
+  position:absolute;inset:-30%;pointer-events:none;mix-blend-mode:screen;opacity:.55;
+  background:conic-gradient(from 0deg at 50% 46%,
+    transparent 0deg,rgba(0,229,255,.09) 8deg,transparent 18deg,
+    transparent 92deg,rgba(139,92,246,.10) 102deg,transparent 116deg,
+    transparent 202deg,rgba(255,79,216,.08) 212deg,transparent 226deg);
+  filter:blur(20px);animation:ovbeams 38s linear infinite;
 }
-@keyframes ovpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.ov-orb{position:absolute;top:50%;left:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--pk);box-shadow:0 0 10px var(--pk)}
-.ov-orb.o1{animation:ovorb1 5.2s linear infinite}
-.ov-orb.o2{background:var(--gr);box-shadow:0 0 10px var(--gr);animation:ovorb2 7.7s linear infinite}
-.ov-orb.o3{background:var(--gold);box-shadow:0 0 10px var(--gold);animation:ovorb3 10.4s linear infinite}
-@keyframes ovorb1{from{transform:rotate(0) translateX(78px)}to{transform:rotate(360deg) translateX(78px)}}
-@keyframes ovorb2{from{transform:rotate(60deg) translateY(96px)}to{transform:rotate(420deg) translateY(96px)}}
-@keyframes ovorb3{from{transform:rotate(120deg) translateX(112px)}to{transform:rotate(480deg) translateX(112px)}}
+@keyframes ovbeams{to{transform:rotate(360deg)}}
+.ov-nebula{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ov-veil{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 64% 58% at 50% 45%,rgba(4,6,13,.6),transparent 72%);
+}
 .ov-kicker{
   display:inline-flex;align-items:center;gap:9px;margin:0 0 16px;
   font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.32em;color:var(--cy);text-transform:uppercase;
 }
 .ov-live-dot{width:8px;height:8px;border-radius:50%;background:var(--gr);box-shadow:0 0 10px var(--gr);animation:livepulse 1.6s infinite}
 .ov-title{
-  font-size:clamp(28px,5.8vw,62px);font-weight:800;letter-spacing:.01em;margin:0 auto;max-width:24ch;
+  font-family:var(--disp);font-size:clamp(27px,6vw,64px);font-weight:800;letter-spacing:-.01em;line-height:1.04;margin:0 auto;max-width:24ch;
   background:linear-gradient(92deg,#fff 6%,var(--cy) 32%,var(--vi) 58%,var(--pk) 84%);
   background-size:240% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
   animation:titleflow 6.5s linear infinite;
@@ -883,6 +875,16 @@ footer b{color:var(--tx);font-family:var(--disp);letter-spacing:.1em;font-size:1
 .ov-rail b{font-weight:500;font-size:11.5px;color:var(--dim2);letter-spacing:.06em;display:inline-flex;align-items:center;gap:8px}
 .ov-rail b:not(:last-child)::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--vi);box-shadow:0 0 8px var(--vi)}
 .ov-stats .stat{position:relative;overflow:hidden}
+.ov-stats .stat .v{font-family:var(--disp);letter-spacing:-.01em}
+.ov-stats .stat::after{
+  content:"";position:absolute;inset:6px;pointer-events:none;border-radius:12px;opacity:.6;
+  background:
+    linear-gradient(var(--cy),var(--cy)) top left/16px 1px,
+    linear-gradient(var(--cy),var(--cy)) top left/1px 16px,
+    linear-gradient(var(--vi),var(--vi)) bottom right/16px 1px,
+    linear-gradient(var(--vi),var(--vi)) bottom right/1px 16px;
+  background-repeat:no-repeat;
+}
 .ov-stats .stat::before{
   content:"";position:absolute;top:0;left:0;right:0;height:2px;
   background:linear-gradient(90deg,transparent,var(--cy),transparent);

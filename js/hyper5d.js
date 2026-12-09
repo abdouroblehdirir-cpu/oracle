@@ -1,6 +1,7 @@
-/* ============ ORACLE Ω · NEBULA 5D — hyperfield engine (build 300) ============
+/* ============ ORACLE Ω · NEBULA 5D — hyperfield engine (build 303) ============
    Canvas starfield with depth + rotating 5D hypercube projection + pointer
-   parallax + boot sequence + scroll progress + custom cursor.
+   parallax + boot sequence + scroll progress + custom cursor + overview-hero
+   nebula (24 live configuration nodes orbiting a pulsing hub).
    Purely decorative: pauses for reduced-motion, hidden tabs and coarse
    pointers; never touches prediction data or calculations. */
 (function(){
@@ -205,3 +206,158 @@
     return { canvas: c };
   }
 })();
+
+  /* ---------- overview hero nebula: 24 live configuration nodes ---------- */
+  /* Decorative visualisation of the 24 parameterized model configurations:
+     each node orbits a pulsing hub on its own tilted ellipse with pseudo-3D
+     depth, linked to its nearest neighbour and to the hub by faint synapses.
+     Pointer-reactive parallax; static paint under reduced motion; the previous
+     instance is stopped whenever renderDashboard rebuilds the hero. */
+  var ovCurrent = null;
+  window.initOvNebula = function(canvas){
+    if(ovCurrent && ovCurrent.stop) ovCurrent.stop();
+    ovCurrent = null;
+    if(!canvas || !canvas.getContext) return null;
+    var ctx = canvas.getContext('2d');
+    if(!ctx) return null;
+
+    var W = 0, H = 0, dpr = 1, raf = 0, running = true, dead = false;
+    var nodes = [];
+    (function seed(){
+      var i, cols = ['0,229,255','139,92,246','255,79,216','0,255,163'];
+      for(i = 0; i < 24; i++){
+        nodes.push({
+          a0: (i / 24) * Math.PI * 2 + Math.random() * 0.5,
+          r0: 0.2 + Math.random() * 0.62,
+          sp: (0.00016 + Math.random() * 0.00038) * (i % 2 ? 1 : -1),
+          sq: 0.34 + Math.random() * 0.42,
+          ph: Math.random() * Math.PI * 2,
+          sz: 1.5 + Math.random() * 2.1,
+          col: cols[i % 4]
+        });
+      }
+    })();
+
+    var px = 0.5, py = 0.5, tx = 0.5, ty = 0.5;
+    function onMove(e){
+      tx = e.clientX / window.innerWidth;
+      ty = e.clientY / window.innerHeight;
+    }
+    document.addEventListener('pointermove', onMove, {passive:true});
+
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var r = canvas.getBoundingClientRect();
+      W = Math.max(r.width, 1); H = Math.max(r.height, 1);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if(reduced && !dead){ running = true; paint(1200); running = false; }
+    }
+
+    function project(n, t){
+      var a = n.a0 + n.sp * t;
+      var wob = Math.sin(t * 0.0009 + n.ph) * 0.06;
+      var r = n.r0 + wob;
+      return {
+        x: Math.cos(a) * r,
+        y: Math.sin(a) * r * n.sq,
+        d: 0.55 + 0.45 * (Math.sin(a) + 1) / 2
+      };
+    }
+
+    function paint(t){
+      ctx.clearRect(0, 0, W, H);
+      px += (tx - px) * 0.05; py += (ty - py) * 0.05;
+      var cx = W * 0.5 + (px - 0.5) * 34;
+      var cy = H * 0.46 + (py - 0.5) * 26;
+      var R = Math.min(W * 0.72, H * 1.05);
+      var i, j, P = [];
+      for(i = 0; i < 24; i++) P.push(project(nodes[i], t));
+
+      /* rotating audit ring */
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.0002);
+      ctx.setLineDash([2, 9]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(0,229,255,.26)';
+      ctx.beginPath(); ctx.arc(0, 0, R * 0.86, 0, 6.2832); ctx.stroke();
+      ctx.restore();
+
+      /* hub spokes */
+      ctx.lineWidth = 1;
+      for(i = 0; i < 24; i++){
+        ctx.strokeStyle = 'rgba(' + nodes[i].col + ',' + (0.05 * P[i].d).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + P[i].x * R, cy + P[i].y * R);
+        ctx.stroke();
+      }
+
+      /* nearest-neighbour synapses */
+      for(i = 0; i < 24; i++){
+        var bi = -1, bd = 0.1;
+        for(j = i + 1; j < 24; j++){
+          var dx = P[j].x - P[i].x, dy = P[j].y - P[i].y, dd = dx * dx + dy * dy;
+          if(dd < bd){ bd = dd; bi = j; }
+        }
+        if(bi >= 0){
+          ctx.strokeStyle = 'rgba(' + nodes[i].col + ',' + (0.17 * P[i].d * P[bi].d).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.moveTo(cx + P[i].x * R, cy + P[i].y * R);
+          ctx.lineTo(cx + P[bi].x * R, cy + P[bi].y * R);
+          ctx.stroke();
+        }
+      }
+
+      /* pulsing hub */
+      var pulse = 0.5 + 0.5 * Math.sin(t * 0.0021);
+      var hr = 46 + 10 * pulse;
+      var hub = ctx.createRadialGradient(cx, cy, 0, cx, cy, hr);
+      hub.addColorStop(0, 'rgba(216,251,255,' + (0.5 + 0.2 * pulse).toFixed(3) + ')');
+      hub.addColorStop(0.35, 'rgba(0,229,255,.30)');
+      hub.addColorStop(1, 'rgba(139,92,246,0)');
+      ctx.fillStyle = hub;
+      ctx.beginPath(); ctx.arc(cx, cy, hr, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, 5 + 2 * pulse, 0, 6.2832);
+      ctx.fillStyle = '#eafcff'; ctx.fill();
+
+      /* configuration nodes */
+      for(i = 0; i < 24; i++){
+        var p = P[i], n = nodes[i];
+        ctx.beginPath();
+        ctx.arc(cx + p.x * R, cy + p.y * R, n.sz * (0.6 + 0.6 * p.d), 0, 6.2832);
+        ctx.fillStyle = 'rgba(' + n.col + ',' + (0.35 + 0.5 * p.d).toFixed(3) + ')';
+        ctx.shadowColor = 'rgba(' + n.col + ',.9)';
+        ctx.shadowBlur = 8 * p.d;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function frame(ts){
+      raf = 0;
+      if(!running || dead) return;
+      paint(ts || 0);
+      raf = requestAnimationFrame(frame);
+    }
+    function onVis(){
+      running = !document.hidden;
+      if(running && !raf && !dead && !reduced) raf = requestAnimationFrame(frame);
+    }
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('resize', function(){ if(!dead) resize(); });
+
+    if(reduced){ running = false; paint(1200); }
+    else raf = requestAnimationFrame(frame);
+
+    ovCurrent = {
+      stop: function(){
+        dead = true; running = false;
+        if(raf){ cancelAnimationFrame(raf); raf = 0; }
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('visibilitychange', onVis);
+      }
+    };
+    return ovCurrent;
+  };
