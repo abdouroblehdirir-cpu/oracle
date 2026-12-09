@@ -402,9 +402,9 @@ function renderDashboard(){
   + stat(t('s_models'), 24, t('s_markets').replace(/^\D*/,MARKETS.length))
   + stat(t('s_hit'), hitRate, perfN?perfN+' settled markets':'No settled outcomes yet')
   + '</div>'
-  + '<div class="refresh-row"><span class="pulse-dot"></span>'+t('s_autoref')+': 60s '+t('nav_tracker').toLowerCase()+' / 5min fixtures'
-  + ' · '+t('v_upd')+': '+(S.lastUpdate?hm(S.lastUpdate):t('c_never'))
-  + (S.loading?' · <b id="loadProg">'+t('autoscan')+'…</b>':'')
+  + '<div class="refresh-row"><span class="rr-seg"><span class="pulse-dot"></span>'+t('s_autoref')+': 60s '+t('nav_tracker').toLowerCase()+' / 5min fixtures</span>'
+  + '<span class="rr-seg">'+t('v_upd')+': '+(S.lastUpdate?hm(S.lastUpdate):t('c_never'))+' EAT</span>'
+  + (S.loading?'<span class="rr-seg"><b id="loadProg">'+t('autoscan')+'…</b></span>':'')
   + '</div>'
   + '</div>'
   + (S.loading ? skels(6) :
