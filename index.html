@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/oracle.css?v=506">
+<link rel="stylesheet" href="css/oracle.css?v=507">
 </head>
 <body>
 <div id="boot" aria-hidden="true"><div class="bmark">ORACLE <span>Ω</span></div></div>
@@ -145,15 +145,18 @@
 
   <!-- LIVE FEED + MATCH NEWS (100% automatic) -->
   <section class="g12 rv" aria-label="Live feed and news">
-    <div class="c5 glass5d panel" style="display:flex;flex-direction:column">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div class="c5 glass5d panel panel-closed" id="livePanel" style="display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <span class="kicker">LIVE FOOTBALL FEED</span>
-        <span class="tag miss" id="liveCount" hidden><span class="live-dot"></span>0 LIVE</span>
+        <span style="display:inline-flex;align-items:center;gap:8px">
+          <span class="tag miss" id="liveCount" hidden><span class="live-dot"></span>0 LIVE</span>
+          <button type="button" class="pill" id="liveToggle" aria-expanded="false" aria-controls="liveFeed" style="flex:none">SHOW ▼</button>
+        </span>
       </div>
       <p class="note" style="margin:8px 0 12px" id="liveStatus">Scanning ESPN feeds automatically…</p>
-      <div id="liveFeed" style="display:flex;flex-direction:column;gap:8px;min-height:80px"></div>
+      <div id="liveFeed"></div>
     </div>
-    <div class="c7 glass5d panel news-closed" id="newsPanel" style="display:flex;flex-direction:column">
+    <div class="c7 glass5d panel panel-closed" id="newsPanel" style="display:flex;flex-direction:column">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <span class="kicker">DAILY MATCH NEWS · TIED TO TODAY'S PICKS</span>
         <span style="display:inline-flex;align-items:center;gap:8px">
@@ -203,10 +206,10 @@
   </div>
 </footer>
 
-<script src="js/i18n.js?v=506"></script>
-<script src="js/api.js?v=506"></script>
-<script src="js/data.js?v=506"></script>
-<script src="js/oracle5d.js?v=506"></script>
+<script src="js/i18n.js?v=507"></script>
+<script src="js/api.js?v=507"></script>
+<script src="js/data.js?v=507"></script>
+<script src="js/oracle5d.js?v=507"></script>
 <script>
 (async function(){
   const research = await loadResearch();
@@ -297,18 +300,21 @@
     if(status) status.textContent = 'News feed temporarily unreachable — automatic retry on next visit.';
   }
 
-  /* ---------- NEWS PANEL VISIBILITY TOGGLE (hidden until the viewer shows it) ---------- */
-  const newsPanel = document.getElementById('newsPanel');
-  const newsToggle = document.getElementById('newsToggle');
-  if(newsPanel && newsToggle){
-    const setNewsOpen = open => {
-      newsPanel.classList.toggle('news-closed', !open);
-      newsToggle.textContent = open ? 'HIDE ▲' : 'SHOW ▼';
-      newsToggle.setAttribute('aria-expanded', String(open));
+  /* ---------- PANEL VISIBILITY TOGGLES (hidden until the viewer shows them) ---------- */
+  const wireCollapse = (panelId, toggleId) => {
+    const panel = document.getElementById(panelId);
+    const toggle = document.getElementById(toggleId);
+    if(!panel || !toggle) return;
+    const setOpen = open => {
+      panel.classList.toggle('panel-closed', !open);
+      toggle.textContent = open ? 'HIDE ▲' : 'SHOW ▼';
+      toggle.setAttribute('aria-expanded', String(open));
     };
-    setNewsOpen(false);
-    newsToggle.addEventListener('click', ()=> setNewsOpen(newsPanel.classList.contains('news-closed')));
-  }
+    setOpen(false);
+    toggle.addEventListener('click', ()=> setOpen(panel.classList.contains('panel-closed')));
+  };
+  wireCollapse('newsPanel', 'newsToggle');
+  wireCollapse('livePanel', 'liveToggle');
 })();
 </script>
 </body>
