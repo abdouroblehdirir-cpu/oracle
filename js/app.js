@@ -412,7 +412,7 @@ function renderDashboard(){
   + deckH('03', 'd_picks')
   + '<div class="grid2" style="margin-bottom:14px" data-rv>'
   +   panelBoard(t('d_safe'), safe.slice(0,8), 'cy')
-  +   panelBoard(t('d_value'), value.slice(0,8), '')
+  +   rankedBoard(t('d_value'), value.slice(0,8))
   + '</div>'
   + deckH('04', 'soon')
   + '<div class="glass panel" data-rv>'
@@ -489,6 +489,21 @@ function panelBoard(title, arr, cls){
       + '<span class="mpc">'+pct(b.p,true)+'</span>'
       + '<button class="addbtn" onclick="event.stopPropagation();addAcca(\''+m.id+'\',\''+b.key+'\')" title="'+t('add')+'">+</button></div>').join('')
     : '<div class="empty"><div class="ic">🛡️</div>—</div>') + '</div>';
+}
+function rankedBoard(title, arr){
+  return "<div class='glass panel ranked'><h4 class='sub' style='margin-top:0'>"+title+" <span class='tag pk'>"+arr.length+"</span></h4>"
+  + (arr.length? arr.map(({m,b},i)=>{
+      const pr = Math.round(b.p*100);
+      return "<div class='rrow' onclick='openMatch(&quot;"+m.id+"&quot;)'>"
+      + "<span class='rr-rank' aria-hidden='true'>"+String(i+1).padStart(2,'0')+"</span>"
+      + "<span class='rr-main'><span class='mn'>"+esc(m.home.abbr+" v "+m.away.abbr)+"</span>"
+      + "<span class='rr-meta'>"+(m.kickoff?hm(m.kickoff)+" EAT":"")+(m.leagueName?(m.kickoff?" \u00b7 ":"")+esc(m.leagueName):"")+"</span></span>"
+      + "<span class='msel' style='cursor:pointer' onclick='event.stopPropagation();openMatch(&quot;"+m.id+"&quot;)'>"+esc(b.sel)+"</span>"
+      + "<span class='rr-bar' aria-hidden='true'><i style='width:"+pr+"%'></i></span>"
+      + "<span class='mpc'>"+pct(b.p,true)+"</span>"
+      + "<button class='addbtn' onclick='event.stopPropagation();addAcca(&quot;"+m.id+"&quot;,&quot;"+b.key+"&quot;)' title='"+t('add')+"'>+</button></div>";
+    }).join("")
+    : "<div class='empty'><div class='ic'>\u2696\ufe0f</div>\u2014</div>") + "</div>";
 }
 
 /* ================= matches ================= */
