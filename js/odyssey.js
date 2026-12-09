@@ -22,7 +22,8 @@
   if(document.querySelector('.odyssey-rail'))return;
   var header=document.querySelector('body>header');
   var sub=document.querySelector('body>.research-subnav');
-  if(!header&&!sub)return;
+  if(sub)return; /* Standalone evidence pages already have their own full navigation. */
+  if(!header)return;
   var rail=document.createElement('nav');rail.className='odyssey-rail';rail.setAttribute('aria-label','ORACLE workspaces');
   var label=document.createElement('span');label.className='rail-label';label.textContent='WORKSPACES';rail.appendChild(label);
   var root=basePath();
@@ -42,8 +43,7 @@
    }
    rail.appendChild(a);
   });
-  if(header)header.insertAdjacentElement('afterend',rail);
-  else sub.insertAdjacentElement('afterend',rail);
+  header.insertAdjacentElement('afterend',rail);
  }
  function mountChrome(){
   if(!document.querySelector('.odyssey-progress')){
