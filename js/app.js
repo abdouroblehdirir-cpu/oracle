@@ -126,6 +126,23 @@ async function loadAll(){
     if(mp && S.byId[mp] && !document.getElementById('modal').classList.contains('on')) openMatch(mp);
   }catch(e){}
 }
+function pushRecent(mid){
+  try{
+    let ids = JSON.parse(o5dStorageGet('o5d.recent','[]'));
+    if(!Array.isArray(ids)) ids = [];
+    ids = [mid].concat(ids.filter(x=>x!==mid)).slice(0,8);
+    o5dStorageSet('o5d.recent', JSON.stringify(ids));
+  }catch(e){}
+}
+function recentStrip(){
+  let ids = [];
+  try{ ids = JSON.parse(o5dStorageGet('o5d.recent','[]')); }catch(e){}
+  ids = (Array.isArray(ids)?ids:[]).filter(id=>S.byId[id]).slice(0,6);
+  if(ids.length<2) return '';
+  return '<h2 class="sec">'+t('rc_title')+'</h2><div class="recent-strip" data-rv>'
+  + ids.map(id=>{ const m=S.byId[id]; return '<span class="chip rc-chip" onclick="openMatch(\''+id+'\')">'+esc(m.home.abbr||m.home.name)+' \u2013 '+esc(m.away.abbr||m.away.name)+'</span>'; }).join('')
+  + '</div>';
+}
 function setMatchParam(mid){
   try{
     const u = new URL(location.href);
@@ -522,6 +539,7 @@ function renderDashboard(){
   +   panelBoard(t('d_safe'), safe.slice(0,8), 'cy')
   +   panelBoard(t('d_value'), value.slice(0,8), '')
   + '</div>'
+  + recentStrip()
   + spotlightPick()
   + resultsStrip()
   + '<div class="grid2" data-rv>'
@@ -1324,6 +1342,7 @@ async function renderNews(){
 function openMatch(mid){
   const m = S.byId[mid]; if(!m) return;
   S._lastMatch = mid;
+  pushRecent(mid);
   const p = S.preds[mid], mk = S.markets[mid]||[];
   const box = document.getElementById('mbox');
   let heat='';
@@ -1621,6 +1640,16 @@ if('serviceWorker' in navigator && location.protocol==='https:') navigator.servi
   };
   window.addEventListener('scroll', sync, {passive:true});
   window.addEventListener('resize', sync); sync();
+})();
+(function installPromo(){
+  let evt = null;
+  try{
+    const b = document.createElement('button');
+    b.id='installBtn'; b.className='installbtn'; b.textContent='\u2935 '+t('install');
+    b.onclick=()=>{ if(evt){ evt.prompt(); evt=null; b.classList.remove('on'); } };
+    document.body.appendChild(b);
+    window.addEventListener('beforeinstallprompt', e=>{ try{ e.preventDefault(); evt=e; b.classList.add('on'); }catch(err){} });
+  }catch(e){}
 })();
 (function backToTop(){
   const b = document.createElement('button');
