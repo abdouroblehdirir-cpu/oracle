@@ -1307,7 +1307,7 @@ function renderModels(){
   + '<h2 class="sec">'+t('cons_title')+'</h2>'
   + (sample.length? '<div class="grid2">'+sample.map(m=>{
       const p = S.preds[m.id];
-      return '<div class="glass panel"><div style="font-weight:800;margin-bottom:4px;cursor:pointer" onclick="openMatch(\\''+m.id+'\\')">'+esc(m.home.name)+' — '+esc(m.away.name)+'</div>'
+      return '<div class="glass panel"><div style="font-weight:800;margin-bottom:4px;cursor:pointer" onclick="openMatch(\''+m.id+'\')">'+esc(m.home.name)+' — '+esc(m.away.name)+'</div>'
       + '<div class="note" style="margin-bottom:8px">'+esc(m.leagueName)+' · λ '+p.lamH.toFixed(2)+' / '+p.lamA.toFixed(2)+'</div>'
       + p.models.map(mo=>{
         const pr = mo.M ? (()=>{const mt=matrixTotals(mo.M);return {h:mt.h,d:mt.d,a:mt.a};})() : mo.x12;
