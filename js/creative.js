@@ -63,3 +63,28 @@
     };
   }
 })();
+
+
+/* ORACLE NEXUS motion layer: restrained depth, pointer-safe and reduced-motion aware. */
+(function(){
+  'use strict';
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce)return;
+  const hero=document.querySelector('.hero5d');
+  if(hero){
+    hero.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse')return;
+      const r=hero.getBoundingClientRect();
+      const x=(e.clientX-r.left)/Math.max(1,r.width);
+      const y=(e.clientY-r.top)/Math.max(1,r.height);
+      hero.style.setProperty('--pointer-x',(x*100).toFixed(1)+'%');
+      hero.style.setProperty('--pointer-y',(y*100).toFixed(1)+'%');
+    },{passive:true});
+    hero.addEventListener('pointerleave',()=>{
+      hero.style.removeProperty('--pointer-x');hero.style.removeProperty('--pointer-y');
+    },{passive:true});
+  }
+  const style=document.createElement('style');
+  style.textContent='.hero5d{background-image:radial-gradient(360px circle at var(--pointer-x,82%) var(--pointer-y,42%),rgba(111,173,255,.12),transparent 70%),radial-gradient(ellipse 45% 75% at 83% 40%,rgba(101,131,255,.2),transparent 72%),radial-gradient(ellipse 45% 80% at 10% 100%,rgba(63,229,191,.12),transparent 68%),linear-gradient(118deg,rgba(14,23,46,.96),rgba(10,17,36,.78) 55%,rgba(17,20,49,.92))}';
+  document.head.appendChild(style);
+})();
