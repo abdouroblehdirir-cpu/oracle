@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=511">
+<link rel="stylesheet" href="../css/oracle.css?v=512">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -95,6 +95,42 @@
     </div>
   </section>
 
+  <section class="g12 rv" aria-label="Continuous back-test">
+    <div class="c4 glass5d panel">
+      <span class="kicker">CONTINUOUS BACK-TEST · WALK-FORWARD</span>
+      <p class="note" style="margin:8px 0 12px">Every locked, archived forecast is re-scored against the retrieved final result on each hourly run. Nothing is re-predicted with hindsight — no future information can leak into these numbers.</p>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="kpi"><small>BACK-TEST N</small><div class="val" id="btN">—</div></div>
+        <div class="kpi accent"><small>HIT RATE</small><div class="val" id="btRate">—</div><div class="sub" id="btMean">mean p —</div></div>
+        <div class="kpi"><small>BRIER</small><div class="val" id="btBrier">—</div></div>
+        <div class="kpi"><small>ECE</small><div class="val" id="btEce">—</div><div class="sub">calibration error</div></div>
+      </div>
+      <p class="note" id="btWindow" style="margin-top:10px">—</p>
+      <div class="tblwrap" style="margin-top:12px"><table class="tbl" id="btTierTable">
+        <tr><th>Risk tier</th><th class="num">N</th><th class="num">Hit rate</th><th class="num">Mean p</th></tr>
+      </table></div>
+    </div>
+    <div class="c8" style="display:flex;flex-direction:column;gap:18px">
+      <div class="glass5d panel">
+        <span class="kicker">BACK-TEST BY MARKET GROUP</span>
+        <div class="tblwrap" style="margin-top:12px"><table class="tbl" id="btGroupTable">
+          <tr><th>Group</th><th class="num">N</th><th class="num">Hits</th><th class="num">Hit rate</th><th class="num">Mean p</th><th class="num">Brier</th></tr>
+        </table></div>
+      </div>
+      <div class="glass5d panel">
+        <span class="kicker">ROLLING-30 HIT RATE · TREND</span>
+        <div id="btTrend" style="display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:12px"></div>
+        <p class="note" style="margin-top:8px">Hit rate over a rolling window of the 30 most recent resolved forecasts, ordered by forecast time.</p>
+      </div>
+      <div class="glass5d panel">
+        <span class="kicker">BACK-TEST BY ENGINE VERSION</span>
+        <div class="tblwrap" style="margin-top:12px"><table class="tbl" id="btVerTable">
+          <tr><th>Engine / markets</th><th class="num">N</th><th class="num">Hit rate</th><th class="num">Mean p</th><th class="num">Brier</th></tr>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
   <section class="g12 rv" aria-label="Operations">
     <div class="c7 glass5d panel">
       <span class="kicker">OPERATIONS HISTORY · LAST 60 RUNS</span>
@@ -129,15 +165,16 @@
   <div class="foot-note">Diagnostics are sample-dependent and change as archives grow; small samples carry wide uncertainty and are labelled as such. ROI is unavailable until verified bookmaker prices are archived at forecast time. 18+ · EAT (UTC+3) throughout.</div>
 </footer>
 
-<script src="../js/i18n.js?v=511"></script>
-<script src="../js/api.js?v=511"></script>
-<script src="../js/data.js?v=511"></script>
-<script src="../js/oracle5d.js?v=511"></script>
+<script src="../js/i18n.js?v=512"></script>
+<script src="../js/api.js?v=512"></script>
+<script src="../js/data.js?v=512"></script>
+<script src="../js/oracle5d.js?v=512"></script>
 <script>
 (async function(){
   const research = await loadResearch();
   const audit = await loadAudit();
   const integrity = await loadIntegrity();
+  const backtest = await loadBacktest();
 
   if(audit){
     const s = document.getElementById('stamp');
@@ -197,6 +234,47 @@
         +'<div class="bar amber" style="margin-top:3px"><i data-w="'+(obs*100).toFixed(1)+'"></i></div></div>';
     }).join('') : '<p class="note">Calibration bands populate once resolved forecasts span multiple probability ranges.</p>';
     animateBars(document);
+  }
+
+  if(backtest && backtest.overall){
+    const o = backtest.overall;
+    document.getElementById('btN').textContent = o.n!=null?o.n:'—';
+    document.getElementById('btRate').textContent = o.hitRate!=null?pct(o.hitRate):'—';
+    document.getElementById('btMean').textContent = 'mean p '+(o.meanProbability!=null?pct(o.meanProbability):'—');
+    document.getElementById('btBrier').textContent = o.brier!=null?o.brier.toFixed(4):'—';
+    document.getElementById('btEce').textContent = o.ece!=null?o.ece.toFixed(4):'—';
+    const w = backtest.window||{};
+    document.getElementById('btWindow').textContent = 'Window: '+(w.from?o5dEat(w.from):'—')+' → '+(w.to?o5dEat(w.to):'—')+' EAT · the full ledger is re-scored every hourly run.';
+    (backtest.byMarketGroup||[]).forEach(g=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td><b>'+esc(g.group)+'</b></td><td class="num">'+g.n+'</td><td class="num">'+g.hits+'</td>'
+        +'<td class="num">'+(g.hitRate!=null?pct(g.hitRate):'—')+'</td>'
+        +'<td class="num">'+(g.meanProbability!=null?pct(g.meanProbability):'—')+'</td>'
+        +'<td class="num">'+(g.brier!=null?g.brier.toFixed(3):'—')+'</td>';
+      document.getElementById('btGroupTable').appendChild(tr);
+    });
+    (backtest.byRiskTier||[]).forEach(t=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td><b>'+esc(t.tier)+'</b></td><td class="num">'+t.n+'</td>'
+        +'<td class="num">'+(t.hitRate!=null?pct(t.hitRate):'—')+'</td>'
+        +'<td class="num">'+(t.meanProbability!=null?pct(t.meanProbability):'—')+'</td>';
+      document.getElementById('btTierTable').appendChild(tr);
+    });
+    (backtest.byEngineVersion||[]).forEach(v=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td><b>'+esc(v.version)+'</b></td><td class="num">'+v.n+'</td>'
+        +'<td class="num">'+(v.hitRate!=null?pct(v.hitRate):'—')+'</td>'
+        +'<td class="num">'+(v.meanProbability!=null?pct(v.meanProbability):'—')+'</td>'
+        +'<td class="num">'+(v.brier!=null?v.brier.toFixed(3):'—')+'</td>';
+      document.getElementById('btVerTable').appendChild(tr);
+    });
+    const trend = backtest.trend||[];
+    if(trend.length){
+      document.getElementById('btTrend').innerHTML = trend.map(t=>{
+        const r=t.rolling30?t.rolling30.hitRate:0;
+        return '<div title="'+esc(t.date)+' · rolling-30 '+esc(t.rolling30?pct(t.rolling30.hitRate):'—')+'" style="flex:1;background:linear-gradient(180deg,var(--violet),var(--cyan));opacity:.85;border-radius:3px 3px 0 0;height:'+Math.max(4,r*100)+'%"></div>';
+      }).join('');
+    }
   }
 
   const warnHost = document.getElementById('warnings');

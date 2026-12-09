@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 511)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 512)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -36,6 +36,7 @@ function marketDisplayName(m){
 async function loadAudit(){ try{ return await oj('data/audit.json'); }catch(e){ return null; } }
 async function loadResearch(){ try{ return await oj('data/research-history.json'); }catch(e){ return null; } }
 async function loadIntegrity(){ try{ return await oj('data/integrity.json'); }catch(e){ return null; } }
+async function loadBacktest(){ try{ return await oj('data/backtest.json'); }catch(e){ return null; } }
 async function loadStandingsData(){ try{ return await oj('data/standings.json'); }catch(e){ return null; } }
 async function loadVault(){ try{ return await oj('data/vault/latest-verification.json'); }catch(e){ return null; } }
 async function loadOdds(){ if(typeof loadOddsSnapshot==='function'){ await loadOddsSnapshot(); return O5D_ODDS_SNAPSHOT; } return null; }
