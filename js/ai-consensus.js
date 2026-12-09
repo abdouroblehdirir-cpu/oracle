@@ -9,6 +9,7 @@ const KEYS='o5d.ai12.keys.v1';
 const RESULTS=new Map();
 const HISTORY_KEY='o5d.ai24.history.v1';
 const HISTORY_LIMIT=12000;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 let history=read(HISTORY_KEY,[]);if(!Array.isArray(history))history=[];
 function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-HISTORY_LIMIT)));}catch(e){/* quota: keep current session functional */}}
 function marketOutcome(key,home,away){const total=home+away;switch(key){case'H':return home>away?1:0;case'D':return home===away?1:0;case'A':return away>home?1:0;case'1X':return home>=away?1:0;case'12':return home!==away?1:0;case'X2':return away>=home?1:0;case'O0.5':return total>0?1:0;case'U0.5':return total===0?1:0;case'O1.5':return total>1?1:0;case'U1.5':return total<2?1:0;case'O2.5':return total>2?1:0;case'U2.5':return total<3?1:0;case'O3.5':return total>3?1:0;case'U3.5':return total<4?1:0;case'O4.5':return total>4?1:0;case'U4.5':return total<5?1:0;case'BttsY':return home>0&&away>0?1:0;case'BttsN':return home===0||away===0?1:0;default:return null;}}
@@ -22,7 +23,6 @@ const PROVIDERS={
  nvidia:{label:'NVIDIA NIM',url:'https://integrate.api.nvidia.com/v1/chat/completions',keyMode:'bearer'}
 };
 const DEFAULTS=Array.from({length:24},(_,i)=>({provider:['gemini','groq','openrouter','nvidia'][i%4],model:''}));
-const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 let config=read(STORE,null),keys=read(KEYS,{});
 if(!Array.isArray(config)){const old=read(LEGACY_STORE,null);config=Array.isArray(old)?old.slice():DEFAULTS.slice();}
 if(config.length<24)config=config.concat(DEFAULTS.slice(config.length,24));config=config.slice(0,48);
