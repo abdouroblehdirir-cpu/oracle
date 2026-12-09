@@ -109,7 +109,7 @@ body{
 .lift:hover{transform:translateY(-3px);border-color:rgba(255,200,97,.42);box-shadow:var(--shadow),var(--glow-cy)}
 
 /* ============ header ============ */
-header{position:sticky;top:0;z-index:1100;padding:10px clamp(14px,2vw,26px);
+header{position:sticky;top:0;z-index:4000;padding:10px clamp(14px,2vw,26px);
   display:flex;align-items:center;gap:clamp(10px,1.6vw,22px);flex-wrap:wrap;
   background:rgba(5,3,9,.7);backdrop-filter:blur(22px) saturate(150%);
   -webkit-backdrop-filter:blur(22px) saturate(150%);
