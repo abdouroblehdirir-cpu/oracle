@@ -1615,6 +1615,7 @@ function buildCmdk(){
     else if(e.key==='End'&&K.items.length){ K.sel=Math.min(K.items.length,12)-1; cmdkRender(); e.preventDefault(); }
     else if(e.key==='Enter'){ cmdkRun(); }
     else if(e.key==='Escape'){ closeCmdk(); }
+    else if(e.key==='Tab'){ e.preventDefault(); inp.focus(); }
   };
 }
 document.addEventListener('keydown', e=>{
