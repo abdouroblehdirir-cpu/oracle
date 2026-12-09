@@ -20,8 +20,8 @@ const read = f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
 const LEAGUES = ['eng.1','eng.2','esp.1','esp.2','ita.1','ita.2','ger.1','ger.2','fra.1','fra.2',
   'ned.1','por.1','tur.1','bel.1','sco.1','gre.1','den.1','swe.1','nor.1','usa.1',
   'bra.1','mex.1','arg.1','jpn.1','ksa.1','aus.1',
-  'chi.1','col.1','uru.1','rus.1','aut.1','sui.1','cze.1','irl.1','eng.3','eng.4',
-  'bra.2','arg.2','mex.2','ned.2','ind.1','chn.1','rsa.1',
+  'chi.1','col.1','uru.1','rus.1','aut.1','sui.1','irl.1','eng.3','eng.4',
+  'bra.2','arg.2','mex.2','ned.2','ind.1','chn.1','rsa.1','eng.5','eng.w.1',
   'uefa.champions','uefa.europa','uefa.europa.conf'];
 const SB = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const ST = 'https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -148,7 +148,8 @@ function parseStandings(j){
 async function standings(slug, season){
   SOURCE_CALLS.espnStandings.attempts++;
   try{
-    const rows=parseStandings(await getJSON(`${ST}${slug}/standings?season=${season}`));
+    let rows=parseStandings(await getJSON(`${ST}${slug}/standings?season=${season}`));
+    if(!rows.length){ try{ rows=parseStandings(await getJSON(`${ST}${slug}/standings?season=${season}&seasontype=1`)); }catch{ } }
     if(rows.length)SOURCE_CALLS.espnStandings.successes++;else SOURCE_CALLS.espnStandings.empty++;
     return rows;
   }catch{SOURCE_CALLS.espnStandings.failures++;return [];}
