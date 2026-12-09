@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/oracle.css?v=500">
+<link rel="stylesheet" href="css/oracle.css?v=501">
 </head>
 <body>
 <div id="boot" aria-hidden="true"><div class="bmark">ORACLE <span>Ω</span></div></div>
@@ -142,6 +142,26 @@
     </div>
   </section>
 
+  <!-- LIVE FEED + MATCH NEWS (100% automatic) -->
+  <section class="g12 rv" aria-label="Live feed and news">
+    <div class="c5 glass5d panel" style="display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span class="kicker">LIVE FOOTBALL FEED</span>
+        <span class="tag miss" id="liveCount" hidden><span class="live-dot"></span>0 LIVE</span>
+      </div>
+      <p class="note" style="margin:8px 0 12px" id="liveStatus">Scanning ESPN feeds automatically…</p>
+      <div id="liveFeed" style="display:flex;flex-direction:column;gap:8px;min-height:80px"></div>
+    </div>
+    <div class="c7 glass5d panel" style="display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span class="kicker">DAILY MATCH NEWS · TIED TO TODAY'S PICKS</span>
+        <span class="tag cyan">AUTO · 5 MIN CACHE</span>
+      </div>
+      <p class="note" style="margin:8px 0 12px" id="newsStatus">Matching headlines to today's predicted fixtures…</p>
+      <div id="newsFeed" style="display:flex;flex-direction:column;gap:10px;min-height:80px"></div>
+    </div>
+  </section>
+
   <!-- INTEGRITY STRIP -->
   <section class="glass5d panel rv" aria-label="Integrity">
     <div class="g12" style="align-items:center">
@@ -177,10 +197,10 @@
   </div>
 </footer>
 
-<script src="js/i18n.js?v=500"></script>
-<script src="js/api.js?v=500"></script>
-<script src="js/data.js?v=500"></script>
-<script src="js/oracle5d.js?v=500"></script>
+<script src="js/i18n.js?v=501"></script>
+<script src="js/api.js?v=501"></script>
+<script src="js/data.js?v=501"></script>
+<script src="js/oracle5d.js?v=501"></script>
 <script>
 (async function(){
   const research = await loadResearch();
@@ -215,6 +235,53 @@
   }
   if(vault){
     document.getElementById('iChain').textContent = String(vault.chainStatus||'—').toUpperCase();
+  }
+
+  /* ---------- LIVE FEED (automatic, 60s refresh) ---------- */
+  const pickById = id => window.__o5dFixtures[String(id)];
+  async function refreshLive(){
+    const host = document.getElementById('liveFeed');
+    const status = document.getElementById('liveStatus');
+    const badge = document.getElementById('liveCount');
+    try{
+      const all = await fetchAllFixtures(todayUTC());
+      const live = all.filter(m=>m.state==='in');
+      const done = all.filter(m=>m.state==='post').slice(0,6);
+      if(badge){ badge.hidden = live.length===0; badge.innerHTML = '<span class="live-dot"></span>'+live.length+' LIVE'; }
+      if(status){
+        status.textContent = 'ESPN feed · '+O5D_FEED_STATUS.succeeded+'/'+O5D_FEED_STATUS.attempted+' leagues · updated '+o5dEat(O5D_FEED_STATUS.updatedAt)+' · auto-refresh 60s';
+      }
+      const rows = live.length ? live : done;
+      host.innerHTML = rows.length ? rows.slice(0,10).map(m=>{
+        const arch = pickById(m.id);
+        const pick = arch && arch.pick ? '<span class="tag cyan" style="margin-left:auto;flex:none">PICK '+esc(arch.pick.sel)+' '+pct(arch.pick.p,0)+'</span>' : '';
+        const stateTag = m.state==='in' ? '<span class="tag miss"><span class="live-dot"></span>'+esc(m.clock||'LIVE')+'</span>' : '<span class="tag ghost">FT</span>';
+        return '<div class="live-row"><span class="note" style="width:34px">'+m.flag+'</span>'
+          +'<b>'+esc(m.home.name)+' <span style="color:var(--cyan)">'+esc(m.home.score!=null?m.home.score:'–')+'–'+esc(m.away.score!=null?m.away.score:'–')+'</span> '+esc(m.away.name)+'</b>'
+          +stateTag+pick+'</div>';
+      }).join('') : '<p class="note">No matches in play right now — the feed rescans automatically every 60 seconds.</p>';
+    }catch(e){
+      if(status) status.textContent = 'Live feed temporarily unreachable — retrying automatically.';
+    }
+  }
+  refreshLive();
+  setInterval(refreshLive, 60000);
+
+  /* ---------- NEWS TIED TO TODAY'S PREDICTED FIXTURES ---------- */
+  try{
+    const articles = await fetchNews(archive ? archive.matches : []);
+    const host = document.getElementById('newsFeed');
+    const status = document.getElementById('newsStatus');
+    if(status) status.textContent = articles.length ? articles.length+' headlines matched to today\'s predicted teams · ESPN news · automatic' : 'No headlines matched today\'s predicted fixtures — rescans every 5 minutes.';
+    host.innerHTML = articles.slice(0,9).map(a=>{
+      const rel = (a.relatedMatches||[]).slice(0,2).map(r=>'<span class="tag violet">'+esc(r.matchup)+'</span>').join(' ');
+      return '<a class="news-item" href="'+esc(a.link)+'" target="_blank" rel="noopener">'
+        +'<b>'+esc(a.headline)+'</b>'
+        +'<span class="note">'+o5dEat(a.published)+' '+rel+'</span></a>';
+    }).join('') || '<p class="note">News feed unavailable right now — automatic retry on next visit.</p>';
+  }catch(e){
+    const status = document.getElementById('newsStatus');
+    if(status) status.textContent = 'News feed temporarily unreachable — automatic retry on next visit.';
   }
 })();
 </script>

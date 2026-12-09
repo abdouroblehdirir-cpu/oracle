@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=500">
+<link rel="stylesheet" href="../css/oracle.css?v=501">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -79,6 +79,50 @@
     </div>
   </section>
 
+  <!-- SAFEST ACCUMULATOR BUILDER (100% automatic) -->
+  <section class="rv" aria-label="Safest accumulator builder">
+    <div class="glass5d panel" style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div>
+          <span class="kicker">SAFEST ACCUMULATOR BUILDER · AUTO</span>
+          <h3 style="margin:8px 0 4px;font-size:19px">Highest-confidence legs from today's locked deck</h3>
+          <p class="note" style="max-width:660px">Assembled automatically from the highest-probability unsettled picks in the current archive — one leg per fixture. Combined probability assumes independent legs and is a statistical estimate, never certainty and never betting advice.</p>
+        </div>
+        <span class="tag cyan">100% AUTOMATIC</span>
+      </div>
+      <div class="pillrow" id="accSizes">
+        <button class="pill on" data-n="6">6 LEGS</button>
+        <button class="pill" data-n="7">7 LEGS</button>
+        <button class="pill" data-n="8">8 LEGS</button>
+        <button class="pill" data-n="10">10 LEGS</button>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+        <div class="kpi"><small>LEGS SELECTED</small><div class="val" id="accLegCount">—</div></div>
+        <div class="kpi"><small>COMBINED PROBABILITY</small><div class="val" id="accProb" style="color:var(--cyan)">—</div></div>
+        <div class="kpi"><small>COMBINED FAIR ODDS</small><div class="val" id="accFair" style="color:var(--amber)">—</div></div>
+        <div class="kpi"><small>ELIGIBLE PICK POOL</small><div class="val" id="accPool">—</div></div>
+      </div>
+      <div id="accLegsList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </section>
+
+  <!-- PREDICTION CALENDAR (previous · today · future, EAT) -->
+  <section class="rv" aria-label="Prediction calendar">
+    <div class="glass5d panel" style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div>
+          <span class="kicker">PREDICTION CALENDAR · EAT (UTC+3)</span>
+          <h3 style="margin:8px 0 4px;font-size:19px">Previous, today & future match predictions</h3>
+          <p class="note" style="max-width:660px">Archived days show locked forecasts with settled hit rates. Future days pull the ESPN fixture feed on demand — predictions publish automatically with the six-hour archive cadence.</p>
+        </div>
+        <span class="tag violet">D-7 → D+2</span>
+      </div>
+      <div class="calstrip" id="calStrip"></div>
+      <p class="note" id="calStatus">Select a day…</p>
+      <div class="fixgrid" id="calBoard"></div>
+    </div>
+  </section>
+
   <section aria-label="Fixtures grid">
     <div class="fixgrid" id="fixGrid">
       <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
@@ -102,14 +146,16 @@
   <div class="foot-note">Probabilities are estimates from 24 parameterized statistical configurations — not certainty, not betting advice. Verified prices are historical OddFeeds snapshot observations, not guaranteed executable prices. Missing prices stay missing. 18+ · EAT (UTC+3) throughout.</div>
 </footer>
 
-<script src="../js/i18n.js?v=500"></script>
-<script src="../js/api.js?v=500"></script>
-<script src="../js/data.js?v=500"></script>
-<script src="../js/oracle5d.js?v=500"></script>
+<script src="../js/i18n.js?v=501"></script>
+<script src="../js/models.js?v=501"></script>
+<script src="../js/api.js?v=501"></script>
+<script src="../js/data.js?v=501"></script>
+<script src="../js/oracle5d.js?v=501"></script>
 <script>
 'use strict';
-let ALL = [], oddsSnap = null;
+let ALL = [], oddsSnap = null, accN = 6;
 const F = {league:'all', tier:'all', q:''};
+const calCache = new Map();
 
 (async function(){
   const archive = await loadLatestArchive();
@@ -137,6 +183,13 @@ const F = {league:'all', tier:'all', q:''};
   document.getElementById('q').addEventListener('input', e=>{ F.q = e.target.value.trim().toLowerCase(); render(); });
 
   render();
+  buildAcc();
+  document.getElementById('accSizes').addEventListener('click', e=>{
+    const b = e.target.closest('[data-n]'); if(!b) return;
+    document.querySelectorAll('#accSizes .pill').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    accN = Number(b.dataset.n); buildAcc();
+  });
+  initCalendar(archive);
 
   try{
     oddsSnap = await oj('data/odds.json');
@@ -211,6 +264,154 @@ const _detail = fixtureDetail;
 fixtureDetail = function(m){
   return _detail(m) + '<hr class="divider" style="margin:18px 0">' + oddsRowsFor(m);
 };
+
+/* ---------- SAFEST ACCUMULATOR BUILDER (automatic, >5 legs) ---------- */
+function accCandidates(){
+  return ALL.filter(m=>m.pick && !m.completed && m.state!=='post').sort((a,b)=>b.pick.p-a.pick.p);
+}
+function buildAcc(){
+  const cand = accCandidates();
+  const legs = cand.slice(0, Math.min(accN, cand.length));
+  const list = document.getElementById('accLegsList');
+  document.getElementById('accLegCount').textContent = String(legs.length);
+  document.getElementById('accPool').textContent = String(cand.length);
+  if(!legs.length){
+    list.innerHTML = '<p class="note">No unsettled picks in the current archive — the builder refills automatically with the next six-hour archive.</p>';
+    document.getElementById('accProb').textContent = '—';
+    document.getElementById('accFair').textContent = '—';
+    return;
+  }
+  let comb = 1;
+  list.innerHTML = legs.map((m,i)=>{
+    const p = Math.max(m.pick.p, 0.001);
+    comb *= p;
+    const lg = leagueMeta(m.league);
+    const id = esc(String(m.id));
+    return '<div class="acc-leg" role="button" tabindex="0" onclick="openFixture(\''+id+'\')" onkeydown="if(event.key===\'Enter\')openFixture(\''+id+'\')">'
+      +'<span class="n">'+String(i+1).padStart(2,'0')+'</span>'
+      +'<span class="fx">'+esc(m.home.name)+' v '+esc(m.away.name)+'<small>'+lg.c+' '+esc(lg.n).toUpperCase()+' · '+o5dEat(m.kickoff)+'</small></span>'
+      +'<span class="tag cyan">'+esc(m.pick.sel)+'</span>'
+      +'<span class="mono" style="color:var(--cyan);font-weight:700">'+pct(m.pick.p)+'</span>'
+      +'<span class="note">FAIR '+(1/p).toFixed(2)+'</span>'
+      +'</div>';
+  }).join('');
+  document.getElementById('accProb').textContent = pct(comb);
+  const fair = 1/Math.max(comb, 0.0000001);
+  document.getElementById('accFair').textContent = (fair>=100 ? fair.toFixed(0) : fair.toFixed(2))+' : 1';
+}
+
+/* ---------- PREDICTION CALENDAR (EAT, D-7 → D+2) ---------- */
+function eatDateKey(d){
+  try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Djibouti',year:'numeric',month:'2-digit',day:'2-digit'}).format(d); }
+  catch(e){ return null; }
+}
+function eatWeekday(d){
+  try{ return new Intl.DateTimeFormat('en',{timeZone:'Africa/Djibouti',weekday:'short'}).format(d).toUpperCase(); }
+  catch(e){ return ''; }
+}
+let CAL_LATEST = '';
+function initCalendar(archive){
+  const strip = document.getElementById('calStrip');
+  const latest = archive.date;
+  CAL_LATEST = latest;
+  const today = eatDateKey(todayUTC()) || '';
+  const days = [];
+  for(let off=-7; off<=2; off++){
+    const d = addDays(todayUTC(), off);
+    const key = eatDateKey(d);
+    if(!key) continue;
+    days.push({off:off, key:key, wd:eatWeekday(d)});
+  }
+  strip.innerHTML = days.map(day=>{
+    const avl = day.key===latest ? '<span class="avl ok">LOCKED</span>'
+      : day.key>latest ? '<span class="avl">LIVE FEED</span>'
+      : day.key===today ? '<span class="avl today">TODAY</span>'
+      : '<span class="avl">ARCHIVE?</span>';
+    return '<button class="calday'+(day.key===latest?' on':'')+'" data-key="'+day.key+'" data-off="'+day.off+'">'
+      +'<span>'+day.wd+'</span><b>'+day.key.slice(8,10)+'</b>'+avl+'</button>';
+  }).join('');
+  strip.addEventListener('click', e=>{
+    const b = e.target.closest('.calday'); if(!b) return;
+    strip.querySelectorAll('.calday').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    showCalDay(b.dataset.key, Number(b.dataset.off));
+  });
+  const def = days.find(d=>d.key===latest) || days.find(d=>d.key===today);
+  showCalDay((def||days[days.length-1]).key, def ? def.off : 0);
+}
+function calMarkAvl(key, cls, text){
+  const b = document.querySelector('.calday[data-key="'+key+'"]');
+  if(!b) return;
+  const a = b.querySelector('.avl');
+  if(a){ a.className = 'avl '+cls; a.textContent = text; }
+}
+async function showCalDay(key, off){
+  const board = document.getElementById('calBoard');
+  const status = document.getElementById('calStatus');
+  if(!board) return;
+  const cached = calCache.get(key);
+  if(cached){
+    if(cached.type==='archive') renderCalArchive(key, cached.archive);
+    else renderCalEspn(key, cached.matches);
+    return;
+  }
+  board.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  status.textContent = 'Probing '+key+' …';
+  const today = eatDateKey(todayUTC()) || '';
+  const gate = CAL_LATEST > today ? CAL_LATEST : today;
+  if(key <= gate){
+    try{
+      const arch = await oj('data/archive-'+key+'.json');
+      calCache.set(key, {type:'archive', archive:arch});
+      calMarkAvl(key, 'ok', 'ARCHIVE');
+      renderCalArchive(key, arch);
+      return;
+    }catch(e){ calMarkAvl(key, 'no', 'NO ARCHIVE'); }
+  }
+  status.textContent = key+' · scanning the ESPN fixture feed automatically …';
+  let ms = null;
+  try{ ms = await fetchAllFixtures(addDays(todayUTC(), Number.isFinite(off)?off:0)); }catch(e){ ms = null; }
+  if(ms){ calCache.set(key, {type:'espn', matches:ms}); renderCalEspn(key, ms); }
+  else{
+    board.innerHTML = '';
+    status.textContent = key+' · fixture feed temporarily unreachable — it retries automatically next time this day is opened.';
+  }
+}
+function renderCalArchive(key, arch){
+  const ms = Array.isArray(arch.matches) ? arch.matches : [];
+  let hits = 0, settled = 0, withPicks = 0;
+  ms.forEach(m=>{
+    if(m.pick) withPicks++;
+    if(m.pick && m.completed && typeof resolvePick==='function'){
+      const r = resolvePick(m.pick, m);
+      if(r !== null){ settled++; if(r) hits++; }
+    }
+    window.__o5dFixtures[String(m.id)] = m;
+  });
+  document.getElementById('calStatus').textContent = key+' · LOCKED DECK · '+ms.length+' fixtures · '+withPicks+' with engine picks · settled accuracy '+hits+'/'+settled+(settled?' ('+pct(hits/settled,0)+')':' — pending settlement');
+  const board = document.getElementById('calBoard');
+  board.innerHTML = ms.length ? ms.map(m=>fixtureCard(m)).join('')
+    : '<div class="glass5d panel" style="grid-column:1/-1"><p class="note">The archive for this day contains no fixtures.</p></div>';
+  window.o5dReveal(); animateBars(board);
+}
+function renderCalEspn(key, ms){
+  const live = ms.filter(m=>m.state==='in').length;
+  const sorted = ms.slice().sort((a,b)=>(a.state==='post'?1:0)-(b.state==='post'?1:0)).slice(0,30);
+  document.getElementById('calStatus').textContent = key+' · ESPN FEED · '+O5D_FEED_STATUS.succeeded+'/'+O5D_FEED_STATUS.attempted+' leagues · '+ms.length+' fixtures'+(live?' · '+live+' in play':'')+' · predictions publish automatically with the next archive';
+  const board = document.getElementById('calBoard');
+  board.innerHTML = sorted.length ? '<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px">'+sorted.map(calEspnRow).join('')+'</div>'
+    : '<div class="glass5d panel" style="grid-column:1/-1"><p class="note">No fixtures reported by the ESPN feed for this day.</p></div>';
+}
+function calEspnRow(m){
+  const done = m.state==='post', live = m.state==='in';
+  const mid = done ? '<span class="tag ghost">'+esc(m.home.score!=null?m.home.score:'–')+'–'+esc(m.away.score!=null?m.away.score:'–')+' FT</span>'
+    : live ? '<span class="tag miss"><span class="live-dot"></span>'+esc(m.clock||'LIVE')+'</span>'
+    : '<span class="tag cyan">⧗ '+o5dEat(m.kickoff)+'</span>';
+  return '<div class="live-row"><span class="note" style="width:34px">'+m.flag+'</span>'
+    +'<b>'+esc(m.home.name)+' v '+esc(m.away.name)+'</b>'
+    +mid
+    +'<span class="tag violet" style="margin-left:auto;flex:none">FORECAST PENDING</span></div>';
+}
 </script>
 </body>
 </html>
