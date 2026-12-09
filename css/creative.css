@@ -284,3 +284,25 @@ footer b{color:#b9c9ec;letter-spacing:.12em}
 }
 
 @media(max-width:760px){#nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+
+/* NEXUS mobile command rail: one predictable, thumb-friendly navigation row. */
+@media(max-width:760px){
+  header{align-items:center;row-gap:8px}
+  #nav{
+    display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important;
+    width:100%;min-width:0;order:3;gap:6px;margin:0;padding:2px 1px 5px;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity;
+  }
+  #nav::-webkit-scrollbar{display:none}
+  #nav button{
+    flex:0 0 auto;min-width:84px;min-height:42px;padding:9px 12px;
+    white-space:nowrap;font-size:10px;letter-spacing:.015em;
+    scroll-snap-align:start;
+  }
+  .hdr-right{gap:6px}
+  .clockchip{font-size:10px}
+  .logo small{font-size:7px;letter-spacing:.1em}
+}
