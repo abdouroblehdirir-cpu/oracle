@@ -655,8 +655,26 @@ function renderMatches(){
    + leagues.map(l=>'<option value="'+l+'"'+(f.league===l?' selected':'')+'>'+esc(l)+'</option>').join('')
    + '</select>'
    + '<input class="inp" style="width:min(220px,60vw);padding:7px 10px" placeholder="'+t('srch')+'" value="'+esc(f.q||'')+'" oninput="setQ(this.value)"></div>'
-   + (S.loading? skels(8) : (list.length? '<div class="grid3">'+list.map(m=>matchCard(m)).join('')+'</div>'
+   + (S.loading? skels(8) : kickoffRail(list)
+      + (list.length? '<div class="grid3">'+list.map(m=>matchCard(m)).join('')+'</div>'
       : '<div class="glass empty"><div class="ic">⚽</div>'+(S.lastUpdate?t('nores'):'…')+'</div>'));
+}
+function kickoffRail(list){
+  const ms = list.filter(m=>m.kickoff).sort((a,b)=>a.kickoff-b.kickoff);
+  if(ms.length<3) return '';
+  const t0 = ms[0].kickoff, t1 = ms[ms.length-1].kickoff;
+  const span = Math.max(t1-t0, 1);
+  const now = Date.now();
+  const dots = ms.map(m=>{
+    const b = bestPick(m.id);
+    const cls = m.state==='in' ? ' rl-live' : (b&&b.risk==='low' ? ' rl-low' : b&&b.risk==='med' ? ' rl-med' : '');
+    const left = ((m.kickoff-t0)/span*100).toFixed(2);
+    return '<i class="rl-dot'+cls+'" style="left:'+left+'%" title="'+esc(m.home.name+' v '+m.away.name+' \u00b7 '+hm(m.kickoff))+'" onclick="openMatch(\''+m.id+'\')"></i>';
+  }).join('');
+  const nowL = (now>=t0 && now<=t1) ? '<b class="rl-now" style="left:'+((now-t0)/span*100).toFixed(2)+'%" title="'+t('rl_now')+'"></b>' : '';
+  return '<div class="glass panel kickoff-rail" data-rv><h4 class="sub">'+t('rl_title')+'</h4>'
+  + '<div class="rl-track">'+nowL+dots+'</div>'
+  + '<div class="note rl-ends">'+esc(hm(t0))+' — '+esc(hm(t1))+' EAT \u00b7 '+ms.length+' '+t('matches')+'</div></div>';
 }
 function setRisk(r){ S.filters.risk=r; renderView(); }
 function setQ(v){
@@ -789,8 +807,9 @@ function calibrationTable(){
   const bins=m.n?m.bins:Array.from({length:5},(_,i)=>({lo:i*0.2,hi:(i+1)*0.2,n:0,meanP:null,rate:null}));
   return '<h4 class="sub">'+t('calib_title')+'</h4><p class="note">'+t('calib_note')+'</p>'
     + (m.n?'':'<p class="note">'+t('calib_empty')+'</p>')
-    + '<table class="tbl"><tr><th>'+t('calib_bin')+'</th><th>'+t('mm_n')+'</th><th>'+t('calib_pred')+'</th><th>'+t('calib_actual')+'</th></tr>'
-    + bins.map(b=>'<tr><td>'+Math.round(b.lo*100)+'–'+Math.round(b.hi*100)+'%</td><td class="num">'+b.n+'</td><td class="num">'+(b.meanP==null?'—':(b.meanP*100).toFixed(1)+'%')+'</td><td class="num">'+(b.rate==null?'—':(b.rate*100).toFixed(1)+'%')+'</td></tr>').join('')
+    + '<table class="tbl"><tr><th>'+t('calib_bin')+'</th><th>'+t('mm_n')+'</th><th>'+t('calib_pred')+'</th><th>'+t('calib_actual')+'</th><th style="width:26%"></th></tr>'
+    + bins.map(b=>'<tr><td>'+Math.round(b.lo*100)+'–'+Math.round(b.hi*100)+'%</td><td class="num">'+b.n+'</td><td class="num">'+(b.meanP==null?'—':(b.meanP*100).toFixed(1)+'%')+'</td><td class="num">'+(b.rate==null?'—':(b.rate*100).toFixed(1)+'%')+'</td>'
+      + '<td>'+(b.meanP==null?'':'<div class="cal-pred" style="width:'+(b.meanP*100).toFixed(1)+'%"></div>')+(b.rate==null?'':'<div class="cal-act" style="width:'+(b.rate*100).toFixed(1)+'%"></div>')+'</td></tr>').join('')
     + '</table>';
 }
 

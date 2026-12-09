@@ -440,3 +440,19 @@ table.tbl.ctx{max-width:420px}
 .sh-row:last-child{border-bottom:none}
 .sh-row kbd{font-family:var(--mono);font-size:12px;color:var(--gr);background:rgba(0,255,136,.08);border:1px solid var(--stroke);border-radius:6px;padding:3px 9px;min-width:64px;text-align:center}
 .sh-row span{font-size:13px}
+
+/* ============ kickoff timeline rail ============ */
+.kickoff-rail{margin-bottom:14px;padding:14px 18px}
+.rl-track{position:relative;height:36px;background:linear-gradient(90deg,rgba(0,212,255,.05),rgba(0,255,136,.06));border:1px solid var(--stroke);border-radius:20px;margin:6px 0 4px}
+.rl-dot{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--dim);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.rl-dot:hover{transform:scale(1.6);z-index:2}
+.rl-dot.rl-low{background:var(--gr);box-shadow:0 0 7px rgba(0,255,136,.55)}
+.rl-dot.rl-med{background:var(--cy);box-shadow:0 0 7px rgba(0,212,255,.5)}
+.rl-dot.rl-live{background:var(--rd);box-shadow:0 0 9px rgba(255,51,85,.7);animation:pulse 1.2s infinite}
+.rl-now{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--pk);box-shadow:0 0 8px rgba(255,215,0,.8);border-radius:2px}
+.rl-ends{font-size:11.5px}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+
+/* ============ calibration bars ============ */
+.cal-pred{height:5px;background:var(--cy);border-radius:3px;margin:2px 0;min-width:2px;opacity:.85}
+.cal-act{height:5px;background:var(--gr);border-radius:3px;margin:2px 0;min-width:2px}
