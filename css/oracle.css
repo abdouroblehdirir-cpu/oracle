@@ -319,6 +319,40 @@ footer.site{position:relative;z-index:10;border-top:1px solid var(--line);backgr
 .okbox{padding:14px 16px;border-radius:14px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3);
   font-family:var(--font-mono);font-size:11.5px;color:var(--emerald);line-height:1.7}
 
+/* Live feed rows + news items (Overview, automatic) */
+.live-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.03);
+  border:1px solid var(--line);font-size:12.5px;font-family:var(--font-mono);flex-wrap:wrap;transition:border-color .2s,background .2s}
+.live-row:hover{border-color:rgba(0,245,212,.45);background:rgba(0,245,212,.04)}
+.live-row b{font-family:var(--font-body);font-weight:600;font-size:12.5px}
+.news-item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);
+  border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:border-color .2s,background .2s,transform .2s}
+.news-item:hover{border-color:rgba(0,245,212,.5);background:rgba(0,245,212,.04);transform:translateX(3px)}
+.news-item b{font-size:13px;font-weight:600;font-family:var(--font-body);line-height:1.45}
+.news-item .note{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html.light .live-row,html.light .news-item{background:rgba(3,5,10,.03)}
+
+/* Prediction calendar + accumulator builder (Fixtures) */
+.calstrip{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.calstrip::-webkit-scrollbar{display:none}
+.calday{flex:none;display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:9px 13px;border-radius:13px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink-2);font-family:var(--font-mono);font-size:10.5px;
+  letter-spacing:.08em;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.calday b{font-size:13px;color:var(--ink);letter-spacing:.04em}
+.calday:hover{border-color:rgba(139,92,246,.55);transform:translateY(-2px)}
+.calday.on{border-color:var(--cyan);background:rgba(0,245,212,.07);box-shadow:0 0 18px rgba(0,245,212,.12)}
+.calday .avl{font-size:9px;letter-spacing:.1em}
+.calday .avl.ok{color:var(--emerald)}
+.calday .avl.no{color:var(--ink-3)}
+.calday .avl.today{color:var(--cyan)}
+html.light .calday{background:rgba(3,5,10,.03)}
+.acc-leg{display:grid;grid-template-columns:34px 1fr auto auto auto;gap:12px;align-items:center;padding:10px 13px;
+  border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:12.5px;cursor:pointer;transition:border-color .2s,background .2s}
+.acc-leg:hover{border-color:rgba(0,245,212,.5);background:rgba(0,245,212,.04)}
+.acc-leg .n{font-family:var(--font-mono);color:var(--ink-3);font-size:11px}
+.acc-leg .fx{font-family:var(--font-body);font-weight:600}
+.acc-leg .fx small{display:block;font-family:var(--font-mono);font-size:10px;color:var(--ink-3);letter-spacing:.08em;font-weight:400}
+@media(max-width:640px){.acc-leg{grid-template-columns:26px 1fr auto}}
+
 /* Toasts */
 #toasts{position:fixed;bottom:18px;right:18px;z-index:80;display:flex;flex-direction:column;gap:9px;pointer-events:none}
 .toast{padding:11px 16px;border-radius:13px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink);
