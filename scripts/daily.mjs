@@ -337,6 +337,27 @@ async function buildArchive(day, retro=false){
       autoCalibMeta={sample:recent.length,meanProbability:+meanP.toFixed(4),realizedHitRate:+hitRate.toFixed(4),riskTierFactor:+autoCalib.toFixed(3),note:'Bounded ±10% risk-tier adjustment; probabilities themselves are never inflated.'};
     }
   }catch(e){}
+  /* Closed loop: band-wise corrections learned from the resolved ledger (the same
+     rows the continuous back-test scores) are applied to every new forecast.
+     Bounded ±10%, shrunk by sample size; locked forecasts stay immutable. */
+  let bandCalib=[];
+  try{
+    const prevAudit2=JSON.parse(fs.readFileSync(path.join(DATA,'audit.json'),'utf8'));
+    const rows2=[]; Object.values(prevAudit2.marketPicks||{}).forEach(rs=>rows2.push(...(rs||[])));
+    const resolved=rows2.filter(r=>r.resolved!==null&&r.resolved!==undefined&&Number.isFinite(Number(r.p)));
+    const bins=Array.from({length:5},()=>({n:0,sumP:0,hits:0}));
+    resolved.forEach(r=>{const pr=Math.min(0.9999,Math.max(0,Number(r.p)));const b=bins[Math.min(4,Math.floor(pr*5))];b.n++;b.sumP+=pr;b.hits+=r.resolved?1:0;});
+    bandCalib=bins.map((b,i)=>{
+      if(b.n<10||!b.sumP) return {band:(i*20)+'-'+((i+1)*20)+'%',n:b.n,factor:1};
+      const meanP=b.sumP/b.n, observed=b.hits/b.n;
+      const raw=Math.min(1.2,Math.max(0.8,observed/meanP));
+      const w=b.n/(b.n+30);
+      const factor=Math.min(1.1,Math.max(0.9,1+w*(raw-1)));
+      return {band:(i*20)+'-'+((i+1)*20)+'%',n:b.n,meanProbability:+meanP.toFixed(4),observedRate:+observed.toFixed(4),factor:+factor.toFixed(4)};
+    });
+    if(autoCalibMeta) autoCalibMeta.bandCalibration={bins:bandCalib,note:'Band-wise corrections learned from the resolved ledger (back-test closed loop); bounded ±10% and shrunk by sample size.'};
+  }catch(e){}
+  const bandFactor=p2=>{ const b=bandCalib[Math.min(4,Math.floor(Math.min(0.9999,Math.max(0,p2))*5))]; return b&&b.factor?b.factor:1; };
   const out = matches.map(m=>{
     const prior = previousById.get(String(m.id));
     const base = { id:m.id, league:m.league, kickoff:m.kickoff, state:m.state, completed:m.completed,
@@ -361,7 +382,8 @@ async function buildArchive(day, retro=false){
       const p = predictMatch(m, tables[m.league]||[], intel);
       if(p){
         if(intel && (intel.home||intel.away||intel.h2h)) base.teamIntel = intel;
-        const mk = buildMarkets(p, m, autoCalib).filter(x=>!x.key.startsWith('CS'));
+        let mk = buildMarkets(p, m, autoCalib).filter(x=>!x.key.startsWith('CS'));
+        if(bandCalib.some(b=>b.factor!==1)) mk = mk.map(x=>{ const f=bandFactor(x.p); if(f===1) return x; const p2=Math.min(0.995,Math.max(0.005,x.p*f)); return { ...x, p:p2, risk:riskOf(p2,autoCalib), fair:1/p2 }; });
         base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), risk:x.risk, reason:x.reason, fair:x.fair!=null?+x.fair.toFixed(2):undefined, odds:oddsResult.odds, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,identity:oddsResult.identity||null,checkedAt:generatedAt.toISOString()} }; });
         const CORE_PICK_KEYS = ['H','D','A','1X','X2','12','O1.5','U1.5','O2.5','U2.5','O3.5','U3.5','BttsY','BttsN'];
         const primary = mk.find(x=>CORE_PICK_KEYS.includes(x.key));

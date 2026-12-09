@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T20:25:05.801Z",
+  "generated": "2026-12-09T21:20:47.430Z",
   "engine": "oracle5d-100-config-v2",
   "legSizes": [
     6,
@@ -10,6 +10,756 @@
     20
   ],
   "accumulators": [
+    {
+      "date": "2026-12-11",
+      "builtAt": "2026-12-09T21:20:47.430Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 6,
+      "mode": "prospective",
+      "combinedP": 0.40115,
+      "fairOdds": 2.4928,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401900857",
+          "home": "Al Qadsiah",
+          "away": "Al Fateh",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T11:40Z",
+          "key": "1X",
+          "sel": "Al Qadsiah / Draw",
+          "p": 0.890603
+        },
+        {
+          "id": "401875484",
+          "home": "Heracles Almelo",
+          "away": "FC Volendam",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.873412
+        },
+        {
+          "id": "401900859",
+          "home": "Al Kholood",
+          "away": "Al Hilal",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T14:50Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.857345
+        },
+        {
+          "id": "401875482",
+          "home": "Jong AZ",
+          "away": "NAC Breda",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.849012
+        },
+        {
+          "id": "401888364",
+          "home": "Çorum FK",
+          "away": "Amed SFK",
+          "league": "tur.1",
+          "kickoff": "2026-12-11T17:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846755
+        },
+        {
+          "id": "401874775",
+          "home": "Udinese",
+          "away": "Frosinone",
+          "league": "ita.1",
+          "kickoff": "2026-12-11T19:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.836713
+        }
+      ],
+      "digest": "ceee9e4b691c56e4e78c108e888d5f6e74fdf4fcea9732ad911bed31e7b22d6a"
+    },
+    {
+      "date": "2026-12-11",
+      "builtAt": "2026-12-09T21:20:47.430Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 7,
+      "mode": "prospective",
+      "combinedP": 0.333237,
+      "fairOdds": 3.0009,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401900857",
+          "home": "Al Qadsiah",
+          "away": "Al Fateh",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T11:40Z",
+          "key": "1X",
+          "sel": "Al Qadsiah / Draw",
+          "p": 0.890603
+        },
+        {
+          "id": "401875484",
+          "home": "Heracles Almelo",
+          "away": "FC Volendam",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.873412
+        },
+        {
+          "id": "401900859",
+          "home": "Al Kholood",
+          "away": "Al Hilal",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T14:50Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.857345
+        },
+        {
+          "id": "401875482",
+          "home": "Jong AZ",
+          "away": "NAC Breda",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.849012
+        },
+        {
+          "id": "401888364",
+          "home": "Çorum FK",
+          "away": "Amed SFK",
+          "league": "tur.1",
+          "kickoff": "2026-12-11T17:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846755
+        },
+        {
+          "id": "401874775",
+          "home": "Udinese",
+          "away": "Frosinone",
+          "league": "ita.1",
+          "kickoff": "2026-12-11T19:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.836713
+        },
+        {
+          "id": "401885024",
+          "home": "1. FC Magdeburg",
+          "away": "1. FC Nürnberg",
+          "league": "ger.2",
+          "kickoff": "2026-12-11T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.830703
+        }
+      ],
+      "digest": "48a2fa9cc570cf9ad5952a22bab801c7e39a239f60634d106d21d2db1e5a5557"
+    },
+    {
+      "date": "2026-12-11",
+      "builtAt": "2026-12-09T21:20:47.430Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 8,
+      "mode": "prospective",
+      "combinedP": 0.275531,
+      "fairOdds": 3.6294,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401900857",
+          "home": "Al Qadsiah",
+          "away": "Al Fateh",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T11:40Z",
+          "key": "1X",
+          "sel": "Al Qadsiah / Draw",
+          "p": 0.890603
+        },
+        {
+          "id": "401875484",
+          "home": "Heracles Almelo",
+          "away": "FC Volendam",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.873412
+        },
+        {
+          "id": "401900859",
+          "home": "Al Kholood",
+          "away": "Al Hilal",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T14:50Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.857345
+        },
+        {
+          "id": "401875482",
+          "home": "Jong AZ",
+          "away": "NAC Breda",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.849012
+        },
+        {
+          "id": "401888364",
+          "home": "Çorum FK",
+          "away": "Amed SFK",
+          "league": "tur.1",
+          "kickoff": "2026-12-11T17:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846755
+        },
+        {
+          "id": "401874775",
+          "home": "Udinese",
+          "away": "Frosinone",
+          "league": "ita.1",
+          "kickoff": "2026-12-11T19:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.836713
+        },
+        {
+          "id": "401885024",
+          "home": "1. FC Magdeburg",
+          "away": "1. FC Nürnberg",
+          "league": "ger.2",
+          "kickoff": "2026-12-11T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.830703
+        },
+        {
+          "id": "401876669",
+          "home": "AS Nancy Lorraine",
+          "away": "Clermont Foot",
+          "league": "fra.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "1X",
+          "sel": "AS Nancy Lorraine / Draw",
+          "p": 0.826833
+        }
+      ],
+      "digest": "514112a5b78f1cbf2c37d221fc6e8a77e5117fc152d988d09a21a6de1738d976"
+    },
+    {
+      "date": "2026-12-11",
+      "builtAt": "2026-12-09T21:20:47.430Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 10,
+      "mode": "prospective",
+      "combinedP": 0.187286,
+      "fairOdds": 5.3394,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401900857",
+          "home": "Al Qadsiah",
+          "away": "Al Fateh",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T11:40Z",
+          "key": "1X",
+          "sel": "Al Qadsiah / Draw",
+          "p": 0.890603
+        },
+        {
+          "id": "401875484",
+          "home": "Heracles Almelo",
+          "away": "FC Volendam",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.873412
+        },
+        {
+          "id": "401900859",
+          "home": "Al Kholood",
+          "away": "Al Hilal",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T14:50Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.857345
+        },
+        {
+          "id": "401875482",
+          "home": "Jong AZ",
+          "away": "NAC Breda",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.849012
+        },
+        {
+          "id": "401888364",
+          "home": "Çorum FK",
+          "away": "Amed SFK",
+          "league": "tur.1",
+          "kickoff": "2026-12-11T17:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846755
+        },
+        {
+          "id": "401874775",
+          "home": "Udinese",
+          "away": "Frosinone",
+          "league": "ita.1",
+          "kickoff": "2026-12-11T19:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.836713
+        },
+        {
+          "id": "401885024",
+          "home": "1. FC Magdeburg",
+          "away": "1. FC Nürnberg",
+          "league": "ger.2",
+          "kickoff": "2026-12-11T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.830703
+        },
+        {
+          "id": "401876669",
+          "home": "AS Nancy Lorraine",
+          "away": "Clermont Foot",
+          "league": "fra.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "1X",
+          "sel": "AS Nancy Lorraine / Draw",
+          "p": 0.826833
+        },
+        {
+          "id": "401875487",
+          "home": "Almere City",
+          "away": "VVV-Venlo",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.824919
+        },
+        {
+          "id": "401883094",
+          "home": "Almería",
+          "away": "Albacete",
+          "league": "esp.2",
+          "kickoff": "2026-12-11T19:30Z",
+          "key": "1X",
+          "sel": "Almería / Draw",
+          "p": 0.823992
+        }
+      ],
+      "digest": "43906a819a11eeeea0543023edb021c70e45e6db09ac190a7ec7b1190b1ec373"
+    },
+    {
+      "date": "2026-12-11",
+      "builtAt": "2026-12-09T21:20:47.430Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 15,
+      "mode": "prospective",
+      "combinedP": 0.06705,
+      "fairOdds": 14.9142,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401900857",
+          "home": "Al Qadsiah",
+          "away": "Al Fateh",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T11:40Z",
+          "key": "1X",
+          "sel": "Al Qadsiah / Draw",
+          "p": 0.890603
+        },
+        {
+          "id": "401875484",
+          "home": "Heracles Almelo",
+          "away": "FC Volendam",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.873412
+        },
+        {
+          "id": "401900859",
+          "home": "Al Kholood",
+          "away": "Al Hilal",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T14:50Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.857345
+        },
+        {
+          "id": "401875482",
+          "home": "Jong AZ",
+          "away": "NAC Breda",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.849012
+        },
+        {
+          "id": "401888364",
+          "home": "Çorum FK",
+          "away": "Amed SFK",
+          "league": "tur.1",
+          "kickoff": "2026-12-11T17:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846755
+        },
+        {
+          "id": "401874775",
+          "home": "Udinese",
+          "away": "Frosinone",
+          "league": "ita.1",
+          "kickoff": "2026-12-11T19:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.836713
+        },
+        {
+          "id": "401885024",
+          "home": "1. FC Magdeburg",
+          "away": "1. FC Nürnberg",
+          "league": "ger.2",
+          "kickoff": "2026-12-11T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.830703
+        },
+        {
+          "id": "401876669",
+          "home": "AS Nancy Lorraine",
+          "away": "Clermont Foot",
+          "league": "fra.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "1X",
+          "sel": "AS Nancy Lorraine / Draw",
+          "p": 0.826833
+        },
+        {
+          "id": "401875487",
+          "home": "Almere City",
+          "away": "VVV-Venlo",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.824919
+        },
+        {
+          "id": "401883094",
+          "home": "Almería",
+          "away": "Albacete",
+          "league": "esp.2",
+          "kickoff": "2026-12-11T19:30Z",
+          "key": "1X",
+          "sel": "Almería / Draw",
+          "p": 0.823992
+        },
+        {
+          "id": "401875483",
+          "home": "Jong Ajax",
+          "away": "MVV Maastricht",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.823646
+        },
+        {
+          "id": "401876069",
+          "home": "Jong FC Utrecht",
+          "away": "RKC Waalwijk",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.818542
+        },
+        {
+          "id": "401881726",
+          "home": "Austria Lustenau",
+          "away": "TSV Hartberg",
+          "league": "aut.1",
+          "kickoff": "2026-12-11T18:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.814107
+        },
+        {
+          "id": "401900860",
+          "home": "Al Ittihad",
+          "away": "Al Ahli",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.812914
+        },
+        {
+          "id": "401875486",
+          "home": "FC Emmen",
+          "away": "Jong PSV",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.802388
+        }
+      ],
+      "digest": "89d76bd502ee54357a5dcd07ed088d1fe33ae2f8fdb07968cb1dc532f6fcfb73"
+    },
+    {
+      "date": "2026-12-11",
+      "builtAt": "2026-12-09T21:20:47.430Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 20,
+      "mode": "prospective",
+      "combinedP": 0.020089,
+      "fairOdds": 49.7785,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401900857",
+          "home": "Al Qadsiah",
+          "away": "Al Fateh",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T11:40Z",
+          "key": "1X",
+          "sel": "Al Qadsiah / Draw",
+          "p": 0.890603
+        },
+        {
+          "id": "401875484",
+          "home": "Heracles Almelo",
+          "away": "FC Volendam",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.873412
+        },
+        {
+          "id": "401900859",
+          "home": "Al Kholood",
+          "away": "Al Hilal",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T14:50Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.857345
+        },
+        {
+          "id": "401875482",
+          "home": "Jong AZ",
+          "away": "NAC Breda",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.849012
+        },
+        {
+          "id": "401888364",
+          "home": "Çorum FK",
+          "away": "Amed SFK",
+          "league": "tur.1",
+          "kickoff": "2026-12-11T17:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846755
+        },
+        {
+          "id": "401874775",
+          "home": "Udinese",
+          "away": "Frosinone",
+          "league": "ita.1",
+          "kickoff": "2026-12-11T19:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.836713
+        },
+        {
+          "id": "401885024",
+          "home": "1. FC Magdeburg",
+          "away": "1. FC Nürnberg",
+          "league": "ger.2",
+          "kickoff": "2026-12-11T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.830703
+        },
+        {
+          "id": "401876669",
+          "home": "AS Nancy Lorraine",
+          "away": "Clermont Foot",
+          "league": "fra.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "1X",
+          "sel": "AS Nancy Lorraine / Draw",
+          "p": 0.826833
+        },
+        {
+          "id": "401875487",
+          "home": "Almere City",
+          "away": "VVV-Venlo",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.824919
+        },
+        {
+          "id": "401883094",
+          "home": "Almería",
+          "away": "Albacete",
+          "league": "esp.2",
+          "kickoff": "2026-12-11T19:30Z",
+          "key": "1X",
+          "sel": "Almería / Draw",
+          "p": 0.823992
+        },
+        {
+          "id": "401875483",
+          "home": "Jong Ajax",
+          "away": "MVV Maastricht",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.823646
+        },
+        {
+          "id": "401876069",
+          "home": "Jong FC Utrecht",
+          "away": "RKC Waalwijk",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.818542
+        },
+        {
+          "id": "401881726",
+          "home": "Austria Lustenau",
+          "away": "TSV Hartberg",
+          "league": "aut.1",
+          "kickoff": "2026-12-11T18:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.814107
+        },
+        {
+          "id": "401900860",
+          "home": "Al Ittihad",
+          "away": "Al Ahli",
+          "league": "ksa.1",
+          "kickoff": "2026-12-11T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.812914
+        },
+        {
+          "id": "401875486",
+          "home": "FC Emmen",
+          "away": "Jong PSV",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.802388
+        },
+        {
+          "id": "401876671",
+          "home": "Stade Laval",
+          "away": "Dunkerque",
+          "league": "fra.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.796285
+        },
+        {
+          "id": "401876072",
+          "home": "Vitesse",
+          "away": "Helmond Sport",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.795735
+        },
+        {
+          "id": "401875485",
+          "home": "De Graafschap",
+          "away": "FC Dordrecht",
+          "league": "ned.2",
+          "kickoff": "2026-12-11T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.791853
+        },
+        {
+          "id": "401892128",
+          "home": "Adelaide United FC",
+          "away": "Macarthur FC",
+          "league": "aus.1",
+          "kickoff": "2026-12-11T08:40Z",
+          "key": "X2",
+          "sel": "Draw / Macarthur FC",
+          "p": 0.773307
+        },
+        {
+          "id": "401882773",
+          "home": "Elche",
+          "away": "Sevilla",
+          "league": "esp.1",
+          "kickoff": "2026-12-11T20:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.772209
+        }
+      ],
+      "digest": "2787ea59e7a252d1ec184a04fade30a84c1f70d5c8e82917ec13158dff21c874"
+    },
     {
       "date": "2026-12-10",
       "builtAt": "2026-12-09T16:48:29.255Z",
@@ -1524,10 +2274,10 @@
     }
   ],
   "summary": {
-    "total": 12,
-    "pending": 12,
+    "total": 18,
+    "pending": 18,
     "hit": 0,
     "miss": 0,
-    "newlyLocked": 0
+    "newlyLocked": 6
   }
 }
