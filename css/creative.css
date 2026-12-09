@@ -21,3 +21,21 @@
   #cmdkList .ck-item span{text-align:left}
 }
 @media(prefers-reduced-motion:reduce){.o5-cmd-trigger{transition:none!important}}
+
+
+/* Fixture intelligence cards: clear state, calibrated estimate and compact signal hierarchy. */
+.mcard{position:relative;isolation:isolate;overflow:hidden}
+.mcard:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,rgba(92,242,202,.05),rgba(92,242,202,.55),rgba(92,242,202,.05));opacity:.7;pointer-events:none}
+.mcard[data-state="live"]:before{background:linear-gradient(180deg,transparent,#ff536b,transparent);opacity:1}
+.mcard-headline{margin-left:auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9c4d6;font-size:10px}
+.mcard-estimate{margin-top:9px;padding:9px 10px 8px;border:1px solid rgba(103,222,207,.12);border-radius:9px;background:linear-gradient(110deg,rgba(22,54,65,.2),rgba(7,16,29,.32))}
+.mcard-estimate-label,.mcard-estimate-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mcard-estimate-label{color:#8fa9ba;font:600 9px 'Share Tech Mono',monospace;letter-spacing:.09em}
+.mcard-estimate-label b{color:#d8fff2;font:700 12px 'Rajdhani',sans-serif;letter-spacing:0}
+.mcard-meter{height:4px;margin:7px 0 6px;overflow:hidden;border-radius:99px;background:rgba(145,173,195,.13)}
+.mcard-meter span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#279c91,#6df0c5);box-shadow:0 0 12px rgba(90,232,194,.35);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.mcard-estimate-foot{color:#71899e;font-size:9px;letter-spacing:.025em}
+.mcard[data-state="live"] .mcard-estimate{border-color:rgba(255,83,107,.2)}
+.mcard[data-risk="high"] .mcard-meter span{background:linear-gradient(90deg,#9d5964,#e88b83);box-shadow:none}
+@media(max-width:760px){.mcard-estimate{padding:8px 9px}.mcard-headline{max-width:42%}}
+@media(prefers-reduced-motion:reduce){.mcard-meter span{transition:none}}
