@@ -70,9 +70,14 @@
       clock.insertAdjacentElement('afterend',chip);
     }
     const f=O5D_FEED_STATUS;
+    const TAU=2*Math.PI, RR=7, CIRC=(TAU*RR).toFixed(1);
+    function ring(done,total){
+      const frac=total?done/total:0;
+      return '<svg class="fh-ring" viewBox="0 0 18 18" aria-hidden="true"><circle class="fh-ring-bg" cx="9" cy="9" r="'+RR+'"/><circle class="fh-ring-fg" cx="9" cy="9" r="'+RR+'" stroke-dasharray="'+(frac*TAU*RR).toFixed(1)+' '+CIRC+'"/></svg>';
+    }
     if(!f.attempted||!f.updatedAt){
-      const progress=f.attempted?(' · '+f.succeeded+'/'+f.attempted):'';
-      chip.textContent=(LANG==='fr'?'ANALYSE DES FLUX':'SCANNING FEEDS')+progress;
+      chip.innerHTML='<span class="fh-dot" aria-hidden="true"></span><b class="fh-label">'+(LANG==='fr'?'ANALYSE DES FLUX':'SCANNING FEEDS')+'</b>'
+        +(f.attempted?'<span class="fh-seg">'+f.succeeded+'/'+f.attempted+'</span>':'');
       chip.dataset.state='pending';
       chip.title=LANG==='fr'?'Le relevé des compétitions est toujours en cours':'Competition scan is still running; do not treat this as an online or offline result';
       return;
@@ -81,9 +86,12 @@
     const updated=new Intl.DateTimeFormat(undefined,{timeZone:'Africa/Djibouti',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(f.updatedAt));
     const state=ok===0?'critical':failed>0?'partial':'online';
     const label=state==='critical'?(LANG==='fr'?'INDISPONIBLE':'UNAVAILABLE'):state==='partial'?(LANG==='fr'?'PARTIEL':'PARTIAL'):(LANG==='fr'?'EN LIGNE':'ONLINE');
-    chip.textContent=label+' · '+ok+'/'+total+' · '+f.fixtureCount;
+    chip.innerHTML='<span class="fh-dot" aria-hidden="true"></span><b class="fh-label">'+label+'</b>'
+      +'<span class="fh-seg">'+ring(ok,total)+ok+'/'+total+'</span>'
+      +'<span class="fh-seg fh-seg2">'+f.fixtureCount+' '+(LANG==='fr'?'matchs':'fixtures')+'</span>';
+    chip.setAttribute('aria-label',label+' · '+ok+'/'+total+' · '+f.fixtureCount);
     chip.dataset.state=state;
-    chip.title=(LANG==='fr'?'Compétitions avec réponse valide':'Competitions with valid response')+': '+ok+'/'+total+' | '+(LANG==='fr'?'Matchs reçus':'Fixtures received')+': '+f.fixtureCount+' | '+(LANG==='fr'?'Dernière mise à jour':'Last update')+': '+updated+' | '+(LANG==='fr'?'Date demandée':'Requested date')+': '+(f.requestedDate||'—')+(failed?' | '+f.failures.map(x=>x.league+': '+x.error).join('; '):'');
+    chip.title=(LANG==='fr'?'Compétitions avec réponse valide':'Competitions with valid response')+': '+ok+'/'+total+' | '+(LANG==='fr'?'Matchs reçus':'Fixtures received')+': '+f.fixtureCount+' | '+(LANG==='fr'?'Dernière mise à jour':'Last update')+': '+updated+' EAT | '+(LANG==='fr'?'Date demandée':'Requested date')+': '+(f.requestedDate||'—')+(failed?' | '+f.failures.map(x=>x.league+': '+x.error).join('; '):'');
   }
   syncFeedHealth();
   setInterval(syncFeedHealth,8000);

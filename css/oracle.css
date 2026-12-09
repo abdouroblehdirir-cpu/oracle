@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · NEBULA 5D — unified design system (build 304)
+   ORACLE Ω · NEBULA 5D — unified design system (build 305)
    One file. Every surface of the platform.
    Foundations preserved: 24-model architecture, verified fixtures,
    bookmaker odds evidence, integrity audits, EAT (UTC+3) everywhere.
@@ -907,3 +907,35 @@ footer b{color:var(--tx);font-family:var(--disp);letter-spacing:.1em;font-size:1
   background-size:220% auto;animation:titleflow 4s linear infinite;opacity:.7;
 }
 .ov-stats .stat:hover{border-color:rgba(139,92,246,.45)}
+
+/* ---------- 25 · feed telemetry capsule ---------- */
+.feed-health{
+  display:inline-flex;align-items:center;gap:9px;margin-left:10px;padding:6px 12px;
+  border-radius:13px;border:1px solid rgba(160,190,255,.22);background:rgba(14,20,44,.55);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim);white-space:nowrap;cursor:help;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  transition:border-color .3s,box-shadow .3s;
+}
+.feed-health .fh-dot{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 10px var(--gr);animation:livepulse 1.6s infinite}
+.feed-health .fh-label{color:var(--gr);letter-spacing:.2em}
+.feed-health .fh-seg{display:inline-flex;align-items:center;gap:5px;color:var(--tx);opacity:.85}
+.feed-health .fh-seg2{color:var(--dim2);opacity:1}
+.feed-health .fh-seg+.fh-seg{padding-left:9px;border-left:1px solid var(--line)}
+.feed-health .fh-ring{width:13px;height:13px;transform:rotate(-90deg);flex:none}
+.feed-health .fh-ring-bg{fill:none;stroke:rgba(140,170,255,.18);stroke-width:2.6}
+.feed-health .fh-ring-fg{fill:none;stroke:var(--gr);stroke-width:2.6;stroke-linecap:round;transition:stroke-dasharray .6s var(--ease)}
+.feed-health[data-state="pending"] .fh-dot{background:var(--cy);box-shadow:0 0 10px var(--cy);animation:fhscan 1.1s ease-in-out infinite}
+.feed-health[data-state="pending"] .fh-label{color:var(--cy)}
+.feed-health[data-state="pending"]{border-color:rgba(0,229,255,.4)}
+.feed-health[data-state="partial"]{border-color:rgba(255,181,71,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 18px rgba(255,181,71,.12)}
+.feed-health[data-state="partial"] .fh-dot{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.feed-health[data-state="partial"] .fh-label{color:var(--gold)}
+.feed-health[data-state="partial"] .fh-ring-fg{stroke:var(--gold)}
+.feed-health[data-state="critical"]{border-color:rgba(255,61,113,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 20px rgba(255,61,113,.16)}
+.feed-health[data-state="critical"] .fh-dot{background:var(--rd);box-shadow:0 0 10px var(--rd)}
+.feed-health[data-state="critical"] .fh-label{color:var(--rd)}
+.feed-health[data-state="critical"] .fh-ring-fg{stroke:var(--rd)}
+@keyframes fhscan{0%,100%{opacity:.3;transform:scale(.82)}50%{opacity:1;transform:scale(1.08)}}
+@media(max-width:700px){.feed-health .fh-seg2{display:none}}
