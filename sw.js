@@ -1,6 +1,6 @@
 /* ORACLE Ω · Nebula 5D — service worker: versioned shell, network-first app updates. */
-const V='oq-v301-nebula';
-const SHELL=['./','index.html','build.txt','css/oracle.css','js/i18n.js','js/api.js','js/models.js','js/odds.js','js/app.js','js/market-lab.js','js/quality.js','js/ai-consensus.js','js/hyper5d.js','manifest.json','icon.svg','methodology/index.html','verify/index.html','data/integrity.json'];
+const V='oq-v302-nebula';
+const SHELL=['./','index.html','build.txt','css/oracle.css','js/i18n.js','js/api.js','js/models.js','js/odds.js','js/app.js','js/quality.js','js/ai-consensus.js','js/hyper5d.js','manifest.json','icon.svg','methodology/index.html','verify/index.html','data/integrity.json'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(V).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });

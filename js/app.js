@@ -9,7 +9,7 @@ const S = {
   news:[], bt:null, filters:{league:'all',risk:'all',fav:false,state:'all',sort:'kickoff',q:''}, newsLoaded:false,
   serverAudit:null, serverVault:null, _arch:{},
   statsReady:false, statsLeague:'all', statSort:{key:'pts',dir:-1},
-  mxLeague:'all', mxSort:'H', intelTab:'models', _autoAccas:[],
+  mxLeague:'all', mxSort:'H', intelTab:'models',
   favs: o5dStorageJSON('o5d.favs',{})
 };
 // Recover safely from older or partially written browser-local state.
@@ -30,7 +30,7 @@ const PAGE_OF = {dashboard:'dashboard',picks:'picks',performance:'performance',i
 function go(v, options={}){
   const requested=PAGE_OF[v]?v:'dashboard';
   const page=PAGE_OF[requested];
-  if(page==='intel'&&requested!=='intel')S.intelTab=requested;
+  if(page==='intel'&&requested!=='intel'&&document.getElementById('v-'+requested))S.intelTab=requested;
   S.view=page;
   if(!options.skipHistory){
     const url=new URL(location.href);
@@ -134,15 +134,7 @@ function pushRecent(mid){
     o5dStorageSet('o5d.recent', JSON.stringify(ids));
   }catch(e){}
 }
-function recentStrip(){
-  let ids = [];
-  try{ ids = JSON.parse(o5dStorageGet('o5d.recent','[]')); }catch(e){}
-  ids = (Array.isArray(ids)?ids:[]).filter(id=>S.byId[id]).slice(0,6);
-  if(ids.length<2) return '';
-  return '<h2 class="sec">'+t('rc_title')+'</h2><div class="recent-strip" data-rv>'
-  + ids.map(id=>{ const m=S.byId[id]; return '<span class="chip rc-chip" onclick="openMatch(\''+id+'\')">'+esc(m.home.abbr||m.home.name)+' \u2013 '+esc(m.away.abbr||m.away.name)+'</span>'; }).join('')
-  + '</div>';
-}
+
 function setMatchParam(mid){
   try{
     const u = new URL(location.href);
@@ -209,25 +201,6 @@ async function auditPast(daysBack){
   }
 }
 /* ---- live rolling backtest over real completed fixtures ---- */
-async function runBacktest(){
- const perMarket={},rows=[];let n=0,hits=0,sumP=0,skippedRetro=0;
- for(let i=1;i<=2;i++){
-  const dObj=addDays(todayUTC(),-i),d=ymd(dObj);let archive;
-  try{const r=await fetch('data/archive-'+d+'.json',{cache:'no-store'});if(!r.ok)continue;archive=await r.json();}catch(e){continue;}
-  if(archive.retro){skippedRetro++;continue;}
-  let results=[];try{results=await fetchAllFixtures(dObj);}catch(e){continue;}
-  const byId={};results.forEach(m=>byId[String(m.id)]=m);
-  for(const saved of (archive.matches||[])){
-   if(!saved.pick)continue;const result=byId[String(saved.id)];if(!result||!result.completed)continue;
-   const hit=resolvePick(saved.pick,result);if(hit==null)continue;
-   n++;hits+=hit?1:0;sumP+=saved.pick.p;
-   const k=saved.pick.key,g=['H','D','A'].includes(k)?'1X2':['1X','X2','12'].includes(k)?'DC':k.startsWith('Btts')?'BTTS':k.includes('.')?'O/U':'Other';
-   perMarket[g]=perMarket[g]||{n:0,h:0};perMarket[g].n++;perMarket[g].h+=hit?1:0;
-   rows.push({d,match:saved.home.name+' '+result.home.score+'-'+result.away.score+' '+saved.away.name,league:saved.league,key:k,label:k,sel:saved.pick.sel,p:saved.pick.p,hit});
-  }
- }
- S.bt={n,hits,rate:n?hits/n:null,meanP:n?sumP/n:null,perMarket,rows:rows.slice(0,60),skippedRetro,source:'prospective-archives-only'};renderView();
-}
 
 /* ================= render: shell ================= */
 function renderClock(){
@@ -236,20 +209,7 @@ function renderClock(){
 }
 function riskChip(r){ return '<span class="riskchip risk '+r+'">'+t('r_'+ (r==='low'?'low':r==='med'?'med':'high'))+'</span>'; }
 function skels(n){ let s=''; for(let i=0;i<n;i++) s+='<div class="skel"></div>'; return s; }
-function renderResearchHub(){
-  const el=document.getElementById('v-research');if(!el)return;
-  el.innerHTML='<div class="research-head"><div><p class="eyebrow">ORACLE RESEARCH NETWORK · EAT / UTC+3</p><h2 class="sec">Research &amp; Verification</h2><p class="note">Independent evidence tools for inspecting archived forecasts, understanding the methodology, comparing outcomes and studying performance across dates.</p></div><span class="tag cy">EVIDENCE WORKSPACE</span></div>'
-  +'<div class="research-grid">'
-  +'<a class="glass research-card lift" href="guide/"><span class="research-icon">⌘</span><span class="research-kicker">01 / ONBOARDING</span><h3>Platform Guide</h3><p>Learn the fastest route through daily fixtures, performance, intelligence and evidence tools.</p><span class="research-link">OPEN PLATFORM GUIDE ↗</span></a>'
-  +'<a class="glass research-card lift" href="methodology/"><span class="research-icon">∑</span><span class="research-kicker">02 / GOVERNANCE</span><h3>Methodology &amp; Evidence Standards</h3><p>Understand forecast probabilities, model families, price eligibility, calibration and sample-size safeguards.</p><span class="research-link">READ METHODOLOGY ↗</span></a>'
-  +'<a class="glass research-card research-card-next" href="execution/"><span class="research-icon">◈</span><span class="research-kicker">03 / INTEGRITY CONTROL</span><h3>Forecast Integrity &amp; Execution Audit</h3><p>Inspect quote provenance, timestamp eligibility, duplicate/conflict signals and bookmaker coverage.</p><span class="research-link">OPEN EXECUTION AUDIT ↗</span></a>'
-  +'<a class="glass research-card lift" href="verify/"><span class="research-icon">⌁</span><span class="research-kicker">04 / PROVENANCE</span><h3>Public Forecast Verification</h3><p>Inspect archived forecast records, timestamps and SHA-256 provenance fingerprints.</p><span class="research-link">OPEN VERIFICATION ↗</span></a>'
-  +'<a class="glass research-card lift" href="compare/"><span class="research-icon">⇄</span><span class="research-kicker">05 / ACCOUNTABILITY</span><h3>Forecast Accountability</h3><p>Compare archived forecasts with settled outcomes and review market-level calibration.</p><span class="research-link">OPEN COMPARISON ↗</span></a>'
-  +'<a class="glass research-card lift" href="history/"><span class="research-icon">⌗</span><span class="research-kicker">06 / LONGITUDINAL</span><h3>Historical Research Lab</h3><p>Explore cross-date market performance, calibration, baselines and evidence coverage.</p><span class="research-link">OPEN RESEARCH LAB ↗</span></a>'
-  +'</div>'
-  + researchFAQ()
-  +'<div class="glass panel research-method"><h3 class="sub">Evidence before interpretation</h3><p class="note">ORACLE separates prospective forecasts, retrieved outcomes and archived bookmaker quotes. A missing quote remains missing; later market prices are not backfilled as if they were available at forecast time. Sample size, data provenance and market definitions must be reviewed before interpreting performance.</p><div class="research-actions"><button class="btn" onclick="go(\'performance\')">OPEN PERFORMANCE CENTRE</button><button class="btn ghost" onclick="go(\'intel\')">EXPLORE INTELLIGENCE</button></div></div>';
-}
+
 function researchFAQ(){
   const qa = [
     ['faq_1q','faq_1a'],['faq_2q','faq_2a'],['faq_3q','faq_3a'],
@@ -271,61 +231,9 @@ function renderPicks(){
   renderMatches();
   renderAcca();
 }
-function autoAccas(){
-  const cands = [];
-  S.matches.forEach(m=>{ if(m.state==='post') return;
-    (S.markets[m.id]||[]).forEach(b=>{ if(b.risk!=='high' && b.p>=0.5) cands.push({m,b}); });
-  });
-  cands.sort((a,b)=>b.b.p-a.b.p);
-  const perMatch = {};
-  const pool = cands.filter(c=>{ perMatch[c.m.id]=(perMatch[c.m.id]||0)+1; return perMatch[c.m.id]<=2; });
-  const used = new Set();
-  const take = (fl,n)=>{ const out=[];
-    for(const c of pool){ if(out.length>=n) break;
-      if(used.has(c.m.id+'-'+c.b.key) || !fl(c)) continue;
-      out.push(c); used.add(c.m.id+'-'+c.b.key); }
-    return out; };
-  const mk = arr=>arr.map(({m,b})=>({id:m.id+'-'+b.key, matchId:m.id, date:ymd(S.date),
-    matchName:m.home.abbr+' v '+m.away.abbr, home:m.home.name, away:m.away.name, league:m.league,
-    key:b.key, label:b.label, sel:b.sel, p:b.p}));
-  const topUp = (arr,n)=>{ if(arr.length>=n) return arr;
-    for(const c of cands){ if(arr.length>=n) break;
-      if(arr.some(x=>x.m.id===c.m.id && x.b.key===c.b.key) || used.has(c.m.id+'-'+c.b.key)) continue;
-      arr.push(c); used.add(c.m.id+'-'+c.b.key); }
-    return arr; };
-  let a1 = take(c=>c.b.risk==='low',5); if(a1.length<5) a1 = a1.concat(take(c=>c.b.p>=0.65, 5-a1.length)); a1 = topUp(a1,5);
-  let a2 = take(c=>c.b.risk!=='high',5); if(a2.length<5) a2 = a2.concat(take(()=>true, 5-a2.length)); a2 = topUp(a2,5);
-  const a3 = take(()=>true,5); a3.splice(5);
-  return [
-    {id:'auto1', name:t('aod_safest'),   legs:mk(a1)},
-    {id:'auto2', name:t('aod_balanced'), legs:mk(a2)},
-    {id:'auto3', name:t('aod_value'),    legs:mk(a3)}
-  ].filter(a=>a.legs.length>=5);
-}
-function renderAccasOfDay(){
-  const el = document.getElementById('v-accas'); if(!el) return;
-  if(S.loading || !S.matches.length){ el.innerHTML=''; S._autoAccas=[]; return; }
-  const accas = autoAccas();
-  S._autoAccas = accas;
-  el.innerHTML = '<h2 class="sec">'+t('aod_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('aod_sub')+'</p>'
-  + (accas.length? '<div class="grid3">'+accas.map(a=>{
-      const st = accaStats(a.legs);
-      return '<div class="glass panel acca-card"><div class="aod-head"><h4 class="sub" style="margin:0">'+esc(a.name)+'</h4>'+riskChip(st.risk)+'</div>'
-      + '<div class="aod-nums">'
-      + '<div><span class="k">'+t('acca_legs')+'</span><b>'+a.legs.length+'</b></div>'
-      + '<div><span class="k">'+t('acca_prob')+'</span><b>'+pct(st.p,true)+'</b></div>'
-      + '<div><span class="k">'+t('acca_odds')+'</span><b>'+st.fair.toFixed(2)+'</b></div></div>'
-      + a.legs.map(l=>'<div class="acca-leg"><span class="tag">'+esc(l.matchName)+'</span><b>'+esc(l.sel)+'</b><span class="mpc">'+pct(l.p,true)+'</span></div>').join('')
-      + '<button class="btn" style="width:100%;margin-top:10px" onclick="loadAutoAcca(\''+a.id+'\')">\u21e9 '+t('aod_load')+'</button></div>';
-    }).join('')+'</div>' : '<div class="glass empty"><div class="ic">\ud83e\uddee</div>\u2014</div>');
-}
-function loadAutoAcca(id){
-  const a = (S._autoAccas||[]).find(x=>x.id===id); if(!a) return;
-  S.acca = a.legs.map(l=>({...l}));
-  o5dStorageSet('o5d.acca', JSON.stringify(S.acca));
-  toast('\u2713 '+t('aod_loaded'));
-  renderPicks();
-}
+
+
+
 /* ================= page 2 · intelligence ================= */
 function renderIntel(){
   const tabs = [['models','nav_models'],['matrix','nav_matrix'],['news','tab_news']];
@@ -336,8 +244,6 @@ function renderIntel(){
     el.classList.toggle('on', p===S.intelTab);
   });
   if(S.intelTab==='models') renderModels();
-  else if(S.intelTab==='marketlab') renderMarketLab();
-  else if(S.intelTab==='stats') renderStats();
   else if(S.intelTab==='matrix') renderMatrix();
   else renderNews();
 }
@@ -386,17 +292,7 @@ function revealScan(){
     if(top < vh*0.92) el.classList.add('rvin'); else _rvObs.observe(el);
   });
 }
-function resultsStrip(){
-  const done = S.matches.filter(m=>m.state==='post' && m.completed)
-    .map(m=>{ const b = bestPick(m.id); if(!b) return null; const hit = resolvePick(b, m); return hit==null ? null : {m, b, hit}; })
-    .filter(Boolean).slice(0,4);
-  if(!done.length) return '';
-  return deckH('06', 'd_results')+'<div class="grid3 res-grid">'
-  + done.map(({m,b,hit})=>'<div class="glass lift res-card '+(hit?'win':'lose')+'" onclick="openMatch(\''+m.id+'\')">'
-    + '<div class="rc-top"><span class="tag">'+esc(m.leagueName)+'</span>'+(hit?'<span class="hit">✓ '+t('hits')+'</span>':'<span class="miss">✗</span>')+'</div>'
-    + '<div class="rc-teams"><span>'+esc(m.home.abbr||m.home.name)+'</span><b class="rc-score">'+esc(m.home.score)+'–'+esc(m.away.score)+'</b><span>'+esc(m.away.abbr||m.away.name)+'</span></div>'
-    + '<div class="rc-pick">'+esc(b.sel)+' · '+pct(b.p,true)+'</div></div>').join('')+'</div>';
-}
+
 function matchCard(m, compact){
   const b = bestPick(m.id);
   const live = m.state==='in';
@@ -451,37 +347,7 @@ function tickCountdowns(){
   });
 }
 setInterval(tickCountdowns, 1000);
-function dataHealthHTML(){
-  const fs = typeof O5D_FEED_STATUS!=='undefined' ? O5D_FEED_STATUS : null;
-  const odds = typeof O5D_ODDS_SNAPSHOT!=='undefined' ? O5D_ODDS_SNAPSHOT : null;
-  const attempted = fs ? Number(fs.attempted||0) : 0;
-  const succeeded = fs ? Number(fs.succeeded||0) : 0;
-  const failed = fs ? Number(fs.failed||0) : 0;
-  const feedLabel = attempted ? (succeeded+'/'+attempted+' competition feeds OK · '+failed+' failed') : 'Fixture feed status pending';
-  let oddsLabel = 'Odds snapshot unavailable';
-  let oddsTone = 'var(--rd)';
-  if(odds && odds.generatedAt){
-    const ts = Date.parse(odds.generatedAt);
-    if(Number.isFinite(ts)){
-      const age = Math.max(0,Date.now()-ts);
-      const ageText = typeof oddsAgeText==='function' ? oddsAgeText(age) : Math.floor(age/60000)+'m';
-      const stale = age>60*60*1000;
-      const aging = age>15*60*1000;
-      oddsLabel = 'OddFeeds snapshot '+(stale?'STALE':aging?'AGING':'FRESH')+' · '+ageText+' old';
-      oddsTone = stale?'var(--rd)':aging?'var(--gold)':'var(--gr)';
-    }else{
-      oddsLabel = 'OddFeeds snapshot timestamp invalid';
-    }
-  }
-  const failedNames = fs && Array.isArray(fs.failures) && fs.failures.length
-    ? ' · '+fs.failures.slice(0,3).map(x=>esc(x.league)).join(', ')
-    : '';
-  return '<div class="refresh-row" style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:-6px">'
-    + '<span>FEEDS · '+esc(feedLabel)+esc(failedNames)+'</span>'
-    + '<span style="color:'+oddsTone+'">ODDS · '+esc(oddsLabel)+'</span>'
-    + '<span class="note">Prices are historical snapshots; quote-level timestamps govern EV eligibility.</span>'
-    + '</div>';
-}
+
 function serverMarketMetrics(){
   const rows = Object.values(S.serverAudit && S.serverAudit.marketStats || {})
     .filter(r=>Number.isFinite(Number(r.n)) && Number(r.n)>0);
@@ -501,12 +367,9 @@ function renderDashboard(){
   const upcoming = S.matches.filter(m=>m.state==='pre').slice(0,6);
   const stats = S.audit.stats;
   const serverMetrics = serverMarketMetrics();
-  const localMetrics = auditMetrics();
   const perfN = serverMetrics ? serverMetrics.n : stats.n;
   const perfHits = serverMetrics ? serverMetrics.hits : stats.hits;
   const hitRate = perfN ? (perfHits/perfN*100).toFixed(1)+'%' : '—';
-  const perfBrier = serverMetrics ? serverMetrics.brier : localMetrics.brier;
-  const perfLogLoss = serverMetrics ? serverMetrics.logLoss : localMetrics.logLoss;
   const safe=[], value=[];
   S.matches.forEach(m=>{
     const b = bestPick(m.id); if(!b) return;
@@ -516,11 +379,23 @@ function renderDashboard(){
   safe.sort((a,b)=>b.b.p-a.b.p); value.sort((a,b)=>b.b.p-a.b.p);
 
   el.innerHTML =
-  '<div class="hero5d"><div class="globe3d" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b class="g3-core"></b></div><p class="hero-kicker"><span class="hk-dot" aria-hidden="true"></span>'+t('hero_kicker')+'</p><h2 class="hero-title">'+t('hero_title')+'</h2><p class="hero-sub">'+t('hero_sub')+'</p>'
+  '<section class="ov-hero" aria-label="ORACLE 5D overview">'
+  + '<div class="ov-aurora" aria-hidden="true"></div><div class="ov-hgrid" aria-hidden="true"></div><div class="ov-scan" aria-hidden="true"></div>'
+  + '<div class="ov-core" aria-hidden="true"><span class="ov-ring r1"></span><span class="ov-ring r2"></span><span class="ov-ring r3"></span><span class="ov-cage"></span><b class="ov-nucleus"></b><i class="ov-orb o1"></i><i class="ov-orb o2"></i><i class="ov-orb o3"></i></div>'
+  + '<p class="ov-kicker"><span class="ov-live-dot" aria-hidden="true"></span>'+t('hero_kicker')+'</p>'
+  + '<h2 class="ov-title">'+t('ov_title')+'</h2>'
+  + '<p class="ov-sub">'+t('ov_sub')+'</p>'
   + '<div class="hero-actions"><button class="btn" onclick="go(\'picks\')">EXPLORE FIXTURES <span aria-hidden="true">↗</span></button><button class="btn ghost" onclick="go(\'performance\')">VIEW PERFORMANCE <span aria-hidden="true">→</span></button></div>'
-  + '<div class="hero-ed"><span class="ed-date">'+esc(ymdEAT(new Date()))+' \u00b7 EAT</span><span class="rotw"><b>'+t('rot_a')+'</b><b>'+t('rot_b').replace('{n}', String((serverMarketMetrics()||{}).n || auditMetrics().n || stats.n || 0))+'</b><b>'+t('rot_c')+'</b></span></div></div>'
+  + '<div class="ov-chips">'
+  +   '<span class="ov-chip cy">'+esc(ymdEAT(new Date()))+' · EAT</span>'
+  +   '<span class="ov-chip"><b class="ov-n">24</b> '+t('s_models')+'</span>'
+  +   '<span class="ov-chip"><b class="ov-n">'+O5D_LEAGUES.length+'</b> '+t('leagues')+'</span>'
+  +   '<span class="ov-chip ok"><span class="pulse-dot" aria-hidden="true"></span>'+t('dk_online')+'</span>'
+  + '</div>'
+  + '<div class="ov-rail"><b>'+t('rot_a')+'</b><b>'+t('rot_b').replace('{n}', String(perfN||0))+'</b><b>'+t('rot_c')+'</b></div>'
+  + '</section>'
   + deckH('01', 'dk_core', (S.loading?'':'<span class="tag gr">'+t('dk_online')+'</span>'))
-  + '<div class="nx-core" data-rv>'
+  + '<div class="ov-stats" data-rv>'
   + '<div class="hero">'
   + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
   + stat(t('s_live'), S.liveCount, t('v_liveok')+' · ESPN')
@@ -531,16 +406,17 @@ function renderDashboard(){
   + ' · '+t('v_upd')+': '+(S.lastUpdate?hm(S.lastUpdate):t('c_never'))
   + (S.loading?' · <b id="loadProg">'+t('autoscan')+'…</b>':'')
   + '</div>'
+  + '</div>'
   + (S.loading ? skels(6) :
-    (live.length? deckH('03', 'd_live')+'<div class="grid3">'+live.slice(0,6).map(m=>matchCard(m)).join('')+'</div>' : '')
-  + deckH('04', 'd_picks')
+    (live.length? deckH('02', 'd_live')+'<div class="grid3">'+live.slice(0,6).map(m=>matchCard(m)).join('')+'</div>' : '')
+  + deckH('03', 'd_picks')
   + '<div class="grid2" style="margin-bottom:14px" data-rv>'
   +   panelBoard(t('d_safe'), safe.slice(0,8), 'cy')
   +   panelBoard(t('d_value'), value.slice(0,8), '')
   + '</div>'
-  + deckH('05', 'soon')
+  + deckH('04', 'soon')
   + '<div class="glass panel" data-rv>'
-  +     (upcoming.length? upcoming.map(m=>'<div class="mrow" style="cursor:pointer" onclick="openMatch(\''+m.id+'\')"><span class="mn">'+esc(hm(m.kickoff))+' · '+esc(m.leagueName)+'</span><span class="msel">'+esc(m.home.name)+' — '+esc(m.away.name)+'</span>'+cdSpan(m)+(bestPick(m.id)?'<span class="mpc">'+pct(bestPick(m.id).p,true)+'</span>':'')+'</div>').join('') : '<div class="empty"><div class="ic">🗓️</div>—</div>')
+  + (upcoming.length? upcoming.map(m=>'<div class="mrow" style="cursor:pointer" onclick="openMatch(\''+m.id+'\')"><span class="mn">'+esc(hm(m.kickoff))+' · '+esc(m.leagueName)+'</span><span class="msel">'+esc(m.home.name)+' — '+esc(m.away.name)+'</span>'+cdSpan(m)+(bestPick(m.id)?'<span class="mpc">'+pct(bestPick(m.id).p,true)+'</span>':'')+'</div>').join('') : '<div class="empty"><div class="ic">📅</div>—</div>')
   + '</div>'
   + '<div class="nx-disclaimer" data-rv><span class="nd-ic" aria-hidden="true">ⓘ</span><p class="note">'+t('disp_rule')+'</p></div>')
   + '<canvas id="dashTrigger" hidden></canvas>';
@@ -551,32 +427,6 @@ function renderDashboard(){
       if(document.getElementById('modal').classList.contains('on') && S._lastMatch) openMatch(S._lastMatch);
     }).catch(()=>{});
   }
-}
-function spotlightPick(){
-  const cands = [];
-  S.matches.forEach(m=>{ if(m.state!=='pre') return; const b = bestPick(m.id); if(b && b.p>=0.7) cands.push({m,b}); });
-  cands.sort((a,b)=>b.b.p-a.b.p);
-  if(!cands.length) return '';
-  const {m,b} = cands[0];
-  const pctv = (b.p*100).toFixed(1);
-  return deckH('05', 'sp_title')
-  + '<div class="glass lift spotlight" data-rv onclick="openMatch(\''+m.id+'\')">'
-  + '<div class="aring spot-ring" style="--pct:'+pctv+'"><b>'+pctv+'</b><small>%</small></div>'
-  + '<div class="spot-main"><span class="tag cy">'+esc(m.flag+' '+m.leagueName)+'</span>'
-  + '<div class="spot-teams">'+esc(m.home.name)+' <b>vs</b> '+esc(m.away.name)+'</div>'
-  + '<div class="note">'+esc(hm(m.kickoff))+' EAT · '+cdSpan(m)+'</div></div>'
-  + '<div class="spot-pick"><span class="lab">'+t('m_pick')+'</span><b class="spot-sel">'+esc(b.sel)+'</b>'+riskChip(b.risk)
-  + (b.reason?'<p class="note">'+esc(String(b.reason).slice(0,130))+'</p>':'')+'</div></div>';
-}
-function howItWorks(){
-  const steps = [
-    ['hw_1t','hw_1d','∑'],
-    ['hw_2t','hw_2d','◈'],
-    ['hw_3t','hw_3d','⟳']
-  ];
-  return deckH('09', 'hw_t')+'<div class="grid3 hw-grid" data-rv>'
-  + steps.map((s,i)=>'<div class="glass hw-card"><span class="hw-step">0'+(i+1)+'</span><span class="hw-ic">'+s[2]+'</span>'
-    + '<h3 class="hw-h">'+t(s[0])+'</h3><p class="note hw-d">'+t(s[1])+'</p></div>').join('')+'</div>';
 }
 function formChips(f){
   if(!f) return '';
@@ -601,20 +451,7 @@ function lbPanel(){
     + '<td><div style="display:flex;align-items:center;gap:8px"><div class="cb" style="flex:1;height:7px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:'+rate+'%;background:linear-gradient(90deg,var(--gr),var(--cy));border-radius:4px"></i></div><span class="cv" style="font-family:var(--mono);color:var(--gr);font-size:12px;min-width:38px;text-align:right">'+r.agree+'/'+r.n+'</span></div></td></tr>';
   }).join('') + '</table></div>';
 }
-function tickerHTML(){
-  const picks = S.matches.filter(m=>m.state!=='post')
-    .map(m=>({m, b:bestPick(m.id)}))
-    .filter(x=>x.b && x.b.p>=0.55)
-    .sort((a,b)=>b.b.p-a.b.p).slice(0,14);
-  if(!picks.length) return '';
-  const chip = x=>'<span class="tk-chip" onclick="openMatch(\''+x.m.id+'\')">'
-    + '<b>'+esc(x.m.home.abbr||x.m.home.name)+' v '+esc(x.m.away.abbr||x.m.away.name)+'</b> '
-    + esc(x.b.sel)+' <i>'+pct(x.b.p,true)+'</i></span>';
-  const run = picks.map(chip).join('<span class="tk-sep">◆</span>') + '<span class="tk-sep">◆</span>';
-  return '<div class="ticker"><div class="tk-track">'
-    + '<span class="tk-lab">'+t('tk_title')+'</span><span class="tk-sep">◆</span>'+run+run
-    + '</div></div>';
-}
+
 function newsContextHTML(a){
   const teams = a.relatedTeams&&a.relatedTeams.length ? '<b>DAILY PICKS · '+esc(a.relatedTeams.join(', '))+'</b>' : '';
   const fixtures = a.relatedMatches&&a.relatedMatches.length
@@ -639,14 +476,8 @@ function newsList(n){
     || '<div class="glass empty"><div class="ic">📰</div>No verified news directly related to today\'s picks yet</div>';
 }
 function stat(k,v,s){ return '<div class="glass panel stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; }
-function dimsRail(){
-  const names=[t('dim1t'),t('dim2t'),t('dim3t'),t('dim4t'),t('dim5t')];
-  return names.map((n,i)=>'<span class="hd-item"><span class="hd-k">D'+(i+1)+'</span><span class="hd-l">'+esc(n)+'</span><span class="hd-bar"><i></i></span></span>').join('');
-}
-function dimsDeck(){
-  const dims=[[t('dim1t'),t('dim1d')],[t('dim2t'),t('dim2d')],[t('dim3t'),t('dim3d')],[t('dim4t'),t('dim4d')],[t('dim5t'),t('dim5d')]];
-  return dims.map((d,i)=>'<div class="glass nx-dim"><span class="nd-num">D'+(i+1)+'</span><h3 class="hw-h">'+esc(d[0])+'</h3><p class="note">'+esc(d[1])+'</p></div>').join('');
-}
+
+
 function deckH(num, key, extra){
   return '<div class="deck-h" data-rv><span class="dh-num">'+num+'</span><h2 class="dh-t">'+t(key)+'</h2><span class="dh-line" aria-hidden="true"></span>'+(extra||'')+'</div>';
 }
@@ -712,23 +543,7 @@ function renderMatches(){
    + (S.loading? skels(8) : (list.length? '<div class="grid3">'+list.map(m=>matchCard(m)).join('')+'</div>'
       : '<div class="glass empty"><div class="ic">⚽</div>'+(S.lastUpdate?t('nores'):'…')+'</div>'));
 }
-function kickoffRail(list){
-  const ms = list.filter(m=>m.kickoff).sort((a,b)=>a.kickoff-b.kickoff);
-  if(ms.length<3) return '';
-  const t0 = ms[0].kickoff, t1 = ms[ms.length-1].kickoff;
-  const span = Math.max(t1-t0, 1);
-  const now = Date.now();
-  const dots = ms.map(m=>{
-    const b = bestPick(m.id);
-    const cls = m.state==='in' ? ' rl-live' : (b&&b.risk==='low' ? ' rl-low' : b&&b.risk==='med' ? ' rl-med' : '');
-    const left = ((m.kickoff-t0)/span*100).toFixed(2);
-    return '<i class="rl-dot'+cls+'" style="left:'+left+'%" title="'+esc(m.home.name+' v '+m.away.name+' \u00b7 '+hm(m.kickoff))+'" onclick="openMatch(\''+m.id+'\')"></i>';
-  }).join('');
-  const nowL = (now>=t0 && now<=t1) ? '<b class="rl-now" style="left:'+((now-t0)/span*100).toFixed(2)+'%" title="'+t('rl_now')+'"></b>' : '';
-  return '<div class="glass panel kickoff-rail" data-rv><h4 class="sub">'+t('rl_title')+'</h4>'
-  + '<div class="rl-track">'+nowL+dots+'</div>'
-  + '<div class="note rl-ends">'+esc(hm(t0))+' — '+esc(hm(t1))+' EAT \u00b7 '+ms.length+' '+t('matches')+'</div></div>';
-}
+
 function setRisk(r){ S.filters.risk=r; renderView(); }
 function setMatchState(state){ S.filters.state=state; renderView(); }
 function setQ(v){
@@ -736,22 +551,7 @@ function setQ(v){
   const inp = document.querySelector('#v-matches input.inp');
   if(inp){ try{ inp.focus(); if(inp.setSelectionRange) inp.setSelectionRange(v.length, v.length); }catch(e){} }
 }
-function gradedBeads(){
-  const rows = [];
-  Object.keys(S.audit.picks).sort().forEach(d=>(S.audit.picks[d]||[]).forEach(p=>{
-    if(p.resolved!=null) rows.push({d, hit:p.resolved, p:p.p});
-  }));
-  const last = rows.slice(-14);
-  if(!last.length) return '';
-  const hits = last.filter(x=>x.hit).length;
-  let streak = 0;
-  for(let i = rows.length-1; i >= 0; i--){ if(rows[i].hit === rows[rows.length-1].hit) streak++; else break; }
-  const onWin = rows[rows.length-1].hit;
-  return '<div class="glass panel" style="margin-bottom:16px"><h4 class="sub" style="margin-top:0">'+t('beads_title')
-  + ' <span class="tag gr">'+hits+'/'+last.length+'</span>'
-  + ' <span class="tag '+(onWin?'gr':'')+'" style="'+(onWin?'':'color:var(--rd);border-color:rgba(255,51,85,.4)')+'">'+(onWin?'▲ ':'▼ ')+t('streak')+' '+streak+'</span></h4>'
-  + '<div class="beads">'+last.map(x=>'<i class="'+(x.hit?'on':'off')+'" title="'+x.d+' · '+pct(x.p,true)+'"></i>').join('')+'</div></div>';
-}
+
 function shiftDate(n){ S.date = addDays(S.date, n); loadAll(); }
 
 /* ================= live tracker ================= */
@@ -1130,22 +930,6 @@ function marketHistoryHTML(sv){
   +'<div class="glass panel mh-panel"><h4 class="sub">MARKET-BY-MARKET PERFORMANCE & UNCERTAINTY</h4><p class="note">Settled unique fixtures: '+uniqueFixtures+' · settled fixture/market observations: '+all.length+'. Hit-rate intervals are 95% Wilson intervals. Evidence tiers use distinct-fixture denominators: fewer than 30 = VERY SMALL, 30–99 = LIMITED, 100+ = LARGER SAMPLE.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Selections</th><th>Fixtures</th><th>Hit rate</th><th>95% interval</th><th>Mean forecast</th><th>Brier</th><th>Evidence</th></tr>'+marketSummary+'</table></div></div>'
   +'<div class="glass panel mh-panel"><h4 class="sub">CONFIDENCE CALIBRATION BY MARKET</h4><p class="note">Observed hit frequency is compared with mean forecast probability in 20-point confidence bands. Bins with fewer than 20 observations are marked sparse; do not interpret them as stable calibration estimates.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Forecast band</th><th>n</th><th>Mean forecast</th><th>Observed</th><th>95% observed interval</th><th>Gap</th><th>Evidence</th></tr>'+calibration+'</table></div></div>';
 }
-function btPanel(bt){
-  return '<div class="glass panel" style="margin-top:14px"><p class="note">Prospective-only evaluation: forecasts must be archived before kickoff. Retrospective archives are excluded. Valid resolved sample: '+bt.n+' · retrospective archives skipped: '+(bt.skippedRetro||0)+'</p>'
-  + '<div class="hero" style="margin-bottom:12px">'
-  + stat(t('results'), bt.n, t('ft_bt'))
-  + stat(t('hits'), bt.hits, '—')
-  + stat(t('rate'), bt.rate!=null?(bt.rate*100).toFixed(1)+'%':'—', t('mm_hitr'))
-  + stat(t('mm_meanp'), bt.meanP!=null?pct(bt.meanP):'—','—')
-  + '</div>'
-  + '<table class="tbl"><tr><th>'+t('market')+'</th><th>'+t('results')+'</th><th>'+t('hits')+'</th><th>'+t('rate')+'</th></tr>'
-  + Object.entries(bt.perMarket).map(([k,v])=>'<tr><td><b>'+esc(k)+'</b></td><td class="num">'+v.n+'</td><td class="num">'+v.h+'</td><td class="num '+(v.h/v.n>=0.5?'hit':'miss')+'">'+((v.h/v.n)*100).toFixed(1)+'%</td></tr>').join('')
-  + '</table>'
-  + '<h4 class="sub">'+t('day')+'-by-'+t('day')+'</h4>'
-  + '<table class="tbl"><tr><th>'+t('day')+'</th><th>'+t('match')+'</th><th>'+t('market')+'</th><th>'+t('pick')+'</th><th>'+t('pred')+'</th><th>'+t('ft_bt')+'</th></tr>'
-  + bt.rows.map(r=>'<tr><td>'+r.d.slice(5)+'</td><td>'+esc(r.match)+'</td><td>'+esc(t(r.label))+'</td><td>'+esc(r.sel)+'</td><td class="num">'+pct(r.p)+'</td><td>'+(r.hit?'<span class="hit">✓</span>':'<span class="miss">✗</span>')+'</td></tr>').join('')
-  + '</table></div>';
-}
 
 /* ================= model matrix ================= */
 function modelFamilyWorkspace(sample){
@@ -1216,71 +1000,7 @@ function renderModels(){
 }
 
 /* ================= statistics panel ================= */
-async function renderStats(){
-  const el = document.getElementById('v-stats');
-  if(!S.statsReady){
-    el.innerHTML = '<h2 class="sec">'+t('st_title')+'</h2>'+skels(6);
-    await Promise.all(O5D_LEAGUES.map(l=>fetchStandings(l.slug, currentSeasonYear())));
-    S.statsReady = true;
-    renderView();
-    return;
-  }
-  const sel = S.statsLeague || 'all';
-  const chips = '<div class="filters"><span class="chip'+(sel==='all'?' on':'')+'" onclick="S.statsLeague=\'all\';renderView()">'+t('t_all')+'</span>'
-    + O5D_LEAGUES.filter(l=>(S.standings[l.slug]||[]).length).map(l=>
-      '<span class="chip'+(sel===l.slug?' on':'')+'" onclick="S.statsLeague=\''+l.slug+'\';renderView()">'+esc(l.n)+'</span>').join('')
-    + '</div>';
-  let body = '';
-  if(sel==='all'){
-    const agg = O5D_LEAGUES.map(l=>{
-      const rows = S.standings[l.slug]||[];
-      if(!rows.length) return null;
-      const gp = rows.reduce((s,r)=>s+r.gp,0), gf = rows.reduce((s,r)=>s+r.gf,0), ga = rows.reduce((s,r)=>s+r.ga,0);
-      const best = rows.slice().sort((a,b)=>(b.pts/b.gp)-(a.pts/a.gp))[0];
-      const bAtk = rows.slice().sort((a,b)=>(b.gf/b.gp)-(a.gf/a.gp))[0];
-      const bDef = rows.slice().sort((a,b)=>(a.ga/a.gp)-(b.ga/b.gp))[0];
-      return {slug:l.slug, name:l.n, flag:l.c, n:rows.length, gp, avg: gp?((gf+ga)/(2*gp)).toFixed(2):'—', best, bAtk, bDef};
-    }).filter(Boolean).sort((a,b)=>b.avg-a.avg);
-    body = '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+t('st_pulse')+'</h4>'
-    + '<table class="tbl sortable"><tr><th>'+t('ph_league')+'</th><th class="num">'+t('st_teams')+'</th><th class="num">'+t('st_gp')+'</th><th class="num">'+t('st_avg')+'</th><th>'+t('st_best')+'</th><th>'+t('st_attack')+'</th><th>'+t('st_defense')+'</th></tr>'
-    + agg.map(x=>'<tr style="cursor:pointer" onclick="S.statsLeague=\''+x.slug+'\'"><td>'+x.flag+' <b>'+esc(x.name)+'</b></td><td class="num">'+x.n+'</td><td class="num">'+x.gp+'</td><td class="num" style="color:var(--pk)">'+x.avg+'</td><td>'+esc(x.best.name)+' <span class="note">'+(x.best.pts/x.best.gp).toFixed(2)+'</span></td><td>'+esc(x.bAtk.name)+' <span class="note">'+(x.bAtk.gf/x.bAtk.gp).toFixed(1)+'/g</span></td><td>'+esc(x.bDef.name)+' <span class="note">'+(x.bDef.ga/x.bDef.gp).toFixed(1)+'/g</span></td></tr>').join('')
-    + '</table></div>';
-  } else {
-    const lg = O5D_LEAGUES.find(l=>l.slug===sel) || {n:sel};
-    const rows = (S.standings[sel]||[]).map(r=>({ ...r, gd:r.gf-r.ga, ppg:+(r.gp?(r.pts/r.gp):0).toFixed(2) }));
-    const k = S.statSort.key, dir = S.statSort.dir;
-    rows.sort((a,b)=>(a[k]-b[k])*dir || a.name.localeCompare(b.name));
-    const th = (key,label)=>'<th class="num sortable" onclick="sortStats(\''+key+'\')">'+label+(S.statSort.key===key?(dir<0?' ▼':' ▲'):'')+'</th>';
-    body = '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+esc(lg.n)+' — '+t('st_standings')+'</h4>'
-    + '<table class="tbl sortable"><tr><th>#</th><th>Team</th>'
-    + th('gp','P')+th('w','W')+th('d','D')+th('l','L')+th('gf','GF')+th('ga','GA')+th('gd','GD')+th('pts','Pts')+th('ppg','PPG')
-    + '</tr>'
-    + rows.map((r,i)=>'<tr><td class="num">'+(i+1)+'</td><td>'+(r.logo?'<img src="'+esc(r.logo)+'" style="width:18px;height:18px;vertical-align:-3px;margin-right:7px" loading="lazy">':'')+esc(r.name)+'</td>'
-      + ['gp','w','d','l','gf','ga','gd','pts','ppg'].map(kk=>'<td class="num'+(kk==='pts'||kk==='ppg'?'" style="color:var(--pk)':'')+'">'+(typeof r[kk]==='number'?r[kk]:r[kk])+'</td>').join('')+'</tr>').join('')
-    + '</table></div>';
-    if(rows.length && rows.some(r=>r.gp>0)){
-      const nT = rows.length, totG = Math.max(0, 2*(nT-1));
-      const fc = rows.map(r=>{
-        const gp = r.gp||0, ppg = gp ? r.pts/gp : 0;
-        return {r, gp, ppg, proj: r.pts + ppg*Math.max(0, totG-gp)};
-      }).sort((a,b)=>b.proj-a.proj || b.r.pts-a.r.pts);
-      const maxP = Math.max.apply(null, fc.map(x=>x.proj)) || 1;
-      const curRank = {}; rows.forEach(r=>{ curRank[r.name] = r.rank; });
-      body += '<div class="glass panel" data-rv style="margin-top:14px"><h4 class="sub" style="margin-top:0">'+t('fc_t')+'</h4>'
-      + '<table class="tbl"><tr><th>#</th><th>Team</th><th class="num">'+t('fc_now')+'</th><th class="num">'+t('fc_proj')+'</th><th style="width:32%"></th><th>'+t('fc_mv')+'</th></tr>'
-      + fc.map((x,i)=>{
-        const d = (curRank[x.r.name]||0) - (i+1);
-        const mv = d>0 ? '<span class="fc-up">▲'+d+'</span>' : d<0 ? '<span class="fc-dn">▼'+(-d)+'</span>' : '<span class="note">—</span>';
-        return '<tr><td class="num">'+(i+1)+'</td><td>'+esc(x.r.name)+'</td><td class="num">'+x.r.pts+'</td>'
-          + '<td class="num" style="color:var(--pk)">'+x.proj.toFixed(1)+'</td>'
-          + '<td><div class="fbar" style="width:'+Math.max(2, x.proj/maxP*100).toFixed(1)+'%"></div></td><td>'+mv+'</td></tr>';
-      }).join('')
-      + '</table><p class="note">'+t('fc_sub')+'</p></div>';
-    }
-  }
-  el.innerHTML = '<h2 class="sec">'+t('st_title')+'</h2><p class="note" style="margin-bottom:10px">'+t('st_sub')+'</p>'+chips+body;
-  revealScan();
-}
+
 function sortStats(key){
   if(S.statSort.key===key) S.statSort.dir*=-1; else S.statSort={key, dir:-1};
   renderView();
@@ -1469,37 +1189,6 @@ function closeModal(){
 }
 
 /* ================= charts ================= */
-function drawDonut(id, segs){
-  const cv = document.getElementById(id); if(!cv) return;
-  const dpr = window.devicePixelRatio||1;
-  const w = cv.clientWidth||300, h = 190;
-  cv.width = w*dpr; cv.height = h*dpr;
-  const x = cv.getContext('2d'); x.scale(dpr,dpr);
-  const tot = segs.reduce((s,g)=>s+g.v,0);
-  const cx=w/2, cy=h/2, r=Math.min(w,h)/2-14;
-  let ang=-Math.PI/2;
-  segs.forEach(g=>{
-    const frac = tot? g.v/tot : 0;
-    if(frac<=0) return;
-    x.beginPath(); x.arc(cx,cy,r,ang,ang+frac*2*Math.PI);
-    x.strokeStyle=g.c; x.lineWidth=17; x.lineCap='butt'; x.stroke();
-    ang += frac*2*Math.PI;
-  });
-  x.textAlign='center'; x.textBaseline='middle';
-  if(!tot){
-    x.beginPath(); x.arc(cx,cy,r,0,2*Math.PI);
-    x.strokeStyle='rgba(132,147,178,.22)'; x.lineWidth=17; x.stroke();
-    x.fillStyle='#e8ecf8'; x.font='800 13px '+getComputedStyle(document.body).fontFamily;
-    x.fillText('NO CLASSIFIED PICKS',cx,cy-5);
-    x.fillStyle='#8493b2'; x.font='600 10px '+getComputedStyle(document.body).fontFamily;
-    x.fillText('WAITING FOR VERIFIED FIXTURES',cx,cy+14);
-    return;
-  }
-  x.fillStyle='#e8ecf8'; x.font='900 22px '+getComputedStyle(document.body).fontFamily;
-  x.fillText(tot, cx, cy-8);
-  x.fillStyle='#8b93ab'; x.font='600 10px '+getComputedStyle(document.body).fontFamily;
-  x.fillText(t('matches').toUpperCase(), cx, cy+12);
-}
 
 /* ================= premium layer: toasts · alerts · favorites · CSV · palette ================= */
 function toast(msg, ms){
@@ -1560,7 +1249,6 @@ function cmdkItems(q){
   const acts = [
     {label:LANG==='en'?'Français':'English', sub:t('pal_actions'), run:toggleLang},
     {label:t('csv'), sub:t('pal_actions'), run:exportCSV},
-    {label:t('nav_stats')+' · '+t('st_standings'), sub:t('pal_actions'), run:()=>go('stats')},
     {label:t('nav_matrix'), sub:t('pal_actions'), run:()=>go('matrix')},
     {label:t('nav_audit'), sub:t('pal_actions'), run:()=>go('audit')}
   ];
@@ -1633,7 +1321,7 @@ function openShelp(){
   }
   if(!d.innerHTML){
     d.innerHTML = '<div class="mbox shbox"><div class="mhead"><span class="tag cy">⌨</span><h4 class="sub" style="margin:0">'+t('sh_title')+'</h4><button class="mclose" onclick="closeShelp()">✕</button></div>'
-    + [['1–5','sh_views'],['N','sh_news'],['Ctrl + K','sh_cmd'],['/','sh_search'],['?','sh_help'],['Esc','sh_esc']]
+    + [['1–4','sh_views'],['N','sh_news'],['Ctrl + K','sh_cmd'],['/','sh_search'],['?','sh_help'],['Esc','sh_esc']]
       .map(x=>'<div class="sh-row"><kbd>'+x[0]+'</kbd><span>'+t(x[1])+'</span></div>').join('')
     + '</div>';
   }
