@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=503">
+<link rel="stylesheet" href="../css/oracle.css?v=504">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -142,6 +142,7 @@
   </section>
 
   <section aria-label="Fixtures grid">
+    <div class="daybar rv" id="dayBar" style="margin-bottom:16px" aria-label="Toggle previous, today and upcoming matches"></div>
     <div class="fixgrid" id="fixGrid">
       <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
     </div>
@@ -161,14 +162,19 @@
     </div>
     <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">PROSPECTIVE ONLY</span><span>•</span><span>NO LOOK-AHEAD LEAKAGE</span></div>
   </div>
+  <div class="resp">
+    <div class="resp-item"><span class="ri">Σ</span><div><b>Estimates, not certainties</b><small>Every percentage is a statistical estimate with visible uncertainty — never a guarantee and never betting advice.</small></div></div>
+    <div class="resp-item"><span class="ri">⛨</span><div><b>Locked &amp; audited</b><small>Forecasts and accumulators are hashed (SHA-256) and locked before kickoff, then audited publicly — no retro-fitted picks.</small></div></div>
+    <div class="resp-item"><span class="ri">18+</span><div><b>Play responsibly</b><small>Free and keyless. 18+ only. Football is uncertain — never stake more than you can afford to lose, and step away when it stops being fun.</small></div></div>
+  </div>
   <div class="foot-note">Probabilities are estimates from 100 parameterized statistical configurations — not certainty, not betting advice. Verified prices are historical OddFeeds snapshot observations, not guaranteed executable prices. Missing prices stay missing. 18+ · EAT (UTC+3) throughout.</div>
 </footer>
 
-<script src="../js/i18n.js?v=503"></script>
-<script src="../js/models.js?v=503"></script>
-<script src="../js/api.js?v=503"></script>
-<script src="../js/data.js?v=503"></script>
-<script src="../js/oracle5d.js?v=503"></script>
+<script src="../js/i18n.js?v=504"></script>
+<script src="../js/models.js?v=504"></script>
+<script src="../js/api.js?v=504"></script>
+<script src="../js/data.js?v=504"></script>
+<script src="../js/oracle5d.js?v=504"></script>
 <script>
 'use strict';
 let ALL = [], oddsSnap = null, accN = 6, ARCH_DATE = '', accStore = null;
@@ -179,16 +185,32 @@ const calCache = new Map();
   const archive = await loadLatestArchive();
   const grid = document.getElementById('fixGrid');
   if(!archive){ grid.innerHTML = '<div class="glass5d panel rv" style="grid-column:1/-1"><p class="note">Archive unavailable. The daily workflow publishes archives every six hours.</p></div>'; return; }
-  ALL = archive.matches;
-  ARCH_DATE = archive.date;
-  document.getElementById('archDate').textContent = 'ARCHIVE '+archive.date;
-  document.getElementById('countChip').textContent = ALL.length+' fixtures';
-  ALL.forEach(m=>{ window.__o5dFixtures[String(m.id)]=m; });
+  function buildLeaguePills(){
+    const leagues = [...new Set(ALL.map(m=>m.league))];
+    const lp = document.getElementById('leaguePills');
+    lp.innerHTML = '<button class="pill on" data-lg="all">ALL DIMENSIONS ('+leagues.length+')</button>'
+      + leagues.map(l=>{ const meta=leagueMeta(l); return '<button class="pill" data-lg="'+esc(l)+'">'+meta.c+' '+esc(meta.n).toUpperCase()+'</button>'; }).join('');
+  }
+  function setDeck(arch){
+    if(!arch) return;
+    ALL = arch.matches;
+    ARCH_DATE = arch.date;
+    F.league = 'all';
+    document.getElementById('archDate').textContent = 'ARCHIVE '+arch.date;
+    document.getElementById('countChip').textContent = ALL.length+' fixtures';
+    window.__o5dFixtures = window.__o5dFixtures || {};
+    ALL.forEach(m=>{ window.__o5dFixtures[String(m.id)]=m; });
+    buildLeaguePills();
+    render();
+    buildAcc();
+  }
+  setDeck(archive);
+  renderDayBar(document.getElementById('dayBar'), async off=>{
+    const arch = await loadDayArchive(off);
+    if(arch){ setDeck(arch); o5dToast('Deck switched to archive '+arch.date); }
+  });
 
-  const leagues = [...new Set(ALL.map(m=>m.league))];
   const lp = document.getElementById('leaguePills');
-  lp.innerHTML = '<button class="pill on" data-lg="all">ALL DIMENSIONS ('+leagues.length+')</button>'
-    + leagues.map(l=>{ const meta=leagueMeta(l); return '<button class="pill" data-lg="'+esc(l)+'">'+meta.c+' '+esc(meta.n).toUpperCase()+'</button>'; }).join('');
   lp.addEventListener('click', e=>{
     const b = e.target.closest('[data-lg]'); if(!b) return;
     lp.querySelectorAll('.pill').forEach(x=>x.classList.remove('on')); b.classList.add('on');
@@ -201,8 +223,6 @@ const calCache = new Map();
   });
   document.getElementById('q').addEventListener('input', e=>{ F.q = e.target.value.trim().toLowerCase(); render(); });
 
-  render();
-  buildAcc();
   document.getElementById('accSizes').addEventListener('click', e=>{
     const b = e.target.closest('[data-n]'); if(!b) return;
     document.querySelectorAll('#accSizes .pill').forEach(x=>x.classList.remove('on')); b.classList.add('on');
