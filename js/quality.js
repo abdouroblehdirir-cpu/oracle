@@ -109,9 +109,9 @@
       note.setAttribute('role','note'); note.setAttribute('aria-live','polite');
       main.insertBefore(note,main.firstChild);
     }
-    note.innerHTML=LANG==='fr'
+    note.innerHTML='<span class="in-ic" aria-hidden="true">🛡️</span><div class="in-body">'+(LANG==='fr'
       ? '<strong>TRANSPARENCE DES DONNÉES</strong><span>Flux ESPN disponibles uniquement · 24 configurations paramétrées dans 6 familles statistiques · pas de consensus IA externe · '+(O5D_ODDS_STATUS==='ready'?'instantané de cotes OddFeeds chargé ; couverture variable.':'aucun instantané bookmaker vérifié ; EV indisponible.')+' Les probabilités ne garantissent aucun résultat.</span>'
-      : '<strong>DATA INTEGRITY</strong><span>Available ESPN feeds only · 24 parameterized configurations across 6 statistical families · no external AI consensus · '+(O5D_ODDS_STATUS==='ready'?'OddFeeds bookmaker snapshot available; price coverage varies.':'no verified bookmaker snapshot loaded; EV unavailable.')+' Probabilities do not guarantee outcomes.</span>';
+      : '<strong>DATA INTEGRITY</strong><span>Available ESPN feeds only · 24 parameterized configurations across 6 statistical families · no external AI consensus · '+(O5D_ODDS_STATUS==='ready'?'OddFeeds bookmaker snapshot available; price coverage varies.':'no verified bookmaker snapshot loaded; EV unavailable.')+' Probabilities do not guarantee outcomes.</span>')+'</div>';
   }
   syncIntegrityNotice();
   setInterval(syncIntegrityNotice,5000);
