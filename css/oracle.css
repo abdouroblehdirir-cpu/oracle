@@ -940,3 +940,6 @@ footer b{color:var(--tx);font-family:var(--disp);letter-spacing:.1em;font-size:1
 .rc-chip:hover{border-color:var(--pk);color:var(--pk);box-shadow:0 0 12px rgba(255,79,216,.2)}
 .miw-outcome .mbar{max-width:90px}
 .copilot-hidden{display:none}
+
+/* 23. minimalist consolidation */
+.dh-num{display:none}

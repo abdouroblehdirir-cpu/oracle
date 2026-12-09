@@ -8,7 +8,7 @@ The entire presentation layer was rebuilt into a single futuristic design system
 
 - `css/oracle.css` — one unified design system (nebula palette, animated aurora/hypergrid backdrop, glass panels, animated gradients, reveal-on-scroll, full responsive + reduced-motion support). Replaces seven legacy stylesheets.
 - `js/hyper5d.js` — the Nebula 5D experience engine: canvas starfield, a rotating 5D hypercube projected 5D→4D→3D→2D, pointer parallax, boot sequence, scroll progress and custom cursor. Replaces four legacy decorative scripts. Purely cosmetic — it never touches prediction data, pauses for `prefers-reduced-motion` and hidden tabs.
-- Rebuilt shell (`index.html`), icon, manifest, service worker; all workspace portals (guide, methodology, execution audit, verification, accountability, historical lab) restyled on the same system.
+- Consolidated structure: four minimal SPA views (Overview, Fixtures, Performance, Intelligence) plus two focused portals (methodology, verification) on the same design system; redundant portals removed.
 
 ## Preserved foundations (untouched logic)
 

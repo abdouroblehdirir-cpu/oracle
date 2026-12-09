@@ -26,7 +26,7 @@ function saveCalib(){ o5dStorageSet('o5d.calib', String(S.calib)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function pct(p, adj){ const v=Math.min(1,Math.max(0,p*(adj?S.calib:1))); return Math.round(v*100)+'%'; }
 function pctn(p){ return Math.round(p*100); }
-const PAGE_OF = {dashboard:'dashboard',picks:'picks',performance:'performance',intel:'intel',research:'research',marketlab:'intel',matches:'picks',acca:'picks',tracker:'dashboard',news:'intel',models:'intel',stats:'intel',matrix:'intel',audit:'performance'};
+const PAGE_OF = {dashboard:'dashboard',picks:'picks',performance:'performance',intel:'intel',research:'dashboard',marketlab:'intel',matches:'picks',acca:'picks',tracker:'dashboard',news:'intel',models:'intel',stats:'intel',matrix:'intel',audit:'performance'};
 function go(v, options={}){
   const requested=PAGE_OF[v]?v:'dashboard';
   const page=PAGE_OF[requested];
@@ -46,7 +46,7 @@ window.addEventListener('popstate',()=>{
   const requested=new URLSearchParams(location.search).get('view')||'dashboard';
   go(requested,{skipHistory:true});
 });
-const VIEW_TITLE = {dashboard:'nav_overview',picks:'nav_fixtures',performance:'nav_performance',intel:'nav_intelligence',research:'nav_research',marketlab:'nav_intelligence'};
+const VIEW_TITLE = {dashboard:'nav_overview',picks:'nav_fixtures',performance:'nav_performance',intel:'nav_intelligence',marketlab:'nav_intelligence'};
 function renderAll(){ applyLang(); renderView(); renderClock(); syncTitle(); footStatus(); }
 function syncTitle(){
   try{ document.title = 'ORACLE 5D — '+t(VIEW_TITLE[S.view] || 'nav_overview'); }catch(e){}
@@ -264,12 +264,10 @@ function renderView(){
   else if(S.view==='picks') renderPicks();
   else if(S.view==='performance') renderAudit();
   else if(S.view==='intel') renderIntel();
-  else if(S.view==='research') renderResearchHub();
   revealScan();
 }
 /* ================= page 1 · fixtures & picks ================= */
 function renderPicks(){
-  renderAccasOfDay();
   renderMatches();
   renderAcca();
 }
@@ -330,10 +328,10 @@ function loadAutoAcca(id){
 }
 /* ================= page 2 · intelligence ================= */
 function renderIntel(){
-  const tabs = [['models','nav_models'],['marketlab','MARKET LAB'],['stats','nav_stats'],['matrix','nav_matrix'],['news','tab_news']];
+  const tabs = [['models','nav_models'],['matrix','nav_matrix'],['news','tab_news']];
   const bar = document.getElementById('intelTabs');
   if(bar) bar.innerHTML = tabs.map(x=>'<button class="itab'+(S.intelTab===x[0]?' on':'')+'" onclick="go(\''+x[0]+'\')">'+t(x[1])+'</button>').join('');
-  ['models','marketlab','stats','matrix','news'].forEach(p=>{
+  ['models','matrix','news'].forEach(p=>{
     const el = document.getElementById('v-'+p); if(!el) return;
     el.classList.toggle('on', p===S.intelTab);
   });
@@ -516,36 +514,22 @@ function renderDashboard(){
     else if(b.risk==='med') value.push({m,b});
   });
   safe.sort((a,b)=>b.b.p-a.b.p); value.sort((a,b)=>b.b.p-a.b.p);
-  const riskDist = {low:safe.length, med:value.length, high:0};
-  S.matches.forEach(m=>{ const b=bestPick(m.id); if(b&&b.risk==='high') riskDist.high++; });
 
   el.innerHTML =
   '<div class="hero5d"><div class="globe3d" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b class="g3-core"></b></div><p class="hero-kicker"><span class="hk-dot" aria-hidden="true"></span>'+t('hero_kicker')+'</p><h2 class="hero-title">'+t('hero_title')+'</h2><p class="hero-sub">'+t('hero_sub')+'</p>'
-  + '<div class="hero-dims" aria-hidden="true">'+dimsRail()+'</div>'
   + '<div class="hero-actions"><button class="btn" onclick="go(\'picks\')">EXPLORE FIXTURES <span aria-hidden="true">↗</span></button><button class="btn ghost" onclick="go(\'performance\')">VIEW PERFORMANCE <span aria-hidden="true">→</span></button></div>'
-  + '<div class="hero-chips"><span class="tag gr">24 CONFIGURATIONS</span><span class="tag cy">'+O5D_LEAGUES.length+' '+t('leagues')+'</span><span class="tag">'+t('audit_title')+'</span><span class="tag pk">100% FREE</span></div>'
-  + '<div class="trust-strip">'+[['🔓','tr_1'],['💸','tr_2'],['🔍','tr_3'],['🌐','tr_4']].map(x=>'<span class="tr-item"><i>'+x[0]+'</i>'+t(x[1])+'</span>').join('')+'</div>'
   + '<div class="hero-ed"><span class="ed-date">'+esc(ymdEAT(new Date()))+' \u00b7 EAT</span><span class="rotw"><b>'+t('rot_a')+'</b><b>'+t('rot_b').replace('{n}', String((serverMarketMetrics()||{}).n || auditMetrics().n || stats.n || 0))+'</b><b>'+t('rot_c')+'</b></span></div></div>'
-  + deckH('01', 'dims_title')
-  + '<p class="note" data-rv style="margin:-4px 0 12px">'+t('dims_sub')+'</p>'
-  + '<div class="grid3 nx-dims" data-rv>'+dimsDeck()+'</div>'
-  + deckH('02', 'dk_core', (S.loading?'':'<span class="tag gr">'+t('dk_online')+'</span>'))
+  + deckH('01', 'dk_core', (S.loading?'':'<span class="tag gr">'+t('dk_online')+'</span>'))
   + '<div class="nx-core" data-rv>'
   + '<div class="hero">'
   + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
   + stat(t('s_live'), S.liveCount, t('v_liveok')+' · ESPN')
   + stat(t('s_models'), 24, t('s_markets').replace(/^\D*/,MARKETS.length))
   + stat(t('s_hit'), hitRate, perfN?perfN+' settled markets':'No settled outcomes yet')
-  + stat(t('mm_brier'), perfN?perfBrier.toFixed(3):'—', perfN?'Market-level · '+perfN+' outcomes':'Awaiting settled outcomes')
-  + stat(t('mm_logloss'), perfN?perfLogLoss.toFixed(3):'—', perfN?'Market-level · '+perfN+' outcomes':'Awaiting settled outcomes')
   + '</div>'
-  + tickerHTML()
   + '<div class="refresh-row"><span class="pulse-dot"></span>'+t('s_autoref')+': 60s '+t('nav_tracker').toLowerCase()+' / 5min fixtures'
   + ' · '+t('v_upd')+': '+(S.lastUpdate?hm(S.lastUpdate):t('c_never'))
   + (S.loading?' · <b id="loadProg">'+t('autoscan')+'…</b>':'')
-  + (S.standingsHealth && S.standingsHealth.total && S.standingsHealth.ok<S.standingsHealth.total
-      ? ' · '+t('st_standings')+': '+S.standingsHealth.ok+'/'+S.standingsHealth.total+(S.standingsHealth.fallback?' · snapshot':'') : '')+'</div>'
-  + dataHealthHTML()
   + '</div>'
   + (S.loading ? skels(6) :
     (live.length? deckH('03', 'd_live')+'<div class="grid3">'+live.slice(0,6).map(m=>matchCard(m)).join('')+'</div>' : '')
@@ -554,28 +538,16 @@ function renderDashboard(){
   +   panelBoard(t('d_safe'), safe.slice(0,8), 'cy')
   +   panelBoard(t('d_value'), value.slice(0,8), '')
   + '</div>'
-  + recentStrip()
-  + spotlightPick()
-  + resultsStrip()
-  + deckH('07', 'dk_risk')
-  + '<div class="grid2" data-rv>'
-  +   '<div class="glass panel"><h4 class="sub">'+t('d_riskdist')+'</h4><canvas class="chart" id="riskDonut"></canvas>'
-  +     '<div class="legend"><span><b>'+t('r_low')+'</b> ≥70%</span><span><b>'+t('r_med')+'</b> 55–69%</span><span><b>'+t('r_high')+'</b> &lt;55%</span></div></div>'
-  +   '<div class="glass panel"><h4 class="sub">'+t('soon')+'</h4>'
+  + deckH('05', 'soon')
+  + '<div class="glass panel" data-rv>'
   +     (upcoming.length? upcoming.map(m=>'<div class="mrow" style="cursor:pointer" onclick="openMatch(\''+m.id+'\')"><span class="mn">'+esc(hm(m.kickoff))+' · '+esc(m.leagueName)+'</span><span class="msel">'+esc(m.home.name)+' — '+esc(m.away.name)+'</span>'+cdSpan(m)+(bestPick(m.id)?'<span class="mpc">'+pct(bestPick(m.id).p,true)+'</span>':'')+'</div>').join('') : '<div class="empty"><div class="ic">🗓️</div>—</div>')
-  +   '</div>'
   + '</div>'
-  + deckH('08', 'news_title', '<button class="btn ghost" style="font-size:12px;padding:2px 10px" onclick="go(\'news\')">'+t('view_all')+' →</button>')+'<div id="dashNews">'+(S.news.length? newsList(4) : skels(3))+'</div>'
-  + howItWorks()
   + '<div class="nx-disclaimer" data-rv><span class="nd-ic" aria-hidden="true">ⓘ</span><p class="note">'+t('disp_rule')+'</p></div>')
   + '<canvas id="dashTrigger" hidden></canvas>';
-  S._riskSegs = [{label:t('r_low'),v:riskDist.low,c:'#00ffa3'},{label:t('r_med'),v:riskDist.med,c:'#ffb547'},{label:t('r_high'),v:riskDist.high,c:'#ff3d71'}];
-  drawDonut('riskDonut', S._riskSegs);
   animateStats();
   revealScan();
   if(!S.newsLoaded){
     fetchNews(S.matches.filter(m=>m.state!=='post' && bestPick(m.id))).then(arts=>{ S.news=arts; S.newsLoaded=true;
-      if(S.view==='dashboard'){ const dn=document.getElementById('dashNews'); if(dn) dn.innerHTML = newsList(4); }
       if(document.getElementById('modal').classList.contains('on') && S._lastMatch) openMatch(S._lastMatch);
     }).catch(()=>{});
   }
@@ -737,8 +709,7 @@ function renderMatches(){
    + '<option value="risk"'+(f.sort==='risk'?' selected':'')+'>Sort: Risk level</option>'
    + '<option value="league"'+(f.sort==='league'?' selected':'')+'>Sort: Competition</option></select>'
    + '<input class="inp" style="width:min(220px,60vw);padding:7px 10px" placeholder="'+t('srch')+'" value="'+esc(f.q||'')+'" oninput="setQ(this.value)"></div>'
-   + (S.loading? skels(8) : kickoffRail(list)
-      + (list.length? '<div class="grid3">'+list.map(m=>matchCard(m)).join('')+'</div>'
+   + (S.loading? skels(8) : (list.length? '<div class="grid3">'+list.map(m=>matchCard(m)).join('')+'</div>'
       : '<div class="glass empty"><div class="ic">⚽</div>'+(S.lastUpdate?t('nores'):'…')+'</div>'));
 }
 function kickoffRail(list){
@@ -956,7 +927,6 @@ function renderAudit(){
   + stat(t('mm_brier'), auditMetrics().n?auditMetrics().brier.toFixed(3):'—', '—')
   + stat(t('mm_logloss'), auditMetrics().n?auditMetrics().logLoss.toFixed(3):'—', t('mm_ece')+': '+(auditMetrics().n?auditMetrics().ece.toFixed(3):'—'))
   + '</div>'
-  + gradedBeads()
   + '<div class="glass panel" style="margin-bottom:16px">'+calibrationTable()+'</div>'
   + (dates.length? dates.map(d=>{
       const picks = S.audit.picks[d];
@@ -969,9 +939,6 @@ function renderAudit(){
         + '<td>'+(p.resolved==null?'<span class="tag">'+t('nores')+'</span>': p.resolved?'<span class="hit">✓ '+t('hits')+'</span>':'<span class="miss">✗</span>')+'</td></tr>').join('')
       + '</table></div>';
     }).join('') : '<div class="glass empty"><div class="ic">🗂️</div>'+t('audit_none')+'</div>')
-  + '<h2 class="sec">'+t('bt_title')+'</h2><p class="note" style="margin-bottom:12px">'+t('bt_sub')+' — '+t('bt_note')+'</p>'
-  + '<button class="btn" onclick="runBacktest()">▶ '+t('bt_title')+'</button>'
-  + (S.bt? btPanel(S.bt) : '')
   + srvPanel(S.serverAudit || {methodology:'prospective-market-v1',marketStats:{},marketPicks:{},dates:[]});
 }
 function srvPanel(sv){
@@ -1031,48 +998,6 @@ function wilsonInterval(hits,n){
   return [Math.max(0,center-half),Math.min(1,center+half)];
 }
 
-function anomalyWatchHTML(sv){
- const watch=sv.anomalyWatch||{},items=Array.isArray(watch.anomalies)?watch.anomalies:[];
- const state=(v)=>{const label=String(v||'unknown').replace(/_/g,' ').toUpperCase();const tone=v==='alert'||v==='degradation_signal'||v==='review_signal'?'warning':v==='no_signal'||v==='no_degradation_signal'||v==='no_large_change'?'healthy':'unknown';return '<span class="om-status" data-state="'+tone+'">'+esc(label)+'</span>';};
- const rows=items.map(x=>'<div class="aw-row"><div><b>'+esc(String(x.id||'').replace(/_/g,' '))+'</b>'+state(x.status)+'</div><p class="note">'+esc(x.message||'No diagnostic message')+'</p><small class="note">Evidence n: '+esc(x.sample==null?'N/A':String(x.sample))+(x.baselineN==null?'':' · baseline scans: '+esc(String(x.baselineN)))+(Number.isFinite(x.currentRate)?' · current missing rate: '+(x.currentRate*100).toFixed(1)+'%':'')+(Number.isFinite(x.baselineRate)?' · baseline: '+(x.baselineRate*100).toFixed(1)+'%':'')+'</small></div>').join('');
- const source=sv.sourceReliability||{},sourceHistory=Array.isArray(sv.sourceReliabilityHistory)?sv.sourceReliabilityHistory:[];
- const sourceTone=source.coverageAlert?'review_signal':source.status==='current'?'no_large_change':['low_fixture_sample','no_overlap','partial_overlap','stale_snapshot'].includes(source.status)?'insufficient_sample':'unknown';
- const sourcePanel='<div class="aw-drift"><b>INDEPENDENT SOURCE CONCORDANCE · ESPN × ODDFEEDS</b><p class="note">'+esc(source.note||'Cross-provider concordance has not yet been measured.')+'</p><div class="om-grid"><div class="om-row"><b>Cross-check status</b>'+state(sourceTone)+'</div><div class="om-row"><b>OddFeeds snapshot age</b><span>'+(Number.isFinite(source.oddsSnapshotAgeMinutes)?(source.oddsSnapshotAgeMinutes/60).toFixed(1)+' h':'N/A')+'</span></div><div class="om-row"><b>ESPN fixtures in window</b><span>'+esc(String(source.eligibleESPNFixtures==null?'N/A':source.eligibleESPNFixtures))+'</span></div><div class="om-row"><b>Exact identity matches</b><span>'+esc(String(source.exactIdentityMatches==null?'N/A':source.exactIdentityMatches))+'</span></div><div class="om-row"><b>Exact / alias-adjusted match rate</b><span>'+(Number.isFinite(source.exactMatchRate)?(source.exactMatchRate*100).toFixed(1)+'%':'N/A')+' / '+(Number.isFinite(source.identityMatchRate)?(source.identityMatchRate*100).toFixed(1)+'%':'N/A')+'</span></div><div class="om-row"><b>Kickoff median difference</b><span>'+(Number.isFinite(source.medianKickoffDifferenceMinutes)?Number(source.medianKickoffDifferenceMinutes).toFixed(1)+' min':'N/A')+'</span></div><div class="om-row"><b>Reversed home/away</b><span>'+esc(String(source.reversedHomeAway||0))+'</span></div><div class="om-row"><b>Probable aliases / partial names / unmatched / ambiguous</b><span>'+esc(String(source.probableAliasMatches||0))+' / '+esc(String(source.partialNameMatches||0))+' / '+esc(String(source.unmatchedFixtures||0))+' / '+esc(String(source.ambiguousMatches||0))+'</span></div><div class="om-row"><b>ESPN scoreboard requests</b><span>'+esc(String(source.sourceCalls&&source.sourceCalls.espnScoreboard.successes||0))+'/'+esc(String(source.sourceCalls&&source.sourceCalls.espnScoreboard.attempts||0))+' successful</span></div><div class="om-row"><b>ESPN standings requests</b><span>'+esc(String(source.sourceCalls&&source.sourceCalls.espnStandings.successes||0))+'/'+esc(String(source.sourceCalls&&source.sourceCalls.espnStandings.attempts||0))+' with rows</span></div><div class="om-row"><b>Coverage baseline snapshots</b><span>'+esc(String(source.baseline&&source.baseline.comparableSnapshots||0))+'</span></div><div class="om-row"><b>Coverage change alert</b>'+state(source.coverageAlert?'review_signal':source.status==='current'?'no_large_change':'insufficient_sample')+'</div></div><p class="note">OddFeeds catalogue / priced rows: '+esc(String(source.oddFeedsCatalogueFixtureRows==null?'N/A':source.oddFeedsCatalogueFixtureRows))+' / '+esc(String(source.oddFeedsPricedFixtureRows||0))+' · probable alias examples: '+esc(String((source.aliasExamples||[]).length))+' · provider-selected matches: '+esc(String(source.oddFeedsCoverage&&source.oddFeedsCoverage.selectedMatches||'N/A'))+' · ORACLE targets prioritized: '+esc(String(source.oddFeedsCoverage&&source.oddFeedsCoverage.oracleTargetExactMatches||0))+' exact / '+esc(String(source.oddFeedsCoverage&&source.oddFeedsCoverage.oracleTargetAliasMatches||0))+' alias of '+esc(String(source.oddFeedsCoverage&&source.oddFeedsCoverage.oracleTargetFixtureCount||0))+' · snapshot status: '+esc(String(source.oddsSnapshotStatus||'not reported'))+'. This measures overlapping fixture identity coverage, not source truth or independent result agreement.</p></div>';
- const identityCompetition=Array.isArray(source.identityByCompetition)?source.identityByCompetition:[];
- const identityCompetitionRows=identityCompetition.map(x=>'<tr><td>'+esc(x.competition)+'</td><td class="num">'+x.fixtures+'</td><td class="num">'+x.exact+'</td><td class="num">'+x.aliases+'</td><td class="num">'+x.partial+'</td><td class="num">'+x.unmatched+'</td><td class="num">'+x.ambiguous+'</td><td class="num">'+(x.matchedWithQuotes||0)+'</td><td class="num">'+(x.freshQuoteFixtures||0)+'</td><td class="num">'+(x.staleQuoteFixtures||0)+'</td><td class="num">'+(x.unknownQuoteFreshness||0)+'</td><td>'+Object.entries(x.marketAvailability||{}).map(([k,v])=>k.replace(/_/g,' ')+': '+v).join(' · ')+'</td></tr>').join('');
- const identityExamples=[...(source.partialNameExamples||[]).map(x=>({...x,kind:'Partial'})),...(source.unmatchedExamples||[]).map(x=>({...x,kind:'Unmatched'}))];
- const competitionWindowRows=(source.competitionCoverageWindows||[]).map(x=>{
-  const w=x.windows||{},cell=k=>{const v=w[k]||{};return (v.status||'insufficient_sample')+' · '+(v.snapshots||0)+' scans · '+(Number.isFinite(v.quoteCoverageRate)?(v.quoteCoverageRate*100).toFixed(1)+'% quote coverage':'N/A');};
-  return '<tr><td>'+esc(x.competition)+'</td><td>'+esc(cell('7d'))+'</td><td>'+esc(cell('14d'))+'</td><td>'+esc(cell('30d'))+'</td></tr>';
-}).join('');
- const identityExampleRows=identityExamples.map(x=>'<tr><td>'+esc(x.kind)+'</td><td>'+esc(x.espnHome+' v '+x.espnAway)+'</td><td>'+esc((x.oddFeedsHome||x.bestCandidateHome||'—')+' v '+(x.oddFeedsAway||x.bestCandidateAway||'—'))+'</td><td class="num">'+(Number.isFinite(x.similarity)?x.similarity:(Number.isFinite(x.homeSimilarity)&&Number.isFinite(x.awaySimilarity)?Math.min(x.homeSimilarity,x.awaySimilarity):'—'))+'</td><td class="num">'+esc(String(x.kickoffDifferenceMinutes??'—'))+'</td></tr>').join('');
- const providerAlerts=Array.isArray(source.competitionProviderAlerts)?source.competitionProviderAlerts:[];
- const pctDelta=v=>Number.isFinite(v)?(v>0?'+':'')+(v*100).toFixed(1)+' pp':'N/A';
- const providerAlertRows=providerAlerts.map(x=>'<tr><td>'+esc(x.competition)+'</td><td>'+esc(String(x.status||'insufficient_sample').replace(/_/g,' '))+'</td><td class="num">'+esc(String(x.current&&x.current.fixtures||0))+'</td><td class="num">'+esc(String(x.baseline&&x.baseline.snapshots||0))+'</td><td class="num">'+esc(String(x.baseline&&x.baseline.fixtures||0))+'</td><td class="num">'+pctDelta(x.deltaRates&&x.deltaRates.identity)+'</td><td class="num">'+pctDelta(x.deltaRates&&x.deltaRates.quotes)+'</td><td class="num">'+pctDelta(x.deltaRates&&x.deltaRates.freshness)+'</td></tr>').join('');
- const alertSummary=source.competitionProviderAlertSummary||{};
- const providerAlertPanel='<div class="aw-table-wrap"><p class="note">Competition deterioration alerts compare the current scan with up to 30 days of prior distinct UTC dates. A signal requires at least 7 baseline days, 20 baseline fixtures, 5 current fixtures and 5 current identity matches; declines of 20 percentage points trigger an alert and declines of 10 points trigger review. Missing history is labelled insufficient sample, never zero.</p><p class="note">Baseline dates: '+esc(String(alertSummary.baselineDays||0))+' / 7 minimum · degradation alerts: '+esc(String(alertSummary.alerts||0))+' · review signals: '+esc(String(alertSummary.reviewSignals||0))+' · insufficient samples: '+esc(String(alertSummary.insufficient||0))+'</p><table class="tbl"><tr><th>Competition</th><th>Status</th><th>Current fixtures</th><th>Baseline days</th><th>Baseline fixtures</th><th>Identity Δ</th><th>Quote Δ</th><th>Freshness Δ</th></tr>'+providerAlertRows+'</table></div>';
- const identityEvidencePanel='<div class="aw-drift"><b>PROVIDER IDENTITY & COMPETITION QUOTE INTELLIGENCE</b><p class="note">Alias matches are admitted to price matching only when both team-name similarities are at least 0.92, the kickoff is within four hours, and the best candidate is not materially tied. Quote availability is counted only for exact or probable-alias fixture identities; freshness is measured against the snapshot timestamp, with a 15-minute threshold. Market columns count matched fixtures with at least one FT pre-match quote in that market family.</p><div class="aw-table-wrap"><table class="tbl"><tr><th>Competition</th><th>Fixtures</th><th>Exact</th><th>Aliases</th><th>Partial</th><th>Unmatched</th><th>Ambiguous</th><th>Quoted</th><th>Fresh</th><th>Stale</th><th>Unknown age</th><th>FT market availability · fixtures</th></tr>'+identityCompetitionRows+'</table></div>'+providerAlertPanel+'<div class="aw-table-wrap"><table class="tbl"><tr><th>Competition</th><th>7-day window</th><th>14-day window</th><th>30-day window</th></tr>'+competitionWindowRows+'</table></div><div class="aw-table-wrap"><table class="tbl"><tr><th>Match class</th><th>ESPN fixture</th><th>Closest OddFeeds candidate</th><th>Similarity</th><th>Kickoff Δ min</th></tr>'+identityExampleRows+'</table></div></div>';
- const marketCoverage=Array.isArray(source.marketCoverage)?source.marketCoverage:[];
- const marketNames={H:'Home win',D:'Draw',A:'Away win','1X':'Home or draw','12':'Home or away',X2:'Draw or away',BttsY:'Both teams to score — yes',BttsN:'Both teams to score — no','O1.5':'Over 1.5 goals','U1.5':'Under 1.5 goals','O2.5':'Over 2.5 goals','U2.5':'Under 2.5 goals','O3.5':'Over 3.5 goals','U3.5':'Under 3.5 goals'};
- const coverageRows=marketCoverage.map(x=>'<tr><td><b>'+esc(marketNames[x.key]||x.key)+'</b><small class="note">'+esc(x.key)+'</small></td><td class="num">'+esc(String(x.snapshots||0))+'</td><td class="num">'+esc(String(x.priced||0))+'</td><td class="num">'+esc(String(x.exactIdentityMatches||0))+'</td><td class="num">'+esc(String(x.aliasIdentityMatches||0))+'</td><td class="num">'+esc(String(x.unknownIdentityMatches||0))+'</td><td class="num">'+esc(String(x.fresh||0))+'</td><td class="num">'+esc(String(x.stale||0))+'</td><td class="num">'+(x.snapshots?(100*x.priced/x.snapshots).toFixed(1)+'%':'—')+'</td><td>'+esc(Object.entries(x.missingReasons||{}).map(([k,v])=>k.replace(/_/g,' ')+' '+v).join(' · ')||'—')+'</td></tr>').join('');
- const marketCoveragePanel='<div class="aw-drift"><b>ODDS COVERAGE BY MARKET · PROSPECTIVE ARCHIVES</b><p class="note">'+esc(source.marketCoverageNote||'Market-level archive coverage has not yet been measured.')+' Archive dates: '+esc(String(source.marketCoverageArchiveDays||0))+' · Unique market snapshots: '+esc(String(source.marketCoverageSnapshots||0))+'</p><div class="aw-table-wrap"><table class="tbl"><tr><th>Market</th><th>Snapshots</th><th>Priced</th><th>Exact identity</th><th>Alias identity</th><th>Unknown identity</th><th>Fresh at forecast</th><th>Stale</th><th>Priced coverage</th><th>Missing-quote reasons</th></tr>'+coverageRows+'</table></div><p class="note">Missing quotes remain missing; this table does not fill prices or infer coverage for markets absent from archived forecasts.</p></div>';
- const perf=watch.performance||{},drift=Array.isArray(perf.drift)?perf.drift:[];
- const driftRows=drift.map(x=>'<tr><td><b>'+esc(x.market)+'</b><small class="note">'+esc(x.engine)+' · '+esc(x.marketsVersion)+'</small></td><td class="num">'+esc(String(x.baseline.n))+'</td><td class="num">'+(x.baseline.brier==null?'—':Number(x.baseline.brier).toFixed(3))+'</td><td class="num">'+esc(String(x.recent.n))+'</td><td class="num">'+(x.recent.brier==null?'—':Number(x.recent.brier).toFixed(3))+'</td><td class="num">'+(x.brierDelta==null?'—':(x.brierDelta>0?'+':'')+Number(x.brierDelta).toFixed(3))+'</td><td>'+state(x.brierStatus)+'</td><td>'+state(x.roi.status)+'<small class="note">n '+x.roi.baselineN+'/'+x.roi.recentN+'</small></td><td>'+state(x.clv.status)+'<small class="note">n '+x.clv.baselineN+'/'+x.clv.recentN+'</small></td></tr>').join('');
- const driftPanel=drift.length?'<div class="aw-drift"><b>CHRONOLOGICAL MARKET DRIFT · EXACT MARKET + ENGINE</b><p class="note">Previous 30 distinct settled fixtures vs latest 30. Positive Brier delta means the recent window is worse. ROI and CLV require 100 eligible observations in each window.</p><div class="aw-table-wrap"><table class="tbl"><tr><th>Market / engine</th><th>Prior n</th><th>Prior Brier</th><th>Recent n</th><th>Recent Brier</th><th>Δ Brier</th><th>Brier test</th><th>ROI</th><th>CLV</th></tr>'+driftRows+'</table></div></div>':'<div class="aw-drift"><b>CHRONOLOGICAL MARKET DRIFT</b><p class="note">No settled market/engine series are available yet. The laboratory will populate as prospective fixtures settle.</p></div>';
- const regime=sv.regimeWatch||watch.regime||{},regimeGroups=Array.isArray(regime.groups)?regime.groups:[];
- const regimeState=regime.summary&&regime.summary.status||'insufficient_sample';
- const regimeRows=regimeGroups.filter(x=>x.status!=='insufficient_sample').slice(0,60).map(x=>'<tr><td><b>'+esc(x.scope==='competition_market_engine'?(x.league||'Competition')+' · '+x.market:x.market)+'</b><small class="note">'+esc(x.engine)+' · '+esc(x.marketsVersion)+' · '+esc(x.scope)+'</small></td><td class="num">'+esc(String(x.baseline&&x.baseline.fixtures||'—'))+'</td><td class="num">'+esc(String(x.recent&&x.recent.fixtures||'—'))+'</td><td class="num">'+(Number.isFinite(x.distributionPSI)?Number(x.distributionPSI).toFixed(3):'—')+'</td><td class="num">'+(Number.isFinite(x.meanProbabilityDelta)?(x.meanProbabilityDelta>0?'+':'')+(x.meanProbabilityDelta*100).toFixed(1)+' pp':'—')+'</td><td class="num">'+(Number.isFinite(x.baseline&&x.baseline.calibrationGap)?(x.baseline.calibrationGap*100).toFixed(1)+'%':'—')+' → '+(Number.isFinite(x.recent&&x.recent.calibrationGap)?(x.recent.calibrationGap*100).toFixed(1)+'%':'—')+'</td><td>'+state(x.status)+'</td></tr>').join('');
- const regimePanel='<div class="aw-drift"><b>MARKET REGIME & CALIBRATION SHIFT</b><p class="note">'+esc(regime.note||'Regime diagnostics are awaiting sufficient chronological history.')+'</p><div class="om-grid"><div class="om-row"><b>Regime status</b>'+state(regimeState)+'</div><div class="om-row"><b>Eligible cohorts</b><span>'+esc(String(regime.summary&&regime.summary.eligible||0))+'</span></div><div class="om-row"><b>Review signals</b><span>'+esc(String(regime.summary&&regime.summary.reviewSignals||0))+'</span></div><div class="om-row"><b>All cohorts</b><span>'+esc(String(regime.summary&&regime.summary.groups||0))+'</span></div></div><div class="aw-table-wrap"><table class="tbl"><tr><th>Market / cohort</th><th>Prior fixtures</th><th>Recent fixtures</th><th>PSI</th><th>Mean probability Δ</th><th>Calibration gap prior → recent</th><th>Status</th></tr>'+regimeRows+'</table></div><p class="note">PSI ≥ 0.25 is a distribution-shift review trigger. Calibration review requires an absolute recent gap ≥ 10 percentage points and worsening ≥ 8 points. Each window requires 30 distinct fixtures. Insufficient cohorts are withheld, not labelled healthy.</p></div>';
- const input=sv.inputDrift||{},inputGroups=Array.isArray(input.groups)?input.groups:[];
- const inputStatus=input.summary&&input.summary.status||'insufficient_sample';
- const inputFeatureRows=inputGroups.flatMap(g=>(g.features||[]).filter(x=>x.status!=='insufficient_sample').map(x=>'<tr><td><b>'+esc(gscope(g.scope))+' · '+esc(x.key)+'</b></td><td class="num">'+esc(String(x.baselineN))+'</td><td class="num">'+esc(String(x.recentN))+'</td><td class="num">'+(Number.isFinite(x.baselineMean)?Number(x.baselineMean).toFixed(3):'—')+'</td><td class="num">'+(Number.isFinite(x.recentMean)?Number(x.recentMean).toFixed(3):'—')+'</td><td class="num">'+(Number.isFinite(x.standardizedShift)?(x.standardizedShift>0?'+':'')+Number(x.standardizedShift).toFixed(2):'—')+'</td><td>'+state(x.status)+'</td></tr>'));
- const inputPanel='<div class="aw-drift"><b>INPUT-DATA DRIFT LAB · FORECAST-TIME FEATURES</b><p class="note">'+esc(input.note||'Input-data diagnostics are awaiting new prospective feature snapshots.')+'</p><div class="om-grid"><div class="om-row"><b>Input drift status</b>'+state(inputStatus)+'</div><div class="om-row"><b>Prospective feature snapshots</b><span>'+esc(String(input.coverage&&input.coverage.forecasts||0))+'</span></div><div class="om-row"><b>Legacy without feature vectors</b><span>'+esc(String(input.coverage&&input.coverage.legacyWithoutFeatureVector||0))+'</span></div><div class="om-row"><b>Form fully available</b><span>'+esc(String(input.coverage&&input.coverage.formComplete||0))+'</span></div><div class="om-row"><b>Form partial / missing</b><span>'+esc(String(input.coverage&&input.coverage.formPartial||0))+'</span></div><div class="om-row"><b>Review signals</b><span>'+esc(String(input.summary&&input.summary.reviewSignals||0))+'</span></div></div><div class="aw-table-wrap"><table class="tbl"><tr><th>Scope · feature</th><th>Prior n</th><th>Recent n</th><th>Prior mean</th><th>Recent mean</th><th>Shift (SD)</th><th>Status</th></tr>'+inputFeatureRows.join('')+'</table></div><p class="note">Feature windows require 30 distinct fixtures each and 25 valid values per feature. Absolute shift ≥1.5 baseline SD is an investigation prompt. Source freshness is unverified where the provider supplies no source timestamp; do not interpret that as fresh data.</p></div>';
- function gscope(v){return v==='global'?'All competitions':v;}
- const integrity=sv.forecastIntegrity||{};
- const integrityState=integrity.status==='integrity_failure'?'warning':Number(integrity.verified)>0?'healthy':'unknown';
- const integrityPanel='<div class="glass panel aw-integrity"><h4 class="sub">FORECAST PROVENANCE · SHA-256 VERIFICATION</h4><div class="om-grid"><div class="om-row"><b>Verified forecast hashes</b><span>'+esc(String(integrity.verified==null?'N/A':integrity.verified))+'</span></div><div class="om-row"><b>Hash mismatches</b><span>'+esc(String(integrity.failed==null?'N/A':integrity.failed))+'</span></div><div class="om-row"><b>Legacy forecasts without hashes</b><span>'+esc(String(integrity.legacyWithoutHash==null?'N/A':integrity.legacyWithoutHash))+'</span></div><div class="om-row"><b>Verification status</b>'+state(integrity.status||'not_reported')+'</div></div><p class="note">'+esc(integrity.note||'No server-side forecast hash report is available yet.')+'</p><small class="note">Last verification: '+esc(integrity.generatedAt?eatDateTime(integrity.generatedAt):'Not reported')+'</small></div>';
- return integrityPanel+'<div class="glass panel aw-panel"><h4 class="sub">ANOMALY WATCH · CONSERVATIVE DRIFT DETECTION</h4><p class="note">Operational changes are compared with rolling audit history. Insufficient history is reported as unknown, never as healthy.</p>'+(rows||'<p class="note">No operational anomaly diagnostics are available yet.</p>')+sourcePanel+identityEvidencePanel+marketCoveragePanel+driftPanel+regimePanel+inputPanel+'<div class="aw-performance"><b>Prediction-performance drift</b> '+state(perf.status)+'<p class="note">'+esc(perf.note||'Performance anomaly checks are awaiting sufficient verified history.')+'</p><small class="note">Markets with 100+ distinct settled fixtures: '+esc(String(perf.marketsEligible||0))+' · Market/engine series: '+drift.length+'</small></div><p class="note">ROI, hit rate, Brier and CLV are not treated as betting signals. Alerts are investigation prompts, not proof of model degradation.</p><small class="note">Last evaluated: '+esc(watch.generatedAt?eatDateTime(watch.generatedAt):'Not reported')+'</small></div>';
-}
 function operationalMonitorHTML(sv){
  const dq=sv.dataQuality||{};
  const vault=S.serverVault||null;
@@ -1100,31 +1025,9 @@ function operationalMonitorHTML(sv){
  const rows=items.map(x=>'<div class="om-row"><div class="om-main"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'+state(x[2])+'<p class="note">'+esc(x[3])+'</p></div>').join('');
  const reasons=Object.entries(dq.oddsMissingReasons||{}).sort((x,y)=>y[1]-x[1]);
  const reasonHTML=reasons.length?'<div class="om-reasons"><b>ODDS COVERAGE DIAGNOSTICS</b>'+reasons.map(x=>'<span>'+esc(x[0].replace(/_/g,' '))+' <strong>'+Number(x[1])+'</strong></span>').join('')+'</div>':'';
- return vaultPanel+anomalyWatchHTML(sv)+'<div class="glass panel om-panel"><h4 class="sub">ORACLE OPERATIONS & INTEGRITY CENTRE</h4><p class="note">Live browser status and latest server-audit evidence. These checks do not certify provider completeness or prediction quality.</p><div class="om-grid">'+rows+'</div>'+reasonHTML+'<p class="note">Healthy means the basic check passed. Unknown means no measurement was supplied. Warnings require inspection; they do not mean a prediction lost.</p></div>';
+ return vaultPanel+'<div class="glass panel om-panel"><h4 class="sub">ORACLE OPERATIONS & INTEGRITY CENTRE</h4><p class="note">Live browser status and latest server-audit evidence. These checks do not certify provider completeness or prediction quality.</p><div class="om-grid">'+rows+'</div>'+reasonHTML+'<p class="note">Healthy means the basic check passed. Unknown means no measurement was supplied. Warnings require inspection; they do not mean a prediction lost.</p></div>';
 }
 function marketHistoryHTML(sv){
-  const dq=sv.dataQuality||{};
-  const dqRows=[
-    ['Prospective archives scanned',dq.archives],
-    ['Fixtures with archived markets',dq.fixtures],
-    ['Missing competition IDs',dq.fixturesMissingLeague],
-    ['Missing/invalid kickoff timestamps',dq.fixturesMissingKickoff],
-    ['Missing forecast timestamps',dq.fixturesMissingForecastAt],
-    ['Missing engine identifiers',dq.fixturesMissingEngine],
-    ['Missing market-version attribution',dq.fixturesMissingMarketsVersion],
-    ['Selections missing market keys',dq.selectionsMissingMarketKey],
-    ['Selections missing labels',dq.selectionsMissingLabel],
-    ['Invalid / out-of-range probabilities',dq.selectionsInvalidProbability],
-    ['Selections without odds-source audit',dq.selectionsMissingOddsAudit],
-    ['Selections without verified odds',dq.selectionsMissingOdds],
-    ['Selections explicitly marked stale odds',dq.selectionsMarkedStaleOdds],
-    ['Selections without CLV snapshots',dq.selectionsMissingCLV],
-    ['Cross-archive repeated fixture identities',dq.crossArchiveFixtureRepeats],
-    ['Identical cross-archive forecast-market snapshots',dq.crossArchiveDuplicateForecastMarkets],
-    ['Completed fixtures awaiting settlement',dq.completedAwaitingSettlement],
-    ['Unsettled results older than 24 hours',dq.oldUnresolvedResults]
-  ];
-  const dqPanel='<div class="glass panel mh-panel"><h4 class="sub">DATA QUALITY & EVIDENCE MONITOR</h4><p class="note">Counts are scanned from prospective archives. Missing odds or CLV means unavailable evidence, not a failed prediction. Unsettled results are not scored until provider completion and fixture identity are verified.</p><div class="mh-scroll"><table class="tbl"><tr><th>Integrity check</th><th>Count</th><th>Status</th></tr>'+dqRows.map(([label,value])=>{const n=Number(value)||0,missing=/Missing|without|awaiting|Unsettled|stale/i.test(label);return '<tr><td>'+esc(label)+'</td><td class="num">'+(value==null?'—':n)+'</td><td>'+(value==null?'NOT REPORTED':n===0?'CLEAR':missing?'REVIEW':'TRACKED')+'</td></tr>';}).join('')+'</table></div><p class="note">Last scan: '+esc(dq.generatedAt?eatDateTime(dq.generatedAt):'Not yet reported')+'. A zero means no issue was detected by this specific check, not that the feed is complete.</p></div>';
   const raw=Object.entries(sv.marketPicks||{}).flatMap(([date,rows])=>(rows||[]).map(p=>({...p,date}))).filter(p=>p&&p.resolved!=null&&Number.isFinite(Number(p.p)));
   /* Deduplicate only identical forecast snapshots. A later forecast for the same fixture/market is a distinct prospective observation. Legacy rows without forecastAt are scoped to their archive date; within-archive duplicates are rejected by the audit pipeline. */
   const seenForecastMarkets=new Set();
@@ -1139,7 +1042,7 @@ function marketHistoryHTML(sv){
     if(!latestModelRows.has(id))latestModelRows.set(id,p);
   });
   const modelEvaluationRows=Array.from(latestModelRows.values());
-  if(!all.length)return operationalMonitorHTML(sv)+dqPanel+'<div class="glass panel"><h4 class="sub">HISTORICAL MARKET TRENDS</h4><p class="note">No independently settled prospective market records yet. Trends appear after archived pre-kickoff forecasts receive verified final results.</p></div>';
+  if(!all.length)return operationalMonitorHTML(sv);
   const keys=[...new Set(all.map(p=>p.key))].sort(),bins=[];
   keys.forEach(key=>{const rows=all.filter(p=>p.key===key);for(let b=0;b<5;b++){const lo=b*.2,hi=(b+1)*.2,g=rows.filter(p=>Number(p.p)>=lo&&(b===4?Number(p.p)<=1:Number(p.p)<hi));if(!g.length)continue;const n=g.length,h=g.filter(p=>p.resolved===true).length,mean=g.reduce((s,p)=>s+Number(p.p),0)/n;bins.push({key,lo,hi,n,h,mean,rate:h/n,ci:wilsonInterval(h,n)});}});
   const months={};
@@ -1223,15 +1126,9 @@ function marketHistoryHTML(sv){
     return '<tr><td>'+esc(t((all.find(p=>p.key===r.key)||{}).label||r.key))+'</td><td>'+esc(r.modelA)+'</td><td>'+esc(r.modelB)+'</td><td class="num">'+r.n+'</td><td class="num">'+mean.toFixed(4)+'</td><td class="num">'+lo.toFixed(4)+' to '+hi.toFixed(4)+'</td><td><span class="tag">'+tier+'</span></td></tr>';
   }).join('');
 
-  return operationalMonitorHTML(sv)+dqPanel+'<div class="glass panel mh-panel"><h4 class="sub">MARKET-BY-MARKET PERFORMANCE & UNCERTAINTY</h4><p class="note">Settled unique fixtures: '+uniqueFixtures+' · settled fixture/market observations: '+all.length+'. Hit-rate intervals are 95% Wilson intervals. Forecast, ROI and CLV evidence tiers use their own distinct-fixture denominators: fewer than 30 = VERY SMALL, 30–99 = LIMITED, 100+ = LARGER SAMPLE. Price metrics include only eligible archived OddFeeds full-time pre-match quotes above 1.50; ROI is gross flat-stake 1u before fees. CLV is a same-bookmaker raw implied-probability movement proxy, not de-vigged closing-line value. Tiers quantify sample size only and do not correct for model selection, league shifts or correlated markets. Duplicate fixture/market snapshots are removed before scoring.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Selections</th><th>Fixtures</th><th>Hit rate</th><th>95% interval</th><th>Mean forecast</th><th>Brier</th><th>Forecast evidence</th><th>Priced bets / fixtures</th><th>Gross ROI (1u)</th><th>ROI evidence</th><th>CLV observations / fixtures</th><th>Mean CLV proxy</th><th>CLV evidence</th></tr>'+marketSummary+'</table></div></div>'
-  +'<div class="glass panel mh-panel"><h4 class="sub">CONFIDENCE CALIBRATION BY MARKET</h4><p class="note">Observed hit frequency is compared with mean forecast probability in 20-point confidence bands. Bins with fewer than 20 observations are marked sparse; do not interpret them as stable calibration estimates.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Forecast band</th><th>n</th><th>Mean forecast</th><th>Observed</th><th>95% observed interval</th><th>Gap</th><th>Evidence</th></tr>'+calibration+'</table></div></div>'
-  +'<div class="glass panel mh-panel"><h4 class="sub">HISTORICAL MONTHLY TRENDS</h4><p class="note">Only prospective forecasts settled against verified provider results are included. ROI uses a flat one-unit stake at the archived, fresh, pre-match quote above 1.50. CLV is a same-bookmaker raw implied-probability movement proxy from the latest captured pre-kickoff quote—not a de-vigged official closing line.</p><div class="mh-scroll"><table class="tbl"><tr><th>Month</th><th>Market</th><th>n</th><th>Hit rate</th><th>Mean forecast</th><th>Brier</th><th>Priced n</th><th>ROI</th><th>CLV n</th><th>Mean CLV proxy</th></tr>'+trend+'</table></div></div>'
-
-  +'<div class="glass panel mh-panel"><h4 class="sub">LEAGUE × MARKET PERFORMANCE</h4><p class="note">Grouped by competition code stored with the original prospective forecast. Fixture count is shown separately because multiple markets from one match are correlated. Legacy records without provenance remain unattributed.</p><div class="mh-scroll"><table class="tbl"><tr><th>League code</th><th>Market</th><th>Market n</th><th>Fixtures</th><th>Hit rate</th><th>Mean forecast</th><th>Brier</th><th>Evidence</th></tr>'+leagueTable+'</table></div></div>'
-  +'<div class="glass panel mh-panel"><h4 class="sub">PREDICTION ENGINE VERSION TRACKING</h4><p class="note">Version labels come from immutable forecast provenance captured before kickoff. Older rows are marked legacy/unattributed rather than guessed. These are recorded engine-version labels, not proof of independently trained models.</p><div class="mh-scroll"><table class="tbl"><tr><th>Engine version</th><th>Market n</th><th>Fixtures</th><th>Hit rate</th><th>Mean forecast</th><th>Brier</th><th>Evidence</th></tr>'+modelRows+'</table></div></div>'
-  +'<div class="glass panel mh-panel"><h4 class="sub">MODEL RELIABILITY & CALIBRATION CENTRE</h4><p class="note">One latest archived prospective forecast per model, fixture and market is evaluated. Brier and log-loss are proper scoring rules (lower is better). ECE is the 10-bin expected calibration error; lower is better but binning-sensitive. Mean forecast and observed rate expose systematic over- or under-confidence. Sample tiers use distinct fixtures, not raw snapshots.</p><div class="mh-scroll"><table class="tbl"><tr><th>Engine version</th><th>Market n</th><th>Fixtures</th><th>Brier ↓</th><th>Log-loss ↓</th><th>ECE ↓</th><th>Mean forecast</th><th>Observed</th><th>Evidence</th></tr>'+(reliabilityRows||'<tr><td colspan="9">NO SETTLED MODEL-VERSION FORECASTS AVAILABLE.</td></tr>')+'</table></div></div>'
-  +'<div class="glass panel mh-panel"><h4 class="sub">PAIRED MODEL-VERSION COMPARISON</h4><p class="note">Brier-score differences use only the same settled fixture and market predicted by both recorded versions, with one latest forecast per model/fixture/market. Δ Brier = Version A minus Version B: negative favours A; positive favours B. Intervals are approximate paired 95% normal intervals and remain descriptive, especially at small sample sizes. Pairs with conflicting settled outcomes are excluded ('+pairedOutcomeMismatches+' excluded groups). No pair is fabricated when versions do not overlap.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Version A</th><th>Version B</th><th>Paired fixtures</th><th>Δ Brier (A−B)</th><th>Approx. 95% interval</th><th>Evidence</th></tr>'+(pairedRows||'<tr><td colspan="7">NO PAIRED MODEL-VERSION FIXTURES YET — comparison requires two recorded versions on the same settled fixture and market.</td></tr>')+'</table></div></div>'
-  +'<div class="glass panel mh-panel"><h4 class="sub">MARKET vs ORACLE — PAIRED BENCHMARK</h4><p class="note">Settled prospective fixtures only. Complete 1X2, BTTS and totals outcome sets are required. Quotes must share bookmaker and snapshot, be pre-match, no later than forecast time, no more than 15 minutes old, and within five minutes of each other. Odds are normalized to remove overround. Double chance is excluded because outcomes overlap. Delta Brier = ORACLE minus bookmaker; negative favours ORACLE. ECE uses ten bins. No retrospective odds are used.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Fixtures</th><th>Bookmakers</th><th>ORACLE Brier</th><th>Market Brier</th><th>Delta Brier</th><th>95% interval</th><th>ORACLE log-loss</th><th>Market log-loss</th><th>ORACLE ECE</th><th>Market ECE</th><th>Evidence</th></tr>'+(bmRows||'<tr><td colspan="12">NO ELIGIBLE PAIRED FIXTURE-MARKETS YET.</td></tr>')+'</table></div></div>';
+  return operationalMonitorHTML(sv)
+  +'<div class="glass panel mh-panel"><h4 class="sub">MARKET-BY-MARKET PERFORMANCE & UNCERTAINTY</h4><p class="note">Settled unique fixtures: '+uniqueFixtures+' · settled fixture/market observations: '+all.length+'. Hit-rate intervals are 95% Wilson intervals. Evidence tiers use distinct-fixture denominators: fewer than 30 = VERY SMALL, 30–99 = LIMITED, 100+ = LARGER SAMPLE.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Selections</th><th>Fixtures</th><th>Hit rate</th><th>95% interval</th><th>Mean forecast</th><th>Brier</th><th>Evidence</th></tr>'+marketSummary+'</table></div></div>'
+  +'<div class="glass panel mh-panel"><h4 class="sub">CONFIDENCE CALIBRATION BY MARKET</h4><p class="note">Observed hit frequency is compared with mean forecast probability in 20-point confidence bands. Bins with fewer than 20 observations are marked sparse; do not interpret them as stable calibration estimates.</p><div class="mh-scroll"><table class="tbl"><tr><th>Market</th><th>Forecast band</th><th>n</th><th>Mean forecast</th><th>Observed</th><th>95% observed interval</th><th>Gap</th><th>Evidence</th></tr>'+calibration+'</table></div></div>';
 }
 function btPanel(bt){
   return '<div class="glass panel" style="margin-top:14px"><p class="note">Prospective-only evaluation: forecasts must be archived before kickoff. Retrospective archives are excluded. Valid resolved sample: '+bt.n+' · retrospective archives skipped: '+(bt.skippedRetro||0)+'</p>'
@@ -1721,8 +1618,8 @@ document.addEventListener('keydown', e=>{
   else if(e.key==='/' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openCmdk(); }
   else if(e.key==='Escape' && K.open){ closeCmdk(); }
   else if(e.key==='Escape'){ closeShelp(); }
-  else if(['1','2','3','4','5'].includes(e.key) && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){
-    go(['dashboard','picks','performance','intel','research'][+e.key-1]);
+  else if(['1','2','3','4'].includes(e.key) && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){
+    go(['dashboard','picks','performance','intel'][+e.key-1]);
   }
   else if(e.key==='n' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){ go('news'); }
   else if(e.key==='?' && !K.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); openShelp(); }
@@ -1755,9 +1652,6 @@ applyLang();
 renderAll();
 const initialView = new URLSearchParams(location.search).get('view');
 if(initialView && PAGE_OF[initialView]) go(initialView,{skipHistory:true});
-if(initialView==='research' && location.hash==='#integrity'){
-  setTimeout(()=>{ const target=document.getElementById('v-integrity'); if(target) target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); },1600);
-}
 loadAll();
 loadServerAudit();
 buildCmdk();
@@ -1845,4 +1739,3 @@ setInterval(()=>{ if(S.view==='dashboard'||S.view==='picks'){ const oldScores={}
 }}, 60000);
 setInterval(()=>{ if(!S.loading) loadAll(); }, 5*60*1000);
 setInterval(renderClock, 30000);
-window.addEventListener('resize', ()=>{ if(S.view==='dashboard' && S._riskSegs) drawDonut('riskDonut', S._riskSegs); });

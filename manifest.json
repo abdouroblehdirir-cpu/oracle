@@ -75,18 +75,6 @@
           "type": "image/svg+xml"
         }
       ]
-    },
-    {
-      "name": "ORACLE Research & Governance",
-      "short_name": "Research",
-      "url": "./?view=research",
-      "icons": [
-        {
-          "src": "icon.svg",
-          "sizes": "any",
-          "type": "image/svg+xml"
-        }
-      ]
     }
   ]
 }
