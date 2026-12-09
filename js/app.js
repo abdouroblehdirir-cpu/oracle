@@ -1251,16 +1251,44 @@ function btPanel(bt){
 }
 
 /* ================= model matrix ================= */
+function modelFamilyWorkspace(sample){
+  const families=[
+    {key:'POI',name:'Poisson',desc:'Goal-count baseline with adjusted attack and defence strengths.',weight:.22},
+    {key:'DC',name:'Dixon–Coles',desc:'Low-score dependence adjustment for draw and narrow-score behaviour.',weight:.18},
+    {key:'ELO',name:'Elo proxy',desc:'Relative team-strength probabilities with home-advantage sensitivity.',weight:.12},
+    {key:'NB',name:'Negative binomial',desc:'Goal-count model with over-dispersion sensitivity.',weight:.14},
+    {key:'FORM',name:'Form-weighted',desc:'Recent form sensitivity applied to the scoring intensities.',weight:.18},
+    {key:'BAY',name:'Bayesian shrinkage',desc:'Team rates partially pooled toward the league scoring baseline.',weight:.16}
+  ];
+  const active=sample.filter(m=>S.preds[m.id]&&Array.isArray(S.preds[m.id].models));
+  const count=active.length;
+  const cards=families.map(f=>{
+    const rows=active.flatMap(m=>{
+      const p=S.preds[m.id];
+      const models=(p.models||[]).filter(x=>x.family===f.key);
+      return models.map(mo=>{
+        const z=mo.M?matrixTotals(mo.M):mo.x12;
+        return z?{h:z.h,d:z.d,a:z.a}:null;
+      }).filter(Boolean);
+    });
+    const avg=k=>rows.length?rows.reduce((n,r)=>n+r[k],0)/rows.length:null;
+    const vals=['h','d','a'].map(k=>rows.length?Math.max(...rows.map(r=>r[k]))-Math.min(...rows.map(r=>r[k])):null);
+    const spread=vals.filter(Number.isFinite).length?Math.max(...vals):null;
+    return '<article class="oi-family"><div class="oi-family-top"><span class="oi-family-code">'+f.key+'</span><span class="oi-family-weight">'+(f.weight*100).toFixed(0)+'% ensemble weight</span></div>'
+      +'<h3>'+f.name+'</h3><p>'+f.desc+'</p><div class="oi-family-meta"><b>'+(count?rows.length/(count*4)*100:0).toFixed(0)+'%</b><span>specification coverage</span><b>'+rows.length+'</b><span>active outputs</span></div>'
+      +(rows.length?'<div class="oi-family-bars">'+[['HOME',avg('h')],['DRAW',avg('d')],['AWAY',avg('a')]].map(x=>'<div><span>'+x[0]+'</span><i><em style="width:'+(x[1]*100).toFixed(1)+'%"></em></i><b>'+(x[1]*100).toFixed(1)+'%</b></div>').join('')+'</div><div class="oi-family-foot">Max within-family outcome range: '+(spread*100).toFixed(1)+' pp</div>':'<div class="oi-family-foot">No current fixture outputs available.</div>')
+      +'</article>';
+  }).join('');
+  return '<section class="oi-model-workspace"><div class="oi-section-head"><div><span class="oi-kicker">MODEL ARCHITECTURE / LIVE COVERAGE</span><h3>Six model families · 24 specifications</h3><p>Family-level averages are calculated from the currently available fixture outputs shown below. Coverage is not a measure of predictive accuracy.</p></div><div class="oi-model-count"><b>'+count+'</b><span>fixtures with model output</span></div></div>'
+    +'<div class="oi-family-grid">'+cards+'</div>'
+    +'<p class="oi-model-caveat">Architecture note: each family contains four parameter variants. These specifications are related statistical configurations—not 24 independent AI agents. Their agreement is descriptive consensus, not proof of calibration or accuracy.</p></section>';
+}
 function renderModels(){
   const el = document.getElementById('v-models');
   const sample = S.matches.filter(m=>S.preds[m.id]).slice(0,10);
   el.innerHTML = '<h2 class="sec">'+t('mm_title')+'</h2><p class="note" style="margin-bottom:14px">'+t('mm_sub')+'</p>'
+  + modelFamilyWorkspace(sample)
   + '<div class="grid2">'
-  + '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+t('fm')+' / '+t('fw')+'</h4>'
-  + [['POI','Poisson variants',0.22],['DC','Dixon–Coles variants',0.18],['ELO','Elo-proxy variants',0.12],
-      ['NB','Negative-binomial variants',0.14],['FORM','Form-weighted variants',0.18],['BAY','Bayesian-shrinkage variants',0.16]]
-    .map(m=>'<div class="consrow"><span class="cm">'+m[0]+' · '+m[1]+'</span><div class="cb"><i style="width:'+(m[2]*100/0.25)+'%"></i></div><span class="cv">'+(m[2]*100).toFixed(0)+'%</span></div>').join('')
-  + '<p class="note" style="margin-top:10px">'+t('cons_note')+'</p></div>'
   + '<div class="glass panel"><h4 class="sub" style="margin-top:0">'+t('mm_calib')+'</h4><p class="note">'+t('mm_calib_sub')+'</p>'
   + '<div class="hero" style="grid-template-columns:1fr 1fr;margin-top:12px">'
   + stat(t('mm_n'), auditMetrics().n,'—') + stat(t('mm_brier'), auditMetrics().n?auditMetrics().brier.toFixed(3):'—','—')
@@ -1272,7 +1300,7 @@ function renderModels(){
   + '<h2 class="sec">'+t('cons_title')+'</h2>'
   + (sample.length? '<div class="grid2">'+sample.map(m=>{
       const p = S.preds[m.id];
-      return '<div class="glass panel"><div style="font-weight:800;margin-bottom:4px;cursor:pointer" onclick="openMatch(\''+m.id+'\')">'+esc(m.home.name)+' — '+esc(m.away.name)+'</div>'
+      return '<div class="glass panel"><div style="font-weight:800;margin-bottom:4px;cursor:pointer" onclick="openMatch(\\''+m.id+'\\')">'+esc(m.home.name)+' — '+esc(m.away.name)+'</div>'
       + '<div class="note" style="margin-bottom:8px">'+esc(m.leagueName)+' · λ '+p.lamH.toFixed(2)+' / '+p.lamA.toFixed(2)+'</div>'
       + p.models.map(mo=>{
         const pr = mo.M ? (()=>{const mt=matrixTotals(mo.M);return {h:mt.h,d:mt.d,a:mt.a};})() : mo.x12;
