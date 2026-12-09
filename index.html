@@ -21,11 +21,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Sora:wght@300;400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=102">
-<link rel="stylesheet" href="css/premium.css?v=102">
-<link rel="stylesheet" href="css/creative.css?v=102">
-<link rel="stylesheet" href="css/nexus-pages.css?v=102">
-<link rel="stylesheet" href="css/vision.css?v=102">
+<link rel="stylesheet" href="css/style.css?v=103">
+<link rel="stylesheet" href="css/premium.css?v=103">
+<link rel="stylesheet" href="css/creative.css?v=103">
+<link rel="stylesheet" href="css/nexus-pages.css?v=103">
+<link rel="stylesheet" href="css/vision.css?v=103">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -36,11 +36,23 @@
     <div><h1>ORACLE <span>Ω</span></h1><small data-i18n="tagline">HYPERFIELD FOOTBALL INTELLIGENCE</small></div>
   </div>
   <nav id="nav" aria-label="Main navigation">
-    <button data-v="dashboard" class="on" data-i18n="nav_overview" aria-current="page">Overview</button>
-    <button data-v="picks" data-i18n="nav_fixtures">Fixtures</button>
-    <button data-v="performance" data-i18n="nav_performance">Performance</button>
-    <button data-v="intel" data-i18n="nav_intelligence">Intelligence</button>
-    <button data-v="research" data-i18n="nav_research">Research</button>
+    <div class="nav-drop">
+      <button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true" aria-controls="navMenu" onclick="toggleNavMenu(event)"><span data-i18n="nav_overview">Overview</span><span class="nav-caret" aria-hidden="true">▾</span></button>
+      <div class="nav-menu" id="navMenu" hidden>
+        <button data-v="dashboard" data-i18n="nav_overview">Overview</button>
+        <button data-v="picks" data-i18n="nav_fixtures">Fixtures</button>
+        <button data-v="performance" data-i18n="nav_performance">Performance</button>
+        <button data-v="intel" data-i18n="nav_intelligence">Intelligence</button>
+        <button data-v="research" data-i18n="nav_research">Research</button>
+        <div class="nav-menu-sep" aria-hidden="true"></div>
+        <a href="guide/">Platform Guide</a>
+        <a href="methodology/">Methodology</a>
+        <a href="execution/">Execution Audit</a>
+        <a href="verify/">Verification</a>
+        <a href="compare/">Accountability</a>
+        <a href="history/">Historical Lab</a>
+      </div>
+    </div>
   </nav>
   <div class="hdr-right">
     <span class="live-badge" id="hdrLive" hidden><span class="live-dot"></span><span id="hdrLiveN">0</span> LIVE</span>
@@ -49,12 +61,7 @@
   </div>
 </header>
 <main id="main-content">
-  <section class="page on" id="pg-dashboard" aria-label="Dashboard">
-    <div class="resource-rail"><button type="button" class="op-toggle" aria-expanded="false" aria-controls="opLinks" onclick="var l=document.getElementById('opLinks'),o=l.classList.toggle('on');this.setAttribute('aria-expanded',o);this.classList.toggle('on',o);">OTHER PAGES<span class="op-caret" aria-hidden="true">▾</span></button>
-      <div class="op-links" id="opLinks"><a href="guide/">Platform Guide</a><a href="methodology/">Methodology</a><a href="execution/">Execution Audit</a><a href="verify/">Verification</a><a href="compare/">Accountability</a><a href="history/">Historical Lab</a><button onclick="go('research')">Research Hub ↑</button></div>
-    </div>
-    <div id="v-dashboard"></div>
-  </section>
+  <section class="page on" id="pg-dashboard" aria-label="Dashboard"><div id="v-dashboard"></div></section>
   <section class="page" id="pg-picks" aria-label="Fixtures and picks"><div id="v-accas"></div><div id="v-matches"></div><div id="v-acca"></div></section>
   <section class="page" id="pg-performance" aria-label="Performance and audit"><div id="v-audit"></div></section>
   <section class="page" id="pg-intel" aria-label="Intelligence"><div class="itabs" id="intelTabs"></div><div class="ipane on" id="v-models"></div><div class="ipane" id="v-marketlab"></div><div class="ipane" id="v-stats"></div><div class="ipane" id="v-matrix"></div><div class="ipane" id="v-news"></div></section>
@@ -67,14 +74,14 @@
   <br>Runs as a static website. ESPN fixtures need no key; optional verified bookmaker odds require an OddFeeds key stored privately in GitHub Actions. Data availability and refresh timing depend on the providers.
 </footer>
 <script src="js/i18n.js"></script>
-<script src="js/api.js?v=102"></script>
-<script src="js/models.js?v=102"></script>
-<script src="js/odds.js?v=102"></script>
-<script src="js/app.js?v=102"></script>
-<script src="js/market-lab.js?v=102"></script>
-<script src="js/quality.js?v=102"></script>
-<script src="js/ai-consensus.js?v=102"></script>
-<script src="js/creative.js?v=102"></script>
-<script src="js/experience.js?v=102"></script>
+<script src="js/api.js?v=103"></script>
+<script src="js/models.js?v=103"></script>
+<script src="js/odds.js?v=103"></script>
+<script src="js/app.js?v=103"></script>
+<script src="js/market-lab.js?v=103"></script>
+<script src="js/quality.js?v=103"></script>
+<script src="js/ai-consensus.js?v=103"></script>
+<script src="js/creative.js?v=103"></script>
+<script src="js/experience.js?v=103"></script>
 </body>
 </html>
