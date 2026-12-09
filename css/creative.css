@@ -282,3 +282,5 @@ footer b{color:#b9c9ec;letter-spacing:.12em}
   .backdrop::before,.grid5d,.hero5d::before{animation:none!important}
   .page.on{animation:none!important}
 }
+
+@media(max-width:760px){#nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
