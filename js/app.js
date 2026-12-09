@@ -567,6 +567,7 @@ function renderMatches(){
   const f = S.filters;
   let list = S.matches.filter(m=>{
     const b = bestPick(m.id);
+    if(f.q){ const q=f.q.toLowerCase(); if(!(m.home.name+' '+m.away.name).toLowerCase().includes(q)) return false; }
     if(f.league!=='all' && m.league!==f.league) return false;
     if(f.risk!=='all'){ if(!b || b.risk!==f.risk) return false; }
     if(f.fav && !(S.favs[m.home.id]||S.favs[m.away.id])) return false;
@@ -590,11 +591,29 @@ function renderMatches(){
    + '<select class="sel" onchange="S.filters.league=this.value;renderView()">'
    + '<option value="all">'+t('t_all')+'</option>'
    + leagues.map(l=>'<option value="'+l+'"'+(f.league===l?' selected':'')+'>'+esc(l)+'</option>').join('')
-   + '</select></div>'
+   + '</select>'
+   + '<input class="inp" style="width:min(220px,60vw);padding:7px 10px" placeholder="'+t('srch')+'" value="'+esc(f.q||'')+'" oninput="setQ(this.value)"></div>'
    + (S.loading? skels(8) : (list.length? '<div class="grid3">'+list.map(m=>matchCard(m)).join('')+'</div>'
       : '<div class="glass empty"><div class="ic">⚽</div>'+(S.lastUpdate?t('nores'):'…')+'</div>'));
 }
 function setRisk(r){ S.filters.risk=r; renderView(); }
+function setQ(v){
+  S.filters.q = v; renderView();
+  const inp = document.querySelector('#v-matches input.inp');
+  if(inp){ try{ inp.focus(); if(inp.setSelectionRange) inp.setSelectionRange(v.length, v.length); }catch(e){} }
+}
+function gradedBeads(){
+  const rows = [];
+  Object.keys(S.audit.picks).sort().forEach(d=>(S.audit.picks[d]||[]).forEach(p=>{
+    if(p.resolved!=null) rows.push({d, hit:p.resolved, p:p.p});
+  }));
+  const last = rows.slice(-14);
+  if(!last.length) return '';
+  const hits = last.filter(x=>x.hit).length;
+  return '<div class="glass panel" style="margin-bottom:16px"><h4 class="sub" style="margin-top:0">'+t('beads_title')
+  + ' <span class="tag gr">'+hits+'/'+last.length+'</span></h4>'
+  + '<div class="beads">'+last.map(x=>'<i class="'+(x.hit?'on':'off')+'" title="'+x.d+' · '+pct(x.p,true)+'"></i>').join('')+'</div></div>';
+}
 function shiftDate(n){ S.date = addDays(S.date, n); loadAll(); }
 
 /* ================= live tracker ================= */
@@ -744,6 +763,7 @@ function renderAudit(){
   + stat(t('mm_brier'), auditMetrics().n?auditMetrics().brier.toFixed(3):'—', '—')
   + stat(t('mm_logloss'), auditMetrics().n?auditMetrics().logLoss.toFixed(3):'—', t('mm_ece')+': '+(auditMetrics().n?auditMetrics().ece.toFixed(3):'—'))
   + '</div>'
+  + gradedBeads()
   + '<div class="glass panel" style="margin-bottom:16px">'+calibrationTable()+'</div>'
   + (dates.length? dates.map(d=>{
       const picks = S.audit.picks[d];
