@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /* ORACLE — OddFeeds snapshot collector. Pre-match fixtures are selected before live fixtures so the capped snapshot serves prospective forecasts first.
    Requires ODDFEEDS_API_KEY in the GitHub Actions environment.
-   Free-tier budget: max 100 matches per run; odds requests are charged per 25 IDs.
-   Six-hour scheduled runs stay within the configured request budget; verify the provider's current quota before increasing frequency. */
+   Free-tier budget: max 100 matches per run (ODDFEEDS_MAX_MATCHES can lower it); odds requests are charged per 25 IDs.
+   The hourly schedule pairs with the hourly forecast run; a freshness guard skips
+   collection when the published snapshot is under 40 minutes old (FORCE_ODDS=1 overrides),
+   so overlapping triggers never double-spend the provider budget. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,8 +16,18 @@ if (!KEY) {
   console.log('ODDFEEDS_API_KEY is not configured; skipping odds snapshot without changing existing data.');
   process.exit(0);
 }
+/* Freshness guard: never re-spend the provider budget on an already-fresh snapshot. */
+(function(){
+  let existing=null;
+  try{ existing=JSON.parse(fs.readFileSync(OUT,'utf8')); }catch{}
+  const lastAt=existing&&existing.generatedAt?Date.parse(existing.generatedAt):NaN;
+  if(!process.env.FORCE_ODDS && Number.isFinite(lastAt) && Date.now()-lastAt < 40*60*1000){
+    console.log('Existing OddFeeds snapshot is under 40 minutes old; skipping collection (FORCE_ODDS=1 overrides).');
+    process.exit(0);
+  }
+})();
 const ENDPOINT = 'https://oddfeeds.com/api/v1/feeds';
-const MAX_MATCHES = 100;
+const MAX_MATCHES = Math.min(100, Math.max(20, Number(process.env.ODDFEEDS_MAX_MATCHES) || 100));
 const TYPE_IDS = [2,3,4,5,6,7,8,9,10,11,29,30,46,47];
 const PERIOD_IDS = [0, 1, 6];
 

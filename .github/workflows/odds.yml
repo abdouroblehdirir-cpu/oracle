@@ -8,8 +8,9 @@ on:
       - 'scripts/clv.mjs'
       - 'scripts/integrity.mjs'
   schedule:
-    # Run ten minutes before the daily forecast/archive scan at :05 UTC.
-    - cron: '55 23,5,11,17 * * *'
+    # Run every hour, twenty minutes before the forecast/archive scan at :05 UTC,
+    # so each hourly forecast run pairs with a snapshot at most ~1 hour old.
+    - cron: '45 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
