@@ -173,3 +173,64 @@
   .mcard::after,.pickbar::after{display:none}
   .aurora5d,.nx5d{display:none}
 }
+
+/* ============================================================
+   ÆTHER v2 — SINGULARITY layer
+   ============================================================ */
+
+/* ---- cinematic boot sequence ---- */
+.o5-boot{position:fixed;inset:0;z-index:4000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:22px;background:radial-gradient(900px 500px at 50% 40%,rgba(139,123,255,.12),transparent 60%),#02040a;
+  transition:opacity .6s var(--ease),visibility .6s}
+.o5-boot.out{opacity:0;visibility:hidden;pointer-events:none}
+.o5-boot-ring{position:relative;width:120px;height:120px;border-radius:50%;
+  border:1px solid rgba(94,242,255,.2)}
+.o5-boot-ring::before,.o5-boot-ring::after{content:'';position:absolute;inset:-1px;border-radius:50%;
+  border:1px solid transparent}
+.o5-boot-ring::before{border-top-color:var(--cy);border-right-color:rgba(94,242,255,.35);animation:o5bootSpin .9s linear infinite}
+.o5-boot-ring::after{inset:12px;border-bottom-color:var(--pu);border-left-color:rgba(139,123,255,.3);animation:o5bootSpin .65s linear infinite reverse}
+@keyframes o5bootSpin{to{transform:rotate(360deg)}}
+.o5-boot-mark{position:absolute;font:700 24px var(--disp);letter-spacing:2px;
+  background:linear-gradient(92deg,var(--cy),var(--gr),var(--pu));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.o5-boot-ring,.o5-boot-mark{display:flex;align-items:center;justify-content:center}
+.o5-boot-ring .o5-boot-mark{position:absolute}
+.o5-boot-line{width:min(240px,60vw);height:2px;border-radius:2px;background:rgba(94,242,255,.14);overflow:hidden}
+.o5-boot-line i{display:block;height:100%;width:40%;border-radius:inherit;
+  background:linear-gradient(90deg,transparent,var(--cy),var(--gr),transparent);animation:o5bootScan 1s ease-in-out infinite}
+@keyframes o5bootScan{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+.o5-boot-label{font:600 9px var(--mono);letter-spacing:.34em;color:var(--dim);text-transform:uppercase}
+
+/* ---- cursor aura ---- */
+.o5-aura{position:fixed;top:-70px;left:-70px;width:140px;height:140px;z-index:3990;pointer-events:none;
+  border-radius:50%;mix-blend-mode:screen;will-change:transform;
+  background:radial-gradient(circle,rgba(94,242,255,.09),rgba(139,123,255,.05) 40%,transparent 70%);
+  transition:width .25s,height .25s,top .25s,left .25s}
+.o5-aura.press{width:100px;height:100px;top:-50px;left:-50px;
+  background:radial-gradient(circle,rgba(72,255,184,.13),rgba(94,242,255,.06) 40%,transparent 70%)}
+
+/* ---- living card sheen (driven by --mx/--my) ---- */
+.mcard::before,.stat::before,.spotlight::before,.research-card::before,.hw-card::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  opacity:0;transition:opacity .35s;
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(94,242,255,.09),transparent 65%)}
+.mcard:hover::before,.stat:hover::before,.spotlight::before,.research-card:hover::before,.hw-card:hover::before{opacity:1}
+.stat,.research-card,.hw-card{position:relative;overflow:hidden}
+
+/* ---- magnetic controls (driven by --mgx/--mgy) ---- */
+.btn,#nav button,.addbtn,.lang-btn,.o5-cmd-trigger{transform:translate(var(--mgx,0),var(--mgy,0))}
+
+/* ---- hero letter cascade ---- */
+.hero-title .o5-ch{display:inline-block;opacity:0;transform:translateY(14px) rotateX(45deg);
+  animation:o5chIn .55s var(--ease) forwards}
+.hero-title .o5-ch.sp{width:.28em}
+@keyframes o5chIn{to{opacity:1;transform:none}}
+
+/* ---- living top edge on stat cards ---- */
+.stat{overflow:hidden}
+.stat::after{content:'';position:absolute;top:0;left:12%;right:12%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(94,242,255,.7),rgba(139,123,255,.5),transparent);
+  opacity:.7}
+
+/* ---- hero deck title layering ---- */
+.hero5d .hero-title{position:relative}

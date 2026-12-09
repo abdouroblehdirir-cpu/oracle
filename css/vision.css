@@ -61,3 +61,20 @@ main,footer,header{position:relative;z-index:1}
   .nx5d,.aurora5d,.orb,.grid5d,.backdrop::after,.totop,.o5-cmd-trigger,#sprog{display:none!important}
   body{background:#fff;color:#000}
 }
+
+/* ============================================================
+   ÆTHER v2 — Singularity safety layer
+   ============================================================ */
+@media(max-width:760px){
+  .o5-aura{display:none!important}
+  .o5-boot{gap:16px}
+  .o5-boot-ring{width:88px;height:88px}
+  .nx5d-core{opacity:.5}
+}
+@media(prefers-reduced-motion:reduce){
+  .o5-boot{display:none!important}
+  .o5-aura{display:none!important}
+  .hero-title .o5-ch{opacity:1!important;transform:none!important;animation:none!important}
+  .mcard::before,.stat::before,.spotlight::before,.research-card::before,.hw-card::before{display:none!important}
+  .btn,#nav button,.addbtn,.lang-btn,.o5-cmd-trigger{transform:none!important}
+}

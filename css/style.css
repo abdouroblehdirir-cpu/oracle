@@ -561,3 +561,16 @@ table.tbl.ctx{max-width:420px}
 @media(forced-colors:active){
   :where(a,button,input,select,textarea,[role="button"]):focus-visible{outline:2px solid Highlight!important}
 }
+
+/* ============ gradient-text robustness guards ============
+   Transparent fill + background-clip:text renders invisible/garbled
+   where unsupported; provide solid fallbacks and re-clip only when supported. */
+.stat .v,.logo h1,.hero-title{background:none;-webkit-text-fill-color:initial}
+.stat .v{color:#dff6ff}
+.logo h1{color:var(--cy)}
+.hero-title{color:var(--cy)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .stat .v{background:linear-gradient(180deg,#fff,#9df5ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .logo h1{background:linear-gradient(92deg,var(--cy),var(--gr) 35%,var(--pu) 70%,var(--pk));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero-title{background:linear-gradient(92deg,var(--cy),var(--gr) 38%,var(--pu) 72%,var(--pk));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+}
