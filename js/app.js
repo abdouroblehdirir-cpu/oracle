@@ -529,9 +529,8 @@ function renderDashboard(){
   + deckH('01', 'dims_title')
   + '<p class="note" data-rv style="margin:-4px 0 12px">'+t('dims_sub')+'</p>'
   + '<div class="grid3 nx-dims" data-rv>'+dimsDeck()+'</div>'
-  + deckH('02', 'dk_core')
-  + '<div class="nx-core" data-rv><span class="nc-corn a" aria-hidden="true"></span><span class="nc-corn b" aria-hidden="true"></span>'
-  + '<div class="nx-core-head"><span class="nch-k">Ω · '+t('dk_core_k')+'</span><span class="nch-status"><span class="pulse-dot"></span>'+(S.loading?t('autoscan'):'ONLINE')+'</span></div>'
+  + deckH('02', 'dk_core', (S.loading?'':'<span class="tag gr">'+t('dk_online')+'</span>'))
+  + '<div class="nx-core" data-rv>'
   + '<div class="hero">'
   + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
   + stat(t('s_live'), S.liveCount, t('v_liveok')+' · ESPN')
@@ -568,7 +567,7 @@ function renderDashboard(){
   + '</div>'
   + deckH('08', 'news_title', '<button class="btn ghost" style="font-size:12px;padding:2px 10px" onclick="go(\'news\')">'+t('view_all')+' →</button>')+'<div id="dashNews">'+(S.news.length? newsList(4) : skels(3))+'</div>'
   + howItWorks()
-  + '<div class="nx-disclaimer" data-rv><span class="nd-ic" aria-hidden="true">⛨</span><p class="note">'+t('disp_rule')+'</p></div>')
+  + '<div class="nx-disclaimer" data-rv><span class="nd-ic" aria-hidden="true">ⓘ</span><p class="note">'+t('disp_rule')+'</p></div>')
   + '<canvas id="dashTrigger" hidden></canvas>';
   S._riskSegs = [{label:t('r_low'),v:riskDist.low,c:'#00ffa3'},{label:t('r_med'),v:riskDist.med,c:'#ffb547'},{label:t('r_high'),v:riskDist.high,c:'#ff3d71'}];
   drawDonut('riskDonut', S._riskSegs);
@@ -670,11 +669,11 @@ function newsList(n){
 function stat(k,v,s){ return '<div class="glass panel stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; }
 function dimsRail(){
   const names=[t('dim1t'),t('dim2t'),t('dim3t'),t('dim4t'),t('dim5t')];
-  return names.map((n,i)=>'<span class="hd-item"><span class="hd-k">D'+(i+1)+'</span><span class="hd-l">'+esc(n)+'</span><span class="hd-bar"><i style="animation-delay:'+(i*.35)+'s"></i></span></span>').join('');
+  return names.map((n,i)=>'<span class="hd-item"><span class="hd-k">D'+(i+1)+'</span><span class="hd-l">'+esc(n)+'</span><span class="hd-bar"><i></i></span></span>').join('');
 }
 function dimsDeck(){
   const dims=[[t('dim1t'),t('dim1d')],[t('dim2t'),t('dim2d')],[t('dim3t'),t('dim3d')],[t('dim4t'),t('dim4d')],[t('dim5t'),t('dim5d')]];
-  return dims.map((d,i)=>'<div class="glass nx-dim"><span class="nd-num">D'+(i+1)+'</span><span class="nd-scan" aria-hidden="true"></span><h3 class="hw-h">'+esc(d[0])+'</h3><p class="note">'+esc(d[1])+'</p></div>').join('');
+  return dims.map((d,i)=>'<div class="glass nx-dim"><span class="nd-num">D'+(i+1)+'</span><h3 class="hw-h">'+esc(d[0])+'</h3><p class="note">'+esc(d[1])+'</p></div>').join('');
 }
 function deckH(num, key, extra){
   return '<div class="deck-h" data-rv><span class="dh-num">'+num+'</span><h2 class="dh-t">'+t(key)+'</h2><span class="dh-line" aria-hidden="true"></span>'+(extra||'')+'</div>';
