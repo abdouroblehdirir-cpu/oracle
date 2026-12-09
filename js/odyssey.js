@@ -32,7 +32,9 @@
    a.textContent=item.label;
    if(item.view){
     a.href=root+item.href;
-    var active=(new URLSearchParams(location.search).get('view')||'dashboard')===item.view;
+    var current=new URLSearchParams(location.search).get('view')||'dashboard';
+    var routeMap={marketlab:'intel',models:'intel',stats:'intel',matrix:'intel',news:'intel',matches:'picks',acca:'picks',tracker:'dashboard',audit:'performance'};
+    var active=(routeMap[current]||current)===item.view;
     if(active)a.setAttribute('aria-current','page');
     a.addEventListener('click',function(e){
      if(typeof window.go==='function'){e.preventDefault();window.go(item.view);}
@@ -69,7 +71,7 @@
   if(typeof window.go==='function'){
    var original=window.go;
    if(!original.__odysseyWrapped){
-    var wrapped=function(v,o){var result=original.call(this,v,o);var rail=document.querySelector('.odyssey-rail');if(rail){rail.querySelectorAll('[aria-current="page"]').forEach(function(n){n.removeAttribute('aria-current');});var target=rail.querySelector('a[href*="view='+v+'"]');if(target)target.setAttribute('aria-current','page');}return result;};
+    var wrapped=function(v,o){var result=original.call(this,v,o);var rail=document.querySelector('.odyssey-rail');if(rail){rail.querySelectorAll('[aria-current="page"]').forEach(function(n){n.removeAttribute('aria-current');});var routeMap={marketlab:'intel',models:'intel',stats:'intel',matrix:'intel',news:'intel',matches:'picks',acca:'picks',tracker:'dashboard',audit:'performance'};var route=routeMap[v]||v;var target=rail.querySelector('a[href*="view='+route+'"]');if(target)target.setAttribute('aria-current','page');}return result;};
     wrapped.__odysseyWrapped=true;window.go=wrapped;
    }
   }
