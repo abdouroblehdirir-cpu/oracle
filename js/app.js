@@ -6,7 +6,7 @@ const S = {
   savedAccas: o5dStorageJSON('o5d.accasaved',[]),
   audit: o5dStorageJSON('o5d.audit',{picks:{},stats:{n:0,hits:0,sumP:0,brier:0}}),
   calib: parseFloat(o5dStorageGet('o5d.calib','1')) || 1,
-  news:[], bt:null, filters:{league:'all',risk:'all',fav:false}, newsLoaded:false,
+  news:[], bt:null, filters:{league:'all',risk:'all',fav:false,state:'all',sort:'kickoff',q:''}, newsLoaded:false,
   serverAudit:null, serverVault:null, _arch:{},
   statsReady:false, statsLeague:'all', statSort:{key:'pts',dir:-1},
   mxLeague:'all', mxSort:'H', intelTab:'models', _autoAccas:[],
@@ -678,8 +678,16 @@ function renderMatches(){
     if(f.league!=='all' && m.league!==f.league) return false;
     if(f.risk!=='all'){ if(!b || b.risk!==f.risk) return false; }
     if(f.fav && !(S.favs[m.home.id]||S.favs[m.away.id])) return false;
+    if(f.state!=='all' && m.state!==f.state) return false;
     return true;
   });
+  const sorters = {
+    kickoff:(a,b)=>(a.kickoff||0)-(b.kickoff||0),
+    probability:(a,b)=>(bestPick(b.id)?.p||0)-(bestPick(a.id)?.p||0),
+    league:(a,b)=>String(a.leagueName||'').localeCompare(String(b.leagueName||'')) || (a.kickoff||0)-(b.kickoff||0),
+    risk:(a,b)=>({low:0,med:1,high:2}[bestPick(a.id)?.risk||'high']-({low:0,med:1,high:2}[bestPick(b.id)?.risk||'high'])) || (a.kickoff||0)-(b.kickoff||0)
+  };
+  list.sort(sorters[f.sort]||sorters.kickoff);
   el.innerHTML =
    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">'
    + '<button class="btn ghost" onclick="shiftDate(-1)">←</button>'
@@ -691,6 +699,10 @@ function renderMatches(){
    + '<button class="btn ghost" onclick="exportCSV()">⇩ '+t('csv')+'</button>'
    + '<span class="tag gr">'+list.length+' '+t('matches')+'</span></div>'
    + '<div class="filters"><span class="chip" style="cursor:default">'+t('flt')+':</span>'
+   + '<span class="chip'+(f.state==='all'?' on':'')+'" onclick="setMatchState(\'all\')">ALL STATES</span>'
+   + '<span class="chip'+(f.state==='pre'?' on':'')+'" onclick="setMatchState(\'pre\')">UPCOMING</span>'
+   + '<span class="chip'+(f.state==='in'?' on':'')+'" onclick="setMatchState(\'in\')">LIVE</span>'
+   + '<span class="chip'+(f.state==='post'?' on':'')+'" onclick="setMatchState(\'post\')">FINISHED</span>'
    + '<span class="chip'+(f.risk==='all'?' on':'')+'" onclick="setRisk(\'all\')">'+t('t_all')+'</span>'
    + '<span class="chip'+(f.risk==='low'?' on':'')+'" onclick="setRisk(\'low\')">'+t('t_low')+'</span>'
    + '<span class="chip'+(f.risk==='med'?' on':'')+'" onclick="setRisk(\'med\')">'+t('t_med')+'</span>'
@@ -699,6 +711,11 @@ function renderMatches(){
    + '<option value="all">'+t('t_all')+'</option>'
    + leagues.map(l=>'<option value="'+l+'"'+(f.league===l?' selected':'')+'>'+esc(l)+'</option>').join('')
    + '</select>'
+   + '<select class="sel" aria-label="Sort fixtures" onchange="S.filters.sort=this.value;renderView()">'
+   + '<option value="kickoff"'+(f.sort==='kickoff'?' selected':'')+'>Sort: Kick-off</option>'
+   + '<option value="probability"'+(f.sort==='probability'?' selected':'')+'>Sort: Model probability</option>'
+   + '<option value="risk"'+(f.sort==='risk'?' selected':'')+'>Sort: Risk level</option>'
+   + '<option value="league"'+(f.sort==='league'?' selected':'')+'>Sort: Competition</option></select>'
    + '<input class="inp" style="width:min(220px,60vw);padding:7px 10px" placeholder="'+t('srch')+'" value="'+esc(f.q||'')+'" oninput="setQ(this.value)"></div>'
    + (S.loading? skels(8) : kickoffRail(list)
       + (list.length? '<div class="grid3">'+list.map(m=>matchCard(m)).join('')+'</div>'
@@ -722,6 +739,7 @@ function kickoffRail(list){
   + '<div class="note rl-ends">'+esc(hm(t0))+' — '+esc(hm(t1))+' EAT \u00b7 '+ms.length+' '+t('matches')+'</div></div>';
 }
 function setRisk(r){ S.filters.risk=r; renderView(); }
+function setMatchState(state){ S.filters.state=state; renderView(); }
 function setQ(v){
   S.filters.q = v; renderView();
   const inp = document.querySelector('#v-matches input.inp');
