@@ -1,56 +1,56 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ORACLE · Forecast Integrity &amp; Market Execution Audit</title>
+<title>ORACLE Ω · Forecast Integrity &amp; Market Execution Audit</title>
 <meta name="description" content="Audit ORACLE forecast-time bookmaker quote eligibility, fixture matching, snapshot quality, duplicate observations and market coverage.">
-<meta name="theme-color" content="#02040a"><link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/execution/">
+<meta name="theme-color" content="#050309"><link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/execution/">
 <link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/premium.css">
 <style>
 .exec-wrap{max-width:1240px;margin:clamp(16px,3vh,38px) auto;padding:clamp(12px,2vw,22px)}
-.exec-hero{padding:clamp(20px,3vw,34px);border:1px solid rgba(93,204,255,.2);border-radius:18px;background:linear-gradient(135deg,rgba(11,32,39,.94),rgba(8,15,29,.94));box-shadow:0 18px 60px #0006;margin-bottom:16px}
-.exec-title{font:900 clamp(22px,4vw,36px)/1.15 var(--disp);margin:10px 0;color:#eef9ff}
-.exec-lead{max-width:85ch;color:#a9bdc8;font-size:14px;line-height:1.7}
+.exec-hero{padding:clamp(20px,3vw,34px);border:1px solid rgba(255,200,97,.2);border-radius:18px;background:linear-gradient(135deg,rgba(26,18,44,.94),rgba(7,4,16,.94));box-shadow:0 18px 60px #0006;margin-bottom:16px}
+.exec-title{font:900 clamp(22px,4vw,36px)/1.15 var(--disp);margin:10px 0;color:#f6f2e9}
+.exec-lead{max-width:85ch;color:#bcb2b0;font-size:14px;line-height:1.7}
 .exec-panel{padding:clamp(14px,2vw,22px);margin:14px 0}
 .exec-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.exec-kpi{padding:14px;border:1px solid rgba(93,204,255,.14);border-radius:12px;background:rgba(9,18,31,.78);min-width:0}
-.exec-kpi small{display:block;color:#8ca6b8;font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase}
-.exec-kpi b{display:block;color:#e8f7ff;font:700 clamp(19px,2vw,27px) var(--disp);margin:8px 0 4px;overflow-wrap:anywhere}
-.exec-kpi span{display:block;color:#8da4b7;font-size:11px;line-height:1.45}
+.exec-kpi{padding:14px;border:1px solid rgba(255,200,97,.14);border-radius:12px;background:rgba(16,11,30,.78);min-width:0}
+.exec-kpi small{display:block;color:#a89f9d;font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.exec-kpi b{display:block;color:#f6f2e9;font:700 clamp(19px,2vw,27px) var(--disp);margin:8px 0 4px;overflow-wrap:anywhere}
+.exec-kpi span{display:block;color:#a89f9d;font-size:11px;line-height:1.45}
 .exec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .exec-table{width:100%;border-collapse:collapse;min-width:620px;font-size:12px}
-.exec-table th,.exec-table td{padding:9px 10px;border-bottom:1px solid rgba(130,190,210,.1);text-align:left;vertical-align:top}
-.exec-table th{color:#90e8d2;font:700 10px var(--mono);letter-spacing:.05em}
-.exec-table td{color:#d6e8f0}
+.exec-table th,.exec-table td{padding:9px 10px;border-bottom:1px solid rgba(200,180,170,.1);text-align:left;vertical-align:top}
+.exec-table th{color:#ffd98a;font:700 10px var(--mono);letter-spacing:.05em}
+.exec-table td{color:#e8e2dc}
 .exec-table td.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .exec-table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 .exec-state{display:inline-flex;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,190,90,.28);background:rgba(48,34,17,.5);color:#ffd08b;font:700 10px var(--mono);letter-spacing:.05em}
 .exec-state.good{border-color:rgba(75,230,190,.28);background:rgba(14,36,40,.45);color:#9ff5d7}
 .exec-warnings{margin:12px 0 0;padding-left:20px;color:#f2c989;font-size:12px;line-height:1.7}
-.exec-fingerprint{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid rgba(130,190,210,.1);font:11px/1.5 var(--mono)}
-.exec-fingerprint span{color:#8ca6b8}.exec-fingerprint code{color:#bfeee2;overflow-wrap:anywhere;white-space:normal}
+.exec-fingerprint{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid rgba(200,180,170,.1);font:11px/1.5 var(--mono)}
+.exec-fingerprint span{color:#a89f9d}.exec-fingerprint code{color:#a4ffe0;overflow-wrap:anywhere;white-space:normal}
 .exec-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.exec-actions button{padding:9px 14px;border:1px solid rgba(117,228,202,.28);border-radius:9px;background:rgba(32,226,190,.07);color:#a8f2df;font:700 10px var(--mono);cursor:pointer}
-.exec-muted{color:#8ca6b8;font-size:11px;line-height:1.6}
+.exec-actions button{padding:9px 14px;border:1px solid rgba(255,200,97,.28);border-radius:9px;background:rgba(255,200,97,.07);color:#ffe3ae;font:700 10px var(--mono);cursor:pointer}
+.exec-muted{color:#a89f9d;font-size:11px;line-height:1.6}
 .exec-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
-.exec-filters select,.exec-filters input{min-height:38px;min-width:145px;max-width:100%;padding:8px 10px;border:1px solid rgba(117,228,202,.22);border-radius:8px;background:#08131d;color:#e8f7ff;font:11px var(--mono)}
+.exec-filters select,.exec-filters input{min-height:38px;min-width:145px;max-width:100%;padding:8px 10px;border:1px solid rgba(255,200,97,.22);border-radius:8px;background:#100c1e;color:#f6f2e9;font:11px var(--mono)}
 .exec-filters input{flex:1 1 180px}
 .exec-gate{padding:14px 16px;border:1px solid rgba(255,190,90,.28);border-radius:12px;background:rgba(48,34,17,.32);color:#f0d4a2;font-size:12px;line-height:1.65}
 .exec-gate strong{color:#ffd08b}
 .exec-table td .exec-muted{display:block;margin-top:3px}
 @media(max-width:760px){.exec-filters{display:grid;grid-template-columns:1fr}.exec-filters select,.exec-filters input{width:100%}}
 @media(max-width:760px){.exec-grid{grid-template-columns:1fr}.exec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.exec-fingerprint{grid-template-columns:1fr;gap:3px}.exec-table{min-width:560px}}
-.info-footer{padding:22px 10px;text-align:center;color:#788da1;font:10px var(--mono)}
+.info-footer{padding:22px 10px;text-align:center;color:#a2958f;font:10px var(--mono)}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Sora:wght@300;400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/creative.css">
 <link rel="stylesheet" href="../css/nexus-pages.css"><link rel="stylesheet" href="../css/vision.css">
 </head><body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<div class="research-subnav"><a class="brand-back" href="../">← ORACLE 5D</a><nav aria-label="Platform and research navigation"><a href="../">Overview</a><a href="../guide/">Platform Guide</a><a href="../methodology/">Methodology</a><a href="../execution/" aria-current="page">Execution Audit</a><a href="../verify/">Verification</a><a href="../compare/">Accountability</a><a href="../history/">Historical Lab</a></nav><span>EAT · UTC+3</span></div><div class="backdrop"></div><div class="grid5d"></div>
+<div class="research-subnav"><a class="brand-back" href="../">← ORACLE Ω</a><nav aria-label="Platform and research navigation"><a href="../">Overview</a><a href="../guide/">Platform Guide</a><a href="../methodology/">Methodology</a><a href="../execution/" aria-current="page">Execution Audit</a><a href="../verify/">Verification</a><a href="../compare/">Accountability</a><a href="../history/">Historical Lab</a></nav><span>EAT · UTC+3</span></div><div class="backdrop"></div><div class="grid5d"></div>
 <main id="main-content" class="exec-wrap">
 <section class="exec-hero"><p class="eyebrow">ORACLE GOVERNANCE / FORECAST PROVENANCE</p><h1 class="exec-title">FORECAST INTEGRITY &amp; MARKET EXECUTION AUDIT</h1><p class="exec-lead">A reproducible audit of the published forecast archive and the latest scheduled OddFeeds snapshot. It checks whether quotes were actually available by forecast time, whether fixture identities were linked, and whether the source snapshot contains duplicate or conflicting quote observations.</p><div class="exec-actions"><span class="exec-state" id="auditStatus">LOADING AUDIT</span><button id="refreshAudit" type="button">↻ REFRESH REPORT</button><span class="exec-muted" id="auditUpdated">Waiting for integrity report…</span></div></section>
 <div id="auditReport" aria-live="polite"><section class="glass panel exec-panel"><p class="note">Loading data/integrity.json…</p></section></div>
 </main>
-<footer class="info-footer">ORACLE 5D · FORECAST INTEGRITY · EAT / UTC+3 · QUOTES ARE HISTORICAL OBSERVATIONS, NOT EXECUTION GUARANTEES</footer>
+<footer class="info-footer">ORACLE Ω · FORECAST INTEGRITY · EAT / UTC+3 · QUOTES ARE HISTORICAL OBSERVATIONS, NOT EXECUTION GUARANTEES</footer>
 <script>
 (function(){
   const root=document.getElementById('auditReport'),status=document.getElementById('auditStatus'),updated=document.getElementById('auditUpdated');

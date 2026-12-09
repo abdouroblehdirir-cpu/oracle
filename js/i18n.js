@@ -1,7 +1,7 @@
 /* ============ ORACLE 5D — i18n EN/FR ============ */
 const I18N = {
 en: {
-  tagline:"QUANTUM FOOTBALL INTELLIGENCE", nav_dash:"Dashboard", nav_matches:"Fixtures & Picks", nav_tracker:"Live Tracker",
+  tagline:"HYPERFIELD FOOTBALL INTELLIGENCE", nav_dash:"Dashboard", nav_matches:"Fixtures & Picks", nav_tracker:"Live Tracker",
   nav_overview:"Overview", nav_fixtures:"Fixtures", nav_performance:"Performance", nav_intelligence:"Intelligence", nav_research:"Research",
   nav_acca:"Acca Builder", nav_audit:"Audit & Backtest", nav_models:"Model Matrix", nav_news:"News",
   d_today:"Today's Fixture Pool", d_live:"Live Now", d_picks:"Model-Ranked Market Estimates", d_safe:"Higher-Probability Estimates",
@@ -32,7 +32,7 @@ en: {
   news_title:"Football News Feed", news_sub:"Live headlines from the public sports wire",
   tab_news:"News", news_search:"Search headlines…", news_none:"No headlines match", view_all:"View all", tt_top:"Back to top",
   tk_title:"CONFIDENCE TICKER",
-  hero_title:"Football intelligence, computed in five dimensions.", hero_sub:"Twenty-four quantitative configurations vote on every market in real time — live ESPN fixtures, calibrated probabilities and a public audit trail, with uncertainty, sample sizes and data gaps kept fully visible.",
+  hero_title:"Football intelligence, computed across the hyperfield.", hero_sub:"Twenty-four quantitative configurations scan every market in real time across five analytical dimensions — live ESPN fixtures, calibrated probabilities and a public audit trail, with uncertainty, sample sizes and data gaps kept fully visible.",
   d_results:"Full-time verdicts", agree_sub:"of 24 configurations back this outcome",
   lb_title:"Configuration agreement — today's slate", lb_sub:"How often each parameterized configuration's most likely outcome matches the weighted ensemble consensus across today's matches. A model-diversity view, not historical accuracy.",
   tr_1:"No account needed", tr_2:"No fees, ever", tr_3:"Public audit trail", tr_4:"English & Français",
@@ -93,7 +93,7 @@ en: {
   aod_load:"Load into builder", aod_loaded:"Accumulator loaded",
 },
 fr: {
-  tagline:"MOTEUR D'INTELLIGENCE QUANTIQUE", nav_dash:"Tableau de bord", nav_matches:"Matchs & Pronos", nav_tracker:"Suivi en direct",
+  tagline:"MOTEUR D'INTELLIGENCE HYPERFIELD", nav_dash:"Tableau de bord", nav_matches:"Matchs & Pronos", nav_tracker:"Suivi en direct",
   nav_overview:"Vue d'ensemble", nav_fixtures:"Matchs", nav_performance:"Performance", nav_intelligence:"Intelligence", nav_research:"Recherche",
   nav_acca:"Combiné", nav_audit:"Audit & Backtest", nav_models:"Matrice Modèles", nav_news:"Actus",
   d_today:"Vivier de matchs du jour", d_live:"En direct", d_picks:"Estimations de marchés classées par le modèle", d_safe:"Estimations à probabilité supérieure",
@@ -124,7 +124,7 @@ fr: {
   news_title:"Fil d'actus football", news_sub:"Gros titres en direct du fil sportif public",
   tab_news:"Actus", news_search:"Rechercher des titres…", news_none:"Aucun titre correspondant", view_all:"Tout voir", tt_top:"Haut de page",
   tk_title:"TICKER DE CONFIANCE",
-  hero_title:"L'intelligence football, calculée en cinq dimensions.", hero_sub:"Vingt-quatre configurations quantitatives votent sur chaque marché en temps réel — matchs ESPN en direct, probabilités calibrées et piste d'audit publique, avec incertitude, échantillons et données manquantes toujours visibles.",
+  hero_title:"L'intelligence football, calculée dans l'hyperfield.", hero_sub:"Vingt-quatre configurations quantitatives scannent chaque marché en temps réel sur cinq dimensions analytiques — matchs ESPN en direct, probabilités calibrées et piste d'audit publique, avec incertitude, échantillons et données manquantes toujours visibles.",
   d_results:"Verdicts à plein temps", agree_sub:"sur 24 configurations soutiennent ce résultat",
   lb_title:"Accord des configurations — programme du jour", lb_sub:"Fréquence à laquelle l'issue la plus probable de chaque configuration paramétrée correspond au consensus pondéré de l'ensemble sur les matchs du jour. Une vue de la diversité des modèles, pas une précision historique.",
   tr_1:"Sans compte", tr_2:"Aucun frais, jamais", tr_3:"Audit public", tr_4:"Anglais & Français",

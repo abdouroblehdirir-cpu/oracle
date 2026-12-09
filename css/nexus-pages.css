@@ -1,20 +1,21 @@
 /* ============================================================
-   ORACLE ÆTHER — layer 4: standalone research & evidence pages.
+   ORACLE Ω — HYPERFIELD · layer 4: standalone research &
+   evidence pages.
    ============================================================ */
 .backdrop::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.5;
   background-image:
-    radial-gradient(1.4px 1.4px at 12% 22%,rgba(255,255,255,.5),transparent 60%),
-    radial-gradient(1px 1px at 32% 68%,rgba(94,242,255,.6),transparent 60%),
+    radial-gradient(1.4px 1.4px at 12% 22%,rgba(255,236,200,.5),transparent 60%),
+    radial-gradient(1px 1px at 32% 68%,rgba(255,200,97,.6),transparent 60%),
     radial-gradient(1.6px 1.6px at 58% 14%,rgba(255,255,255,.4),transparent 60%),
-    radial-gradient(1px 1px at 72% 52%,rgba(139,123,255,.6),transparent 60%),
-    radial-gradient(1.3px 1.3px at 86% 82%,rgba(72,255,184,.5),transparent 60%),
-    radial-gradient(1px 1px at 44% 88%,rgba(255,94,207,.5),transparent 60%);
+    radial-gradient(1px 1px at 72% 52%,rgba(157,139,255,.6),transparent 60%),
+    radial-gradient(1.3px 1.3px at 86% 82%,rgba(79,255,196,.5),transparent 60%),
+    radial-gradient(1px 1px at 44% 88%,rgba(255,110,169,.5),transparent 60%);
   animation:starDrift 90s linear infinite}
 .backdrop::after{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:
-    radial-gradient(1200px 800px at 82% -12%,rgba(139,123,255,.10),transparent 55%),
-    radial-gradient(1000px 700px at -8% 30%,rgba(94,242,255,.08),transparent 55%),
-    linear-gradient(180deg,#02040a,#03050d 55%,#020409);
+    radial-gradient(1200px 800px at 82% -12%,rgba(157,139,255,.1),transparent 55%),
+    radial-gradient(1000px 700px at -8% 30%,rgba(255,200,97,.08),transparent 55%),
+    linear-gradient(180deg,#050309,#070511 55%,#040309);
   animation:none}
 .grid5d{opacity:.4;mask-image:linear-gradient(to bottom,#000 0%,transparent 85%);
   -webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 85%)}
@@ -31,23 +32,23 @@
 
 /* ============ page shells ============ */
 .info-wrap,.exec-wrap,.verify-wrap,.cmp,.lab{max-width:1160px;margin:clamp(20px,4vh,52px) auto;padding:clamp(12px,2vw,24px)}
-.info-hero,.exec-hero,.verify-card,.cmp>.panel,.lab>.panel{padding:clamp(22px,4vw,40px);border:1px solid rgba(94,242,255,.22);
+.info-hero,.exec-hero,.verify-card,.cmp>.panel,.lab>.panel{padding:clamp(22px,4vw,40px);border:1px solid rgba(255,200,97,.22);
   border-radius:20px;overflow:hidden;position:relative;
   background:
-    radial-gradient(640px 280px at 86% 8%,rgba(139,123,255,.13),transparent 60%),
-    radial-gradient(480px 260px at 6% 96%,rgba(72,255,184,.09),transparent 60%),
-    linear-gradient(135deg,rgba(12,20,40,.94),rgba(4,8,18,.92))}
-.info-card,.exec-kpi,.verify-stat,.stat,.bin{padding:clamp(17px,2.4vw,26px);border:1px solid rgba(94,242,255,.14);
-  border-radius:16px;background:linear-gradient(160deg,rgba(12,20,40,.85),rgba(4,8,18,.88));backdrop-filter:blur(14px)}
-.info-title,.exec-title,.verify-title,.heading{font:700 clamp(24px,5vw,42px)/1.14 var(--disp);letter-spacing:.3px;margin:13px 0;color:#eef6ff}
+    radial-gradient(640px 280px at 86% 8%,rgba(157,139,255,.14),transparent 60%),
+    radial-gradient(480px 260px at 6% 96%,rgba(79,255,196,.09),transparent 60%),
+    linear-gradient(135deg,rgba(24,16,44,.94),rgba(7,4,16,.92))}
+.info-card,.exec-kpi,.verify-stat,.stat,.bin{padding:clamp(17px,2.4vw,26px);border:1px solid rgba(255,200,97,.14);
+  border-radius:16px;background:linear-gradient(160deg,rgba(24,16,44,.85),rgba(7,4,16,.88));backdrop-filter:blur(14px)}
+.info-title,.exec-title,.verify-title,.heading{font:800 clamp(24px,5vw,42px)/1.14 var(--disp);letter-spacing:.3px;margin:13px 0;color:#f6f2e9}
 .info-eyebrow,.eyebrow,.info-card h2,.exec-kicker{font:700 10px var(--mono);letter-spacing:.16em;color:var(--cy);text-transform:uppercase}
-.info-lead,.exec-lead,.muted,.verify-note,.info-card p,.info-card li{max-width:75ch;color:#a6b4d4;font-size:clamp(13.5px,1.6vw,16.5px);line-height:1.75}
+.info-lead,.exec-lead,.muted,.verify-note,.info-card p,.info-card li{max-width:75ch;color:#bcb2b0;font-size:clamp(13.5px,1.6vw,16.5px);line-height:1.75}
 .info-grid,.exec-grid,.verify-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:17px 0}
 .info-card ul{padding-left:18px;margin:8px 0}
 .info-card h2{font-size:11px;margin:0 0 11px;color:var(--cy)}
 .info-callout{margin-top:15px;padding:15px 17px;border-left:3px solid var(--pk2);border-radius:0 12px 12px 0;
-  background:rgba(255,207,107,.06);color:#f0e0bc;font-size:12px;line-height:1.7}
-.info-footer{padding:24px 10px;text-align:center;color:#7889a8;font:11px var(--mono)}
+  background:rgba(255,217,138,.06);color:#f6e7c6;font-size:12px;line-height:1.7}
+.info-footer{padding:24px 10px;text-align:center;color:#a2958f;font:11px var(--mono)}
 @media(max-width:720px){.info-grid,.exec-grid,.verify-grid{grid-template-columns:1fr}.info-wrap,.exec-wrap,.verify-wrap,.cmp,.lab{padding:11px}
   .info-card{padding:16px}}
 
@@ -64,17 +65,15 @@
 .hero5d>.hero-title,.hero5d>.hero-sub,.hero5d>.hero-chips,.hero5d>.trust-strip,.hero5d>.hero-ed{position:relative;z-index:2}
 @media(max-width:900px){.hero5d>.globe3d{display:none}}
 
-/* ============ palette reconciliation for inline-styled pages ============
-   The standalone pages embed their own teal/gold accent styles; align
-   them with the ÆTHER spectrum so the whole site reads as one system. */
-.info-hero,.exec-hero,.verify-card{border-color:rgba(94,242,255,.2)}
+/* ============ palette reconciliation for inline-styled pages ============ */
+.info-hero,.exec-hero,.verify-card{border-color:rgba(255,200,97,.2)}
 .info-eyebrow{color:var(--cy)}
 .info-title{background:linear-gradient(92deg,var(--cy),var(--gr) 45%,var(--pu));
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .info-card h2{color:var(--pu)}
-.info-card{border-color:rgba(139,123,255,.16)}
-.info-card:hover{border-color:rgba(94,242,255,.4)}
+.info-card{border-color:rgba(157,139,255,.16)}
+.info-card:hover{border-color:rgba(255,200,97,.42)}
 .info-callout{border-left-color:var(--pk2)}
-.info-actions a{border-color:rgba(94,242,255,.3);color:#a9f4e6}
-.info-actions a:hover{background:rgba(94,242,255,.08);border-color:rgba(94,242,255,.55)}
-.info-footer{color:#7889a8}
+.info-actions a{border-color:rgba(255,200,97,.3);color:#ffe3ae}
+.info-actions a:hover{background:rgba(255,200,97,.08);border-color:rgba(255,200,97,.55)}
+.info-footer{color:#a2958f}
