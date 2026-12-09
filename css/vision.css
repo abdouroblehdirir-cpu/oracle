@@ -266,3 +266,18 @@ footer b{color:#c1d0eb;letter-spacing:.13em}
   .filters .chip{flex:1 1 auto;text-align:center}
   .filters select{max-width:none;min-width:0}
 }
+
+/* ORACLE Intelligence Studio / Market Lab */
+.mlab-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:16px}
+.mlab-head .sec{margin:4px 0}
+.mlab-select{width:min(430px,100%);max-width:100%;padding:11px;border-radius:10px}
+.mlab-fixture{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:14px;border-color:rgba(122,243,210,.2);background:linear-gradient(110deg,rgba(24,54,60,.35),rgba(14,21,43,.88))}
+.mlab-fixture h3{margin:10px 0 4px;color:#edf5ff;font:700 clamp(17px,2vw,23px) var(--disp)}
+.mlab-fixture h3 span{color:#7892b7;font-weight:500}
+.mlab-modelcount{display:grid;gap:4px;text-align:right}
+.mlab-modelcount b{color:#9bf5dc;font:700 25px var(--mono)}
+.mlab-modelcount span{color:#8298b9;font:600 9px var(--mono);letter-spacing:.1em}
+.mlab-track{height:7px;min-width:80px;overflow:hidden;border-radius:9px;background:rgba(255,255,255,.06)}
+.mlab-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#73d9c1,#8daeff)}
+.mlab-foot{margin:12px 2px 0;line-height:1.7}
+@media(max-width:760px){.mlab-head{align-items:stretch;flex-direction:column}.mlab-select{width:100%}.mlab-fixture{align-items:flex-start}.mlab-modelcount b{font-size:20px}.mlab-track{min-width:55px}}
