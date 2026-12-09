@@ -1345,6 +1345,25 @@ async function renderNews(){
 }
 
 /* ================= match modal ================= */
+function matchIntelWorkspace(m,p,mk){
+  if(!p) return '<section class="miw miw-empty"><div><span class="miw-kicker">MATCH INTELLIGENCE</span><h3>Forecast workspace</h3><p class="note">Model output is not available for this fixture yet. No probability or market estimate is inferred.</p></div></section>';
+  const x=p.x12||{h:0,d:0,a:0};
+  const outcomes=[{k:'1',n:'HOME',v:x.h},{k:'X',n:'DRAW',v:x.d},{k:'2',n:'AWAY',v:x.a}];
+  const consensus=consensusOf(m.id);
+  const risks={low:0,med:0,high:0};
+  (mk||[]).forEach(v=>{if(risks[v.risk]!==undefined)risks[v.risk]++;});
+  const marketCount=(mk||[]).length;
+  const agreement=consensus?consensus.n+'/'+consensus.total+' models':'Not available';
+  return '<section class="miw" aria-label="Match intelligence summary">'
+    + '<div class="miw-top"><div><span class="miw-kicker">MATCH INTELLIGENCE / 01</span><h3>Forecast workspace</h3><p class="note">'+esc(m.leagueName)+' · '+esc(ymdEAT(m.kickoff))+' · '+esc(hm(m.kickoff))+' EAT</p></div>'
+    + '<span class="miw-state">'+esc(stLabel(m))+'</span></div>'
+    + '<div class="miw-outcomes">'+outcomes.map(o=>'<div class="miw-outcome"><span>'+o.n+'</span><b>'+pctn(o.v)+'%</b><i><em style="width:'+Math.max(0,Math.min(100,pctn(o.v)))+'%"></em></i></div>').join('')+'</div>'
+    + '<div class="miw-metrics"><div><span>MODEL AGREEMENT</span><b>'+agreement+'</b><small>Agreement on the leading 1X2 outcome</small></div>'
+    + '<div><span>MARKET ESTIMATES</span><b>'+marketCount+'</b><small>Available model-generated market rows</small></div>'
+    + '<div><span>RISK MIX</span><b>'+risks.low+' / '+risks.med+' / '+risks.high+'</b><small>Low / medium / high across listed rows</small></div></div>'
+    + '<p class="miw-disclaimer">Probabilities are model estimates, not guarantees. Model agreement is not independent confirmation; market rows may share underlying inputs.</p>'
+    + '</section>';
+}
 function openMatch(mid){
   const m = S.byId[mid]; if(!m) return;
   S._lastMatch = mid;
@@ -1375,6 +1394,7 @@ function openMatch(mid){
    + '<div><img src="'+esc(m.away.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.away.name)+'</div><div class="note">'+esc(m.away.record)+' '+formChips(m.away.form)+'</div></div></div>'
    + '<div style="text-align:center" class="st '+m.state+'">'+stLabel(m)+'</div>'
    + leagueCtx(m)
+   + matchIntelWorkspace(m,p,mk)
    + dist12(p)
    + (p? '' : '<p class="note" style="margin-top:12px">'+t('nores')+'</p>')
    + (p? '<h4 class="sub">λ '+p.lamH.toFixed(2)+' / '+p.lamA.toFixed(2)+' · '+t('mk_fairodds')+'</h4>'
