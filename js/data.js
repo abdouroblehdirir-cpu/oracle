@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 500)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 502)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -40,27 +40,32 @@ async function loadStandingsData(){ try{ return await oj('data/standings.json');
 async function loadVault(){ try{ return await oj('data/vault/latest-verification.json'); }catch(e){ return null; } }
 async function loadOdds(){ if(typeof loadOddsSnapshot==='function'){ await loadOddsSnapshot(); return O5D_ODDS_SNAPSHOT; } return null; }
 
-/* Latest archive discovery: audit dates first, then EAT-calendar fallback walk. */
+/* Latest archive discovery: TODAY'S EAT deck first (the daily workflow also
+   publishes the next-day deck ahead of time, so "newest file" is not the same
+   as "today"), then walk backwards; audit dates are only a last resort. */
 async function loadLatestArchive(){
   const audit = await loadAudit();
   const candidates = [];
-  if(audit && audit.anomalyWatch && audit.anomalyWatch.archive && audit.anomalyWatch.archive.archiveDate)
-    candidates.push(audit.anomalyWatch.archive.archiveDate);
-  if(audit && Array.isArray(audit.dates)) audit.dates.slice().reverse().forEach(d=>candidates.push(d));
-  if(audit && audit.marketPicks) Object.keys(audit.marketPicks).sort().reverse().forEach(d=>candidates.push(d));
   const now = new Date();
-  for(let i=0;i<6;i++){
+  for(let i=0;i<10;i++){
     const d = new Date(now.getTime() - i*86400000);
     try{
       const key = new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Djibouti',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
       candidates.push(key);
     }catch(e){}
   }
+  if(audit && Array.isArray(audit.dates)) audit.dates.slice().reverse().forEach(d=>candidates.push(d));
+  if(audit && audit.anomalyWatch && audit.anomalyWatch.archive && audit.anomalyWatch.archive.archiveDate)
+    candidates.push(audit.anomalyWatch.archive.archiveDate);
+  if(audit && audit.marketPicks) Object.keys(audit.marketPicks).sort().reverse().forEach(d=>candidates.push(d));
   const seen = new Set();
   for(const date of candidates){
     if(!date || seen.has(date)) continue;
     seen.add(date);
-    try{ return await oj('data/archive-'+date+'.json'); }catch(e){}
+    try{
+      const arch = await oj('data/archive-'+date+'.json');
+      if(arch && Array.isArray(arch.matches) && arch.matches.length) return arch;
+    }catch(e){}
   }
   return null;
 }
