@@ -1,4 +1,4 @@
-/* ============ ORACLE Ω · NEBULA 5D — hyperfield engine (build 303) ============
+/* ============ ORACLE Ω · NEBULA 5D — hyperfield engine (build 304) ============
    Canvas starfield with depth + rotating 5D hypercube projection + pointer
    parallax + boot sequence + scroll progress + custom cursor + overview-hero
    nebula (24 live configuration nodes orbiting a pulsing hub).
@@ -239,6 +239,7 @@
     })();
 
     var px = 0.5, py = 0.5, tx = 0.5, ty = 0.5;
+    var hero = canvas.closest ? canvas.closest('.ov-hero') : null;
     function onMove(e){
       tx = e.clientX / window.innerWidth;
       ty = e.clientY / window.innerHeight;
@@ -268,6 +269,10 @@
     function paint(t){
       ctx.clearRect(0, 0, W, H);
       px += (tx - px) * 0.05; py += (ty - py) * 0.05;
+      if(hero){
+        hero.style.setProperty('--hx', ((px - 0.5) * 2).toFixed(3));
+        hero.style.setProperty('--hy', ((py - 0.5) * 2).toFixed(3));
+      }
       var cx = W * 0.5 + (px - 0.5) * 34;
       var cy = H * 0.46 + (py - 0.5) * 26;
       var R = Math.min(W * 0.72, H * 1.05);

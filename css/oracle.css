@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · NEBULA 5D — unified design system (build 300)
+   ORACLE Ω · NEBULA 5D — unified design system (build 304)
    One file. Every surface of the platform.
    Foundations preserved: 24-model architecture, verified fixtures,
    bookmaker odds evidence, integrity audits, EAT (UTC+3) everywhere.
@@ -7,6 +7,7 @@
 
 /* ---------- 1 · tokens ---------- */
 :root{
+  color-scheme:dark;
   --bg:#04060d;
   --bg2:#070b18;
   --tx:#eaf2ff;
@@ -25,7 +26,7 @@
   --disp:'Unbounded',sans-serif;
   --body:'Space Grotesk',system-ui,sans-serif;
   --rad:16px;
-  --glass:linear-gradient(160deg,rgba(16,24,52,.72),rgba(8,12,28,.82));
+  --glass:linear-gradient(160deg,rgba(22,32,66,.5),rgba(9,14,32,.66));
   --shadow:0 18px 50px rgba(2,6,18,.55);
   --glow-cy:0 0 24px rgba(0,229,255,.28);
   --ease:cubic-bezier(.22,1,.36,1);
@@ -248,14 +249,20 @@ main{max-width:1280px;margin:0 auto;padding:clamp(16px,3.4vw,36px) clamp(12px,3v
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
 .glass{
-  position:relative;border:1px solid var(--line);border-radius:var(--rad);
-  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:var(--shadow);overflow:hidden;
+  position:relative;border:1px solid rgba(160,190,255,.2);border-radius:var(--rad);
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.07),inset 0 -18px 44px rgba(0,229,255,.04);
+  overflow:hidden;
 }
 .glass::before{
   content:"";position:absolute;top:0;left:12%;right:12%;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(0,229,255,.55),transparent);
-  opacity:.5;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(170,225,255,.75),transparent);
+  opacity:.6;pointer-events:none;
+}
+.glass::after{
+  content:"";position:absolute;top:0;left:0;width:46%;height:38%;pointer-events:none;
+  background:radial-gradient(ellipse at top left,rgba(255,255,255,.09),transparent 70%);
 }
 .panel{padding:18px}
 .lift{transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;will-change:transform}
@@ -345,7 +352,7 @@ main{max-width:1280px;margin:0 auto;padding:clamp(16px,3.4vw,36px) clamp(12px,3v
 .stat .s{display:block;margin-top:5px;font-size:11.5px;color:var(--dim)}
 
 /* ---------- 9 · hero actions ---------- */
-.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px;animation:ovrise .8s var(--ease) .18s both}
 @keyframes titleflow{to{background-position:220% center}}
 
 /* ---------- 11 · match cards ---------- */
@@ -805,8 +812,13 @@ footer b{color:var(--tx);font-family:var(--disp);letter-spacing:.1em;font-size:1
 /* ---------- 24 · overview 5D ---------- */
 .ov-hero{
   position:relative;overflow:hidden;text-align:center;
-  border-radius:28px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--shadow);
-  padding:clamp(44px,7vw,84px) 18px clamp(30px,4vw,48px);
+  display:flex;flex-direction:column;justify-content:center;min-height:min(72vh,680px);
+  border-radius:32px;border:1px solid rgba(160,190,255,.22);background:var(--glass);
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.09),inset 0 -30px 70px rgba(139,92,246,.07);
+  padding:clamp(48px,8vw,96px) 18px clamp(34px,4.5vw,54px);
+  transform:perspective(1400px) rotateX(calc(var(--hy,0)*-1.1deg)) rotateY(calc(var(--hx,0)*1.1deg));
+  will-change:transform;
 }
 .ov-aurora{
   position:absolute;inset:-45%;pointer-events:none;
@@ -814,7 +826,7 @@ footer b{color:var(--tx);font-family:var(--disp);letter-spacing:.1em;font-size:1
     conic-gradient(from 0deg at 32% 32%,rgba(0,229,255,.14),transparent 22%),
     conic-gradient(from 200deg at 68% 64%,rgba(139,92,246,.16),transparent 24%),
     radial-gradient(circle at 50% 46%,rgba(255,79,216,.09),transparent 55%);
-  filter:blur(52px);animation:ovaurora 26s linear infinite;
+  filter:blur(60px);animation:ovaurora 34s linear infinite;
 }
 @keyframes ovaurora{to{transform:rotate(360deg)}}
 .ov-hgrid{
@@ -826,13 +838,13 @@ footer b{color:var(--tx);font-family:var(--disp);letter-spacing:.1em;font-size:1
   transform:perspective(430px) rotateX(63deg);
   -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.85),transparent 80%);
   mask-image:linear-gradient(to top,rgba(0,0,0,.85),transparent 80%);
-  animation:ovgrid 3.4s linear infinite;
+  animation:ovgrid 4.6s linear infinite;
 }
 @keyframes ovgrid{to{background-position:0 32px,0 0}}
 .ov-scan{
   position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,transparent 0%,rgba(0,229,255,.07) 47%,transparent 54%);
-  background-size:100% 260%;animation:ovscan 6.5s ease-in-out infinite;
+  background-size:100% 260%;animation:ovscan 9s ease-in-out infinite;
 }
 @keyframes ovscan{0%{background-position:0 -130%}100%{background-position:0 230%}}
 .ov-beams{
@@ -850,32 +862,36 @@ footer b{color:var(--tx);font-family:var(--disp);letter-spacing:.1em;font-size:1
   background:radial-gradient(ellipse 64% 58% at 50% 45%,rgba(4,6,13,.6),transparent 72%);
 }
 .ov-kicker{
-  display:inline-flex;align-items:center;gap:9px;margin:0 0 16px;
-  font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.32em;color:var(--cy);text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:9px;margin:0 0 18px;
+  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.34em;color:var(--cy);text-transform:uppercase;
+  animation:ovrise .8s var(--ease) both;
 }
+@keyframes ovrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 .ov-live-dot{width:8px;height:8px;border-radius:50%;background:var(--gr);box-shadow:0 0 10px var(--gr);animation:livepulse 1.6s infinite}
 .ov-title{
-  font-family:var(--disp);font-size:clamp(27px,6vw,64px);font-weight:800;letter-spacing:-.01em;line-height:1.04;margin:0 auto;max-width:24ch;
+  font-family:var(--disp);font-size:clamp(30px,6.6vw,74px);font-weight:800;letter-spacing:-.012em;line-height:1.03;margin:0 auto;max-width:22ch;text-wrap:balance;
   background:linear-gradient(92deg,#fff 6%,var(--cy) 32%,var(--vi) 58%,var(--pk) 84%);
   background-size:240% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
   animation:titleflow 6.5s linear infinite;
   filter:drop-shadow(0 0 30px rgba(0,229,255,.22));
 }
-.ov-sub{max-width:74ch;margin:16px auto 0;color:var(--dim);font-size:clamp(13.5px,1.6vw,15.5px)}
-.ov-chips{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:22px}
+.ov-sub{max-width:72ch;margin:18px auto 0;color:#a7b6dd;font-size:clamp(14.5px,1.7vw,17px);line-height:1.65;animation:ovrise .8s var(--ease) .1s both}
+.ov-chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px;animation:ovrise .8s var(--ease) .26s both}
 .ov-chip{
-  display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:12px;
-  border:1px solid var(--line);background:rgba(10,16,38,.66);
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+  display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:14px;
+  border:1px solid rgba(160,190,255,.22);background:rgba(14,20,44,.55);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
 }
 .ov-chip.cy{color:var(--cy);border-color:rgba(0,229,255,.35)}
 .ov-chip.ok{color:var(--gr);border-color:rgba(0,255,163,.35)}
 .ov-chip .ov-n{color:#fff;font-size:12px}
-.ov-rail{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.ov-rail{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:20px;animation:ovrise .8s var(--ease) .34s both}
 .ov-rail b{font-weight:500;font-size:11.5px;color:var(--dim2);letter-spacing:.06em;display:inline-flex;align-items:center;gap:8px}
 .ov-rail b:not(:last-child)::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--vi);box-shadow:0 0 8px var(--vi)}
-.ov-stats .stat{position:relative;overflow:hidden}
-.ov-stats .stat .v{font-family:var(--disp);letter-spacing:-.01em}
+.ov-stats .stat{position:relative;overflow:hidden;background:linear-gradient(165deg,rgba(24,34,70,.5),rgba(10,15,34,.62))}
+.ov-stats .stat .v{font-family:var(--disp);letter-spacing:-.01em;font-size:clamp(24px,3.2vw,34px)}
+.ov-stats .stat:hover{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.1),0 16px 44px rgba(0,229,255,.14)}
 .ov-stats .stat::after{
   content:"";position:absolute;inset:6px;pointer-events:none;border-radius:12px;opacity:.6;
   background:
