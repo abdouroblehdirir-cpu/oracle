@@ -299,9 +299,6 @@ footer.site{position:relative;z-index:10;border-top:1px solid var(--line);backgr
 .foot-in{max-width:1240px;margin:0 auto;padding:30px 20px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;
   font-family:var(--font-mono);font-size:11px;color:var(--ink-4)}
 .foot-in b{font-family:var(--font-syne);letter-spacing:.08em;color:var(--ink);font-size:13px}
-.foot-links{display:flex;gap:16px;flex-wrap:wrap}
-.foot-links a{color:var(--ink-3)}
-.foot-links a:hover{color:var(--cyan)}
 .foot-note{max-width:1240px;margin:0 auto;padding:0 20px 26px;font-family:var(--font-mono);font-size:10.5px;line-height:1.7;color:var(--ink-4)}
 
 /* ---------- Reveal motion ---------- */
