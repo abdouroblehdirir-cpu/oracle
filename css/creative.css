@@ -1,0 +1,32 @@
+/* ORACLE 5D creative navigation system */
+.o5-cmd-trigger{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 10px;border:1px solid rgba(104,226,206,.2);border-radius:9px;background:rgba(10,22,36,.78);color:#c8d8e8;font:600 11px 'Rajdhani',sans-serif;letter-spacing:.06em;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.o5-cmd-trigger:hover{border-color:rgba(90,242,202,.65);background:rgba(22,55,60,.7);transform:translateY(-1px)}
+.o5-cmd-trigger>span:first-child{font-size:17px;color:#62e9c7}
+.o5-cmd-trigger kbd,.o5-cmd-foot kbd,.o5-cmd-search kbd{padding:2px 6px;border:1px solid rgba(150,180,205,.22);border-radius:5px;background:rgba(255,255,255,.045);color:#9eb4c9;font:10px 'Share Tech Mono',monospace}
+.o5-cmd-backdrop{position:fixed;inset:0;z-index:3000;display:grid;place-items:start center;padding: min(15vh,110px) 16px 24px;background:rgba(1,5,12,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.o5-cmd-backdrop[hidden]{display:none}
+.o5-cmd{width:min(620px,100%);max-height:min(72vh,680px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(100,228,207,.28);border-radius:18px;background:linear-gradient(150deg,rgba(15,28,46,.99),rgba(5,12,24,.99));box-shadow:0 30px 100px rgba(0,0,0,.62),0 0 45px rgba(25,220,180,.09);animation:o5-cmd-in .18s ease-out}
+@keyframes o5-cmd-in{from{opacity:0;transform:translateY(-9px) scale(.985)}to{opacity:1;transform:none}}
+.o5-cmd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 13px}
+.o5-cmd-kicker{font:10px 'Share Tech Mono',monospace;letter-spacing:.13em;color:#69e6ca}
+.o5-cmd-head h2{margin-top:5px;color:#f0f6ff;font:700 20px 'Orbitron',sans-serif;letter-spacing:.02em}
+.o5-cmd-close{padding:6px 9px;min-height:30px;border:1px solid rgba(150,180,205,.2);border-radius:7px;background:rgba(255,255,255,.04);color:#a9bdd0;font:10px 'Share Tech Mono',monospace;cursor:pointer}
+.o5-cmd-search{display:flex;align-items:center;gap:10px;margin:0 18px 10px;padding:11px 13px;border:1px solid rgba(95,225,200,.22);border-radius:10px;background:rgba(1,9,20,.8);color:#70e8cb}
+.o5-cmd-search>span{font-size:20px}
+.o5-cmd-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#edf5ff;font:500 15px 'Rajdhani',sans-serif}
+.o5-cmd-search input::placeholder{color:#71849c}
+.o5-cmd-results{overflow:auto;padding:2px 10px 12px}
+.o5-cmd-group{padding:12px 10px 6px;color:#6f89a4;font:9px 'Share Tech Mono',monospace;letter-spacing:.14em}
+.o5-cmd-item{width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#e6f0fa;text-align:left;cursor:pointer}
+.o5-cmd-item:hover,.o5-cmd-item.is-active{border-color:rgba(86,226,194,.2);background:linear-gradient(90deg,rgba(23,90,81,.24),rgba(24,57,86,.16))}
+.o5-cmd-item-icon{width:28px;height:28px;display:grid;place-items:center;flex:0 0 auto;border:1px solid rgba(92,224,197,.18);border-radius:8px;color:#6be4c4;background:rgba(44,178,150,.08)}
+.o5-cmd-item-copy{display:grid;gap:2px;min-width:0}
+.o5-cmd-item-copy b{font-size:13px;font-weight:700}
+.o5-cmd-item-copy small{color:#8da0b7;font-size:11px}
+.o5-cmd-enter{margin-left:auto;color:#6f879e;font:11px 'Share Tech Mono',monospace}
+.o5-cmd-empty{padding:28px 12px;text-align:center;color:#9aabc0;font-size:13px}
+.o5-cmd-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid rgba(140,180,210,.1);color:#8297ae;font:10px 'Share Tech Mono',monospace}
+.o5-cmd-foot span{display:flex;align-items:center;gap:5px}
+body.o5-cmd-open{overflow:hidden}
+@media(max-width:760px){.o5-cmd-trigger{min-height:34px;padding:5px 8px;font-size:10px}#nav+.o5-cmd-trigger{order:4;flex:0 0 auto}.o5-cmd-backdrop{padding:7vh 10px 16px}.o5-cmd{max-height:82dvh;border-radius:14px}.o5-cmd-head{padding:15px}.o5-cmd-search{margin-inline:12px}.o5-cmd-foot{justify-content:flex-start}.o5-cmd-foot span{margin-right:8px}}
+@media(prefers-reduced-motion:reduce){.o5-cmd,.o5-cmd-trigger{animation:none!important;transition:none!important}}
