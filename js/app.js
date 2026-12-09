@@ -444,7 +444,8 @@ function renderDashboard(){
 
   el.innerHTML =
   '<div class="hero5d"><h2 class="hero-title">'+t('hero_title')+'</h2><p class="hero-sub">'+t('hero_sub')+'</p>'
-  + '<div class="hero-chips"><span class="tag gr">24 '+t('nav_models')+'</span><span class="tag cy">'+O5D_LEAGUES.length+' '+t('leagues')+'</span><span class="tag">'+t('audit_title')+'</span><span class="tag pk">100% FREE</span></div></div>'
+  + '<div class="hero-chips"><span class="tag gr">24 '+t('nav_models')+'</span><span class="tag cy">'+O5D_LEAGUES.length+' '+t('leagues')+'</span><span class="tag">'+t('audit_title')+'</span><span class="tag pk">100% FREE</span></div>'
+  + '<div class="trust-strip">'+[['🔓','tr_1'],['💸','tr_2'],['🔍','tr_3'],['🌐','tr_4']].map(x=>'<span class="tr-item"><i>'+x[0]+'</i>'+t(x[1])+'</span>').join('')+'</div></div>'
   + '<h2 class="sec">'+t('d_engine')+'</h2>'
   + '<div class="hero">'
   + stat(t('s_fixtures'), total, O5D_LEAGUES.length+' '+t('leagues'))
@@ -489,6 +490,10 @@ function renderDashboard(){
     }).catch(()=>{});
   }
 }
+function formChips(f){
+  if(!f) return '';
+  return '<span class="fchips">'+String(f).slice(-5).split('').map(ch=>'<i class="f'+ch+'">'+esc(ch)+'</i>').join('')+'</span>';
+}
 function lbPanel(){
   const per = {};
   S.matches.forEach(m=>{ const p = S.preds[m.id]; if(!p || !p.models) return;
@@ -500,10 +505,11 @@ function lbPanel(){
   });
   const rows = Object.values(per).filter(x=>x.n).sort((a,b)=>(b.agree/b.n)-(a.agree/a.n));
   if(!rows.length) return S.loading ? skels(4) : '<div class="glass empty">'+t('nores')+'</div>';
+  const MEDALS = ['🥇','🥈','🥉'];
   return '<div class="glass panel" style="padding:10px"><table class="tbl">'
   + '<tr><th>CONFIG</th><th>FAMILY</th><th class="num">'+t('mm_n')+'</th></tr>'
-  + rows.map(r=>{ const rate = Math.round(r.agree/r.n*100);
-    return '<tr><td><b class="mono">'+esc(r.key)+'</b></td><td>'+esc(r.family)+'</td>'
+  + rows.map((r,i)=>{ const rate = Math.round(r.agree/r.n*100);
+    return '<tr'+(i<3?' class="podium"':'')+'><td><b class="mono">'+(i<3?MEDALS[i]+' ':'')+esc(r.key)+'</b></td><td>'+esc(r.family)+'</td>'
     + '<td><div style="display:flex;align-items:center;gap:8px"><div class="cb" style="flex:1;height:7px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:'+rate+'%;background:linear-gradient(90deg,var(--gr),var(--cy));border-radius:4px"></i></div><span class="cv" style="font-family:var(--mono);color:var(--gr);font-size:12px;min-width:38px;text-align:right">'+r.agree+'/'+r.n+'</span></div></td></tr>';
   }).join('') + '</table></div>';
 }
@@ -1193,9 +1199,9 @@ function openMatch(mid){
    + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:13px" onclick="toggleFav(\''+m.away.id+'\')">'+(S.favs[m.away.id]?'★':'☆')+'</button>'
    + '<button class="mclose star" style="width:auto;border-radius:20px;padding:0 12px;font-size:10.5px;letter-spacing:1px" onclick="copyPick(\''+m.id+'\')">⧉ '+t('copy_pick')+'</button>'
    + '<button class="mclose" onclick="closeModal()">✕</button></div>'
-   + '<div class="mscore"><div><img src="'+esc(m.home.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.home.name)+'</div><div class="note">'+esc(m.home.record)+' · '+esc(m.home.form||'')+'</div></div>'
+   + '<div class="mscore"><div><img src="'+esc(m.home.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.home.name)+'</div><div class="note">'+esc(m.home.record)+' '+formChips(m.home.form)+'</div></div>'
    + '<div class="big">'+(m.home.score!=null? esc(m.home.score)+' : '+esc(m.away.score) : 'vs')+'</div>'
-   + '<div><img src="'+esc(m.away.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.away.name)+'</div><div class="note">'+esc(m.away.record)+' · '+esc(m.away.form||'')+'</div></div></div>'
+   + '<div><img src="'+esc(m.away.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.away.name)+'</div><div class="note">'+esc(m.away.record)+' '+formChips(m.away.form)+'</div></div></div>'
    + '<div style="text-align:center" class="st '+m.state+'">'+stLabel(m)+'</div>'
    + (p? '' : '<p class="note" style="margin-top:12px">'+t('nores')+'</p>')
    + (p? '<h4 class="sub">λ '+p.lamH.toFixed(2)+' / '+p.lamA.toFixed(2)+' · '+t('mk_fairodds')+'</h4>'

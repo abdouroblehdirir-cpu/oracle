@@ -365,3 +365,17 @@ footer b{color:var(--gr);font-family:var(--disp);font-size:11px;letter-spacing:1
 .res-card.win .rc-score{color:var(--gr);text-shadow:0 0 14px rgba(0,255,136,.35)}
 .rc-pick{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:8px}
 @media(max-width:760px){.hero5d{padding:22px 16px}.hero-sub{font-size:13px}}
+/* ---- trust strip ---- */
+.trust-strip{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.tr-item{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.5px}
+.tr-item i{font-style:normal;font-size:13px;filter:drop-shadow(0 0 6px rgba(0,255,136,.35))}
+/* ---- podium rows ---- */
+.tbl tr.podium td{background:rgba(255,215,0,.05)}
+.tbl tr.podium:hover td{background:rgba(255,215,0,.09)}
+/* ---- form chips (modal) ---- */
+.fchips{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
+.fchips i{display:inline-flex;width:16px;height:16px;border-radius:4px;align-items:center;justify-content:center;
+  font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700}
+.fchips .fW{background:rgba(0,255,136,.15);color:var(--gr);border:1px solid rgba(0,255,136,.3)}
+.fchips .fD{background:rgba(255,215,0,.12);color:var(--pk);border:1px solid rgba(255,215,0,.3)}
+.fchips .fL{background:rgba(255,51,85,.13);color:var(--rd);border:1px solid rgba(255,51,85,.3)}
