@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Fixtures — ORACLE Ω Quantum 5D</title>
-<meta name="description" content="Verified fixture deck with 24-configuration ensemble probabilities, fair odds and verified bookmaker price evidence. East Africa Time throughout.">
+<meta name="description" content="Verified fixture deck with 100-configuration ensemble probabilities, fair odds and verified bookmaker price evidence. East Africa Time throughout.">
 <link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/fixtures/">
 <meta name="theme-color" content="#03050a">
 <link rel="manifest" href="../manifest.json">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=502">
+<link rel="stylesheet" href="../css/oracle.css?v=503">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -86,7 +86,7 @@
         <div>
           <span class="kicker">SAFEST ACCUMULATOR BUILDER · AUTO</span>
           <h3 style="margin:8px 0 4px;font-size:19px">Highest-confidence legs from today's locked deck</h3>
-          <p class="note" style="max-width:660px">Assembled automatically from the highest-probability unsettled picks in the current archive — one leg per fixture. Combined probability assumes independent legs and is a statistical estimate, never certainty and never betting advice.</p>
+          <p class="note" style="max-width:660px">Assembled automatically from the highest-probability unsettled picks in the current archive — one leg per fixture. Every size is locked and SHA-256 hashed before its first kickoff so the exact legs can be audited after settlement. Combined probability assumes independent legs and is a statistical estimate, never certainty and never betting advice.</p>
         </div>
         <span class="tag cyan">100% AUTOMATIC</span>
       </div>
@@ -95,7 +95,10 @@
         <button class="pill" data-n="7">7 LEGS</button>
         <button class="pill" data-n="8">8 LEGS</button>
         <button class="pill" data-n="10">10 LEGS</button>
+        <button class="pill" data-n="15">15 LEGS</button>
+        <button class="pill" data-n="20">20 LEGS</button>
       </div>
+      <p class="note" id="accLock" style="margin:0">Checking the locked accumulator vault…</p>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
         <div class="kpi"><small>LEGS SELECTED</small><div class="val" id="accLegCount">—</div></div>
         <div class="kpi"><small>COMBINED PROBABILITY</small><div class="val" id="accProb" style="color:var(--cyan)">—</div></div>
@@ -103,6 +106,21 @@
         <div class="kpi"><small>ELIGIBLE PICK POOL</small><div class="val" id="accPool">—</div></div>
       </div>
       <div id="accLegsList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </section>
+
+  <!-- ACCUMULATOR AUDIT (locked history) -->
+  <section class="rv" aria-label="Accumulator audit">
+    <div class="glass5d panel" style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div>
+          <span class="kicker">ACCUMULATOR AUDIT · LOCKED HISTORY</span>
+          <h3 style="margin:8px 0 4px;font-size:19px">Every locked accumulator, hashed and settled</h3>
+          <p class="note" style="max-width:660px">Each entry was locked before its first kickoff with a SHA-256 digest over its exact legs. A settled accumulator counts as HIT only when every leg resolved true — partial hits are misses. Audits refresh with the six-hour archive cycle.</p>
+        </div>
+        <span class="tag violet" id="accAuditChip">—</span>
+      </div>
+      <div id="accAudit"><div class="skel"></div><div class="skel"></div></div>
     </div>
   </section>
 
@@ -143,17 +161,17 @@
     </div>
     <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">PROSPECTIVE ONLY</span><span>•</span><span>NO LOOK-AHEAD LEAKAGE</span></div>
   </div>
-  <div class="foot-note">Probabilities are estimates from 24 parameterized statistical configurations — not certainty, not betting advice. Verified prices are historical OddFeeds snapshot observations, not guaranteed executable prices. Missing prices stay missing. 18+ · EAT (UTC+3) throughout.</div>
+  <div class="foot-note">Probabilities are estimates from 100 parameterized statistical configurations — not certainty, not betting advice. Verified prices are historical OddFeeds snapshot observations, not guaranteed executable prices. Missing prices stay missing. 18+ · EAT (UTC+3) throughout.</div>
 </footer>
 
-<script src="../js/i18n.js?v=502"></script>
-<script src="../js/models.js?v=502"></script>
-<script src="../js/api.js?v=502"></script>
-<script src="../js/data.js?v=502"></script>
-<script src="../js/oracle5d.js?v=502"></script>
+<script src="../js/i18n.js?v=503"></script>
+<script src="../js/models.js?v=503"></script>
+<script src="../js/api.js?v=503"></script>
+<script src="../js/data.js?v=503"></script>
+<script src="../js/oracle5d.js?v=503"></script>
 <script>
 'use strict';
-let ALL = [], oddsSnap = null, accN = 6;
+let ALL = [], oddsSnap = null, accN = 6, ARCH_DATE = '', accStore = null;
 const F = {league:'all', tier:'all', q:''};
 const calCache = new Map();
 
@@ -162,6 +180,7 @@ const calCache = new Map();
   const grid = document.getElementById('fixGrid');
   if(!archive){ grid.innerHTML = '<div class="glass5d panel rv" style="grid-column:1/-1"><p class="note">Archive unavailable. The daily workflow publishes archives every six hours.</p></div>'; return; }
   ALL = archive.matches;
+  ARCH_DATE = archive.date;
   document.getElementById('archDate').textContent = 'ARCHIVE '+archive.date;
   document.getElementById('countChip').textContent = ALL.length+' fixtures';
   ALL.forEach(m=>{ window.__o5dFixtures[String(m.id)]=m; });
@@ -199,6 +218,10 @@ const calCache = new Map();
     const chip = document.getElementById('oddsChip');
     if(chip) chip.textContent = 'ODDS: SNAPSHOT UNAVAILABLE';
   }
+
+  try{ accStore = await oj('data/accumulators.json'); }catch(e){ accStore = null; }
+  buildAcc();
+  renderAccAudit();
 })();
 
 function passTier(m){
@@ -265,20 +288,56 @@ fixtureDetail = function(m){
   return _detail(m) + '<hr class="divider" style="margin:18px 0">' + oddsRowsFor(m);
 };
 
-/* ---------- SAFEST ACCUMULATOR BUILDER (automatic, >5 legs) ---------- */
+/* ---------- SAFEST ACCUMULATOR BUILDER (automatic, locked & audited) ---------- */
+function accStatusTag(status){
+  if(status==='HIT') return '<span class="tag hit">HIT</span>';
+  if(status==='MISS') return '<span class="tag miss">MISS</span>';
+  return '<span class="tag cyan">PENDING</span>';
+}
+function lockedAcc(n){
+  if(!accStore || !Array.isArray(accStore.accumulators)) return null;
+  return accStore.accumulators.find(a=>a.date===ARCH_DATE && a.legs===n) || null;
+}
+function accLegRow(l, i){
+  const lg = leagueMeta(l.league);
+  const id = esc(String(l.id));
+  return '<div class="acc-leg" role="button" tabindex="0" onclick="openFixture(\''+id+'\')" onkeydown="if(event.key===\'Enter\')openFixture(\''+id+'\')">'
+    +'<span class="n">'+String(i+1).padStart(2,'0')+'</span>'
+    +'<span class="fx">'+esc(l.home)+' v '+esc(l.away)+'<small>'+lg.c+' '+esc(lg.n).toUpperCase()+' · '+o5dEat(l.kickoff)+'</small></span>'
+    +'<span class="tag cyan">'+esc(l.sel)+'</span>'
+    +'<span class="mono" style="color:var(--cyan);font-weight:700">'+pct(l.p)+'</span>'
+    +'<span class="note">FAIR '+(1/Math.max(l.p,0.001)).toFixed(2)+'</span>'
+    +'</div>';
+}
 function accCandidates(){
   return ALL.filter(m=>m.pick && !m.completed && m.state!=='post').sort((a,b)=>b.pick.p-a.pick.p);
 }
 function buildAcc(){
   const cand = accCandidates();
-  const legs = cand.slice(0, Math.min(accN, cand.length));
   const list = document.getElementById('accLegsList');
-  document.getElementById('accLegCount').textContent = String(legs.length);
+  const lock = document.getElementById('accLock');
+  const L = lockedAcc(accN);
   document.getElementById('accPool').textContent = String(cand.length);
+  if(L){
+    document.getElementById('accLegCount').textContent = String(L.legs);
+    document.getElementById('accProb').textContent = pct(L.combinedP);
+    const fair = L.fairOdds;
+    document.getElementById('accFair').textContent = fair!=null ? ((fair>=100?fair.toFixed(0):fair.toFixed(2))+' : 1') : '—';
+    lock.innerHTML = '<span class="tag hit">LOCKED · SHA-256</span> '
+      +'<span class="mono" style="color:var(--ink-3)">'+esc(String(L.digest||'').slice(0,16))+'…</span> '
+      +accStatusTag(L.status)
+      +(L.settled ? ' <span class="note">· '+L.hits+'/'+L.settled+' legs settled</span>' : ' <span class="note">· locked '+o5dEat(L.builtAt)+'</span>');
+    list.innerHTML = (Array.isArray(L.legList)?L.legList:[]).map(accLegRow).join('')
+      || '<p class="note">Locked accumulator has no stored legs.</p>';
+    return;
+  }
+  const legs = cand.slice(0, Math.min(accN, cand.length));
+  document.getElementById('accLegCount').textContent = String(legs.length);
   if(!legs.length){
     list.innerHTML = '<p class="note">No unsettled picks in the current archive — the builder refills automatically with the next six-hour archive.</p>';
     document.getElementById('accProb').textContent = '—';
     document.getElementById('accFair').textContent = '—';
+    if(lock) lock.innerHTML = '<span class="tag ghost">NO LOCKED ACCUMULATOR FOR '+esc(ARCH_DATE)+' · '+esc(String(accN))+' LEGS</span>';
     return;
   }
   let comb = 1;
@@ -298,6 +357,29 @@ function buildAcc(){
   document.getElementById('accProb').textContent = pct(comb);
   const fair = 1/Math.max(comb, 0.0000001);
   document.getElementById('accFair').textContent = (fair>=100 ? fair.toFixed(0) : fair.toFixed(2))+' : 1';
+  if(lock) lock.innerHTML = '<span class="tag med">UNLOCKED PREVIEW</span> <span class="note">· this size will be locked and hashed on the next six-hour cycle before kickoff</span>';
+}
+function renderAccAudit(){
+  const host = document.getElementById('accAudit');
+  const chip = document.getElementById('accAuditChip');
+  if(!host) return;
+  const list = (accStore && Array.isArray(accStore.accumulators)) ? accStore.accumulators : [];
+  if(chip){
+    chip.textContent = list.length ? list.length+' LOCKED · '+list.filter(a=>a.status==='PENDING').length+' PENDING' : 'VAULT EMPTY';
+  }
+  if(!list.length){
+    host.innerHTML = '<p class="note">No locked accumulators yet — sizes 6/7/8/10/15/20 are locked and hashed automatically on the six-hour cycle once enough unsettled picks exist.</p>';
+    return;
+  }
+  const rows = list.map(a=>{
+    const prog = a.settled ? esc(String(a.hits))+'/'+esc(String(a.settled))+' legs settled' : 'awaiting kickoff';
+    return '<tr><td><b>'+esc(a.date)+'</b></td><td class="num">'+esc(String(a.legs))+'</td>'
+      +'<td class="num">'+pct(a.combinedP)+'</td>'
+      +'<td class="num">'+(a.fairOdds!=null?esc(Number(a.fairOdds).toFixed(2)):'—')+'</td>'
+      +'<td class="note">'+prog+'</td><td>'+accStatusTag(a.status)+'</td>'
+      +'<td class="note">'+esc(String(a.digest||'').slice(0,10))+'…</td></tr>';
+  }).join('');
+  host.innerHTML = '<div class="tblwrap"><table class="tbl"><tr><th>Date (EAT)</th><th class="num">Legs</th><th class="num">Combined P</th><th class="num">Fair odds</th><th>Progress</th><th>Status</th><th>SHA-256</th></tr>'+rows+'</table></div>';
 }
 
 /* ---------- PREDICTION CALENDAR (EAT, D-7 → D+2) ---------- */

@@ -13,21 +13,22 @@ The entire site was rebuilt top-to-bottom into six standalone pages sharing one 
 
 ## Preserved foundations (untouched logic)
 
-- **24-model prediction architecture** — `js/models.js`: six statistical families (Poisson, Dixon–Coles, Elo-proxy, negative-binomial, form-weighted Poisson, Bayesian shrinkage) × four parameter variants, weighted-consensus score matrix. Real league tables + real form inputs only; no synthetic fixtures. The Intelligence page runs the exact production `predictMatch` engine live in the browser.
+- **100-configuration prediction architecture** — `js/models.js`: six statistical families (Poisson, Dixon–Coles, Elo-proxy, negative-binomial, form-weighted Poisson, Bayesian shrinkage) split into 100 parameter variants carrying a uniform 1% ensemble weight each, weighted-consensus score matrix. Real league tables + real form inputs only; no synthetic fixtures. The Intelligence page runs the exact production `predictMatch` engine live in the browser.
 - **Verified fixtures, odds, markets and history** — `data/` (daily archives, `odds.json`, `audit.json`, `integrity.json`, research history, verification vault), `js/api.js` (ESPN), `js/odds.js` (OddFeeds snapshot helpers).
 - **Prediction integrity & transparency** — SHA-256 forecast provenance, prospective-only evaluation (no look-ahead leakage), missing-data-remains-missing policy, Brier/log-loss/ECE calibration diagnostics, sample-size evidence tiers, anomaly watch.
 - **Performance dashboard & forecast audit** — market-by-market prospective evaluation, CLV (same-bookmaker pre-kickoff snapshot proxy), realized flat-stake ROI on eligible archived prices.
+- **Accumulator lock & audit** — `scripts/accumulators.mjs` locks the safest 6/7/8/10/15/20-leg accumulators (highest-probability unsettled picks, one leg per fixture) with a SHA-256 digest before each day's first kickoff into `data/accumulators.json`, then re-audits every locked entry against archived results (HIT only when every leg resolves true).
 - **East Africa Time (EAT, UTC+3)** — every displayed timestamp across all six pages.
 
 ## Operations
 
-- Daily archive/audit: `.github/workflows/daily.yml` (every six hours, manual run available).
+- Daily archive/audit: `.github/workflows/daily.yml` (every six hours, manual run available) — also locks and re-audits accumulators each run.
 - Odds snapshot: `.github/workflows/odds.yml` — requires the `ODDFEEDS_API_KEY` repository secret; without it the workflow safely skips and the site keeps working on ESPN data alone.
 - JavaScript and Node scripts are syntax-validated on push/PR (`.github/workflows/javascript-check.yml`).
 
 ## Model honesty
 
-The 24 configurations are parameterized statistical calculations across six correlated families sharing the same inputs — not 24 independent models, 24 AI agents, or outputs of GPT/Gemini or any frontier model. Percentages are estimates with visible uncertainty, not guarantees or betting advice. Football is uncertain; accumulator probabilities assume independent legs. 18+.
+The 100 configurations are parameterized statistical calculations across six correlated families sharing the same inputs — not 100 independent models, 100 AI agents, or outputs of GPT/Gemini or any frontier model. Percentages are estimates with visible uncertainty, not guarantees or betting advice. Football is uncertain; accumulator probabilities assume independent legs. 18+.
 
 ## Data provider
 

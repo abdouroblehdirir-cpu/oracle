@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 502)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 503)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -134,14 +134,14 @@ function fixtureDetail(m){
   return '<div class="top" style="display:flex;justify-content:space-between;gap:10px;font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3)">'
     +'<span>'+lg.c+' '+esc(lg.n)+' · '+esc(String(m.id))+'</span>'+stateChip(m)+'</div>'
     +'<h3 style="margin:12px 0 4px;font-size:22px">'+esc(m.home.name)+' <span style="color:var(--ink-4)">vs</span> '+esc(m.away.name)+'</h3>'
-    +'<p class="note">Kickoff '+o5dEat(m.kickoff)+' · forecast locked '+o5dEat(eng)+' · engine '+esc(m.engine||'oracle5d-24-config-v1')+'</p>'
+    +'<p class="note">Kickoff '+o5dEat(m.kickoff)+' · forecast locked '+o5dEat(eng)+' · engine '+esc(m.engine||'oracle5d-100-config-v2')+'</p>'
     +'<div class="x12" style="margin:14px 0">'
     +'<div class="cell"><small>HOME 1</small><b>'+(x.h!=null?pct(x.h):'—')+'</b></div>'
     +'<div class="cell"><small>DRAW X</small><b>'+(x.d!=null?pct(x.d):'—')+'</b></div>'
     +'<div class="cell"><small>AWAY 2</small><b>'+(x.a!=null?pct(x.a):'—')+'</b></div></div>'
     +(rows ? '<div class="tblwrap"><table class="tbl"><tr><th>Market</th><th class="num">Probability</th><th class="num">Fair odds</th><th class="num">Verified price</th><th>Price evidence</th><th>Uncertainty</th></tr>'+rows+'</table></div>'
       : '<p class="note">No market rows stored for this fixture.</p>')
-    +'<p class="note" style="margin-top:12px">Probabilities are estimates from the 24-configuration statistical ensemble with visible uncertainty — not guarantees and not betting advice. Prices are historical snapshot observations.</p>';
+    +'<p class="note" style="margin-top:12px">Probabilities are estimates from the 100-configuration statistical ensemble with visible uncertainty — not guarantees and not betting advice. Prices are historical snapshot observations.</p>';
 }
 window.__o5dFixtures = {};
 window.openFixture = function(id){

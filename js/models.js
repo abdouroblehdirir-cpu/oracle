@@ -1,5 +1,5 @@
 /* ============ ORACLE 5D — Multi-model quantitative ensemble ============
-   Six independent statistical models, computed from real league-table data:
+   Six independent statistical model families, computed from real league-table data:
    M1 Poisson (shrunk attack/defence strengths)      M2 Dixon-Coles adjusted Poisson
    M3 Elo-proxy logistic (points-per-game based)     M4 Negative-binomial dispersion
    M5 Form-weighted Poisson (real last-5 strings)    M6 Heavy-Bayesian shrinkage Poisson
@@ -90,26 +90,29 @@ function predictMatch(match,standings){
  const sh=strengths(th,ctx),sa=strengths(ta,ctx),fh=formFactor(match.home.form),fa=formFactor(match.away.form);
  const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa),baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh);
  const models=[],familyWeights={POI:.22,DC:.18,ELO:.12,NB:.14,FORM:.18,BAY:.16};
- const add=(family,index,name,M,x12=null)=>models.push({key:family+String(index).padStart(2,'0'),family,name,weight:familyWeights[family]/4,M,x12});
- /* 24 parameterized specifications in six correlated statistical families, not 24 independent agents. */
- const hf=[1.08,1.11,1.15,1.18],af=[.97,.95,.93,.91];
- for(let i=0;i<4;i++)add('POI',i+1,'Poisson · home/away prior '+(i+1),scoreMatrix(baseH*hf[i]/1.13,baseA*af[i]/.95,MAXG));
- const rho=[-.02,-.04,-.06,-.08],baseM=scoreMatrix(baseH,baseA,MAXG);
- for(let i=0;i<4;i++)add('DC',i+1,'Dixon–Coles · ρ '+rho[i].toFixed(2),dcAdjust(baseM,rho[i],baseH,baseA));
- const es=[[70,220],[90,240],[110,260],[130,280]];
- for(let i=0;i<4;i++)add('ELO',i+1,'Elo proxy · HA '+es[i][0]+' / scale '+es[i][1],null,eloProbs(sh,sa,es[i][0],es[i][1]));
- const rs=[5,7,9,12];
- for(let i=0;i<4;i++)add('NB',i+1,'Negative binomial · r '+rs[i],negBinMatrix(baseH,baseA,rs[i]));
- const fs=[.5,.75,1,1.25];
- for(let i=0;i<4;i++){const s=fs[i];add('FORM',i+1,'Form-weighted Poisson · sensitivity '+s.toFixed(2),scoreMatrix(baseH*(1+(fh/fa-1)*s),baseA*(1+(fa/fh-1)*s),MAXG));}
- const ws=[.75,.85,.92,.97];
- for(let i=0;i<4;i++){const w=ws[i];add('BAY',i+1,'Bayesian shrinkage · prior weight '+w.toFixed(2),scoreMatrix(baseH*w+ctx.avgGoals*(1-w),baseA*w+ctx.avgGoals*(1-w),MAXG));}
+ const familyCounts={POI:22,DC:18,ELO:12,NB:14,FORM:18,BAY:16};
+ const add=(family,index,name,M,x12=null)=>models.push({key:family+String(index).padStart(2,'0'),family,name,weight:familyWeights[family]/familyCounts[family],M,x12});
+ /* 100 parameterized specifications in six correlated statistical families — one uniform
+    1% ensemble weight each, preserving the family weights (POI 22% · DC 18% · ELO 12% ·
+    NB 14% · FORM 18% · BAY 16%). Not 100 independent agents. */
+ const hf=Array.from({length:22},(_,i)=>+(1.05+0.01*i).toFixed(3)),af=Array.from({length:22},(_,i)=>+(0.98-0.004*i).toFixed(4));
+ for(let i=0;i<22;i++)add('POI',i+1,'Poisson · home/away prior '+(i+1),scoreMatrix(baseH*hf[i]/1.13,baseA*af[i]/.95,MAXG));
+ const rho=Array.from({length:18},(_,i)=>-+(0.01+0.005*i).toFixed(4)),baseM=scoreMatrix(baseH,baseA,MAXG);
+ for(let i=0;i<18;i++)add('DC',i+1,'Dixon–Coles · ρ '+rho[i].toFixed(3),dcAdjust(baseM,rho[i],baseH,baseA));
+ const es=Array.from({length:12},(_,i)=>[60+10*i,200+10*i]);
+ for(let i=0;i<12;i++)add('ELO',i+1,'Elo proxy · HA '+es[i][0]+' / scale '+es[i][1],null,eloProbs(sh,sa,es[i][0],es[i][1]));
+ const rs=Array.from({length:14},(_,i)=>3+i);
+ for(let i=0;i<14;i++)add('NB',i+1,'Negative binomial · r '+rs[i],negBinMatrix(baseH,baseA,rs[i]));
+ const fs=Array.from({length:18},(_,i)=>+(0.25+0.05*i).toFixed(3));
+ for(let i=0;i<18;i++){const s=fs[i];add('FORM',i+1,'Form-weighted Poisson · sensitivity '+s.toFixed(2),scoreMatrix(baseH*(1+(fh/fa-1)*s),baseA*(1+(fa/fh-1)*s),MAXG));}
+ const ws=Array.from({length:16},(_,i)=>+(0.70+0.02*i).toFixed(3));
+ for(let i=0;i<16;i++){const w=ws[i];add('BAY',i+1,'Bayesian shrinkage · prior weight '+w.toFixed(2),scoreMatrix(baseH*w+ctx.avgGoals*(1-w),baseA*w+ctx.avgGoals*(1-w),MAXG));}
  const mm=models.filter(m=>m.M),mw=mm.reduce((s,m)=>s+m.weight,0),E=[];
  for(let h=0;h<=MAXG;h++){E.push([]);for(let a=0;a<=MAXG;a++)E[h][a]=mm.reduce((s,m)=>s+m.weight*m.M[h][a],0)/mw;}
  const EM=normMatrix(E),sumW=models.reduce((s,m)=>s+m.weight,0),x12={h:0,d:0,a:0};
  models.forEach(m=>{const p=m.M?(()=>{const z=matrixTotals(m.M);return {h:z.h,d:z.d,a:z.a};})():m.x12;x12.h+=m.weight*p.h/sumW;x12.d+=m.weight*p.d/sumW;x12.a+=m.weight*p.a/sumW;});
  const x=norm3(x12),blended=blendMatrixWithX12(EM,x),totals=matrixTotals(blended.M);
- return {lamH:baseH,lamA:baseA,models,modelCount:24,familyCount:6,matrix:blended.M,totals,x12:x,inputs:{th,ta,sh,sa,ctx,fh,fa}};
+ return {lamH:baseH,lamA:baseA,models,modelCount:100,familyCount:6,matrix:blended.M,totals,x12:x,inputs:{th,ta,sh,sa,ctx,fh,fa}};
 }
 function norm3(o){ const s=o.h+o.d+o.a; return {h:o.h/s, d:o.d/s, a:o.a/s}; }
 function blendMatrixWithX12(M, x12){
