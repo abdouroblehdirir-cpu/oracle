@@ -1272,14 +1272,21 @@ function modelFamilyWorkspace(sample){
       }).filter(Boolean);
     });
     const avg=k=>rows.length?rows.reduce((n,r)=>n+r[k],0)/rows.length:null;
-    const vals=['h','d','a'].map(k=>rows.length?Math.max(...rows.map(r=>r[k]))-Math.min(...rows.map(r=>r[k])):null);
-    const spread=vals.filter(Number.isFinite).length?Math.max(...vals):null;
+    const fixtureRows=active.map(m=>(S.preds[m.id].models||[]).filter(x=>x.family===f.key).map(mo=>{
+      const z=mo.M?matrixTotals(mo.M):mo.x12;
+      return z?{h:z.h,d:z.d,a:z.a}:null;
+    }).filter(Boolean));
+    const vals=['h','d','a'].map(k=>{
+      const ranges=fixtureRows.filter(x=>x.length>1).map(x=>Math.max(...x.map(r=>r[k]))-Math.min(...x.map(r=>r[k])));
+      return ranges.length?ranges.reduce((n,v)=>n+v,0)/ranges.length:null;
+    });
+    const spread=vals.some(Number.isFinite)?Math.max(...vals.filter(Number.isFinite)):null;
     return '<article class="oi-family"><div class="oi-family-top"><span class="oi-family-code">'+f.key+'</span><span class="oi-family-weight">'+(f.weight*100).toFixed(0)+'% ensemble weight</span></div>'
       +'<h3>'+f.name+'</h3><p>'+f.desc+'</p><div class="oi-family-meta"><b>'+(count?rows.length/(count*4)*100:0).toFixed(0)+'%</b><span>specification coverage</span><b>'+rows.length+'</b><span>active outputs</span></div>'
-      +(rows.length?'<div class="oi-family-bars">'+[['HOME',avg('h')],['DRAW',avg('d')],['AWAY',avg('a')]].map(x=>'<div><span>'+x[0]+'</span><i><em style="width:'+(x[1]*100).toFixed(1)+'%"></em></i><b>'+(x[1]*100).toFixed(1)+'%</b></div>').join('')+'</div><div class="oi-family-foot">Max within-family outcome range: '+(spread*100).toFixed(1)+' pp</div>':'<div class="oi-family-foot">No current fixture outputs available.</div>')
+      +(rows.length?'<div class="oi-family-bars">'+[['HOME',avg('h')],['DRAW',avg('d')],['AWAY',avg('a')]].map(x=>'<div><span>'+x[0]+'</span><i><em style="width:'+(x[1]*100).toFixed(1)+'%"></em></i><b>'+(x[1]*100).toFixed(1)+'%</b></div>').join('')+'</div><div class="oi-family-foot">Mean within-fixture sensitivity range: '+(spread*100).toFixed(1)+' pp</div>':'<div class="oi-family-foot">No current fixture outputs available.</div>')
       +'</article>';
   }).join('');
-  return '<section class="oi-model-workspace"><div class="oi-section-head"><div><span class="oi-kicker">MODEL ARCHITECTURE / LIVE COVERAGE</span><h3>Six model families · 24 specifications</h3><p>Family-level averages are calculated from the currently available fixture outputs shown below. Coverage is not a measure of predictive accuracy.</p></div><div class="oi-model-count"><b>'+count+'</b><span>fixtures with model output</span></div></div>'
+  return '<section class="oi-model-workspace"><div class="oi-section-head"><div><span class="oi-kicker">MODEL ARCHITECTURE / LIVE COVERAGE</span><h3>Six model families · 24 specifications</h3><p>Family-level averages are calculated from the currently available fixture outputs shown below. Coverage is not a measure of predictive accuracy.</p></div><div class="oi-model-count"><b>'+count+'</b><span>sampled fixtures with model output</span></div></div>'
     +'<div class="oi-family-grid">'+cards+'</div>'
     +'<p class="oi-model-caveat">Architecture note: each family contains four parameter variants. These specifications are related statistical configurations—not 24 independent AI agents. Their agreement is descriptive consensus, not proof of calibration or accuracy.</p></section>';
 }
