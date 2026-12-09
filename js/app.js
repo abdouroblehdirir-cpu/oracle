@@ -210,7 +210,17 @@ function renderResearchHub(){
   +'<a class="glass research-card lift" href="compare/"><span class="research-icon">⇄</span><span class="research-kicker">05 / ACCOUNTABILITY</span><h3>Forecast Accountability</h3><p>Compare archived forecasts with settled outcomes and review market-level calibration.</p><span class="research-link">OPEN COMPARISON ↗</span></a>'
   +'<a class="glass research-card lift" href="history/"><span class="research-icon">⌗</span><span class="research-kicker">06 / LONGITUDINAL</span><h3>Historical Research Lab</h3><p>Explore cross-date market performance, calibration, baselines and evidence coverage.</p><span class="research-link">OPEN RESEARCH LAB ↗</span></a>'
   +'</div>'
+  + researchFAQ()
   +'<div class="glass panel research-method"><h3 class="sub">Evidence before interpretation</h3><p class="note">ORACLE separates prospective forecasts, retrieved outcomes and archived bookmaker quotes. A missing quote remains missing; later market prices are not backfilled as if they were available at forecast time. Sample size, data provenance and market definitions must be reviewed before interpreting performance.</p><div class="research-actions"><button class="btn" onclick="go(\'performance\')">OPEN PERFORMANCE CENTRE</button><button class="btn ghost" onclick="go(\'intel\')">EXPLORE INTELLIGENCE</button></div></div>';
+}
+function researchFAQ(){
+  const qa = [
+    ['faq_1q','faq_1a'],['faq_2q','faq_2a'],['faq_3q','faq_3a'],
+    ['faq_4q','faq_4a'],['faq_5q','faq_5a']
+  ];
+  return '<h2 class="sec" data-rv>'+t('faq_t')+'</h2><div class="research-faq" data-rv>'
+  + qa.map((x,i)=>'<details class="glass lift faq-item"'+(i===0?' open':'')+'><summary>'+t(x[0])+'</summary><p class="note">'+t(x[1])+'</p></details>').join('')
+  + '</div>';
 }
 function renderView(){
   if(S.view==='dashboard') renderDashboard();
@@ -1282,6 +1292,7 @@ function openMatch(mid){
    + '<div class="big">'+(m.home.score!=null? esc(m.home.score)+' : '+esc(m.away.score) : 'vs')+'</div>'
    + '<div><img src="'+esc(m.away.logo)+'" style="width:52px" onerror="this.style.visibility=\'hidden\'"><div class="tn">'+esc(m.away.name)+'</div><div class="note">'+esc(m.away.record)+' '+formChips(m.away.form)+'</div></div></div>'
    + '<div style="text-align:center" class="st '+m.state+'">'+stLabel(m)+'</div>'
+   + leagueCtx(m)
    + (p? '' : '<p class="note" style="margin-top:12px">'+t('nores')+'</p>')
    + (p? '<h4 class="sub">λ '+p.lamH.toFixed(2)+' / '+p.lamA.toFixed(2)+' · '+t('mk_fairodds')+'</h4>'
         + '<div>' + mk.slice(0,12).map(x=>mrowHTML(mid,x)).join('') + '</div>' : '')
@@ -1296,6 +1307,25 @@ function openMatch(mid){
         + '<span class="note">D '+pctn(pr.d)+'% · A '+pctn(pr.a)+'%</span></div>';
       }).join('') : '');
   document.getElementById('modal').classList.add('on');
+}
+function leagueCtx(m){
+  const rows = S.standings[m.league]||[];
+  if(!rows.length) return '';
+  const eq = (a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+  const rh = rows.find(r=>eq(r.name, m.home.name));
+  const ra = rows.find(r=>eq(r.name, m.away.name));
+  if(!rh || !ra) return '';
+  const ppg = r=>r.gp ? (r.pts/r.gp) : 0;
+  const row = (lab,va,vb,best)=>'<tr><td class="num'+(va===best?' ctx-win':'')+'">'+va+'</td><td class="ctx-lab">'+lab+'</td><td class="num'+(vb===best?' ctx-win':'')+'">'+vb+'</td></tr>';
+  return '<h4 class="sub">'+t('ctx_title')+' <small class="note">'+esc(m.leagueName)+'</small></h4>'
+  + '<table class="tbl ctx"><tr><th class="num">'+esc(m.home.abbr||m.home.name)+'</th><th></th><th class="num">'+esc(m.away.abbr||m.away.name)+'</th></tr>'
+  + row(t('ctx_pos'), '#'+rh.rank, '#'+ra.rank, null)
+  + row(t('ctx_pts'), rh.pts, ra.pts, Math.max(rh.pts,ra.pts))
+  + row(t('ctx_ppg'), ppg(rh).toFixed(2), ppg(ra).toFixed(2), Math.max(ppg(rh),ppg(ra)))
+  + row(t('ctx_gf'), (rh.gf/rh.gp).toFixed(1), (ra.gf/ra.gp).toFixed(1), Math.max(rh.gf/rh.gp,ra.gf/ra.gp))
+  + row(t('ctx_ga'), (rh.ga/rh.gp).toFixed(1), (ra.ga/ra.gp).toFixed(1), Math.min(rh.ga/rh.gp,ra.ga/ra.gp))
+  + row(t('ctx_gd'), rh.gf-rh.ga, ra.gf-ra.ga, Math.max(rh.gf-rh.ga,ra.gf-ra.ga))
+  + '</table>';
 }
 function mrowHTML(mid,x){
   const added = S.acca.some(a=>a.id===mid+'-'+x.key);
