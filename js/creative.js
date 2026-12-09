@@ -190,3 +190,29 @@
   const observer=new MutationObserver(scan);
   observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
+
+/* ORACLE nav dropdown — single Overview toggle for all pages. */
+(function(){
+  'use strict';
+  var btn=document.getElementById('navDropBtn'),menu=document.getElementById('navMenu');
+  if(!btn||!menu)return;
+  function setOpen(open){
+    if(open)menu.removeAttribute('hidden');else menu.setAttribute('hidden','');
+    btn.setAttribute('aria-expanded',open?'true':'false');
+  }
+  window.toggleNavMenu=function(e){
+    if(e)e.stopPropagation();
+    setOpen(menu.hasAttribute('hidden'));
+  };
+  document.addEventListener('click',function(e){
+    if(menu.hasAttribute('hidden'))return;
+    if(menu.contains(e.target)||btn.contains(e.target))return;
+    setOpen(false);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!menu.hasAttribute('hidden')){setOpen(false);btn.focus();}
+  });
+  menu.addEventListener('click',function(e){
+    if(e.target.closest('button[data-v],a'))setOpen(false);
+  });
+})();
