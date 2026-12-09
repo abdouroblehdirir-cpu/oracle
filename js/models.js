@@ -29,17 +29,20 @@ function normMatrix(M){
   return M.map(r=>r.map(v=>v/s));
 }
 function matrixTotals(M){
-  let h=0,d=0,a=0,o15=0,o25=0,o35=0,btts=0;
-  const cs=[];
+  let h=0,d=0,a=0,o05=0,o15=0,o25=0,o35=0,o45=0,btts=0;
+  const cs=[],mh=new Array(M.length).fill(0),ma=new Array(M.length).fill(0);
   for(let i=0;i<M.length;i++)for(let j=0;j<M.length;j++){
     const p=M[i][j];
     if(i>j)h+=p; else if(i===j)d+=p; else a+=p;
-    if(i+j>1.5)o15+=p; if(i+j>2.5)o25+=p; if(i+j>3.5)o35+=p;
+    if(i+j>0.5)o05+=p; if(i+j>1.5)o15+=p; if(i+j>2.5)o25+=p; if(i+j>3.5)o35+=p; if(i+j>4.5)o45+=p;
     if(i>0&&j>0)btts+=p;
+    mh[i]+=p; ma[j]+=p;
     cs.push({h:i,a:j,p});
   }
   cs.sort((x,y)=>y.p-x.p);
-  return {h,d,a,o15,u15:1-o15,o25,u25:1-o25,o35,u35:1-o35,btts,noBtts:1-btts,cs:cs.slice(0,5),M};
+  return {h,d,a,o05,u05:1-o05,o15,u15:1-o15,o25,u25:1-o25,o35,u35:1-o35,o45,u45:1-o45,btts,noBtts:1-btts,
+    hO05:1-mh[0],hU05:mh[0],hO15:1-mh[0]-mh[1],hU15:mh[0]+mh[1],
+    aO05:1-ma[0],aU05:ma[0],aO15:1-ma[0]-ma[1],aU15:ma[0]+ma[1],cs:cs.slice(0,5),M};
 }
 function teamFromStandings(standings, id){
   return standings.find(s=>String(s.id)===String(id)) || null;
@@ -112,6 +115,11 @@ function predictMatch(match,standings){
  const EM=normMatrix(E),sumW=models.reduce((s,m)=>s+m.weight,0),x12={h:0,d:0,a:0};
  models.forEach(m=>{const p=m.M?(()=>{const z=matrixTotals(m.M);return {h:z.h,d:z.d,a:z.a};})():m.x12;x12.h+=m.weight*p.h/sumW;x12.d+=m.weight*p.d/sumW;x12.a+=m.weight*p.a/sumW;});
  const x=norm3(x12),blended=blendMatrixWithX12(EM,x),totals=matrixTotals(blended.M);
+ const lt=baseH+baseA,l1=0.45*lt,l2=0.55*lt;
+ totals.h1o05=1-Math.exp(-l1); totals.h1u05=1-totals.h1o05;
+ totals.h1o15=1-Math.exp(-l1)*(1+l1); totals.h1u15=1-totals.h1o15;
+ totals.h2o05=1-Math.exp(-l2); totals.h2u05=1-totals.h2o05;
+ totals.h2o15=1-Math.exp(-l2)*(1+l2); totals.h2u15=1-totals.h2o15;
  return {lamH:baseH,lamA:baseA,models,modelCount:100,familyCount:6,matrix:blended.M,totals,x12:x,inputs:{th,ta,sh,sa,ctx,fh,fa}};
 }
 function norm3(o){ const s=o.h+o.d+o.a; return {h:o.h/s, d:o.d/s, a:o.a/s}; }
@@ -136,14 +144,34 @@ const MARKETS = [
   {key:'1X',  label:'mk_dc1x',  get:T=>T.x.h+T.x.d, sel:(m)=>m.home.name+' / Draw'},
   {key:'X2',  label:'mk_dcx2',  get:T=>T.x.d+T.x.a, sel:(m)=>'Draw / '+m.away.name},
   {key:'12',  label:'mk_dc12',  get:T=>T.x.h+T.x.a, sel:(m)=>m.home.name+' or '+m.away.name},
+  {key:'O0.5',label:'mk_o05',   get:T=>T.o05, sel:()=>'Over 0.5'},
+  {key:'U0.5',label:'mk_u05',   get:T=>T.u05, sel:()=>'Under 0.5'},
   {key:'O1.5',label:'mk_o15',   get:T=>T.o15, sel:()=>'Over 1.5'},
   {key:'U1.5',label:'mk_u15',   get:T=>T.u15, sel:()=>'Under 1.5'},
   {key:'O2.5',label:'mk_o25',   get:T=>T.o25, sel:()=>'Over 2.5'},
   {key:'U2.5',label:'mk_u25',   get:T=>T.u25, sel:()=>'Under 2.5'},
   {key:'O3.5',label:'mk_o35',   get:T=>T.o35, sel:()=>'Over 3.5'},
   {key:'U3.5',label:'mk_u35',   get:T=>T.u35, sel:()=>'Under 3.5'},
+  {key:'O4.5',label:'mk_o45',   get:T=>T.o45, sel:()=>'Over 4.5'},
+  {key:'U4.5',label:'mk_u45',   get:T=>T.u45, sel:()=>'Under 4.5'},
   {key:'BttsY',label:'mk_bttsy',get:T=>T.btts, sel:()=>'BTTS — Yes'},
   {key:'BttsN',label:'mk_bttsn',get:T=>T.noBtts, sel:()=>'BTTS — No'},
+  {key:'HO0.5',label:'mk_ho05', get:T=>T.hO05, sel:(m)=>m.home.name+' Over 0.5 goals'},
+  {key:'HU0.5',label:'mk_hu05', get:T=>T.hU05, sel:(m)=>m.home.name+' Under 0.5 goals'},
+  {key:'HO1.5',label:'mk_ho15', get:T=>T.hO15, sel:(m)=>m.home.name+' Over 1.5 goals'},
+  {key:'HU1.5',label:'mk_hu15', get:T=>T.hU15, sel:(m)=>m.home.name+' Under 1.5 goals'},
+  {key:'AO0.5',label:'mk_ao05', get:T=>T.aO05, sel:(m)=>m.away.name+' Over 0.5 goals'},
+  {key:'AU0.5',label:'mk_au05', get:T=>T.aU05, sel:(m)=>m.away.name+' Under 0.5 goals'},
+  {key:'AO1.5',label:'mk_ao15', get:T=>T.aO15, sel:(m)=>m.away.name+' Over 1.5 goals'},
+  {key:'AU1.5',label:'mk_au15', get:T=>T.aU15, sel:(m)=>m.away.name+' Under 1.5 goals'},
+  {key:'O0.5H1',label:'mk_h1o05',get:T=>T.h1o05, sel:()=>'1st Half Over 0.5'},
+  {key:'U0.5H1',label:'mk_h1u05',get:T=>T.h1u05, sel:()=>'1st Half Under 0.5'},
+  {key:'O1.5H1',label:'mk_h1o15',get:T=>T.h1o15, sel:()=>'1st Half Over 1.5'},
+  {key:'U1.5H1',label:'mk_h1u15',get:T=>T.h1u15, sel:()=>'1st Half Under 1.5'},
+  {key:'O0.5H2',label:'mk_h2o05',get:T=>T.h2o05, sel:()=>'2nd Half Over 0.5'},
+  {key:'U0.5H2',label:'mk_h2u05',get:T=>T.h2u05, sel:()=>'2nd Half Under 0.5'},
+  {key:'O1.5H2',label:'mk_h2o15',get:T=>T.h2o15, sel:()=>'2nd Half Over 1.5'},
+  {key:'U1.5H2',label:'mk_h2u15',get:T=>T.h2u15, sel:()=>'2nd Half Under 1.5'},
 ];
 function riskOf(p, calib){
   const c = Math.min(1, Math.max(0, p * (calib||1)));
@@ -157,8 +185,15 @@ function reasonFor(pred, match, key){
   if(['H','1X'].includes(key)) return t('why_strong') + ' ('+I.th.gf+'⇢'+I.th.gp+' | '+I.ta.ga+'⇢'+I.ta.gp+')';
   if(['A','X2'].includes(key)) return t('why_away') + ' ('+I.sa.ppg.toFixed(2)+' ppg, form '+match.away.form+')';
   if(key==='12') return t('why_cagey');
-  if(['O1.5','O2.5','O3.5','BttsY'].includes(key)) return t('why_goals') + ' (λ '+pred.lamH.toFixed(2)+' / '+pred.lamA.toFixed(2)+')';
-  if(['U1.5','U2.5','U3.5','BttsN'].includes(key)) return t('why_cagey') + ' (λ '+pred.lamH.toFixed(2)+' / '+pred.lamA.toFixed(2)+')';
+  if(['O1.5','O2.5','O3.5','O4.5','BttsY'].includes(key)) return t('why_goals') + ' (λ '+pred.lamH.toFixed(2)+' / '+pred.lamA.toFixed(2)+')';
+  if(['U1.5','U2.5','U3.5','U4.5','BttsN'].includes(key)) return t('why_cagey') + ' (λ '+pred.lamH.toFixed(2)+' / '+pred.lamA.toFixed(2)+')';
+  if(key==='O0.5') return t('why_goals') + ' (λ '+(pred.lamH+pred.lamA).toFixed(2)+' combined)';
+  if(key==='U0.5') return t('why_cagey') + ' (λ '+(pred.lamH+pred.lamA).toFixed(2)+' combined)';
+  if(key.startsWith('HO')) return t('why_strong') + ' (home λ '+pred.lamH.toFixed(2)+')';
+  if(key.startsWith('HU')) return t('why_cagey') + ' (home λ '+pred.lamH.toFixed(2)+')';
+  if(key.startsWith('AO')) return t('why_away') + ' (away λ '+pred.lamA.toFixed(2)+')';
+  if(key.startsWith('AU')) return t('why_cagey') + ' (away λ '+pred.lamA.toFixed(2)+')';
+  if(/^(O|U)\d(\.5)?H[12]$/.test(key)) return t('why_goals') + ' (half split of λ '+(pred.lamH+pred.lamA).toFixed(2)+')';
   if(I.elo) return t('why_elo');
   return t('why_form');
 }
@@ -185,9 +220,15 @@ function resolvePick(pick, m){
   const tot = h+a, k = pick.key;
   if(k==='H') return h>a; if(k==='A') return a>h; if(k==='D') return h===a;
   if(k==='1X') return h>=a; if(k==='X2') return a>=h; if(k==='12') return h!==a;
+  if(k==='O0.5') return tot>0; if(k==='U0.5') return tot===0;
   if(k==='O1.5') return tot>1.5; if(k==='U1.5') return tot<1.5;
   if(k==='O2.5') return tot>2.5; if(k==='U2.5') return tot<2.5;
   if(k==='O3.5') return tot>3.5; if(k==='U3.5') return tot<3.5;
+  if(k==='O4.5') return tot>4.5; if(k==='U4.5') return tot<4.5;
+  if(k==='HO0.5') return h>0; if(k==='HU0.5') return h===0;
+  if(k==='HO1.5') return h>1.5; if(k==='HU1.5') return h<1.5;
+  if(k==='AO0.5') return a>0; if(k==='AU0.5') return a===0;
+  if(k==='AO1.5') return a>1.5; if(k==='AU1.5') return a<1.5;
   if(k==='BttsY') return h>0&&a>0; if(k==='BttsN') return h===0||a===0;
   if(k && k.startsWith('CS')){ const mm=k.slice(2).match(/^(\d+)(\d+)$/); return mm && +mm[1]===h && +mm[2]===a; }
   return null;

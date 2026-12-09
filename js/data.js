@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 508)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 509)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -144,8 +144,8 @@ function x12FromMatch(m){
   return out;
 }
 function topMarkets(m, n){
-  const skip = {H:1,D:1,A:1};
-  return (m.markets||[]).filter(mk=>!skip[mk.key]).slice(0, n||4);
+  const skip = {H:1,D:1,A:1,'O0.5':1,'U0.5':1,'O4.5':1,'U4.5':1};
+  return (m.markets||[]).filter(mk=>!skip[mk.key] && !/^[HA][OU]/.test(mk.key||'') && !/H[12]$/.test(mk.key||'')).slice(0, n||4);
 }
 function stateChip(m){
   if(m.state==='in') return '<span class="tag miss"><span class="live-dot"></span>LIVE</span>';
@@ -196,12 +196,22 @@ function animateBars(root){
 /* fixture inspector modal content (fixtures page + overview) */
 function fixtureDetail(m){
   const lg = leagueMeta(m.league);
-  const rows = (m.markets||[]).map(mk=>
+  const all = ((m.markets||[]).slice()).sort((a,b)=>b.p-a.p);
+  const safe = all.filter(mk=>mk.p>=0.70);
+  const value = all.filter(mk=>mk.p<0.70 && mk.p>=0.55);
+  const rest = all.filter(mk=>mk.p<0.55);
+  const reasonOf = mk => mk.reason ? esc(mk.reason) : 'Consensus of the 100-configuration ensemble';
+  const row = mk =>
     '<tr><td><b>'+esc(mk.sel)+'</b></td><td class="num">'+pct(mk.p)+'</td>'
-    +'<td class="num">'+(mk.fair?mk.fair.toFixed(2):'—')+'</td>'
+    +'<td>'+reasonOf(mk)+'</td>'
+    +'<td class="num">'+(mk.fair?Number(mk.fair).toFixed(2):(1/Math.max(mk.p,0.001)).toFixed(2))+'</td>'
     +'<td>'+(mk.odds!=null?'<b>'+Number(mk.odds).toFixed(2)+'</b>':'<span class="note">no verified price</span>')+'</td>'
-    +'<td>'+(mk.oddsAudit && mk.oddsAudit.reason ? '<span class="note">'+esc(mk.oddsAudit.reason.replace(/_/g,' '))+'</span>' : '—')+'</td>'
-    +'<td>'+riskTag(mk.p)+'</td></tr>').join('');
+    +'<td>'+riskTag(mk.p)+'</td></tr>';
+  const board = (title,note,list)=> list.length
+    ? '<p class="note" style="margin:14px 0 6px;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase">'+title+'</p>'
+      +(note?'<p class="note" style="margin:0 0 8px">'+note+'</p>':'')
+      +'<div class="tblwrap"><table class="tbl"><tr><th>Market</th><th class="num">Probability</th><th>Why this pick</th><th class="num">Fair odds</th><th class="num">Verified price</th><th>Risk</th></tr>'+list.map(row).join('')+'</table></div>'
+    : '';
   const x = x12FromMatch(m);
   const eng = m.forecastAt || (m.oddsAudit && m.oddsAudit.checkedAt) || (m.generatedAt) || null;
   return '<div class="top" style="display:flex;justify-content:space-between;gap:10px;font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3)">'
@@ -212,9 +222,12 @@ function fixtureDetail(m){
     +'<div class="cell"><small>HOME 1</small><b>'+(x.h!=null?pct(x.h):'—')+'</b></div>'
     +'<div class="cell"><small>DRAW X</small><b>'+(x.d!=null?pct(x.d):'—')+'</b></div>'
     +'<div class="cell"><small>AWAY 2</small><b>'+(x.a!=null?pct(x.a):'—')+'</b></div></div>'
-    +(rows ? '<div class="tblwrap"><table class="tbl"><tr><th>Market</th><th class="num">Probability</th><th class="num">Fair odds</th><th class="num">Verified price</th><th>Price evidence</th><th>Uncertainty</th></tr>'+rows+'</table></div>'
+    +(all.length
+      ? board('✅ Safe Value · true low risk','Highest hit-rate consensus picks (probability ≥70%) across all markets for this fixture.',safe)
+        + board('🎯 High Value · strongest conviction','Top-ranked medium-risk consensus picks (probability ≥55%) — stronger prices, visible variance.',value)
+        + board('Full Board · remaining markets','Lower-probability outcomes shown for completeness — nothing hidden.',rest)
       : '<p class="note">No market rows stored for this fixture.</p>')
-    +'<p class="note" style="margin-top:12px">Probabilities are estimates from the 100-configuration statistical ensemble with visible uncertainty — not guarantees and not betting advice. Prices are historical snapshot observations.</p>';
+    +'<p class="note" style="margin-top:12px">Probabilities are estimates from the 100-configuration statistical ensemble with visible uncertainty — not guarantees and not betting advice. Prices are historical snapshot observations. Half-time markets are model estimates from the goal-process split and resolve as UNRESOLVED in audits.</p>';
 }
 window.__o5dFixtures = {};
 window.openFixture = function(id){
