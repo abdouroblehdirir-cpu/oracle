@@ -1,327 +1,176 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-base="">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ORACLE Ω — 5D Football Intelligence</title>
-<meta name="description" content="ORACLE Ω 5D: verified fixtures, transparent 1100-configuration statistical estimates, bookmaker odds evidence, calibrated performance auditing and forecast verification. East Africa Time throughout.">
+<title>ORACLE Ω — Football Probability Estimates · Public Audit</title>
+<meta name="description" content="Free, static football probability estimates with a prospectively audited public record: 308 resolved market forecasts across 22 fixtures, 50.0% hit rate at 50.0% mean probability. East Africa Time throughout. Not betting advice.">
 <link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/">
-<meta name="theme-color" content="#03050a">
-<meta property="og:title" content="ORACLE Ω — 5D Football Intelligence">
-<meta property="og:description" content="Verified fixtures, calibrated statistical forecasts, market evidence and independently verifiable performance — East Africa Time throughout.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/">
+<meta name="theme-color" content="#07090d">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/oracle.css?v=531">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"ORACLE Ω — 5D Football Intelligence","alternateName":"ORACLE Ω","url":"https://abdouroblehdirir-cpu.github.io/oracle/","description":"Verified football fixtures with transparent 1100-configuration statistical estimates, locked before kickoff, hash-chained and audited publicly. East Africa Time throughout.","publisher":{"@type":"Organization","name":"ORACLE Ω","url":"https://abdouroblehdirir-cpu.github.io/oracle/"}}
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/oracle.css?v=600">
 </head>
 <body>
-<div id="boot" aria-hidden="true"><div class="bmark">ORACLE <span>Ω</span></div></div>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<canvas id="bg5d" aria-hidden="true"></canvas>
-<div class="scanlines" aria-hidden="true"></div>
-<div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div><div class="orb o3" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to main content</a>
 
-<header class="hud">
-  <div class="hud-in">
-    <a class="brand" href="./" style="text-decoration:none">
-      <div class="mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-          <polygon points="12 6 17.5 9.2 17.5 14.8 12 18 6.5 14.8 6.5 9.2 12 6" stroke="#8b5cf6"></polygon>
-          <circle cx="12" cy="12" r="2" fill="#00f5d4"></circle>
-        </svg>
-        <span class="pulse" aria-hidden="true"></span>
-      </div>
-      <div>
-        <b>ORACLE <span class="chip-tag">5D ENGINE</span></b>
-        <small><span class="dot" aria-hidden="true"></span><span class="hidesm">1100-CONFIG ENGINE ONLINE</span><span class="hidesm">·</span>FOOTBALL INTELLIGENCE</small>
-      </div>
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="./">
+      <svg class="mark" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <rect x="4" y="4" width="22" height="22" stroke-opacity=".5"></rect>
+        <rect class="spin" x="9" y="9" width="12" height="12"></rect>
+        <line x1="4" y1="4" x2="9" y2="9" stroke-opacity=".7"></line>
+        <line x1="26" y1="4" x2="21" y2="9" stroke-opacity=".7"></line>
+        <line x1="4" y1="26" x2="9" y2="21" stroke-opacity=".7"></line>
+        <line x1="26" y1="26" x2="21" y2="21" stroke-opacity=".7"></line>
+      </svg>
+      <span>
+        <b>ORACLE Ω</b><br>
+        <span class="brand-sub">1,100 correlated settings · 10 families · not 1,100 models</span>
+      </span>
     </a>
-    <nav class="mainnav" aria-label="Main navigation">
-      <a href="./" class="on" data-i18n="nav_overview">Overview</a>
-      <a href="fixtures/" data-i18n="nav_fixtures">Fixtures</a>
-      <a href="performance/" data-i18n="nav_performance">Performance</a>
-      <a href="intelligence/" data-i18n="nav_intelligence">Intelligence</a>
+    <nav class="nav" aria-label="Main">
+      <a href="./" aria-current="page">Overview</a>
+      <a href="fixtures/">Fixtures</a>
+      <a href="performance/">Performance</a>
+      <a href="intelligence/">Intelligence</a>
       <a href="methodology/">Methodology</a>
       <a href="verify/">Verification</a>
     </nav>
-    <div class="hud-tools">
-      <span id="eatClock" aria-label="East Africa Time">--:-- EAT · UTC+3</span>
-      <button id="depthBtn" class="tool-btn" title="Cycle 5D spatial warp & Z-depth intensity"><span class="dot-v" id="depthDot"></span>5D DEPTH: <span id="depthLabel" style="color:var(--cyan)">HYPER</span></button>
-      <button id="themeBtn" class="tool-btn" title="Toggle solar light / dark theme"><span>LIGHT</span></button>
-      <button class="tool-btn" id="langBtn" onclick="toggleLang()" aria-label="Change language">EN</button>
-    </div>
+    <span class="clock" data-eat-clock>— EAT</span>
   </div>
 </header>
 
-<main id="main-content">
-<noscript><div class="glass5d panel" style="padding:14px 16px;margin:14px 0"><b>ORACLE Ω — 5D Football Intelligence</b><p class="note" style="margin-top:6px">The verified track record above (resolved forecasts, realised hit rate, Brier score, log-loss) is computed from settled forecasts and rendered statically — it does not need JavaScript. Live fixtures, the market board and toggles need JavaScript; the raw evidence is public in the <a href="https://github.com/abdouroblehdirir-cpu/oracle" target="_blank" rel="noopener" style="color:var(--cyan)">GitHub repository</a> under data/*.json, hash-chained and committed with GitHub timestamps. Every forecast is locked before kickoff. Estimates, never certainties — 18+.</p></div></noscript>
+<main id="main" class="wrap">
 
-  <!-- HERO COMMAND DECK -->
-  <section class="g12 hero" aria-label="Command deck">
-    <div class="c7 glass5d panel rv" style="display:flex;flex-direction:column;justify-content:space-between">
-      <div>
-        <span class="hero-badge"><span class="ping" aria-hidden="true"></span>2026–2027 · 1100-CONFIGURATION CONSENSUS ARCHITECTURE · v5</span>
-        <h1>Out-Think Market Noise Across <span class="grad-text">5 Predictive Dimensions.</span></h1>
-        <p class="lead">ORACLE Ω turns real league tables, real recent form and verified market prices into calibrated match probabilities — every forecast locked before kickoff, published with its inputs and audited in public, in East Africa Time throughout.</p>
-      </div>
-      <div class="telemetry">
-        <div class="tl-head">
-          <span>ACTIVE 5D TENSOR TELEMETRY</span>
-          <span style="color:var(--cyan);display:flex;align-items:center;gap:8px">
-            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-            <span id="tlStream">STREAM SYNCED</span>
-          </span>
-        </div>
-        <div class="dim-grid">
-          <div class="dim"><small>D1 // STRUCTURE</small><b style="color:var(--cyan)">Attack × Defence</b></div>
-          <div class="dim"><small>D2 // FORM</small><b style="color:var(--violet)">Last-5 Curve</b></div>
-          <div class="dim"><small>D3 // GOALS</small><b style="color:var(--amber)">λ Score Matrix</b></div>
-          <div class="dim"><small>D4 // MARKET</small><b style="color:var(--emerald)">Odds Evidence</b></div>
-          <div class="dim"><small>D5 // ENTROPY</small><b style="color:var(--crimson)">Uncertainty Bands</b></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="c5 glass5d panel rv" style="display:flex;flex-direction:column;gap:16px">
-      <div class="cv-wrap" style="height:190px">
-        <canvas id="tesseract5d" aria-label="Interactive rotating 5D hypercube"></canvas>
-        <span class="cv-tag">5D HYPERCUBE CORE</span>
-        <span class="cv-note">DRAG TO ROTATE 5D→4D→3D→2D</span>
-      </div>
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <span class="kicker" style="font-size:10px">VERIFIED PUBLIC TRACK RECORD</span>
-          <span class="tag cyan" id="thEngine">PROSPECTIVE ONLY</span>
-        </div>
-        <!-- TRACK-RECORD:START -->
-        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
-          <div class="kpi"><small>RESOLVED FORECASTS</small><div class="val" id="kN">308</div><div class="sub" id="kFix">22 fixtures settled</div></div>
-          <div class="kpi accent"><small>REALISED HIT RATE</small><div class="val" id="kHit">50.0%</div><div class="sub" id="kMean">mean p 50.0%</div></div>
-        </div>
-        <div class="panel-vice" style="margin-top:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
-          <div>
-            <small class="note">BRIER · LOG LOSS</small>
-            <div class="mono" style="font-weight:700" id="kScores">0.245 · 0.689</div>
-          </div>
-          <svg id="spark" class="float" width="140" height="42" viewBox="0 0 160 40" aria-hidden="true">
-            <defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#00f5d4"/>
-            </linearGradient></defs>
-            <path id="sparkPath" d="M 0 32 Q 25 28, 45 22 T 90 16 T 130 9 T 160 4" fill="none" stroke="url(#sparkGrad)" stroke-width="2.5" stroke-linecap="round"/>
-            <circle id="sparkDot" cx="160" cy="4" r="3.5" fill="#00f5d4"/>
-          </svg>
-        </div>
-        <p class="note" style="margin-top:10px">Verified through 2026-12-10 · computed prospectively, locked pre-kickoff, settled against real results. Full breakdown on the Performance page.</p>
-        <!-- TRACK-RECORD:END -->
-      </div>
+  <!-- FIRST SCREEN: what a probability is -->
+  <section aria-label="What a probability is">
+    <div class="definition">
+      <b>What a probability is here:</b> the engine’s estimate of how often matches with these inputs have ended this way.
+      <b>What it is not:</b> a guarantee, a tip, a certified edge, or a price you can bet at.
     </div>
   </section>
 
-  <!-- LIVE SNAPSHOT STRIP -->
-  <section class="stat-strip rv" aria-label="Snapshot statistics">
-    <div class="glass5d kpi flat"><small>FIXTURES IN LATEST ARCHIVE</small><div class="val" id="sFix">—</div><div class="sub" id="sFixDate">—</div></div>
-    <div class="glass5d kpi flat"><small>MODEL CONFIGURATIONS</small><div class="val">1100</div><div class="sub">10 statistical paradigms · stacking meta-learner</div></div>
-    <div class="glass5d kpi flat"><small>ARCHIVED FORECAST DAYS</small><div class="val" id="sDays">—</div><div class="sub">prospective, pre-kickoff locked</div></div>
-    <div class="glass5d kpi flat"><small>FORECAST INTEGRITY</small><div class="val" id="sSha">—</div><div class="sub">SHA-256 verified · 0 failed</div></div>
+  <!-- WHAT THIS IS -->
+  <section aria-label="What this is">
+    <div class="panel pad-l">
+      <span class="kick ion">What this is</span>
+      <p class="mt1">ORACLE Ω is a free, static website that turns public league tables and recent results into
+      probability estimates for football markets — 1,100 correlated statistical settings across ten paradigms
+      (Poisson, Dixon–Coles, Elo-proxy, negative-binomial, form-weighted, Bayesian shrinkage, bivariate Poisson,
+      Skellam, Gaussian score, Davidson Bradley–Terry), blended into one consensus per market. Every published
+      forecast is locked before kickoff, hashed, and settled only against real results afterwards. It is not 1,100
+      independent models, not AI agents, and not a frontier-model consensus.</p>
+    </div>
   </section>
 
-  <!-- TOP CONSENSUS PICKS -->
-  <section aria-label="Top consensus estimates">
+  <!-- THE REAL RECORD (static HTML — readable with JavaScript off) -->
+  <!-- TRACK-RECORD:START (recomputed from data/research-history.json, prospective-deduplicated-market-v1) -->
+  <section aria-label="The verified public record">
+    <div class="panel record pad-l">
+      <span class="kick ion">The real record · prospective audit only</span>
+      <h2 class="mt1">308 resolved market forecasts · 22 fixtures</h2>
+      <div class="rec-grid">
+        <div><small>Resolved forecasts</small><div class="v">308</div><div class="note-sm">market rows, not fixtures</div></div>
+        <div><small>Hits</small><div class="v">154</div><div class="note-sm">of 308 settled rows</div></div>
+        <div><small>Hit rate</small><div class="v">50.0%</div><div class="note-sm">realized frequency</div></div>
+        <div><small>Mean probability</small><div class="v">50.0%</div><div class="note-sm">average stated confidence</div></div>
+        <div><small>Brier score</small><div class="v">0.245</div><div class="note-sm">lower is better · 0.25 = coin-flip baseline</div></div>
+        <div><small>Log loss</small><div class="v">0.689</div><div class="note-sm">lower is better · 0.693 = coin-flip baseline</div></div>
+        <div><small>ECE</small><div class="v">0.091</div><div class="note-sm">expected calibration error, 5 bands</div></div>
+        <div><small>Fixtures settled</small><div class="v">22</div><div class="note-sm">a small sample</div></div>
+      </div>
+      <p class="note"><b>ROI and CLV are blank because priced picks are not eligible — blank is not zero.</b>
+      No settled forecast carried a quote that met the pricing rule (named book, full-time market, pre-match,
+      timestamped at or before the forecast, within 15 minutes), so returns and closing-line value are not
+      measured and not claimed.</p>
+      <div class="callout">22 fixtures is a small sample. The 308 forecasts are correlated market rows from those
+      same 22 matches — they are not 308 independent games, and this page does not merge them into one accuracy
+      claim. Full per-market breakdowns are on the <a href="performance/">Performance</a> page.</div>
+      <div class="callout">Calibration read: a hit rate matching the mean stated probability (50.0% vs 50.0%) is
+      <b>calibration</b> — the numbers are internally consistent. It is not an edge and not evidence of beating
+      anything.</div>
+      <p class="note-sm">Verified through 2026-12-10 · recomputed from the committed ledgers in
+      <span class="mono">data/</span> on every engine run · nothing is backfilled; newer settled rows would change n, they have not changed these numbers.</p>
+    </div>
+  </section>
+  <!-- TRACK-RECORD:END -->
+
+  <noscript>
+    <section aria-label="Reading this site without JavaScript">
+      <div class="panel">
+        <span class="kick">Without JavaScript</span>
+        <p class="note mt1">Everything above — the record, the limits, the calibration read — is static HTML and needs
+        no JavaScript. The <a href="performance/">Performance</a>, <a href="methodology/">Methodology</a> and
+        <a href="verify/">Verification</a> pages are also fully static, including the “no price / no estimate” rules.
+        With JavaScript on, the <a href="fixtures/">Fixtures</a> page adds today’s slate computed from the committed
+        archive tables and ESPN’s public feeds only.</p>
+      </div>
+    </section>
+  </noscript>
+
+  <!-- TODAY'S SLATE (JavaScript renders from committed archives; hidden shell without JS) -->
+  <section aria-label="Today's slate" hidden id="slateSection">
     <div class="sec-head">
       <div>
-        <span class="kicker">MULTI-MODEL CONSENSUS</span>
-        <h2>Highest-Conviction Estimates · Latest Archive</h2>
-        <p>Ranked by ensemble probability across the 1100-configuration consensus. Click any fixture for the full market board, fair odds and verified price evidence.</p>
+        <span class="kick ion">Today’s slate</span>
+        <h2 class="mt1">Latest locked pre-match estimates</h2>
+        <p class="note">From the newest committed archive. Markets appear only where the engine’s real inputs existed
+        at forecast time. Kickoff times are East Africa Time; scores appear only after kickoff.</p>
       </div>
-      <a class="cta-btn" href="fixtures/">Open Full Fixture Deck →</a>
+      <a class="btn ghost" href="fixtures/">Open Fixtures</a>
     </div>
-    <div class="daybar" id="dayBar" style="margin-top:16px" aria-label="Toggle previous, today and upcoming matches"></div>
-    <div class="fixgrid" id="topPicks" style="margin-top:18px">
-      <div class="skel"></div><div class="skel"></div>
-    </div>
-  </section>
-
-  <!-- LIVE FEED + MATCH NEWS (100% automatic) -->
-  <section class="g12 rv" aria-label="Live feed and news">
-    <div class="c5 glass5d panel panel-closed" id="livePanel" style="display:flex;flex-direction:column">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="kicker">LIVE FOOTBALL FEED</span>
-        <span style="display:inline-flex;align-items:center;gap:8px">
-          <span class="tag miss" id="liveCount" hidden><span class="live-dot"></span>0 LIVE</span>
-          <button type="button" class="pill" id="liveToggle" aria-expanded="false" aria-controls="liveFeed" style="flex:none">SHOW ▼</button>
-        </span>
-      </div>
-      <p class="note" style="margin:8px 0 12px" id="liveStatus">Scanning ESPN feeds automatically…</p>
-      <div id="liveFeed"></div>
-    </div>
-    <div class="c7 glass5d panel panel-closed" id="newsPanel" style="display:flex;flex-direction:column">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="kicker">DAILY MATCH NEWS · TIED TO TODAY'S PICKS</span>
-        <span style="display:inline-flex;align-items:center;gap:8px">
-          <span class="tag cyan">AUTO · 5 MIN CACHE</span>
-          <button type="button" class="pill" id="newsToggle" aria-expanded="false" aria-controls="newsFeed" style="flex:none">SHOW ▼</button>
-        </span>
-      </div>
-      <p class="note" style="margin:8px 0 12px" id="newsStatus">Matching headlines to today's predicted fixtures…</p>
-      <div id="newsFeed"></div>
-    </div>
-  </section>
-
-  <!-- INTEGRITY STRIP -->
-  <section class="glass5d panel rv" aria-label="Integrity">
-    <div class="g12" style="align-items:center">
-      <div class="c8">
-        <span class="kicker">PREDICTION INTEGRITY</span>
-        <h3 style="margin:8px 0 6px;font-size:19px">Every forecast is locked before kickoff — and says so itself.</h3>
-        <p class="note" style="max-width:640px">Forecasts carry SHA-256 provenance hashes, are evaluated only prospectively (no look-ahead leakage), and show sample-size evidence tiers and visible uncertainty. Missing data stays missing — nothing is invented to fill gaps.</p>
-      </div>
-      <div class="c4 grid" style="grid-template-columns:1fr 1fr;gap:12px">
-        <div class="kpi"><small>HASHES VERIFIED</small><div class="val" id="iVerified">—</div></div>
-        <div class="kpi"><small>VAULT CHAIN</small><div class="val" id="iChain" style="color:var(--emerald)">—</div></div>
-      </div>
-    </div>
+    <div class="fgrid" id="slateGrid"></div>
+    <p class="note-sm mt1" id="slateStatus"></p>
   </section>
 
 </main>
 
-<div class="modal" id="fixtureModal" onclick="if(event.target===this)closeFixture()">
-  <div class="mbox glass5d"><button class="mclose" onclick="closeFixture()" aria-label="Close">✕</button><div id="fixtureModalBody"></div></div>
-</div>
-<div id="toasts" aria-live="polite"></div>
-
 <footer class="site">
-  <div class="foot-in">
-    <div style="display:flex;align-items:center;gap:12px"><b>ORACLE // 5D FOOTBALL INTELLIGENCE</b><span>© 2026–2027 PREDICTIVE SPORTS INTELLIGENCE</span></div>
-    <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">1100-CONFIG ENSEMBLE</span><span>•</span><span>FULL AUDIT TRAIL</span></div>
-  </div>
-  <div class="resp">
-    <div class="resp-item"><span class="ri">Σ</span><div><b>Estimates, not certainties</b><small>Every percentage is a statistical estimate with visible uncertainty — never a guarantee and never betting advice.</small></div></div>
-    <div class="resp-item"><span class="ri">⛨</span><div><b>Locked &amp; audited</b><small>Forecasts and accumulators are hashed (SHA-256) and locked before kickoff, then audited publicly — no retro-fitted picks.</small></div></div>
-    <div class="resp-item"><span class="ri">18+</span><div><b>Play responsibly</b><small>Free and keyless. 18+ only. Football is uncertain — never stake more than you can afford to lose, and step away when it stops being fun. Free confidential support: <a href="https://www.begambleaware.org" target="_blank" rel="noopener" style="color:var(--cyan)">BeGambleAware</a> (UK) · <a href="https://www.gamblingtherapy.org" target="_blank" rel="noopener" style="color:var(--cyan)">Gambling Therapy</a> (global).</small></div></div>
-  </div>
-  <div class="foot-note">
-    Live fixtures and results from ESPN public sports data; optional verified bookmaker prices from OddFeeds captured in GitHub Actions only — the key is never exposed. Probabilities are estimates from 1100 parameterized statistical configurations across ten correlated paradigms sharing the same inputs, reweighted by a stacking meta-learner trained on settled outcomes: not 1100 independent models, not AI agents, not certainty, and not betting advice. Football is uncertain; accumulator probabilities assume independent legs. Historical snapshot prices are not guaranteed executable prices. 18+ · Static website · East Africa Time (EAT, UTC+3) throughout.
+  <div class="wrap">
+    <div class="foot-row mono" style="font-size:12px;color:var(--text-3)">
+      <span>Source: ESPN public site API</span><span class="sep">·</span>
+      <span>Estimates, not betting advice</span><span class="sep">·</span>
+      <span>Football is uncertain</span><span class="sep">·</span>
+      <span>18+</span><span class="sep">·</span>
+      <span>All times EAT (Africa/Djibouti, UTC+3)</span>
+    </div>
+    <p class="foot-note">Live fixtures, scores, standings and results come from ESPN’s public soccer feeds; bookmaker
+    prices appear only from OddFeeds snapshots captured in GitHub Actions, never in the browser. Probabilities are
+    estimates from 1,100 parameterized statistical configurations across ten correlated paradigms sharing the same
+    inputs — not 1,100 independent models, not AI agents, and not certainty. Missing data stays missing. 18+.</p>
   </div>
 </footer>
 
-<script src="js/i18n.js?v=531"></script>
-<script src="js/api.js?v=531"></script>
-<script src="js/data.js?v=531"></script>
-<script src="js/oracle5d.js?v=531"></script>
+<script src="js/data.js?v=600"></script>
+<script src="js/ui.js?v=600"></script>
 <script>
 (async function(){
-  const research = await loadResearch();
-  const audit = await loadAudit();
-  const archive = await loadLatestArchive();
-  const vault = await loadVault();
-
-  if(research && research.overall){
-    document.getElementById('kN').textContent = research.overall.n;
-    document.getElementById('kFix').textContent = research.overall.fixtures+' fixtures settled';
-    document.getElementById('kHit').textContent = pct(research.overall.hitRate);
-    document.getElementById('kMean').textContent = 'mean p '+pct(research.overall.meanProbability);
-    document.getElementById('kScores').textContent = research.overall.brier.toFixed(3)+' · '+research.overall.logLoss.toFixed(3);
-    document.getElementById('sDays').textContent = research.coverage ? research.coverage.archives : '—';
-  }
-  function renderPicks(arch){
-    if(!arch) return;
-    document.getElementById('sFix').textContent = arch.matches.length;
-    document.getElementById('sFixDate').textContent = 'archive '+arch.date;
-    window.__o5dFixtures = window.__o5dFixtures || {};
-    arch.matches.forEach(m=>{ window.__o5dFixtures[String(m.id)]=m; });
-    const ranked = arch.matches.filter(m=>m.pick && m.state==='pre').sort((a,b)=>b.pick.p-a.pick.p).slice(0,6);
-    const host = document.getElementById('topPicks');
-    host.innerHTML = ranked.length ? ranked.map(m=>fixtureCard(m,{minimal:true})).join('')
-      : '<div class="glass5d panel rv" style="grid-column:1/-1"><p class="note">No pre-match picks in this day\'s archive yet. The engine archives automatically every hour.</p></div>';
-    window.o5dReveal(); animateBars(host);
-    const stream = document.getElementById('tlStream');
-    if(stream) stream.textContent = 'ARCHIVE '+arch.date+' SYNCED';
-  }
-  renderPicks(archive);
-  renderDayBar(document.getElementById('dayBar'), async off=>{
-    const arch = (off===0) ? (await loadDayArchive(0) || archive) : (await loadDayArchive(off) || archive);
-    renderPicks(arch);
-    if(off!==0) o5dToast('Showing archive '+arch.date);
-  });
-  if(audit && audit.forecastIntegrity){
-    document.getElementById('sSha').textContent = audit.forecastIntegrity.verified;
-    document.getElementById('iVerified').textContent = audit.forecastIntegrity.verified;
-  }
-  if(vault){
-    document.getElementById('iChain').textContent = String(vault.chainStatus||'—').toUpperCase();
-  }
-
-  /* ---------- LIVE FEED (automatic, 60s refresh) ---------- */
-  const pickById = id => window.__o5dFixtures[String(id)];
-  async function refreshLive(){
-    const host = document.getElementById('liveFeed');
-    const status = document.getElementById('liveStatus');
-    const badge = document.getElementById('liveCount');
-    try{
-      const all = await fetchAllFixtures(todayUTC());
-      const live = all.filter(m=>m.state==='in');
-      const done = all.filter(m=>m.state==='post').slice(0,6);
-      if(badge){ badge.hidden = live.length===0; badge.innerHTML = '<span class="live-dot"></span>'+live.length+' LIVE'; }
-      if(status){
-        status.textContent = 'ESPN feed · '+O5D_FEED_STATUS.succeeded+'/'+O5D_FEED_STATUS.attempted+' leagues · updated '+o5dEat(O5D_FEED_STATUS.updatedAt)+' · auto-refresh 60s';
-      }
-      const rows = live.length ? live : done;
-      host.innerHTML = rows.length ? rows.slice(0,10).map(m=>{
-        const arch = pickById(m.id);
-        const pick = arch && arch.pick ? '<span class="tag cyan" style="margin-left:auto;flex:none">PICK '+esc(arch.pick.sel)+' '+pct(arch.pick.p,0)+'</span>' : '';
-        const stateTag = m.state==='in' ? '<span class="tag miss"><span class="live-dot"></span>'+esc(m.clock||'LIVE')+'</span>' : '<span class="tag ghost">FT</span>';
-        return '<div class="live-row"><span class="note" style="width:34px">'+m.flag+'</span>'
-          +'<b>'+esc(m.home.name)+' <span style="color:var(--cyan)">'+esc(m.home.score!=null?m.home.score:'–')+'–'+esc(m.away.score!=null?m.away.score:'–')+'</span> '+esc(m.away.name)+'</b>'
-          +stateTag+pick+'</div>';
-      }).join('') : '<p class="note">No matches in play right now — the feed rescans automatically every 60 seconds.</p>';
-    }catch(e){
-      if(status) status.textContent = 'Live feed temporarily unreachable — retrying automatically.';
-    }
-  }
-  refreshLive();
-  setInterval(refreshLive, 60000);
-
-  /* ---------- NEWS TIED TO TODAY'S PREDICTED FIXTURES ---------- */
+  const section = document.getElementById('slateSection');
+  const grid = document.getElementById('slateGrid');
+  const status = document.getElementById('slateStatus');
   try{
-    const articles = await fetchNews(archive ? archive.matches : []);
-    const host = document.getElementById('newsFeed');
-    const status = document.getElementById('newsStatus');
-    if(status) status.textContent = articles.length ? articles.length+' headlines matched to today\'s predicted teams · ESPN news · automatic' : 'No headlines matched today\'s predicted fixtures — rescans every 5 minutes.';
-    host.innerHTML = articles.slice(0,9).map(a=>{
-      const rel = (a.relatedMatches||[]).slice(0,2).map(r=>'<span class="tag violet">'+esc(r.matchup)+'</span>').join(' ');
-      return '<a class="news-item" href="'+esc(a.link)+'" target="_blank" rel="noopener">'
-        +'<b>'+esc(a.headline)+'</b>'
-        +'<span class="note">'+o5dEat(a.published)+' '+rel+'</span></a>';
-    }).join('') || '<p class="note">News feed unavailable right now — automatic retry on next visit.</p>';
+    const arch = await loadLatestArchive();
+    if(!arch){ section.hidden = false; grid.innerHTML = '<div class="skel"></div>'; status.textContent = 'No archive is available yet.'; return; }
+    const pre = arch.matches.filter(m=>stateOf(m)==='pre' && Array.isArray(m.markets) && m.markets.length);
+    const done = arch.matches.filter(m=>stateOf(m)!=='pre' && Array.isArray(m.markets) && m.markets.length);
+    const list = (pre.length?pre:done).slice(0,6);
+    section.hidden = false;
+    if(!list.length){
+      grid.innerHTML = '<div class="skel"></div>';
+      status.textContent = 'No market-bearing fixtures in archive '+arch.date+'.';
+      return;
+    }
+    grid.innerHTML = list.map(m=>fixtureCard(m)).join('');
+    status.textContent = 'Archive '+arch.date+' · '+arch.matches.length+' fixtures · forecasts locked before kickoff '+eatStamp(arch.generated||arch.updated)+'.';
   }catch(e){
-    const status = document.getElementById('newsStatus');
-    if(status) status.textContent = 'News feed temporarily unreachable — automatic retry on next visit.';
+    section.hidden = false;
+    status.textContent = 'Archives are temporarily unreadable — nothing is estimated in their place.';
   }
-
-  /* ---------- PANEL VISIBILITY TOGGLES (hidden until the viewer shows them) ---------- */
-  const wireCollapse = (panelId, toggleId) => {
-    const panel = document.getElementById(panelId);
-    const toggle = document.getElementById(toggleId);
-    if(!panel || !toggle) return;
-    const setOpen = open => {
-      panel.classList.toggle('panel-closed', !open);
-      toggle.textContent = open ? 'HIDE ▲' : 'SHOW ▼';
-      toggle.setAttribute('aria-expanded', String(open));
-    };
-    setOpen(false);
-    toggle.addEventListener('click', ()=> setOpen(panel.classList.contains('panel-closed')));
-  };
-  wireCollapse('newsPanel', 'newsToggle');
-  wireCollapse('livePanel', 'liveToggle');
 })();
 </script>
 </body>

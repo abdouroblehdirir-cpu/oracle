@@ -3,528 +3,226 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Fixtures — ORACLE Ω 5D</title>
-<meta name="description" content="Verified fixture deck with 1100-configuration ensemble probabilities, fair odds and verified bookmaker price evidence. East Africa Time throughout.">
+<title>Fixtures — ORACLE Ω</title>
+<meta name="description" content="Today's football slate in East Africa Time: locked probability estimates per market, expected goals, top scorelines, and ESPN decimal prices only when the feed lists home, draw and away.">
 <link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/fixtures/">
-<meta property="og:title" content="Fixtures — ORACLE Ω 5D">
-<meta property="og:description" content="Verified fixture deck with 1100-configuration ensemble probabilities, fair odds and verified bookmaker price evidence. East Africa Time throughout.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/fixtures/">
-<meta name="theme-color" content="#03050a">
+<meta name="theme-color" content="#07090d">
 <link rel="manifest" href="../manifest.json">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=531">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=600">
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<canvas id="bg5d" aria-hidden="true"></canvas>
-<div class="scanlines" aria-hidden="true"></div>
-<div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div><div class="orb o3" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to main content</a>
 
-<header class="hud">
-  <div class="hud-in">
-    <a class="brand" href="../" style="text-decoration:none">
-      <div class="mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-          <polygon points="12 6 17.5 9.2 17.5 14.8 12 18 6.5 14.8 6.5 9.2 12 6" stroke="#8b5cf6"></polygon>
-          <circle cx="12" cy="12" r="2" fill="#00f5d4"></circle>
-        </svg>
-        <span class="pulse" aria-hidden="true"></span>
-      </div>
-      <div>
-        <b>ORACLE <span class="chip-tag">5D ENGINE</span></b>
-        <small><span class="dot" aria-hidden="true"></span><span class="hidesm">FIXTURE DECK</span><span class="hidesm">·</span>EAT UTC+3</small>
-      </div>
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="../">
+      <svg class="mark" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <rect x="4" y="4" width="22" height="22" stroke-opacity=".5"></rect>
+        <rect class="spin" x="9" y="9" width="12" height="12"></rect>
+        <line x1="4" y1="4" x2="9" y2="9" stroke-opacity=".7"></line>
+        <line x1="26" y1="4" x2="21" y2="9" stroke-opacity=".7"></line>
+        <line x1="4" y1="26" x2="9" y2="21" stroke-opacity=".7"></line>
+        <line x1="26" y1="26" x2="21" y2="21" stroke-opacity=".7"></line>
+      </svg>
+      <span>
+        <b>ORACLE Ω</b><br>
+        <span class="brand-sub">1,100 correlated settings · 10 families · not 1,100 models</span>
+      </span>
     </a>
-    <nav class="mainnav" aria-label="Main navigation">
-      <a href="../" data-i18n="nav_overview">Overview</a>
-      <a href="./" class="on" data-i18n="nav_fixtures">Fixtures</a>
-      <a href="../performance/" data-i18n="nav_performance">Performance</a>
-      <a href="../intelligence/" data-i18n="nav_intelligence">Intelligence</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../">Overview</a>
+      <a href="./" aria-current="page">Fixtures</a>
+      <a href="../performance/">Performance</a>
+      <a href="../intelligence/">Intelligence</a>
       <a href="../methodology/">Methodology</a>
       <a href="../verify/">Verification</a>
     </nav>
-    <div class="hud-tools">
-      <span id="eatClock" aria-label="East Africa Time">--:-- EAT · UTC+3</span>
-      <button id="depthBtn" class="tool-btn" title="Cycle 5D spatial warp"><span class="dot-v" id="depthDot"></span>5D: <span id="depthLabel" style="color:var(--cyan)">HYPER</span></button>
-      <button id="themeBtn" class="tool-btn" title="Toggle theme"><span>LIGHT</span></button>
-      <button class="tool-btn" id="langBtn" onclick="toggleLang()" aria-label="Change language">EN</button>
-    </div>
+    <span class="clock" data-eat-clock>— EAT</span>
   </div>
 </header>
 
-<main id="main-content">
-<noscript><div class="glass5d panel" style="padding:14px 16px;margin:14px 0"><b>ORACLE Ω — 5D Football Intelligence</b><p class="note" style="margin-top:6px">This page needs JavaScript for live fixtures and interactivity. The methodology, data sources and audit protocol are described in the static text below; the full evidence is in the public <a href="https://github.com/abdouroblehdirir-cpu/oracle" target="_blank" rel="noopener" style="color:var(--cyan)">GitHub repository</a> (data/*.json, hash-chained and committed with GitHub timestamps). Estimates, never certainties — 18+.</p></div></noscript>
-  <section class="sec-head rv">
-    <div>
-      <span class="kicker">FIXTURE DECK · <span id="archDate">—</span></span>
-      <h2>Every Verified Fixture × Every Market</h2>
-      <p>Forecasts are locked before kickoff with SHA-256 provenance. Filter by dimension, inspect any fixture for the full probability board, fair odds and verified bookmaker price evidence.</p>
-    </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <span class="pill" id="countChip">— fixtures</span>
-      <span class="pill" id="oddsChip">ODDS: —</span>
-    </div>
+<main id="main" class="wrap">
+
+  <section aria-label="About this page">
+    <span class="kick ion">Fixtures</span>
+    <p class="note mt1" style="max-width:760px">This page answers one question: <b>what does the engine estimate for
+    today’s matches?</b> Numbers come from the locked pre-match archive for the selected day; λ comes from the
+    engine run live on the current league table. If a club is missing from the table, its card says “no estimate”
+    and nothing else. If the ESPN feed does not list home, draw and away together, there is no listed price.</p>
   </section>
 
-  <section class="rv" aria-label="Filters">
-    <div class="glass5d panel" style="display:flex;flex-direction:column;gap:12px">
-      <div class="pillrow" id="leaguePills"></div>
-      <div class="pillrow" id="tierPills">
-        <button class="pill on" data-tier="all">ALL SIGNALS</button>
-        <button class="pill" data-tier="low">LOW RISK ≥70%</button>
-        <button class="pill" data-tier="med">MEDIUM ≥55%</button>
-        <button class="pill" data-tier="live">LIVE / FINAL</button>
-      </div>
-      <div class="field"><input type="text" id="q" placeholder="Search teams, leagues, markets…" aria-label="Search fixtures"></div>
-    </div>
-  </section>
-
-  <!-- SAFEST ACCUMULATOR BUILDER (100% automatic) -->
-  <section class="rv" aria-label="Safest accumulator builder">
-    <div class="glass5d panel" style="display:flex;flex-direction:column;gap:14px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-        <div>
-          <span class="kicker">SAFEST ACCUMULATOR BUILDER · AUTO</span>
-          <h3 style="margin:8px 0 4px;font-size:19px">Highest-confidence legs from today's locked deck</h3>
-          <p class="note" style="max-width:660px">Assembled automatically from the highest-probability unsettled picks in the current archive — one leg per fixture. Every size is locked and SHA-256 hashed before its first kickoff so the exact legs can be audited after settlement. Combined probability assumes independent legs and is a statistical estimate, never certainty and never betting advice.</p>
+  <section aria-label="Controls">
+    <div class="panel">
+      <div class="row">
+        <div class="tabs" role="group" aria-label="Date stepper">
+          <button type="button" class="tab" id="dayPrev">◀ Prev</button>
+          <button type="button" class="tab on" id="dayToday" aria-pressed="true">Today</button>
+          <button type="button" class="tab" id="dayNext">Next ▶</button>
         </div>
-        <span class="tag cyan">100% AUTOMATIC</span>
+        <span class="chip mono" id="dayLabel">—</span>
+        <select class="ctrl" id="compFilter" aria-label="Competition filter" style="min-width:180px">
+          <option value="">All competitions</option>
+        </select>
+        <input class="ctrl" id="searchBox" type="search" placeholder="Search teams…" aria-label="Search teams" style="min-width:160px;flex:1;max-width:260px">
       </div>
-      <div class="pillrow" id="accSizes">
-        <button class="pill on" data-n="6">6 LEGS</button>
-        <button class="pill" data-n="7">7 LEGS</button>
-        <button class="pill" data-n="8">8 LEGS</button>
-        <button class="pill" data-n="10">10 LEGS</button>
-        <button class="pill" data-n="15">15 LEGS</button>
-        <button class="pill" data-n="20">20 LEGS</button>
+      <div class="tabs mt1" role="group" aria-label="Match state">
+        <button type="button" class="tab on" data-state="pre" aria-pressed="true">Upcoming</button>
+        <button type="button" class="tab" data-state="live" aria-pressed="false">Live</button>
+        <button type="button" class="tab" data-state="final" aria-pressed="false">Final</button>
       </div>
-      <p class="note" id="accLock" style="margin:0">Checking the locked accumulator vault…</p>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
-        <div class="kpi"><small>LEGS SELECTED</small><div class="val" id="accLegCount">—</div></div>
-        <div class="kpi"><small>COMBINED PROBABILITY</small><div class="val" id="accProb" style="color:var(--cyan)">—</div></div>
-        <div class="kpi"><small>COMBINED FAIR ODDS</small><div class="val" id="accFair" style="color:var(--amber)">—</div></div>
-        <div class="kpi"><small>ELIGIBLE PICK POOL</small><div class="val" id="accPool">—</div></div>
-      </div>
-      <div id="accLegsList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <p class="note-sm mt1" id="feedStatus">Loading the ESPN slate and the locked archive…</p>
     </div>
   </section>
 
-  <!-- ACCUMULATOR AUDIT (locked history) -->
-  <section class="rv" aria-label="Accumulator audit">
-    <div class="glass5d panel" style="display:flex;flex-direction:column;gap:14px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-        <div>
-          <span class="kicker">ACCUMULATOR AUDIT · LOCKED HISTORY</span>
-          <h3 style="margin:8px 0 4px;font-size:19px">Every locked accumulator, hashed and settled</h3>
-          <p class="note" style="max-width:660px">Each entry was locked before its first kickoff with a SHA-256 digest over its exact legs. A settled accumulator counts as HIT only when every leg resolved true — partial hits are misses. Audits refresh with the hourly archive cycle.</p>
-        </div>
-        <span class="tag violet" id="accAuditChip">—</span>
-      </div>
-      <div id="accAudit"><div class="skel"></div><div class="skel"></div></div>
-    </div>
+  <section aria-label="Fixture list">
+    <div class="fgrid" id="fixGrid"></div>
+    <p class="note mt1" id="fixEmpty" hidden>No matches match these filters for the selected day. Nothing is
+    estimated to fill the gap.</p>
+    <div class="callout mt1">Cards show probability, fair decimal (1/p) and the spread across the ten published
+    paradigms where the archive persists them. λ is computed live from the current league table with the same
+    production engine; it is not the archived forecast. Kickoff times are EAT. A book price appears only when a
+    named book quoted full-time, pre-match, at or before the forecast and within 15 minutes — any other gap between
+    a quote and the model fair price is <b>not expected value</b>, and no price means EV is unavailable, not zero.</div>
   </section>
 
-  <!-- PREDICTION CALENDAR (previous · today · future, EAT) -->
-  <section class="rv" aria-label="Prediction calendar">
-    <div class="glass5d panel" style="display:flex;flex-direction:column;gap:14px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-        <div>
-          <span class="kicker">PREDICTION CALENDAR · EAT (UTC+3)</span>
-          <h3 style="margin:8px 0 4px;font-size:19px">Previous, today & future match predictions</h3>
-          <p class="note" style="max-width:660px">Archived days show locked forecasts with settled hit rates. Future days pull the ESPN fixture feed on demand — predictions publish automatically with the hourly archive cadence.</p>
-        </div>
-        <span class="tag violet">D-7 → D+2</span>
-      </div>
-      <div class="calstrip" id="calStrip"></div>
-      <p class="note" id="calStatus">Select a day…</p>
-      <div class="fixgrid" id="calBoard"></div>
-    </div>
-  </section>
-
-  <section aria-label="Fixtures grid">
-    <div class="daybar rv" id="dayBar" style="margin-bottom:16px" aria-label="Toggle previous, today and upcoming matches"></div>
-    <div class="fixgrid" id="fixGrid">
-      <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
-    </div>
-  </section>
 </main>
 
-<div class="modal" id="fixtureModal" onclick="if(event.target===this)closeFixture()">
-  <div class="mbox glass5d"><button class="mclose" onclick="closeFixture()" aria-label="Close">✕</button><div id="fixtureModalBody"></div></div>
-</div>
-<div id="toasts" aria-live="polite"></div>
-
 <footer class="site">
-  <div class="foot-in">
-    <div style="display:flex;align-items:center;gap:12px"><b>ORACLE // 5D FOOTBALL INTELLIGENCE</b><span>© 2026–2027</span></div>
-    <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">PROSPECTIVE ONLY</span><span>•</span><span>NO LOOK-AHEAD LEAKAGE</span></div>
+  <div class="wrap">
+    <div class="foot-row mono" style="font-size:12px;color:var(--text-3)">
+      <span>Source: ESPN public site API</span><span class="sep">·</span>
+      <span>Estimates, not betting advice</span><span class="sep">·</span>
+      <span>Football is uncertain</span><span class="sep">·</span>
+      <span>18+</span><span class="sep">·</span>
+      <span>All times EAT (Africa/Djibouti, UTC+3)</span>
+    </div>
+    <p class="foot-note">Live fixtures, scores, standings and results come from ESPN’s public soccer feeds; bookmaker
+    prices appear only from OddFeeds snapshots captured in GitHub Actions, never in the browser. Probabilities are
+    estimates from 1,100 parameterized statistical configurations across ten correlated paradigms sharing the same
+    inputs — not 1,100 independent models, not AI agents, and not certainty. Missing data stays missing. 18+.</p>
   </div>
-  <div class="resp">
-    <div class="resp-item"><span class="ri">Σ</span><div><b>Estimates, not certainties</b><small>Every percentage is a statistical estimate with visible uncertainty — never a guarantee and never betting advice.</small></div></div>
-    <div class="resp-item"><span class="ri">⛨</span><div><b>Locked &amp; audited</b><small>Forecasts and accumulators are hashed (SHA-256) and locked before kickoff, then audited publicly — no retro-fitted picks.</small></div></div>
-    <div class="resp-item"><span class="ri">18+</span><div><b>Play responsibly</b><small>Free and keyless. 18+ only. Football is uncertain — never stake more than you can afford to lose, and step away when it stops being fun. Free confidential support: <a href="https://www.begambleaware.org" target="_blank" rel="noopener" style="color:var(--cyan)">BeGambleAware</a> (UK) · <a href="https://www.gamblingtherapy.org" target="_blank" rel="noopener" style="color:var(--cyan)">Gambling Therapy</a> (global).</small></div></div>
-  </div>
-  <div class="foot-note">Probabilities are estimates from 1100 parameterized statistical configurations — not certainty, not betting advice. Verified prices are historical OddFeeds snapshot observations, not guaranteed executable prices. Missing prices stay missing. 18+ · EAT (UTC+3) throughout.</div>
 </footer>
 
-<script src="../js/i18n.js?v=531"></script>
-<script src="../js/models.js?v=531"></script>
-<script src="../js/api.js?v=531"></script>
-<script src="../js/data.js?v=531"></script>
-<script src="../js/oracle5d.js?v=531"></script>
+<script src="../js/api.js?v=600"></script>
+<script src="../js/models.js?v=600"></script>
+<script src="../js/data.js?v=600"></script>
+<script src="../js/ui.js?v=600"></script>
 <script>
-'use strict';
-let ALL = [], oddsSnap = null, accN = 6, ARCH_DATE = '', accStore = null;
-const F = {league:'all', tier:'all', q:''};
-const calCache = new Map();
+(function(){
+  const grid=document.getElementById('fixGrid');
+  const empty=document.getElementById('fixEmpty');
+  const dayLabel=document.getElementById('dayLabel');
+  const feedStatus=document.getElementById('feedStatus');
+  const compFilter=document.getElementById('compFilter');
+  const searchBox=document.getElementById('searchBox');
+  const tabs={pre:null,live:null,final:null};
+  document.querySelectorAll('[data-state]').forEach(b=>tabs[b.dataset.state]=b);
+  let dayOffset=0, stateFilter='pre', fixtures=[], tables={};
 
-(async function(){
-  const archive = await loadLatestArchive();
-  const grid = document.getElementById('fixGrid');
-  if(!archive){ grid.innerHTML = '<div class="glass5d panel rv" style="grid-column:1/-1"><p class="note">Archive unavailable. The daily workflow publishes archives every hour.</p></div>'; return; }
-  function buildLeaguePills(){
-    const leagues = [...new Set(ALL.map(m=>m.league))];
-    const lp = document.getElementById('leaguePills');
-    lp.innerHTML = '<button class="pill on" data-lg="all">ALL DIMENSIONS ('+leagues.length+')</button>'
-      + leagues.map(l=>{ const meta=leagueMeta(l); return '<button class="pill" data-lg="'+esc(l)+'">'+meta.c+' '+esc(meta.n).toUpperCase()+'</button>'; }).join('');
+  function dayDate(){ return addDays(todayUTC(), dayOffset); }
+
+  function merge(arch, espn){
+    const byId=new Map();
+    (espn||[]).forEach(m=>byId.set(String(m.id), Object.assign(m,{markets:null})));
+    (arch&&arch.matches||[]).forEach(m=>{
+      const k=String(m.id);
+      if(byId.has(k)) byId.get(k).markets=m.markets||null;
+      else byId.set(k, m);   /* archive-only fixture (e.g. next-day deck) */
+    });
+    return [...byId.values()];
   }
-  function setDeck(arch){
-    if(!arch) return;
-    ALL = arch.matches;
-    ARCH_DATE = arch.date;
-    F.league = 'all';
-    document.getElementById('archDate').textContent = 'ARCHIVE '+arch.date;
-    document.getElementById('countChip').textContent = ALL.length+' fixtures';
-    window.__o5dFixtures = window.__o5dFixtures || {};
-    ALL.forEach(m=>{ window.__o5dFixtures[String(m.id)]=m; });
-    buildLeaguePills();
+
+  function lambdaFor(m){
+    const table=tables[m.league];
+    if(!table||!Array.isArray(table)) return null;
+    const idIn=t=>t.some(r=>String(r.id)===String(m.home.id))&&t.some(r=>String(r.id)===String(m.away.id));
+    if(!idIn(table)){
+      m.noEstimateReason='at least one club is not in the league table for '+m.leagueName;
+      return null;
+    }
+    try{
+      const pred=predictMatch(m, table, null);
+      if(!pred) { m.noEstimateReason='the engine’s required table inputs are incomplete for this league'; return null; }
+      return {lamH:pred.lamH, lamA:pred.lamA, scorelines:(pred.totals.cs||[]).slice(0,3)};
+    }catch(e){ m.noEstimateReason='the live engine could not evaluate this fixture'; return null; }
+  }
+
+  function visible(){
+    const q=searchBox.value.trim().toLowerCase();
+    return fixtures.filter(m=>{
+      if(stateOf(m)!==stateFilter) return false;
+      if(compFilter.value && m.league!==compFilter.value) return false;
+      if(q && !((m.home.name||'')+' '+(m.away.name||'')).toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function render(){
+    const list=visible();
+    grid.innerHTML=list.map(m=>{
+      const lam=lambdaFor(m);
+      return fixtureCard(m,{lambda:lam, scorelines:lam&&lam.scorelines, expand:true});
+    }).join('');
+    empty.hidden=list.length>0;
+    feedStatus.textContent='ESPN feed: '+O5D_FEED_STATUS.succeeded+'/'+O5D_FEED_STATUS.attempted+' competitions · '
+      +(fixtures.filter(m=>stateOf(m)==='pre').length)+' upcoming · '
+      +(fixtures.filter(m=>stateOf(m)==='live').length)+' live · '
+      +(fixtures.filter(m=>stateOf(m)==='final').length)+' final · day '+dayLabel.textContent;
+  }
+
+  function populateCompetitions(){
+    const seen=new Map();
+    fixtures.forEach(m=>{ if(m.league&&!seen.has(m.league)) seen.set(m.league, m.leagueName||m.league); });
+    [...seen.entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]))).forEach(([slug,name])=>{
+      const o=document.createElement('option'); o.value=slug; o.textContent=name; compFilter.appendChild(o);
+    });
+  }
+
+  function labelDay(){
+    const key=eatKey(dayOffset)||'—';
+    dayLabel.textContent=(dayOffset===0?'Today ':dayOffset>0?'+':'')+key+' · EAT';
+    document.getElementById('dayPrev').textContent='◀ '+eatKey(dayOffset-1);
+    document.getElementById('dayNext').textContent=eatKey(dayOffset+1)+' ▶';
+  }
+
+  async function load(){
+    labelDay();
+    feedStatus.textContent='Loading EAT day '+dayLabel.textContent+'…';
+    grid.innerHTML=''; empty.hidden=true;
+    compFilter.innerHTML='<option value="">All competitions</option>';
+    const [arch,espn]=await Promise.all([
+      loadDayArchive(dayOffset),
+      fetchAllFixtures(dayDate()).catch(()=>[])
+    ]);
+    fixtures=merge(arch,espn).sort((a,b)=>new Date(a.kickoff)-new Date(b.kickoff));
+    populateCompetitions();
     render();
-    buildAcc();
-  }
-  setDeck(archive);
-  renderDayBar(document.getElementById('dayBar'), async off=>{
-    const arch = await loadDayArchive(off);
-    if(arch){ setDeck(arch); o5dToast('Deck switched to archive '+arch.date); }
-  });
-
-  const lp = document.getElementById('leaguePills');
-  lp.addEventListener('click', e=>{
-    const b = e.target.closest('[data-lg]'); if(!b) return;
-    lp.querySelectorAll('.pill').forEach(x=>x.classList.remove('on')); b.classList.add('on');
-    F.league = b.dataset.lg; render();
-  });
-  document.getElementById('tierPills').addEventListener('click', e=>{
-    const b = e.target.closest('[data-tier]'); if(!b) return;
-    document.querySelectorAll('#tierPills .pill').forEach(x=>x.classList.remove('on')); b.classList.add('on');
-    F.tier = b.dataset.tier; render();
-  });
-  document.getElementById('q').addEventListener('input', e=>{ F.q = e.target.value.trim().toLowerCase(); render(); });
-
-  document.getElementById('accSizes').addEventListener('click', e=>{
-    const b = e.target.closest('[data-n]'); if(!b) return;
-    document.querySelectorAll('#accSizes .pill').forEach(x=>x.classList.remove('on')); b.classList.add('on');
-    accN = Number(b.dataset.n); buildAcc();
-  });
-  initCalendar(archive);
-
-  try{
-    oddsSnap = await oj('data/odds.json');
-    const chip = document.getElementById('oddsChip');
-    if(chip) chip.textContent = 'ODDS: ODDFEEDS · '+(oddsSnap.matches?oddsSnap.matches.length:0)+' SNAPSHOT MATCHES';
-  }catch(e){
-    const chip = document.getElementById('oddsChip');
-    if(chip) chip.textContent = 'ODDS: SNAPSHOT UNAVAILABLE';
   }
 
-  try{ accStore = await oj('data/accumulators.json'); }catch(e){ accStore = null; }
-  buildAcc();
-  renderAccAudit();
-})();
-
-function passTier(m){
-  if(F.tier==='live') return m.state==='in' || m.state==='post' || m.completed;
-  const p = m.pick ? m.pick.p : null;
-  if(F.tier==='low') return p!=null && p>=0.70;
-  if(F.tier==='med') return p!=null && p>=0.55;
-  return true;
-}
-function passQ(m){
-  if(!F.q) return true;
-  const hay = (m.home.name+' '+m.away.name+' '+m.league+' '+(m.pick?m.pick.sel:'')).toLowerCase();
-  return hay.includes(F.q);
-}
-function render(){
-  const list = ALL.filter(m=>(F.league==='all'||m.league===F.league) && passTier(m) && passQ(m));
-  const grid = document.getElementById('fixGrid');
-  grid.innerHTML = list.length ? list.map(m=>fixtureCard(m)).join('')
-    : '<div class="glass5d panel rv" style="grid-column:1/-1"><p class="note">No fixtures match this filter combination. Missing data stays missing — nothing is padded.</p></div>';
-  window.o5dReveal(); animateBars(grid);
-}
-
-/* verified bookmaker price comparison inside the inspector */
-const ODDS_LABELS = {2:'1 · Home',3:'X · Draw',4:'2 · Away',5:'1X',6:'12',7:'X2',8:'Over',9:'Under',10:'BTTS Yes',11:'BTTS No'};
-function oddsRowsFor(m){
-  if(!oddsSnap || !Array.isArray(oddsSnap.matches)) return '<p class="note">No odds snapshot available — price evidence is shown as missing, never invented.</p>';
-  const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|cf|afc|sc|club|deportivo|football|soccer)\b/g,'').replace(/[^a-z0-9]/g,'');
-  const h=norm(m.home.name), a=norm(m.away.name), kick=+new Date(m.kickoff);
-  if(!h||!a||!Number.isFinite(kick)) return '<p class="note">Fixture identity could not be matched to the snapshot.</p>';
-  let best=null, bd=Infinity;
-  for(const it of oddsSnap.matches){
-    if(norm(it.teams&&it.teams.home)!==h || norm(it.teams&&it.teams.away)!==a) continue;
-    const raw=String(it.start||'');
-    const ts=Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(raw)?raw:raw+'Z');
-    const d=Math.abs(ts-kick);
-    if(Number.isFinite(d)&&d<=4*60*60*1000&&d<bd){best=it;bd=d;}
-  }
-  if(!best) return '<p class="note">No verified bookmaker price available for this fixture in the snapshot — shown as missing, never invented.</p>';
-  const groups={};
-  (best.quotes||[]).forEach(q=>{
-    const t=Number(q.type_id);
-    if(!ODDS_LABELS[t] || Number(q.price)<=1) return;
-    if(![0,1,6].includes(Number(q.period_id))) return;
-    if([2,3,4,5,6,7].includes(t) && Number(q.hc||0)!==0) return;
-    const k=t+'|'+(q.hc||0)+'|'+(q.inplay?'LIVE':'PRE');
-    (groups[k]=groups[k]||[]).push(q);
-  });
-  const rows=Object.entries(groups).map(([k,arr])=>{
-    const parts=k.split('|');
-    const type=Number(parts[0]), mode=parts[2];
-    const b=arr.reduce((x,y)=>Number(y.price)>Number(x.price)?y:x);
-    return '<tr><td><b>'+esc(ODDS_LABELS[type])+'</b></td>'
-      +'<td>'+esc(b.bookmaker&&b.bookmaker.name||'—')+'</td>'
-      +'<td class="num"><b>'+Number(b.price).toFixed(2)+'</b></td>'
-      +'<td>'+(mode==='PRE'?'<span class="tag cyan">PRE-MATCH</span>':'<span class="tag miss">IN-PLAY AT SNAPSHOT</span>')+'</td>'
-      +'<td class="note">'+esc(b.datetime||'—')+'</td></tr>';
-  }).join('');
-  return '<p class="note" style="margin:12px 0 6px">VERIFIED BOOKMAKER PRICES · OddFeeds snapshot '+esc(oddsSnap.generatedAt||'')+' · '+Object.keys(groups).length+' quoted lines</p>'
-    +'<div class="tblwrap"><table class="tbl"><tr><th>Market</th><th>Best book</th><th class="num">Decimal</th><th>Mode</th><th>Quote time</th></tr>'+rows+'</table></div>'
-    +'<p class="note" style="margin-top:10px">Historical snapshot observations — not guaranteed executable prices. EV is never computed on stale or in-play quotes.</p>';
-}
-const _detail = fixtureDetail;
-fixtureDetail = function(m){
-  return _detail(m) + '<hr class="divider" style="margin:18px 0">' + oddsRowsFor(m);
-};
-
-/* ---------- SAFEST ACCUMULATOR BUILDER (automatic, locked & audited) ---------- */
-function accStatusTag(status){
-  if(status==='HIT') return '<span class="tag hit">HIT</span>';
-  if(status==='MISS') return '<span class="tag miss">MISS</span>';
-  return '<span class="tag cyan">PENDING</span>';
-}
-function lockedAcc(n){
-  if(!accStore || !Array.isArray(accStore.accumulators)) return null;
-  return accStore.accumulators.find(a=>a.date===ARCH_DATE && a.legs===n) || null;
-}
-function accLegRow(l, i){
-  const lg = leagueMeta(l.league);
-  const id = esc(String(l.id));
-  return '<div class="acc-leg" role="button" tabindex="0" onclick="openFixture(\''+id+'\')" onkeydown="if(event.key===\'Enter\')openFixture(\''+id+'\')">'
-    +'<span class="n">'+String(i+1).padStart(2,'0')+'</span>'
-    +'<span class="fx">'+esc(l.home)+' v '+esc(l.away)+'<small>'+lg.c+' '+esc(lg.n).toUpperCase()+' · '+o5dEat(l.kickoff)+'</small></span>'
-    +'<span class="tag cyan">'+esc(l.sel)+'</span>'
-    +'<span class="mono" style="color:var(--cyan);font-weight:700">'+pct(l.p)+'</span>'
-    +'<span class="note">FAIR '+(1/Math.max(l.p,0.001)).toFixed(2)+'</span>'
-    +'</div>';
-}
-function accCandidates(){
-  return ALL.filter(m=>m.pick && !m.completed && m.state!=='post').sort((a,b)=>b.pick.p-a.pick.p);
-}
-function buildAcc(){
-  const cand = accCandidates();
-  const list = document.getElementById('accLegsList');
-  const lock = document.getElementById('accLock');
-  const L = lockedAcc(accN);
-  document.getElementById('accPool').textContent = String(cand.length);
-  if(L){
-    document.getElementById('accLegCount').textContent = String(L.legs);
-    document.getElementById('accProb').textContent = pct(L.combinedP);
-    const fair = L.fairOdds;
-    document.getElementById('accFair').textContent = fair!=null ? ((fair>=100?fair.toFixed(0):fair.toFixed(2))+' : 1') : '—';
-    lock.innerHTML = '<span class="tag hit">LOCKED · SHA-256</span> '
-      +'<span class="mono" style="color:var(--ink-3)">'+esc(String(L.digest||'').slice(0,16))+'…</span> '
-      +accStatusTag(L.status)
-      +(L.settled ? ' <span class="note">· '+L.hits+'/'+L.settled+' legs settled</span>' : ' <span class="note">· locked '+o5dEat(L.builtAt)+'</span>');
-    list.innerHTML = (Array.isArray(L.legList)?L.legList:[]).map(accLegRow).join('')
-      || '<p class="note">Locked accumulator has no stored legs.</p>';
-    return;
-  }
-  const legs = cand.slice(0, Math.min(accN, cand.length));
-  document.getElementById('accLegCount').textContent = String(legs.length);
-  if(!legs.length){
-    list.innerHTML = '<p class="note">No unsettled picks in the current archive — the builder refills automatically with the next hourly archive.</p>';
-    document.getElementById('accProb').textContent = '—';
-    document.getElementById('accFair').textContent = '—';
-    if(lock) lock.innerHTML = '<span class="tag ghost">NO LOCKED ACCUMULATOR FOR '+esc(ARCH_DATE)+' · '+esc(String(accN))+' LEGS</span>';
-    return;
-  }
-  let comb = 1;
-  list.innerHTML = legs.map((m,i)=>{
-    const p = Math.max(m.pick.p, 0.001);
-    comb *= p;
-    const lg = leagueMeta(m.league);
-    const id = esc(String(m.id));
-    return '<div class="acc-leg" role="button" tabindex="0" onclick="openFixture(\''+id+'\')" onkeydown="if(event.key===\'Enter\')openFixture(\''+id+'\')">'
-      +'<span class="n">'+String(i+1).padStart(2,'0')+'</span>'
-      +'<span class="fx">'+esc(m.home.name)+' v '+esc(m.away.name)+'<small>'+lg.c+' '+esc(lg.n).toUpperCase()+' · '+o5dEat(m.kickoff)+'</small></span>'
-      +'<span class="tag cyan">'+esc(m.pick.sel)+'</span>'
-      +'<span class="mono" style="color:var(--cyan);font-weight:700">'+pct(m.pick.p)+'</span>'
-      +'<span class="note">FAIR '+(1/p).toFixed(2)+'</span>'
-      +'</div>';
-  }).join('');
-  document.getElementById('accProb').textContent = pct(comb);
-  const fair = 1/Math.max(comb, 0.0000001);
-  document.getElementById('accFair').textContent = (fair>=100 ? fair.toFixed(0) : fair.toFixed(2))+' : 1';
-  if(lock) lock.innerHTML = '<span class="tag med">UNLOCKED PREVIEW</span> <span class="note">· this size will be locked and hashed on the next hourly cycle before kickoff</span>';
-}
-function renderAccAudit(){
-  const host = document.getElementById('accAudit');
-  const chip = document.getElementById('accAuditChip');
-  if(!host) return;
-  const list = (accStore && Array.isArray(accStore.accumulators)) ? accStore.accumulators : [];
-  if(chip){
-    chip.textContent = list.length ? list.length+' LOCKED · '+list.filter(a=>a.status==='PENDING').length+' PENDING' : 'VAULT EMPTY';
-  }
-  if(!list.length){
-    host.innerHTML = '<p class="note">No locked accumulators yet — sizes 6/7/8/10/15/20 are locked and hashed automatically on the hourly cycle once enough unsettled picks exist.</p>';
-    return;
-  }
-  const rows = list.map(a=>{
-    const prog = a.settled ? esc(String(a.hits))+'/'+esc(String(a.settled))+' legs settled' : 'awaiting kickoff';
-    return '<tr><td><b>'+esc(a.date)+'</b></td><td class="num">'+esc(String(a.legs))+'</td>'
-      +'<td class="num">'+pct(a.combinedP)+'</td>'
-      +'<td class="num">'+(a.fairOdds!=null?esc(Number(a.fairOdds).toFixed(2)):'—')+'</td>'
-      +'<td class="note">'+prog+'</td><td>'+accStatusTag(a.status)+'</td>'
-      +'<td class="note">'+esc(String(a.digest||'').slice(0,10))+'…</td></tr>';
-  }).join('');
-  host.innerHTML = '<div class="tblwrap"><table class="tbl"><tr><th>Date (EAT)</th><th class="num">Legs</th><th class="num">Combined P</th><th class="num">Fair odds</th><th>Progress</th><th>Status</th><th>SHA-256</th></tr>'+rows+'</table></div>';
-}
-
-/* ---------- PREDICTION CALENDAR (EAT, D-7 → D+2) ---------- */
-function eatDateKey(d){
-  try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Djibouti',year:'numeric',month:'2-digit',day:'2-digit'}).format(d); }
-  catch(e){ return null; }
-}
-function eatWeekday(d){
-  try{ return new Intl.DateTimeFormat('en',{timeZone:'Africa/Djibouti',weekday:'short'}).format(d).toUpperCase(); }
-  catch(e){ return ''; }
-}
-let CAL_LATEST = '';
-function initCalendar(archive){
-  const strip = document.getElementById('calStrip');
-  const latest = archive.date;
-  CAL_LATEST = latest;
-  const today = eatDateKey(todayUTC()) || '';
-  const days = [];
-  for(let off=-7; off<=2; off++){
-    const d = addDays(todayUTC(), off);
-    const key = eatDateKey(d);
-    if(!key) continue;
-    days.push({off:off, key:key, wd:eatWeekday(d)});
-  }
-  strip.innerHTML = days.map(day=>{
-    return '<button class="calday'+(day.key===latest?' on':'')+'" data-key="'+day.key+'" data-off="'+day.off+'">'
-      +'<span>'+day.wd+'</span><b>'+day.key.slice(8,10)+'</b><span class="avl">…</span></button>';
-  }).join('');
-  /* Probe every day's archive in parallel so each chip is labelled from real
-     evidence — the daily workflow also publishes the next-day deck early. */
-  days.forEach(day=>{
-    oj('data/archive-'+day.key+'.json').then(arch=>{
-      calCache.set(day.key, {type:'archive', archive:arch});
-      calMarkAvl(day.key, 'ok', day.key===latest ? 'LOCKED DECK' : 'ARCHIVE');
-    }).catch(()=>{
-      calCache.set(day.key, {type:'none'});
-      calMarkAvl(day.key, day.key>today ? 'today' : 'no', day.key>today ? 'ESPN FEED' : 'NO ARCHIVE');
+  document.getElementById('dayPrev').addEventListener('click',()=>{dayOffset--;load();});
+  document.getElementById('dayNext').addEventListener('click',()=>{dayOffset++;load();});
+  document.getElementById('dayToday').addEventListener('click',()=>{dayOffset=0;load();});
+  Object.entries(tabs).forEach(([st,btn])=>{
+    btn.addEventListener('click',()=>{
+      stateFilter=st;
+      Object.values(tabs).forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false');});
+      btn.classList.add('on'); btn.setAttribute('aria-pressed','true');
+      render();
     });
   });
-  strip.addEventListener('click', e=>{
-    const b = e.target.closest('.calday'); if(!b) return;
-    strip.querySelectorAll('.calday').forEach(x=>x.classList.remove('on'));
-    b.classList.add('on');
-    showCalDay(b.dataset.key, Number(b.dataset.off));
-  });
-  const def = days.find(d=>d.key===latest) || days.find(d=>d.key===today);
-  showCalDay((def||days[days.length-1]).key, def ? def.off : 0);
-}
-function calMarkAvl(key, cls, text){
-  const b = document.querySelector('.calday[data-key="'+key+'"]');
-  if(!b) return;
-  const a = b.querySelector('.avl');
-  if(a){ a.className = 'avl '+cls; a.textContent = text; }
-}
-async function showCalDay(key, off){
-  const board = document.getElementById('calBoard');
-  const status = document.getElementById('calStatus');
-  if(!board) return;
-  const cached = calCache.get(key);
-  if(cached){
-    if(cached.type==='archive') renderCalArchive(key, cached.archive);
-    else if(cached.type==='espn') renderCalEspn(key, cached.matches);
-    else await loadCalEspn(key, off);
-    return;
-  }
-  board.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  status.textContent = 'Probing '+key+' …';
-  try{
-    const arch = await oj('data/archive-'+key+'.json');
-    calCache.set(key, {type:'archive', archive:arch});
-    calMarkAvl(key, 'ok', 'ARCHIVE');
-    renderCalArchive(key, arch);
-    return;
-  }catch(e){ calMarkAvl(key, 'no', 'NO ARCHIVE'); }
-  await loadCalEspn(key, off);
-}
-async function loadCalEspn(key, off){
-  const board = document.getElementById('calBoard');
-  const status = document.getElementById('calStatus');
-  status.textContent = key+' · scanning the ESPN fixture feed automatically …';
-  let ms = null;
-  try{ ms = await fetchAllFixtures(addDays(todayUTC(), Number.isFinite(off)?off:0)); }catch(e){ ms = null; }
-  if(ms){ calCache.set(key, {type:'espn', matches:ms}); renderCalEspn(key, ms); }
-  else{
-    board.innerHTML = '';
-    status.textContent = key+' · fixture feed temporarily unreachable — it retries automatically next time this day is opened.';
-  }
-}
-function renderCalArchive(key, arch){
-  const ms = Array.isArray(arch.matches) ? arch.matches : [];
-  let hits = 0, settled = 0, withPicks = 0;
-  ms.forEach(m=>{
-    if(m.pick) withPicks++;
-    if(m.pick && m.completed && typeof resolvePick==='function'){
-      const r = resolvePick(m.pick, m);
-      if(r !== null){ settled++; if(r) hits++; }
-    }
-    window.__o5dFixtures[String(m.id)] = m;
-  });
-  document.getElementById('calStatus').textContent = key+' · LOCKED DECK · '+ms.length+' fixtures · '+withPicks+' with engine picks · settled accuracy '+hits+'/'+settled+(settled?' ('+pct(hits/settled,0)+')':' — pending settlement');
-  const board = document.getElementById('calBoard');
-  board.innerHTML = ms.length ? ms.map(m=>fixtureCard(m)).join('')
-    : '<div class="glass5d panel" style="grid-column:1/-1"><p class="note">The archive for this day contains no fixtures.</p></div>';
-  window.o5dReveal(); animateBars(board);
-}
-function renderCalEspn(key, ms){
-  const live = ms.filter(m=>m.state==='in').length;
-  const sorted = ms.slice().sort((a,b)=>(a.state==='post'?1:0)-(b.state==='post'?1:0)).slice(0,30);
-  document.getElementById('calStatus').textContent = key+' · ESPN FEED · '+O5D_FEED_STATUS.succeeded+'/'+O5D_FEED_STATUS.attempted+' leagues · '+ms.length+' fixtures'+(live?' · '+live+' in play':'')+' · predictions publish automatically with the next archive';
-  const board = document.getElementById('calBoard');
-  board.innerHTML = sorted.length ? '<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px">'+sorted.map(calEspnRow).join('')+'</div>'
-    : '<div class="glass5d panel" style="grid-column:1/-1"><p class="note">No fixtures reported by the ESPN feed for this day.</p></div>';
-}
-function calEspnRow(m){
-  const done = m.state==='post', live = m.state==='in';
-  const mid = done ? '<span class="tag ghost">'+esc(m.home.score!=null?m.home.score:'–')+'–'+esc(m.away.score!=null?m.away.score:'–')+' FT</span>'
-    : live ? '<span class="tag miss"><span class="live-dot"></span>'+esc(m.clock||'LIVE')+'</span>'
-    : '<span class="tag cyan">⧗ '+o5dEat(m.kickoff)+'</span>';
-  return '<div class="live-row"><span class="note" style="width:34px">'+m.flag+'</span>'
-    +'<b>'+esc(m.home.name)+' v '+esc(m.away.name)+'</b>'
-    +mid
-    +'<span class="tag violet" style="margin-left:auto;flex:none">FORECAST PENDING</span></div>';
-}
+  compFilter.addEventListener('change',render);
+  searchBox.addEventListener('input',render);
+
+  (async()=>{
+    try{ const s=await loadStandingsData(); tables=(s&&s.tables)||{}; }
+    catch(e){ tables={}; }
+    await load();   /* tables first: a missing club must mean “no estimate”, never a missing-table guess */
+  })();
+})();
 </script>
 </body>
 </html>

@@ -2,15 +2,15 @@
 
 A static, football intelligence workspace running on GitHub Pages. Live fixtures, scores, standings and results come from ESPN's public soccer feeds; optional verified bookmaker prices come from OddFeeds captured in GitHub Actions only. No app server, no API key in the browser, no fees.
 
-## Quantum 5D presentation layer (build 500)
+## Presentation layer (rebuild 600)
 
-The entire site was rebuilt top-to-bottom into six standalone pages sharing one futuristic design system:
+The site is six standalone static pages sharing one restrained design system — one dark ink field, one ion accent, ember used only for live state, two fonts (Space Grotesk for UI, JetBrains Mono for numbers and clocks), quiet glass panels, a 5D wireframe reduced to a small corner mark frozen by `prefers-reduced-motion`:
 
-- `css/oracle.css` — Quantum 5D design system: liquid-glass kinetic surfaces with pointer-tracked glow, animated spatial field (canvas particles + perspective grid), chromatic telemetry, cyan/violet/amber/crimson palette, Syne + Space Grotesk + Inter + JetBrains Mono, dark-native with a solar light theme, full responsive layout and `prefers-reduced-motion` support.
-- `js/oracle5d.js` — the spatial experience engine: living background field with three depth modes (CALM / HYPER / QUANTUM), an interactive 5D tesseract projected 5D→4D→3D→2D (drag to rotate), EAT clock, scroll reveal, toasts and theme toggle. Purely cosmetic — it never touches prediction data, pauses for hidden tabs.
-- Pages: **Overview** (`index.html`), **Fixtures** (`fixtures/`), **Performance** (`performance/`), **Intelligence** (`intelligence/` with a live in-browser fixture simulator), **Methodology** (`methodology/`), **Verification** (`verify/`).
-- `js/data.js` — shared verified-data layer; every displayed timestamp is East Africa Time (`Africa/Djibouti`, UTC+3), including kickoff, archive dates and audit stamps on all pages. Also ships a live freshness watcher (build 514): every page polls the audit ledger every 2 minutes and offers a one-click reload pill the moment a newer hourly run lands.
-- `404.html` (build 514) — branded Quantum 5D error page with card links back to all six pages.
+- `css/oracle.css` — the field system: hairline borders, light blur, inset highlights, ≥44px targets, ≥16px body, ≥12px labels, tabular figures, no horizontal scroll at 390px, no scanlines/orbs/neon/emoji icons.
+- `js/ui.js` — one job: the East Africa Time clock. `js/oracle5d.js` (background canvas, tesseract, toasts) was removed in the rebuild.
+- Pages: **Overview** (`index.html` — definition of a probability, the static track record, the latest slate), **Fixtures** (`fixtures/` — EAT date stepper, competition filter, search, upcoming/live/final, per-fixture market rows with fair decimals, paradigm spreads, λ and top scorelines), **Performance** (`performance/` — fully static per-market results, calibration bands, hash status, archive dates), **Intelligence** (`intelligence/` — the ten families with weights and the live configuration spread for one selected upcoming fixture), **Methodology** (`methodology/`), **Verification** (`verify/` — chain status, drift, identity-match rate, what a hash does not prove).
+- `js/data.js` — shared verified-data layer; every displayed timestamp is East Africa Time (`Africa/Djibouti`, UTC+3). The published record (308 resolved market forecasts · 22 fixtures · 50.0% hit rate · mean p 50.0% · Brier 0.245 · log loss 0.689 · ECE 0.091) is static HTML on Overview and Performance and matches `data/research-history.json`; price cells show a number only for eligible pre-kickoff named-book quotes, and missing data stays missing.
+- `404.html` — quiet error page with links back to all six pages.
 
 ## Preserved foundations (untouched logic)
 
