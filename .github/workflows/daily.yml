@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: oracle-data-publish
   cancel-in-progress: false
@@ -70,6 +71,26 @@ jobs:
               exit 0
             fi
             echo "Push race on attempt $attempt; rebasing and regenerating."
+
+      # GitHub's cron scheduler routinely delays or drops hourly runs on busy
+      # periods (observed gaps of 8-14 hours). Public repos get free Actions
+      # minutes, so each successful run chains the next hour itself by sleeping
+      # to the top of the hour and dispatching a fresh run — the cron entries
+      # remain as a fallback if a link in the chain ever fails.
+      - name: Chain the next hourly run (scheduler-independent)
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DELAY=$(( 3600 - 10#$(date +%M) * 60 - 10#$(date +%S) ))
+          if [ "$DELAY" -gt 60 ]; then
+            echo "Sleeping $DELAY s to the top of the hour before dispatching the next run."
+            sleep "$DELAY"
+            gh workflow run daily.yml --ref main || echo "dispatch failed; hourly cron remains the fallback"
+            gh workflow run odds.yml --ref main || echo "odds dispatch failed; its cron remains the fallback"
+          else
+            echo "Within 60 s of the hour boundary; the cron schedule covers this slot."
+          fi
           done
           echo "Could not publish after three retries." >&2
           exit 1
