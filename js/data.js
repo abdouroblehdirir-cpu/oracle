@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · 5D — shared data layer (build 530)
+   ORACLE Ω · 5D — shared data layer (build 531)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
