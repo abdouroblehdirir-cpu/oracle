@@ -71,6 +71,9 @@ jobs:
               exit 0
             fi
             echo "Push race on attempt $attempt; rebasing and regenerating."
+          done
+          echo "Could not publish after three retries." >&2
+          exit 1
 
       # GitHub's cron scheduler routinely delays or drops hourly runs on busy
       # periods (observed gaps of 8-14 hours). Public repos get free Actions
@@ -91,6 +94,3 @@ jobs:
           else
             echo "Within 60 s of the hour boundary; the cron schedule covers this slot."
           fi
-          done
-          echo "Could not publish after three retries." >&2
-          exit 1
