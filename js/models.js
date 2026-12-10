@@ -202,8 +202,19 @@ function predictMatch(match,standings,intel){
  const haW=haN>0?haN/(haN+80):0;
  const haCorr=(haRaw==null||!haN)?1:Math.min(1.08,Math.max(0.92,1+haW*(haRaw/1.1895-1)));
  const haG=Math.sqrt(haCorr);
- const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa)*(1+h2hShift)*(1+hRole)*(1+hRest)*(1+hSos)*haG;
- const baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh)*(1-h2hShift)*(1+aRole)*(1+aRest)*(1+aSos)/haG;
+ /* Shot-pressure edge from the verified shot ledger (intel.shots): the team's average
+    shots on target over its recent completed matches relative to its league's average,
+    square-root damped, shrunk by sample size (n/(n+12), minimum 6 shot matches) and
+    bounded ±4%. Applied to the team's own expected goals — shot volume on target is a
+    more stable attacking signal than goals alone. */
+ const shotEdge=t=>{ if(!t||!Number.isFinite(t.sot)||!Number.isFinite(t.leagueSot)||t.leagueSot<=0||!t.n||t.n<6) return 1;
+   const raw=t.sot/t.leagueSot; if(!Number.isFinite(raw)||raw<=0) return 1;
+   const w=t.n/(t.n+12);
+   return Math.min(1.04,Math.max(0.96,1+w*(Math.sqrt(raw)-1))); };
+ const hShot=shotEdge(intel&&intel.shots&&intel.shots.home);
+ const aShot=shotEdge(intel&&intel.shots&&intel.shots.away);
+ const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa)*(1+h2hShift)*(1+hRole)*(1+hRest)*(1+hSos)*haG*hShot;
+ const baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh)*(1-h2hShift)*(1+aRole)*(1+aRest)*(1+aSos)/haG*aShot;
  /* Weights: the six established families scaled to share 90% of the ensemble, the four
     newer paradigms (distinct mathematical constructions) hold the remaining 10% as a
     bounded prior — the stacking meta-learner refines these weights from real outcomes. */
@@ -259,7 +270,7 @@ function predictMatch(match,standings,intel){
  totals.h1o15=1-Math.exp(-l1)*(1+l1); totals.h1u15=1-totals.h1o15;
  totals.h2o05=1-Math.exp(-l2); totals.h2u05=1-totals.h2o05;
  totals.h2o15=1-Math.exp(-l2)*(1+l2); totals.h2u15=1-totals.h2o15;
- const intelInputs={home:h5?{last5:h5.last5,gp:h5.gp,gf:h5.gf,ga:h5.ga,recent:h5.recent||null}:null,away:a5?{last5:a5.last5,gp:a5.gp,gf:a5.gf,ga:a5.ga,recent:a5.recent||null}:null,h2h:hh,h2hShift:+h2hShift.toFixed(4),roleShifts:{home:+hRole.toFixed(4),away:+aRole.toFixed(4)},restShifts:{home:+hRest.toFixed(4),away:+aRest.toFixed(4)},sosShifts:{home:+hSos.toFixed(4),away:+aSos.toFixed(4)},homeAdvShift:+(haG-1).toFixed(4),homeAdvSample:haRaw!=null?{ratio:haRaw,n:haN}:null};
+ const intelInputs={home:h5?{last5:h5.last5,gp:h5.gp,gf:h5.gf,ga:h5.ga,recent:h5.recent||null}:null,away:a5?{last5:a5.last5,gp:a5.gp,gf:a5.gf,ga:a5.ga,recent:a5.recent||null}:null,h2h:hh,h2hShift:+h2hShift.toFixed(4),roleShifts:{home:+hRole.toFixed(4),away:+aRole.toFixed(4)},restShifts:{home:+hRest.toFixed(4),away:+aRest.toFixed(4)},sosShifts:{home:+hSos.toFixed(4),away:+aSos.toFixed(4)},shotShifts:{home:+(hShot-1).toFixed(4),away:+(aShot-1).toFixed(4)},homeAdvShift:+(haG-1).toFixed(4),homeAdvSample:haRaw!=null?{ratio:haRaw,n:haN}:null};
  return {lamH:baseH,lamA:baseA,models,modelCount:1100,familyCount:10,paradigms,matrix:blended.M,totals,x12:x,inputs:{th,ta,sh,sa,ctx,fh,fa,intel:intelInputs}};
 }
 function norm3(o){ const s=o.h+o.d+o.a; return {h:o.h/s, d:o.d/s, a:o.a/s}; }

@@ -396,6 +396,36 @@ async function buildArchive(day, retro=false){
     intel.homeAdv=leagueHomeAdv.get(m.league)||null;
     intelMap.set(String(m.id), intel);
   }
+  /* Shot-pressure intel from the accumulated shot ledger: per team the average shots on
+     target over its most recent scored-stat matches, and the league's average per
+     team-match. The engine converts the ratio into a bounded ±4% expected-goals shift
+     (square-root damped, n/(n+12) shrink, minimum 6 shot matches). Teams or leagues
+     without enough harvested matches keep no shot shift — missing data stays missing. */
+  let shotStore={teams:{}};
+  try{ const parsed=JSON.parse(fs.readFileSync(path.join(DATA,'team-shots.json'),'utf8')); if(parsed&&parsed.teams) shotStore=parsed; }catch(e){}
+  const leagueSot=new Map();
+  for(const lg of [...new Set(eligiblePre.map(m=>m.league))]){
+    let sum=0,n=0;
+    for(const [key,list] of Object.entries(shotStore.teams)){
+      if(!key.startsWith(lg+':')||!Array.isArray(list)) continue;
+      for(const e of list){ if(Number.isFinite(e.sot)&&e.sot>=0){ sum+=e.sot; n++; } }
+    }
+    if(n>=80&&sum>0) leagueSot.set(lg,{sot:sum/n,n});
+  }
+  const teamSot=(lg,teamId)=>{
+    const list=shotStore.teams[lg+':'+String(teamId)];
+    if(!Array.isArray(list)) return null;
+    const recent=list.filter(e=>Number.isFinite(e.sot)&&e.sot>=0).slice(0,8);
+    if(recent.length<6) return null;
+    return { sot:recent.reduce((s2,e)=>s2+e.sot,0)/recent.length, n:recent.length };
+  };
+  for(const m of eligiblePre){
+    const intel=intelMap.get(String(m.id));
+    if(!intel) continue;
+    const l=leagueSot.get(m.league)||null;
+    const h=teamSot(m.league,m.home.id), a=teamSot(m.league,m.away.id);
+    if(l&&h&&a) intel.shots={home:h,away:a,leagueSot:l.sot};
+  }
   /* Auto-calibration: bounded risk-tier adjustment from the most recent 30 resolved forecasts. */
   let autoCalib=1, autoCalibMeta=null;
   try{
@@ -628,6 +658,71 @@ async function buildArchive(day, retro=false){
 const grpOf = k => ['H','D','A'].includes(k) ? '1X2' : ['1X','X2','12'].includes(k) ? 'DC'
   : k.startsWith('Btts') ? 'BTTS' : /^(O|U)\d(\.5)?H[12]$/.test(k) ? 'Half O/U'
   : /^(H|A)[OU]/.test(k) ? 'Team Totals' : k.includes('.') ? 'O/U' : k.startsWith('CS') ? 'CS' : '1X2';
+/* Shot ledger store: per league:team a capped list of verified per-match shot entries
+   (totalShots / shotsOnTarget from ESPN event summaries). Deduplicated by event id,
+   newest first, capped at 20 entries per team; missing file starts empty. */
+function mergeShotLedger(batch){
+  const sp=path.join(DATA,'team-shots.json');
+  let store={teams:{}};
+  try{ const parsed=JSON.parse(fs.readFileSync(sp,'utf8')); if(parsed&&parsed.teams) store=parsed; }catch(e){}
+  if(!store.teams) store.teams={};
+  for(const e of batch){
+    if(!store.teams[e.key]) store.teams[e.key]=[];
+    const list=store.teams[e.key];
+    if(list.some(x=>x.eid===e.eid)) continue;
+    list.push({date:e.date,eid:e.eid,shots:e.shots,sot:e.sot});
+  }
+  for(const k of Object.keys(store.teams)){
+    store.teams[k].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    store.teams[k]=store.teams[k].slice(0,20);
+    if(!store.teams[k].length) delete store.teams[k];
+  }
+  store.updatedAt=new Date().toISOString();
+  fs.writeFileSync(sp, JSON.stringify(store));
+}
+
+/* Bootstrap the shot ledger from the most recent settled archives: fetch verified shot
+   statistics for completed fixtures that are not yet in the ledger (deduplicated by
+   event id), bounded per run — steady-state cost is only genuinely new matches. */
+async function bootstrapShotLedger(maxCalls=40){
+  const sp=path.join(DATA,'team-shots.json');
+  let store={teams:{}};
+  try{ const parsed=JSON.parse(fs.readFileSync(sp,'utf8')); if(parsed&&parsed.teams) store=parsed; }catch(e){}
+  if(!store.teams) store.teams={};
+  const seen=new Set();
+  for(const list of Object.values(store.teams)) (list||[]).forEach(e=>seen.add(String(e.eid)));
+  const dates=fs.readdirSync(DATA).map(name=>name.match(/^archive-(\d{4}-\d{2}-\d{2})\.json$/)).filter(Boolean).map(m=>m[1]).sort().reverse();
+  const targets=[];
+  for(const d of dates){
+    if(targets.length>=maxCalls) break;
+    try{
+      const arch=JSON.parse(fs.readFileSync(path.join(DATA,'archive-'+d+'.json'),'utf8'));
+      for(const m of arch.matches||[]){
+        if(targets.length>=maxCalls) break;
+        if(seen.has(String(m.id))) continue;
+        if(m.state!=='post'||!m.completed) continue;
+        targets.push({league:m.league,id:String(m.id),kickoff:m.kickoff});
+      }
+    }catch(e){}
+  }
+  if(!targets.length) return;
+  const batch=[];
+  await Promise.all(targets.map(async m=>{
+    try{
+      const j=await getJSON(`${SB}${m.league}/summary?event=${m.id}`);
+      const statOf=(t,name)=>{ const st=(t.statistics||[]).find(x=>x.name===name); const v=st?parseFloat(st.displayValue):NaN; return Number.isFinite(v)?v:null; };
+      const box=(j.boxscore&&j.boxscore.teams)||[];
+      for(const t of box){
+        const tid=t.team&&t.team.id; if(!tid) continue;
+        const shots=statOf(t,'totalShots'), sot=statOf(t,'shotsOnTarget');
+        if(shots==null||sot==null) continue;
+        batch.push({ key:m.league+':'+String(tid), date:String(m.kickoff).slice(0,10), eid:m.id, shots, sot });
+      }
+    }catch(e){}
+  }));
+  if(batch.length) mergeShotLedger(batch);
+}
+
 async function auditPast(n=7){
   const auditPath = path.join(DATA, 'audit.json');
   let audit = fs.existsSync(auditPath)
@@ -672,6 +767,10 @@ async function auditPast(n=7){
     /* Half markets settle only from verified half-time linescores (ESPN event summary),
        bounded per run — leftovers settle on a later run, never guessed. */
     const HALF_CALL_BUDGET=40; let halfCalls=0;
+    /* Shot ledger: the same ESPN event summaries also carry verified team shot statistics
+       (totalShots / shotsOnTarget). Harvesting them here costs zero extra API calls and
+       accumulates a real shot-pressure history per team for the engine's shot intel. */
+    const shotsBatch=[];
     await Promise.all((arch.matches||[]).filter(m=>{
       const result=results[m.id];
       return result&&result.completed&&Array.isArray(m.markets)&&m.markets.some(s=>/^(O|U)\d(\.5)?H[12]$/.test(s.key));
@@ -680,14 +779,24 @@ async function auditPast(n=7){
       try{
         const j=await getJSON(`${SB}${m.league}/summary?event=${m.id}`);
         const comps=(j.header&&j.header.competitions&&j.header.competitions[0]&&j.header.competitions[0].competitors)||[];
+        let valid=true;
         for(const c of comps){
           const ht=c.linescores&&c.linescores[0]&&parseFloat(c.linescores[0].displayValue);
-          if(!Number.isFinite(ht)) return;
+          if(!Number.isFinite(ht)) { valid=false; continue; }
           const side=String(c.homeAway);
           if(side==='home') results[m.id].home.h1=ht; else if(side==='away') results[m.id].away.h1=ht;
         }
+        const statOf=(t,name)=>{ const st=(t.statistics||[]).find(x=>x.name===name); const v=st?parseFloat(st.displayValue):NaN; return Number.isFinite(v)?v:null; };
+        const box=(j.boxscore&&j.boxscore.teams)||[];
+        for(const t of box){
+          const tid=t.team&&t.team.id; if(!tid) continue;
+          const shots=statOf(t,'totalShots'), sot=statOf(t,'shotsOnTarget');
+          if(shots==null||sot==null||!valid) continue;
+          shotsBatch.push({ key:m.league+':'+String(tid), date:String(m.kickoff).slice(0,10), eid:String(m.id), shots, sot });
+        }
       }catch{}
     }));
+    if(shotsBatch.length) mergeShotLedger(shotsBatch);
     const rows = audit.marketPicks[d] || [];
     const seen = new Set(rows.map(x=>x.id));
     const rowById = new Map(rows.map(x=>[x.id,x]));
@@ -1229,6 +1338,7 @@ try{
   }
   await buildArchive(dayUTC()); console.log('prospective market archive refreshed', ymd(dayUTC()));
   await buildArchive(addDays(dayUTC(),1)); console.log('next-day prospective archive refreshed', ymd(addDays(dayUTC(),1)));
+  await bootstrapShotLedger(); console.log('shot ledger bootstrap checked (deduped, bounded)');
   await auditPast(7); console.log('pending prospective market archives audited (oldest seven dates per run)');
   await exportStandingsSnapshot();
 }catch(e){ console.error(e); process.exit(1); }
