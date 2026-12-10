@@ -6,19 +6,21 @@
 <title>Verification — ORACLE Ω</title>
 <meta name="description" content="Verification chain status, drift, hash counts, identity-match rate and snapshot age for the ORACLE Ω forecast ledger — plus a plain statement of what a hash does not prove.">
 <link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/verify/">
-<meta name="theme-color" content="#07090d">
+<meta name="theme-color" content="#000207">
 <link rel="manifest" href="../manifest.json">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=600">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=700">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 
+<canvas class="nebula" aria-hidden="true"></canvas>
+
 <header class="hdr">
-  <div class="hdr-in">
+  <div class="hdr-glass">
     <a class="brand" href="../">
       <svg class="mark" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
         <rect x="4" y="4" width="22" height="22" stroke-opacity=".5"></rect>
@@ -33,15 +35,12 @@
         <span class="brand-sub">1,100 correlated settings · 10 families · not 1,100 models</span>
       </span>
     </a>
-    <nav class="nav" aria-label="Main">
-      <a href="../">Overview</a>
-      <a href="../fixtures/">Fixtures</a>
-      <a href="../performance/">Performance</a>
-      <a href="../intelligence/">Intelligence</a>
-      <a href="../methodology/">Methodology</a>
-      <a href="./" aria-current="page">Verification</a>
-    </nav>
-    <span class="clock" data-eat-clock>— EAT</span>
+    <nav class="nav" aria-label="Main"><a href="../">Overview</a> <a href="../fixtures/">Fixtures</a> <a href="../performance/">Performance</a> <a href="../intelligence/">Intelligence</a> <a href="../methodology/">Methodology</a> <a href="./" aria-current="page">Verification</a></nav>
+    <span class="hdr-tools">
+      <span class="status"><span class="dot"></span>record verified · 2026-12-10</span>
+      <span class="clock" data-eat-clock>— EAT</span>
+      <button class="density" type="button" data-density-toggle aria-pressed="false">density</button>
+    </span>
   </div>
 </header>
 
@@ -120,22 +119,26 @@
 
 <footer class="site">
   <div class="wrap">
-    <div class="foot-row mono" style="font-size:12px;color:var(--text-3)">
+    <div class="foot-row">
       <span>Source: ESPN public site API</span><span class="sep">·</span>
       <span>Estimates, not betting advice</span><span class="sep">·</span>
       <span>Football is uncertain</span><span class="sep">·</span>
       <span>18+</span><span class="sep">·</span>
       <span>All times EAT (Africa/Djibouti, UTC+3)</span>
     </div>
-    <p class="foot-note">Live fixtures, scores, standings and results come from ESPN’s public soccer feeds; bookmaker
-    prices appear only from OddFeeds snapshots captured in GitHub Actions, never in the browser. Probabilities are
-    estimates from 1,100 parameterized statistical configurations across ten correlated paradigms sharing the same
-    inputs — not 1,100 independent models, not AI agents, and not certainty. Missing data stays missing. 18+.</p>
+    <details>
+      <summary>Method notes &amp; data sources</summary>
+      <p class="foot-note">Live fixtures, scores, standings and results come from ESPN’s public soccer feeds; bookmaker
+      prices appear only from OddFeeds snapshots captured in GitHub Actions, never in the browser. Probabilities are
+      estimates from 1,100 parameterized statistical configurations across ten correlated paradigms sharing the same
+      inputs — not 1,100 independent models, not AI agents, and not certainty. Missing data stays missing. 18+.</p>
+    </details>
   </div>
 </footer>
 
-<script src="../js/data.js?v=600"></script>
-<script src="../js/ui.js?v=600"></script>
+<script src="../js/data.js?v=700"></script>
+<script src="../js/field.js?v=700"></script>
+<script src="../js/ui.js?v=700"></script>
 <script>
 (async function(){
   try{
