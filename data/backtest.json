@@ -1,115 +1,115 @@
 {
-  "generatedAt": "2026-12-10T02:04:35.019Z",
+  "generatedAt": "2026-12-10T03:00:25.341Z",
   "methodology": "continuous-walk-forward-backtest-v1",
   "note": "Every locked, archived, published forecast is re-scored against the retrieved final result on each pipeline run. Nothing is re-predicted with hindsight; samples are small and sample-dependent. A calibrated engine realizes roughly its mean stated probability.",
   "window": {
-    "forecasts": 574,
+    "forecasts": 642,
     "from": "2026-12-08T16:13:44.065Z",
-    "to": "2026-12-08T21:07:47.431Z"
+    "to": "2026-12-09T19:59:40.969Z"
   },
   "overall": {
-    "n": 574,
-    "hits": 287,
+    "n": 642,
+    "hits": 321,
     "hitRate": 0.5,
     "meanProbability": 0.5,
-    "brier": 0.2325,
-    "logLoss": 0.6604,
-    "ece": 0.0556,
+    "brier": 0.2329,
+    "logLoss": 0.6611,
+    "ece": 0.0584,
     "bins": [
       {
         "band": "0-20%",
-        "n": 54,
-        "hits": 14,
-        "meanProbability": 0.149,
-        "observedRate": 0.2593
+        "n": 62,
+        "hits": 16,
+        "meanProbability": 0.146,
+        "observedRate": 0.2581
       },
       {
         "band": "20-40%",
-        "n": 152,
-        "hits": 54,
-        "meanProbability": 0.2894,
-        "observedRate": 0.3553
+        "n": 172,
+        "hits": 62,
+        "meanProbability": 0.2919,
+        "observedRate": 0.3605
       },
       {
         "band": "40-60%",
-        "n": 162,
-        "hits": 81,
+        "n": 174,
+        "hits": 87,
         "meanProbability": 0.5,
         "observedRate": 0.5
       },
       {
         "band": "60-80%",
-        "n": 152,
-        "hits": 98,
-        "meanProbability": 0.7106,
-        "observedRate": 0.6447
+        "n": 172,
+        "hits": 110,
+        "meanProbability": 0.7081,
+        "observedRate": 0.6395
       },
       {
         "band": "80-100%",
-        "n": 54,
-        "hits": 40,
-        "meanProbability": 0.851,
-        "observedRate": 0.7407
+        "n": 62,
+        "hits": 46,
+        "meanProbability": 0.854,
+        "observedRate": 0.7419
       }
     ]
   },
   "byMarketGroup": [
     {
       "group": "Total Goals",
-      "n": 246,
-      "hits": 123,
+      "n": 266,
+      "hits": 133,
       "hitRate": 0.5,
       "meanProbability": 0.5,
-      "brier": 0.2095,
-      "logLoss": 0.606,
-      "ece": 0.0354,
+      "brier": 0.2071,
+      "logLoss": 0.6004,
+      "ece": 0.0349,
       "bins": [
         {
           "band": "0-20%",
-          "n": 28,
-          "hits": 4,
-          "meanProbability": 0.1281,
-          "observedRate": 0.1429
+          "n": 34,
+          "hits": 5,
+          "meanProbability": 0.1252,
+          "observedRate": 0.1471
         },
         {
           "band": "20-40%",
-          "n": 62,
-          "hits": 22,
-          "meanProbability": 0.2914,
-          "observedRate": 0.3548
+          "n": 65,
+          "hits": 23,
+          "meanProbability": 0.2938,
+          "observedRate": 0.3538
         },
         {
           "band": "40-60%",
-          "n": 66,
-          "hits": 33,
+          "n": 68,
+          "hits": 34,
           "meanProbability": 0.5,
           "observedRate": 0.5
         },
         {
           "band": "60-80%",
-          "n": 62,
-          "hits": 40,
-          "meanProbability": 0.7086,
-          "observedRate": 0.6452
+          "n": 65,
+          "hits": 42,
+          "meanProbability": 0.7062,
+          "observedRate": 0.6462
         },
         {
           "band": "80-100%",
-          "n": 28,
-          "hits": 24,
-          "meanProbability": 0.8719,
-          "observedRate": 0.8571
+          "n": 34,
+          "hits": 29,
+          "meanProbability": 0.8748,
+          "observedRate": 0.8529
         }
       ]
     },
     {
       "group": "Double Chance",
-      "n": 123,
-      "hits": 82,
+      "n": 129,
+      "hits": 86,
       "hitRate": 0.6667,
       "meanProbability": 0.6667,
-      "brier": 0.2621,
-      "logLoss": 0.7304,
-      "ece": 0.1544,
+      "brier": 0.2597,
+      "logLoss": 0.7246,
+      "ece": 0.1466,
       "bins": [
         {
           "band": "0-20%",
@@ -125,57 +125,57 @@
         },
         {
           "band": "40-60%",
-          "n": 26,
-          "hits": 19,
-          "meanProbability": 0.5092,
-          "observedRate": 0.7308
+          "n": 28,
+          "hits": 20,
+          "meanProbability": 0.51,
+          "observedRate": 0.7143
         },
         {
           "band": "60-80%",
-          "n": 61,
-          "hits": 41,
-          "meanProbability": 0.7305,
-          "observedRate": 0.6721
+          "n": 64,
+          "hits": 43,
+          "meanProbability": 0.7299,
+          "observedRate": 0.6719
         },
         {
           "band": "80-100%",
-          "n": 24,
-          "hits": 14,
-          "meanProbability": 0.8306,
-          "observedRate": 0.5833
+          "n": 25,
+          "hits": 15,
+          "meanProbability": 0.8296,
+          "observedRate": 0.6
         }
       ]
     },
     {
       "group": "1X2 Result",
-      "n": 123,
-      "hits": 41,
+      "n": 129,
+      "hits": 43,
       "hitRate": 0.3333,
       "meanProbability": 0.3333,
-      "brier": 0.2621,
-      "logLoss": 0.7304,
-      "ece": 0.1544,
+      "brier": 0.2597,
+      "logLoss": 0.7246,
+      "ece": 0.1466,
       "bins": [
         {
           "band": "0-20%",
-          "n": 24,
+          "n": 25,
           "hits": 10,
-          "meanProbability": 0.1694,
-          "observedRate": 0.4167
+          "meanProbability": 0.1704,
+          "observedRate": 0.4
         },
         {
           "band": "20-40%",
-          "n": 61,
-          "hits": 20,
-          "meanProbability": 0.2695,
-          "observedRate": 0.3279
+          "n": 64,
+          "hits": 21,
+          "meanProbability": 0.2701,
+          "observedRate": 0.3281
         },
         {
           "band": "40-60%",
-          "n": 26,
-          "hits": 7,
-          "meanProbability": 0.4908,
-          "observedRate": 0.2692
+          "n": 28,
+          "hits": 8,
+          "meanProbability": 0.49,
+          "observedRate": 0.2857
         },
         {
           "band": "60-80%",
@@ -193,13 +193,13 @@
     },
     {
       "group": "BTTS",
-      "n": 82,
-      "hits": 41,
+      "n": 86,
+      "hits": 43,
       "hitRate": 0.5,
       "meanProbability": 0.5,
-      "brier": 0.2123,
-      "logLoss": 0.6134,
-      "ece": 0.0393,
+      "brier": 0.2162,
+      "logLoss": 0.6219,
+      "ece": 0.0313,
       "bins": [
         {
           "band": "0-20%",
@@ -210,10 +210,10 @@
         },
         {
           "band": "20-40%",
-          "n": 17,
-          "hits": 4,
-          "meanProbability": 0.3071,
-          "observedRate": 0.2353
+          "n": 19,
+          "hits": 5,
+          "meanProbability": 0.3134,
+          "observedRate": 0.2632
         },
         {
           "band": "40-60%",
@@ -224,10 +224,10 @@
         },
         {
           "band": "60-80%",
-          "n": 17,
-          "hits": 13,
-          "meanProbability": 0.6929,
-          "observedRate": 0.7647
+          "n": 19,
+          "hits": 14,
+          "meanProbability": 0.6866,
+          "observedRate": 0.7368
         },
         {
           "band": "80-100%",
@@ -237,39 +237,129 @@
           "observedRate": 1
         }
       ]
+    },
+    {
+      "group": "Team Totals",
+      "n": 16,
+      "hits": 8,
+      "hitRate": 0.5,
+      "meanProbability": 0.5,
+      "brier": 0.3002,
+      "logLoss": 0.823,
+      "ece": 0.1697,
+      "bins": [
+        {
+          "band": "0-20%",
+          "n": 1,
+          "hits": 1,
+          "meanProbability": 0.1403,
+          "observedRate": 1
+        },
+        {
+          "band": "20-40%",
+          "n": 5,
+          "hits": 2,
+          "meanProbability": 0.3004,
+          "observedRate": 0.4
+        },
+        {
+          "band": "40-60%",
+          "n": 4,
+          "hits": 2,
+          "meanProbability": 0.5,
+          "observedRate": 0.5
+        },
+        {
+          "band": "60-80%",
+          "n": 5,
+          "hits": 3,
+          "meanProbability": 0.6996,
+          "observedRate": 0.6
+        },
+        {
+          "band": "80-100%",
+          "n": 1,
+          "hits": 0,
+          "meanProbability": 0.8597,
+          "observedRate": 0
+        }
+      ]
+    },
+    {
+      "group": "Half Totals",
+      "n": 16,
+      "hits": 8,
+      "hitRate": 0.5,
+      "meanProbability": 0.5,
+      "brier": 0.2519,
+      "logLoss": 0.6938,
+      "ece": 0.1113,
+      "bins": [
+        {
+          "band": "0-20%",
+          "n": 0,
+          "hits": 0
+        },
+        {
+          "band": "20-40%",
+          "n": 7,
+          "hits": 3,
+          "meanProbability": 0.3013,
+          "observedRate": 0.4286
+        },
+        {
+          "band": "40-60%",
+          "n": 2,
+          "hits": 1,
+          "meanProbability": 0.5,
+          "observedRate": 0.5
+        },
+        {
+          "band": "60-80%",
+          "n": 7,
+          "hits": 4,
+          "meanProbability": 0.6987,
+          "observedRate": 0.5714
+        },
+        {
+          "band": "80-100%",
+          "n": 0,
+          "hits": 0
+        }
+      ]
     }
   ],
   "byRiskTier": [
     {
       "tier": "HIGH VARIANCE",
-      "n": 335,
-      "hits": 131,
-      "hitRate": 0.391,
-      "meanProbability": 0.3404,
-      "brier": 0.2354,
-      "logLoss": 0.6658,
-      "ece": 0.0506,
+      "n": 371,
+      "hits": 146,
+      "hitRate": 0.3935,
+      "meanProbability": 0.3369,
+      "brier": 0.2357,
+      "logLoss": 0.6663,
+      "ece": 0.0566,
       "bins": [
         {
           "band": "0-20%",
-          "n": 54,
-          "hits": 14,
-          "meanProbability": 0.149,
-          "observedRate": 0.2593
+          "n": 62,
+          "hits": 16,
+          "meanProbability": 0.146,
+          "observedRate": 0.2581
         },
         {
           "band": "20-40%",
-          "n": 152,
-          "hits": 54,
-          "meanProbability": 0.2894,
-          "observedRate": 0.3553
+          "n": 172,
+          "hits": 62,
+          "meanProbability": 0.2919,
+          "observedRate": 0.3605
         },
         {
           "band": "40-60%",
-          "n": 129,
-          "hits": 63,
-          "meanProbability": 0.4807,
-          "observedRate": 0.4884
+          "n": 137,
+          "hits": 68,
+          "meanProbability": 0.4799,
+          "observedRate": 0.4964
         },
         {
           "band": "60-80%",
@@ -285,13 +375,13 @@
     },
     {
       "tier": "LOW",
-      "n": 143,
-      "hits": 102,
-      "hitRate": 0.7133,
-      "meanProbability": 0.7886,
-      "brier": 0.2124,
-      "logLoss": 0.6218,
-      "ece": 0.0753,
+      "n": 159,
+      "hits": 114,
+      "hitRate": 0.717,
+      "meanProbability": 0.7905,
+      "brier": 0.21,
+      "logLoss": 0.6162,
+      "ece": 0.0735,
       "bins": [
         {
           "band": "0-20%",
@@ -310,29 +400,29 @@
         },
         {
           "band": "60-80%",
-          "n": 89,
-          "hits": 62,
-          "meanProbability": 0.7507,
-          "observedRate": 0.6966
+          "n": 97,
+          "hits": 68,
+          "meanProbability": 0.7499,
+          "observedRate": 0.701
         },
         {
           "band": "80-100%",
-          "n": 54,
-          "hits": 40,
-          "meanProbability": 0.851,
-          "observedRate": 0.7407
+          "n": 62,
+          "hits": 46,
+          "meanProbability": 0.854,
+          "observedRate": 0.7419
         }
       ]
     },
     {
       "tier": "MEDIUM",
-      "n": 96,
-      "hits": 54,
-      "hitRate": 0.5625,
-      "meanProbability": 0.627,
-      "brier": 0.2522,
-      "logLoss": 0.6988,
-      "ece": 0.0645,
+      "n": 112,
+      "hits": 61,
+      "hitRate": 0.5446,
+      "meanProbability": 0.6277,
+      "brier": 0.2564,
+      "logLoss": 0.7075,
+      "ece": 0.083,
       "bins": [
         {
           "band": "0-20%",
@@ -346,17 +436,17 @@
         },
         {
           "band": "40-60%",
-          "n": 33,
-          "hits": 18,
-          "meanProbability": 0.5755,
-          "observedRate": 0.5455
+          "n": 37,
+          "hits": 19,
+          "meanProbability": 0.5745,
+          "observedRate": 0.5135
         },
         {
           "band": "60-80%",
-          "n": 63,
-          "hits": 36,
-          "meanProbability": 0.654,
-          "observedRate": 0.5714
+          "n": 75,
+          "hits": 42,
+          "meanProbability": 0.6539,
+          "observedRate": 0.56
         },
         {
           "band": "80-100%",
@@ -413,6 +503,53 @@
           "observedRate": 0.7407
         }
       ]
+    },
+    {
+      "version": "oracle5d-100-config-v2 / prospective-market-v2",
+      "n": 68,
+      "hits": 34,
+      "hitRate": 0.5,
+      "meanProbability": 0.5,
+      "brier": 0.2369,
+      "logLoss": 0.6668,
+      "ece": 0.0815,
+      "bins": [
+        {
+          "band": "0-20%",
+          "n": 8,
+          "hits": 2,
+          "meanProbability": 0.1256,
+          "observedRate": 0.25
+        },
+        {
+          "band": "20-40%",
+          "n": 20,
+          "hits": 8,
+          "meanProbability": 0.3112,
+          "observedRate": 0.4
+        },
+        {
+          "band": "40-60%",
+          "n": 12,
+          "hits": 6,
+          "meanProbability": 0.5,
+          "observedRate": 0.5
+        },
+        {
+          "band": "60-80%",
+          "n": 20,
+          "hits": 12,
+          "meanProbability": 0.6888,
+          "observedRate": 0.6
+        },
+        {
+          "band": "80-100%",
+          "n": 8,
+          "hits": 6,
+          "meanProbability": 0.8744,
+          "observedRate": 0.75
+        }
+      ]
     }
   ],
   "trend": [
@@ -424,6 +561,16 @@
       "rolling30": {
         "n": 30,
         "hitRate": 0.4667
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "n": 68,
+      "hitRate": 0.5,
+      "meanProbability": 0.5,
+      "rolling30": {
+        "n": 30,
+        "hitRate": 0.4333
       }
     }
   ]
