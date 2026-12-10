@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T15:01:34.100Z",
+  "generatedAt": "2026-12-10T15:01:40.789Z",
   "engine": "oracle5d-1100-stacked-v4",
   "minSample": 30,
   "note": "Stacking meta-learner over ten paradigm outputs (L2 logistic, trained on the resolved ledger to minimize log-loss; Brier reported). In-sample metrics until out-of-sample history accumulates. Unpublished keys fall back to the static ensemble prior.",
