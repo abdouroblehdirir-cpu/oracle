@@ -28,6 +28,8 @@ jobs:
         run: node scripts/accumulators.mjs
       - name: Continuous walk-forward back-test
         run: node scripts/backtest.mjs
+      - name: Stacking meta-learner
+        run: node scripts/stack-learner.mjs
       - name: Publish refreshed archive safely
         run: |
           set -e
@@ -47,6 +49,7 @@ jobs:
             node scripts/integrity.mjs
             node scripts/accumulators.mjs
             node scripts/backtest.mjs
+            node scripts/stack-learner.mjs
             git add data
             if ! git diff --cached --quiet; then
               git commit -m "Rebuild daily archive on latest main [skip ci]"
