@@ -413,7 +413,7 @@ async function buildArchive(day, retro=false){
   /* Closed loop: band-wise corrections learned from the resolved ledger (the same
      rows the continuous back-test scores) are applied to every new forecast.
      Bounded ±10%, shrunk by sample size; locked forecasts stay immutable. */
-  let bandCalib=[]; let groupCalibCache=[]; let keyCalibCache=[];
+  let bandCalib=[]; let groupCalibCache=[]; let keyCalibCache=[]; let logitCalibCache=[];
   try{
     const prevAudit2=JSON.parse(fs.readFileSync(path.join(DATA,'audit.json'),'utf8'));
     const rows2=[]; Object.values(prevAudit2.marketPicks||{}).forEach(rs=>rows2.push(...(rs||[])));
@@ -471,10 +471,59 @@ async function buildArchive(day, retro=false){
     keyCalib.sort((a,b)=>b.n-a.n);
     keyCalibCache=keyCalib;
     if(autoCalibMeta) autoCalibMeta.keyCalibration={cells:keyCalib,note:'Per-key corrections from the resolved ledger; n ≥ 20, bounded ±10% and shrunk (n/(n+40)); combined with band and group factors, total clamped ±15%.'};
+    /* Logit-space recalibration (Platt-style): the multiplicative layers above are bounded
+       and saturate exactly where miscalibration is largest (extreme favorites/longshots).
+       A per-group affine map in log-odds — z' = A·logit(p)+B, fitted by gradient descent on
+       the full resolved ledger — corrects overconfidence smoothly and monotonically.
+       Shrunk toward identity by sample size (n/(n+60), both classes ≥15 required), applied
+       shift bounded |Δlogit| ≤ 0.8; in-sample log-loss before/after is published for audit.
+       Applied after the band/group/key layers; the market anchor blends on top. */
+    const logitCells=new Map();
+    for(const r of resolved){
+      const g=grpOf(String(r.key));
+      if(!logitCells.has(g)) logitCells.set(g,{n:0,zs:[],ys:[]});
+      const c=logitCells.get(g);
+      const pr=Number(r.p);
+      if(!Number.isFinite(pr)||pr<=0.0005||pr>=0.9995) continue;
+      c.n++; c.zs.push(Math.log(pr/(1-pr))); c.ys.push(r.resolved?1:0);
+    }
+    const logitCalib=[];
+    for(const [g,c] of logitCells.entries()){
+      const hits=c.ys.reduce((s2,y)=>s2+y,0), misses=c.n-hits;
+      if(c.n<60||hits<15||misses<15) continue;
+      let A=1,B=0; const LR=0.1,ITERS=600,L2=0.02;
+      for(let it=0;it<ITERS;it++){
+        let gA=0,gB=0;
+        for(let i=0;i<c.zs.length;i++){ const d=1/(1+Math.exp(-(A*c.zs[i]+B)))-c.ys[i]; gA+=d*c.zs[i]; gB+=d; }
+        gA/=c.zs.length; gB/=c.zs.length;
+        A-=LR*(gA+L2*(A-1)); B-=LR*(gB+L2*B);
+      }
+      if(!Number.isFinite(A)||!Number.isFinite(B)) continue;
+      const w=c.n/(c.n+60);
+      const A2=Math.min(2.5,Math.max(0.4,1+w*(A-1))), B2=w*B;
+      const sig=z2=>1/(1+Math.exp(-z2));
+      let llB=0,llA=0;
+      for(let i=0;i<c.zs.length;i++){
+        const p0=sig(c.zs[i]);
+        let z2=A2*c.zs[i]+B2; z2=Math.min(c.zs[i]+0.8,Math.max(c.zs[i]-0.8,z2));
+        const p1=sig(z2);
+        llB-=c.ys[i]?Math.log(Math.max(1e-12,p0)):Math.log(Math.max(1e-12,1-p0));
+        llA-=c.ys[i]?Math.log(Math.max(1e-12,p1)):Math.log(Math.max(1e-12,1-p1));
+      }
+      llB/=c.zs.length; llA/=c.zs.length;
+      logitCalib.push({group:g,n:c.n,A:+A2.toFixed(4),B:+B2.toFixed(4),loglossBefore:+llB.toFixed(4),loglossAfter:+llA.toFixed(4)});
+    }
+    logitCalib.sort((a,b)=>b.n-a.n);
+    logitCalibCache=logitCalib;
+    if(autoCalibMeta) autoCalibMeta.logitCalibration={cells:logitCalib.slice(0,10),note:"Per-group logit-space recalibration (z' = A·logit(p)+B) fitted on the full resolved ledger; shrunk toward identity by n/(n+60), both classes ≥15 required, applied shift bounded |Δlogit| ≤ 0.8; log-loss before/after is in-sample on the fitting ledger. Applied after the band/group/key layers, before the market anchor."};
   }catch(e){}
   const bandFactor=p2=>{ const b=bandCalib[Math.min(4,Math.floor(Math.min(0.9999,Math.max(0,p2))*5))]; return b&&b.factor?b.factor:1; };
   const groupFactor=(key,p2)=>{ const g=grpOf(key); const bi=Math.min(4,Math.floor(Math.min(0.9999,Math.max(0,p2))*5)); const c=groupCalibCache.find(x=>x.group===g&&x.band===bandCalib[bi].band); return c&&c.factor?c.factor:1; };
   const keyFactor=key=>{ const c=keyCalibCache.find(x=>x.key===key); return c&&c.factor?c.factor:1; };
+  const logitApply=(key,p2)=>{ const g=grpOf(key); const c=logitCalibCache.find(x=>x.group===g); if(!c) return p2;
+    const p0=Math.min(0.9995,Math.max(0.0005,p2)); const z=Math.log(p0/(1-p0));
+    let z2=c.A*z+c.B; z2=Math.min(z+0.8,Math.max(z-0.8,z2));
+    const p3=1/(1+Math.exp(-z2)); return Math.abs(p3-p2)<1e-9?p2:p3; };
   /* Stacking meta-learner: L2-logistic models over the ten per-paradigm probabilities,
      trained hourly on the resolved ledger to minimize log-loss. Applied only to keys
      with a published model (n >= 30), blended by sample size, bounded ±10%. */
@@ -529,6 +578,7 @@ async function buildArchive(day, retro=false){
         if(Object.keys(stack).length) base.stack = stack;
         let mk = buildMarkets(p, m, autoCalib).filter(x=>!x.key.startsWith('CS'));
         if(bandCalib.some(b=>b.factor!==1)||groupCalibCache.length||keyCalibCache.length) mk = mk.map(x=>{ let f=bandFactor(x.p)*groupFactor(x.key,x.p)*keyFactor(x.key)*stackFactor(x.key,p); f=Math.min(1.15,Math.max(0.85,f)); if(Math.abs(f-1)<1e-9) return x; const p2=Math.min(0.995,Math.max(0.005,x.p*f)); return { ...x, p:p2, risk:riskOf(p2,autoCalib), fair:1/p2 }; });
+        if(logitCalibCache.length) mk = mk.map(x=>{ const p2=logitApply(x.key,x.p); if(p2===x.p) return x; return { ...x, p:p2, risk:riskOf(p2,autoCalib), fair:1/p2 }; });
         /* Market-anchored blending: where a pre-kickoff de-vigged consensus from ≥2 real
            bookmakers exists, the engine probability is pulled toward it — weight scales
            with book count (α up to 0.25 at 20+ books) and the shift is clamped ±10%.
