@@ -412,3 +412,49 @@ details.more .inner{padding:0 14px 14px}
 .skel{border:1px solid var(--line-soft);border-radius:var(--r-lg);min-height:120px;background:rgba(150,196,255,.03)}
 .center{text-align:center}
 .mt0{margin-top:0}.mt1{margin-top:10px}.mt2{margin-top:18px}
+
+/* ============================================================
+   Motion system (build 800) — kinetic glass
+   Reveal choreography, data pulses, animated calibration bars,
+   engine pulse ring, expander slide. All pre-states are gated on
+   html.js so a JS-off reader sees everything instantly, and the
+   prefers-reduced-motion block resets every one of them.
+   ============================================================ */
+html.js .reveal{
+  opacity:0;transform:translateY(16px);
+  transition:opacity .7s var(--ease),transform .7s var(--ease);
+  transition-delay:var(--d,0ms);
+}
+html.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html.js .reveal{opacity:1;transform:none;transition:none}}
+
+.pulse-in{animation:pulsein .6s var(--ease) both}
+@keyframes pulsein{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+
+html.js .band .track i{transform:scaleX(0);transform-origin:left center;transition:transform 1.1s var(--ease) .15s}
+html.js .band.in .track i{transform:scaleX(1)}
+html.js .band .track u{opacity:0;transition:opacity .5s var(--ease) .95s}
+html.js .band.in .track u{opacity:.85}
+@media (prefers-reduced-motion:reduce){
+  html.js .band .track i{transform:none;transition:none}
+  html.js .band .track u{opacity:.85;transition:none}
+}
+
+details.more[open] .inner,footer.site details[open] .foot-note{animation:openslide .35s var(--ease)}
+@keyframes openslide{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+.status .dot{position:relative}
+.status .dot::after{
+  content:"";position:absolute;inset:-3px;border-radius:50%;
+  border:1px solid rgba(89,224,168,.5);animation:ring 2.6s var(--ease) infinite;
+}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}70%{transform:scale(1.7);opacity:0}100%{transform:scale(1.7);opacity:0}}
+
+.fcard{will-change:transform}
+
+.explorer-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+html:not(.js) .explorer-bar{display:none}
+.explorer-bar input{max-width:300px;flex:1 1 220px}
+tr.hide{display:none}
+tr.flash td{animation:rowflash 1.4s var(--ease)}
+@keyframes rowflash{0%{background:rgba(84,224,255,.14)}100%{background:transparent}}

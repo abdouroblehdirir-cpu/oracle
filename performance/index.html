@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=700">
+<link rel="stylesheet" href="../css/oracle.css?v=800">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -95,9 +95,13 @@
         from the same matches), so this table is evidence per market, not a pooled accuracy claim.</p>
       </div>
     </div>
+    <div class="explorer-bar">
+      <input class="ctrl" id="mktFilter" type="search" placeholder="Filter markets — try 1X2, over, BTTS…" aria-label="Filter market rows">
+      <span class="note-sm mono" id="mktCount" aria-live="polite"></span>
+    </div>
     <div class="tblwrap"><table class="tbl">
       <thead><tr><th>Market</th><th class="num">n</th><th class="num">Hits</th><th class="num">Hit rate</th><th class="num">Mean p</th><th class="num">Brier</th><th class="num">Log loss</th></tr></thead>
-      <tbody>
+      <tbody id="mktRows">
         <tr><td>Double chance 1X</td><td class="num">22</td><td class="num">17</td><td class="num">77.3%</td><td class="num">65.5%</td><td class="num">0.218</td><td class="num">0.636</td></tr>
         <tr><td>Double chance X2</td><td class="num">22</td><td class="num">15</td><td class="num">68.2%</td><td class="num">55.6%</td><td class="num">0.261</td><td class="num">0.724</td></tr>
         <tr><td>Double chance 12</td><td class="num">22</td><td class="num">12</td><td class="num">54.5%</td><td class="num">78.9%</td><td class="num">0.309</td><td class="num">0.840</td></tr>
@@ -198,7 +202,25 @@
   </div>
 </footer>
 
-<script src="../js/field.js?v=700"></script>
-<script src="../js/ui.js?v=700"></script>
+<script src="../js/field.js?v=800"></script>
+<script src="../js/ui.js?v=800"></script>
+<script>
+(function(){
+  var input=document.getElementById('mktFilter');
+  if(!input) return;
+  var rows=Array.prototype.slice.call(document.querySelectorAll('#mktRows tr'));
+  var count=document.getElementById('mktCount');
+  function upd(){
+    var q=input.value.trim().toLowerCase(), shown=0;
+    rows.forEach(function(tr){
+      var hit=!q||tr.textContent.toLowerCase().indexOf(q)>=0;
+      tr.classList.toggle('hide',!hit);
+      if(hit){shown++; if(q){tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash');}}
+    });
+    count.textContent=q?(shown+' of '+rows.length+' market rows'):'';
+  }
+  input.addEventListener('input',upd);
+})();
+</script>
 </body>
 </html>

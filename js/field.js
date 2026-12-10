@@ -53,25 +53,49 @@
         z: depth,
         r: (1.1 + Math.random() * 3.4) * depth,          /* px radius of the sprite */
         a: 0.05 + Math.random() * 0.16 * depth,          /* base alpha */
+        a0: 0,                                           /* set below — decay target */
         c: (Math.random() * 3) | 0,
         ph: Math.random() * Math.PI * 2,                 /* drift phase */
         sp: 0.00004 + Math.random() * 0.00012,           /* drift speed */
         dx: (Math.random() - 0.5) * 0.02 * depth,
         dy: (Math.random() - 0.5) * 0.02 * depth
       });
+      particles[particles.length - 1].a0 = particles[particles.length - 1].a;
     }
   }
 
   var mx = 0, my = 0, cmx = 0, cmy = 0;                  /* cursor target + eased */
-  var scrollN = 0, scrollE = 0;                          /* scroll target + eased */
+  var scrollN = 0, scrollE = 0, velN = 0, velE = 0;      /* scroll target + eased, velocity + eased */
+  var lastY = 0, lastT = 0;
   window.addEventListener('pointermove', function(e){
     mx = (e.clientX / Math.max(1, W)) - 0.5;
     my = (e.clientY / Math.max(1, H)) - 0.5;
   }, {passive:true});
   window.addEventListener('scroll', function(){
     scrollN = (window.scrollY || 0) / Math.max(1, H);
+    var now = performance.now(), dy = Math.abs((window.scrollY || 0) - lastY);
+    if(now > lastT){ velN = Math.min(2.2, velN + dy / Math.max(1, now - lastT) * 0.9); }
+    lastY = window.scrollY || 0; lastT = now;
   }, {passive:true});
   window.addEventListener('resize', resize, {passive:true});
+
+  /* data pulses: rendered content broadcasts its position and the
+     field answers with a radial impulse — data changes are visible */
+  document.addEventListener('oracle-pulse', function(e){
+    var d = e.detail || {}; var px = d.x, py = d.y;
+    if(px == null){ px = W / 2; py = H / 2; }
+    var R = 320;
+    for(var i = 0; i < particles.length; i++){
+      var p = particles[i];
+      var dx = p.x - px, dy2 = p.y - py;
+      var dist = Math.sqrt(dx * dx + dy2 * dy2);
+      if(dist > R || dist < 0.001) continue;
+      var k = (1 - dist / R) * 9 * p.z;
+      p.dx += (dx / dist) * k * 0.012;
+      p.dy += (dy2 / dist) * k * 0.012;
+      p.a = Math.min(0.34, p.a + k * 0.004);
+    }
+  });
 
   document.addEventListener('visibilitychange', function(){
     if(!document.hidden){ last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -85,14 +109,18 @@
     cmx += (mx - cmx) * 0.035;
     cmy += (my - cmy) * 0.035;
     scrollE += (scrollN - scrollE) * 0.06;
+    velE += (velN - velE) * 0.05; velN *= 0.94;
+    var boost = 1 + velE;
 
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
 
     for(var i = 0; i < particles.length; i++){
       var p = particles[i];
-      p.ph += p.sp * dt;
-      p.x += p.dx * dt; p.y += p.dy * dt;
+      p.ph += p.sp * dt * boost;
+      p.x += p.dx * dt * boost; p.y += p.dy * dt * boost;
+      p.dx *= 0.995; p.dy *= 0.995;
+      p.a += (p.a0 - p.a) * 0.01;
       if(p.x < -30) p.x = W + 30; else if(p.x > W + 30) p.x = -30;
       if(p.y < -30) p.y = H + 30; else if(p.y > H + 30) p.y = -30;
 
