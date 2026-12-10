@@ -57,27 +57,31 @@
   <section class="sec-head rv">
     <div>
       <span class="kicker">MODEL ARCHITECTURE</span>
-      <h2>100 Configurations · 6 Correlated Families · Zero Black Boxes</h2>
+      <h2>1100 Configurations · 10 Statistical Paradigms · Zero Black Boxes</h2>
       <p>Every specification is parameterized statistics over real league tables and real last-5 form. Variants share inputs and are correlated — not 1100 independent models, not AI agents. Everything below runs live in your browser.</p>
     </div>
     <span class="tag violet">ENGINE: oracle5d-1100-stacked-v4</span>
   </section>
 
   <!-- FAMILY CARDS -->
-  <section class="grid rv" style="grid-template-columns:repeat(3,1fr)" id="famGrid" aria-label="Statistical families">
-    <div class="glass5d panel" style="border-color:rgba(0,245,212,.3)"><small class="note">FAMILY POI · WEIGHT 22%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--cyan)">Poisson</h3><p class="note">Shrunk attack/defence strengths over a Bayesian prior; 22 home/away parameterizations (home factor 1.05 → 1.26).</p></div>
-    <div class="glass5d panel" style="border-color:rgba(139,92,246,.3)"><small class="note">FAMILY DC · WEIGHT 18%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--violet)">Dixon–Coles</h3><p class="note">Low-score dependency correction (ρ −0.010 → −0.095) applied to the Poisson base matrix.</p></div>
-    <div class="glass5d panel" style="border-color:rgba(245,158,11,.3)"><small class="note">FAMILY ELO · WEIGHT 12%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--amber)">Elo-Proxy Logistic</h3><p class="note">Points-per-game logistic with twelve home-advantage / scale pairs (60–170 / 200–310).</p></div>
-    <div class="glass5d panel" style="border-color:rgba(56,189,248,.3)"><small class="note">FAMILY NB · WEIGHT 14%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--sky)">Negative Binomial</h3><p class="note">Overdispersed goal counts (r = 3 → 16) for high-variance fixtures.</p></div>
-    <div class="glass5d panel" style="border-color:rgba(52,211,153,.3)"><small class="note">FAMILY FORM · WEIGHT 18%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--emerald)">Form-Weighted</h3><p class="note">Real last-5 strings modulate λ with eighteen sensitivity levels (0.25 → 1.10).</p></div>
-    <div class="glass5d panel" style="border-color:rgba(255,42,109,.3)"><small class="note">FAMILY BAYES · WEIGHT 16%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--crimson)">Heavy-Bayesian Shrinkage</h3><p class="note">λ shrunk toward the league mean with prior weight 0.70 → 1.00 for small samples.</p></div>
+  <section class="grid rv" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))" id="famGrid" aria-label="Statistical families">
+    <div class="glass5d panel" style="border-color:rgba(0,245,212,.3)"><small class="note">FAMILY POI · WEIGHT 19.8%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--cyan)">Poisson</h3><p class="note">Shrunk attack/defence strengths over a Bayesian prior; 220 home/away parameterizations (home factor 1.05 → 1.26).</p></div>
+    <div class="glass5d panel" style="border-color:rgba(139,92,246,.3)"><small class="note">FAMILY DC · WEIGHT 16.2%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--violet)">Dixon–Coles</h3><p class="note">Low-score dependency correction (ρ −0.010 → −0.095) applied to the Poisson base matrix.</p></div>
+    <div class="glass5d panel" style="border-color:rgba(245,158,11,.3)"><small class="note">FAMILY ELO · WEIGHT 10.8%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--amber)">Elo-Proxy Logistic</h3><p class="note">Points-per-game logistic with 120 home-advantage / scale pairs (60–170 / 200–310).</p></div>
+    <div class="glass5d panel" style="border-color:rgba(56,189,248,.3)"><small class="note">FAMILY NB · WEIGHT 12.6%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--sky)">Negative Binomial</h3><p class="note">Overdispersed goal counts (r = 3 → 16) for high-variance fixtures.</p></div>
+    <div class="glass5d panel" style="border-color:rgba(52,211,153,.3)"><small class="note">FAMILY FORM · WEIGHT 16.2%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--emerald)">Form-Weighted</h3><p class="note">Real last-5 strings modulate λ with 180 sensitivity levels (0.25 → 1.10).</p></div>
+    <div class="glass5d panel" style="border-color:rgba(255,42,109,.3)"><small class="note">FAMILY BAYES · WEIGHT 14.4%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--crimson)">Heavy-Bayesian Shrinkage</h3><p class="note">λ shrunk toward the league mean with prior weight 0.70 → 1.00 for small samples.</p></div>
+    <div class="glass5d panel" style="border-color:rgba(0,245,212,.2)"><small class="note">FAMILY BVP · WEIGHT 4%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--cyan)">Bivariate Poisson</h3><p class="note">Karlis–Ntzoufras shared-covariance goal process (λ₃ 0.005 → 0.15); 30 configurations.</p></div>
+    <div class="glass5d panel" style="border-color:rgba(139,92,246,.2)"><small class="note">FAMILY SKM · WEIGHT 2.5%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--violet)">Skellam</h3><p class="note">Goal-difference-first distribution (variance ×0.75 → 1.35); 20 configurations.</p></div>
+    <div class="glass5d panel" style="border-color:rgba(245,158,11,.2)"><small class="note">FAMILY NRM · WEIGHT 2.5%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--amber)">Gaussian Approximation</h3><p class="note">Normal approximation to the score matrix (σ ×0.90 → 1.70); 20 configurations.</p></div>
+    <div class="glass5d panel" style="border-color:rgba(255,42,109,.2)"><small class="note">FAMILY DBT · WEIGHT 1%</small><h3 style="margin:8px 0 6px;font-size:17px;color:var(--crimson)">Davidson Bradley–Terry</h3><p class="note">Pairwise comparison with an explicit draw term (β 1.5 → 4.5, ν 0.8 → 1.4); 30 configurations.</p></div>
   </section>
 
   <!-- SIMULATOR STUDIO -->
   <section class="glass5d panel rv" style="border-color:rgba(0,245,212,.25)" aria-label="Simulator studio">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)">
       <div>
-        <span class="tag cyan">QUANTUM SANDBOX · LIVE 100-CONFIG ENGINE</span>
+        <span class="tag cyan">QUANTUM SANDBOX · LIVE 1100-CONFIG ENGINE</span>
         <h2 style="margin-top:10px">Custom Fixture 5D Simulator</h2>
         <p class="note" style="margin-top:6px">Pick any two real clubs from the verified standings snapshot. The exact production engine (predictMatch) runs in-browser — real inputs only; clubs without table rows stay unavailable.</p>
       </div>
@@ -216,7 +220,7 @@
     out.innerHTML = '<div class="scan" aria-hidden="true"></div>'
       +'<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">'
       +'<h3 style="font-size:20px">'+esc(th.name)+' <span style="color:var(--ink-4)">vs</span> '+esc(ta.name)+'</h3>'
-      +'<span class="tag cyan">100 CONFIGS · 6 FAMILIES</span></div>'
+      +'<span class="tag cyan">1100 CONFIGS · 10 PARADIGMS</span></div>'
       +'<div class="x12" style="margin:14px 0">'
       +'<div class="cell top"><small>HOME 1</small><b>'+pct(x.h)+'</b></div>'
       +'<div class="cell"><small>DRAW X</small><b>'+pct(x.d)+'</b></div>'
