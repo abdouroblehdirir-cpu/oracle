@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10T19:00:29.488Z",
+  "generated": "2026-12-10T20:00:24.210Z",
   "engine": "oracle5d-100-config-v2",
   "legSizes": [
     6,
@@ -774,8 +774,8 @@
       "mode": "prospective",
       "combinedP": 0.576086,
       "fairOdds": 1.7359,
-      "settled": 0,
-      "hits": 0,
+      "settled": 3,
+      "hits": 3,
       "status": "PENDING",
       "legList": [
         {
@@ -840,7 +840,7 @@
         }
       ],
       "digest": "755719a3b43802c51195be581d618d11a3b1020d631eb4786c2b33c62345adb6",
-      "legsSettled": 0
+      "legsSettled": 3
     },
     {
       "date": "2026-12-10",
@@ -850,8 +850,8 @@
       "mode": "prospective",
       "combinedP": 0.510454,
       "fairOdds": 1.959,
-      "settled": 0,
-      "hits": 0,
+      "settled": 3,
+      "hits": 3,
       "status": "PENDING",
       "legList": [
         {
@@ -926,7 +926,7 @@
         }
       ],
       "digest": "f45d2f8110a41e601e98a9acfe78785e05ce390c9ee00281bc538704ef596766",
-      "legsSettled": 0
+      "legsSettled": 3
     },
     {
       "date": "2026-12-10",
@@ -936,8 +936,8 @@
       "mode": "prospective",
       "combinedP": 0.451783,
       "fairOdds": 2.2135,
-      "settled": 0,
-      "hits": 0,
+      "settled": 4,
+      "hits": 4,
       "status": "PENDING",
       "legList": [
         {
@@ -1022,7 +1022,7 @@
         }
       ],
       "digest": "964534499208dff81a720ab04036fce6d3d85454a3c0c9f099fe0e42d867e188",
-      "legsSettled": 0
+      "legsSettled": 4
     },
     {
       "date": "2026-12-10",
@@ -1032,8 +1032,8 @@
       "mode": "prospective",
       "combinedP": 0.349296,
       "fairOdds": 2.8629,
-      "settled": 0,
-      "hits": 0,
+      "settled": 6,
+      "hits": 6,
       "status": "PENDING",
       "legList": [
         {
@@ -1138,7 +1138,7 @@
         }
       ],
       "digest": "9ac1fa5dbc3a1082e48083f03096b3aa9164075981ab8790aa7e0bfbad070e73",
-      "legsSettled": 0
+      "legsSettled": 6
     },
     {
       "date": "2026-12-10",
@@ -1148,8 +1148,8 @@
       "mode": "prospective",
       "combinedP": 0.150109,
       "fairOdds": 6.6618,
-      "settled": 0,
-      "hits": 0,
+      "settled": 7,
+      "hits": 7,
       "status": "PENDING",
       "legList": [
         {
@@ -1304,7 +1304,7 @@
         }
       ],
       "digest": "24069a5052f279514e4ef32daef19fefd581a4b0d83c0fae4f6aeaa721fe309b",
-      "legsSettled": 0
+      "legsSettled": 7
     },
     {
       "date": "2026-12-10",
@@ -1314,8 +1314,8 @@
       "mode": "prospective",
       "combinedP": 0.054386,
       "fairOdds": 18.3871,
-      "settled": 0,
-      "hits": 0,
+      "settled": 8,
+      "hits": 8,
       "status": "PENDING",
       "legList": [
         {
@@ -1520,7 +1520,7 @@
         }
       ],
       "digest": "0e5ab9045d17ed6aa2fecc8d6722363417645f1afa6abbd022fcf11f66dba2f1",
-      "legsSettled": 0
+      "legsSettled": 8
     },
     {
       "date": "2026-12-09",
