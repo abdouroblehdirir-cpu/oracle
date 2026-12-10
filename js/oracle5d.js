@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · 5D — spatial experience engine (build 528)
+   ORACLE Ω · 5D — spatial experience engine (build 529)
    Purely cosmetic. Never touches prediction data. Pauses for
    prefers-reduced-motion and hidden tabs.
    - Living spatial field: drifting particles + perspective grid
@@ -72,7 +72,7 @@ window.o5dToast = function(msg){
 };
 
 /* ---------- depth modes ---------- */
-var DEPTHS=['CALM','HYPER','QUANTUM'], depthIx=1;
+var DEPTHS=['CALM','HYPER','MAX'], depthIx=1;
 window.o5dCycleDepth = function(){
   depthIx=(depthIx+1)%DEPTHS.length;
   var lbl=document.getElementById('depthLabel'); if(lbl) lbl.textContent=DEPTHS[depthIx];
