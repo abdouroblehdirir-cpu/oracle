@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-10T00:17:29.091Z",
+  "engine": "oracle5d-1100-stacked-v4",
+  "minSample": 30,
+  "note": "Stacking meta-learner over ten paradigm outputs (L2 logistic, trained on the resolved ledger to minimize log-loss; Brier reported). In-sample metrics until out-of-sample history accumulates. Unpublished keys fall back to the static ensemble prior.",
+  "keys": {
+    "H": {
+      "n": 0,
+      "published": false
+    },
+    "D": {
+      "n": 0,
+      "published": false
+    },
+    "A": {
+      "n": 0,
+      "published": false
+    },
+    "O2.5": {
+      "n": 0,
+      "published": false
+    },
+    "BttsY": {
+      "n": 0,
+      "published": false
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schema": "oracle-historical-research-v2",
-  "generatedAt": "2026-12-09T23:54:18.411Z",
+  "generatedAt": "2026-12-10T00:17:29.205Z",
   "methodology": "prospective-deduplicated-market-v1",
   "coverage": {
     "archives": 6,
@@ -56,14 +56,14 @@
       "fixtures": 43,
       "fixturesWithMarkets": 43,
       "marketRows": 662,
-      "engine": "oracle5d-1000-config-v3"
+      "engine": "oracle5d-1100-stacked-v4"
     },
     {
       "date": "2026-12-11",
       "fixtures": 35,
       "fixturesWithMarkets": 35,
       "marketRows": 1190,
-      "engine": "oracle5d-1000-config-v3"
+      "engine": "oracle5d-1100-stacked-v4"
     }
   ],
   "overall": {

@@ -456,6 +456,32 @@ async function buildArchive(day, retro=false){
   const bandFactor=p2=>{ const b=bandCalib[Math.min(4,Math.floor(Math.min(0.9999,Math.max(0,p2))*5))]; return b&&b.factor?b.factor:1; };
   const groupFactor=(key,p2)=>{ const g=grpOf(key); const bi=Math.min(4,Math.floor(Math.min(0.9999,Math.max(0,p2))*5)); const c=groupCalibCache.find(x=>x.group===g&&x.band===bandCalib[bi].band); return c&&c.factor?c.factor:1; };
   const keyFactor=key=>{ const c=keyCalibCache.find(x=>x.key===key); return c&&c.factor?c.factor:1; };
+  /* Stacking meta-learner: L2-logistic models over the ten per-paradigm probabilities,
+     trained hourly on the resolved ledger to minimize log-loss. Applied only to keys
+     with a published model (n >= 30), blended by sample size, bounded ±10%. */
+  let stackModel=null;
+  try{ stackModel=JSON.parse(fs.readFileSync(path.join(DATA,'stack.json'),'utf8')); }catch(e){}
+  /* 1X2 features come from all ten paradigms; O/U and BTTS only from the eight
+     score-matrix paradigms (Elo and Davidson emit no goal-level distribution). */
+  const X12_PARAS=['POI','DC','ELO','NB','FORM','BAY','BVP','SKM','NRM','DBT'];
+  const MATRIX_PARAS=['POI','DC','NB','FORM','BAY','BVP','SKM','NRM'];
+  const stackFeat=(p,key)=>{ const pg=p.paradigms||{};
+    const v=pa=>key==='H'?pg[pa]&&pg[pa].h:key==='D'?pg[pa]&&pg[pa].d:key==='A'?pg[pa]&&pg[pa].a:key==='O2.5'?pg[pa]&&pg[pa].o25:key==='BttsY'?pg[pa]&&pg[pa].btts:null;
+    const list=(key==='H'||key==='D'||key==='A')?X12_PARAS:MATRIX_PARAS;
+    const vals=list.map(pa=>{ const x=v(pa); return (x==null||!Number.isFinite(x))?null:x; });
+    return {list, vals}; };
+  const stackFactor=(key,p2)=>{
+    const km=stackModel&&stackModel.keys&&stackModel.keys[key];
+    if(!km||!km.published||!km.weights) return 1;
+    const {list,vals}=stackFeat(p2,key);
+    if(vals.some(v=>v===null)) return 1;
+    const wlist=Object.keys(km.weights);
+    let z=km.intercept;
+    wlist.forEach(pa=>{ const i=list.indexOf(pa); if(i<0) return; const c=Math.min(0.999,Math.max(0.001,vals[i])); z+=km.weights[pa]*Math.log(c/(1-c)); });
+    const pStack=1/(1+Math.exp(-z));
+    const w=km.n/(km.n+50);
+    return Math.min(1.1,Math.max(0.9,1+w*(pStack/p2-1)));
+  };
   const out = matches.map(m=>{
     const prior = previousById.get(String(m.id));
     const base = { id:m.id, league:m.league, kickoff:m.kickoff, state:m.state, completed:m.completed,
@@ -480,8 +506,10 @@ async function buildArchive(day, retro=false){
       const p = predictMatch(m, tables[m.league]||[], intel);
       if(p){
         if(intel && (intel.home||intel.away||intel.h2h)) base.teamIntel = intel;
+        const stack={}; ['H','D','A','O2.5','BttsY'].forEach(key=>{ const {list,vals}=stackFeat(p,key); if(!vals.some(v=>v===null)){ const o={}; list.forEach((pa,i)=>o[pa]=+vals[i].toFixed(4)); stack[key]=o; } });
+        if(Object.keys(stack).length) base.stack = stack;
         let mk = buildMarkets(p, m, autoCalib).filter(x=>!x.key.startsWith('CS'));
-        if(bandCalib.some(b=>b.factor!==1)||groupCalibCache.length||keyCalibCache.length) mk = mk.map(x=>{ let f=bandFactor(x.p)*groupFactor(x.key,x.p)*keyFactor(x.key); f=Math.min(1.15,Math.max(0.85,f)); if(Math.abs(f-1)<1e-9) return x; const p2=Math.min(0.995,Math.max(0.005,x.p*f)); return { ...x, p:p2, risk:riskOf(p2,autoCalib), fair:1/p2 }; });
+        if(bandCalib.some(b=>b.factor!==1)||groupCalibCache.length||keyCalibCache.length) mk = mk.map(x=>{ let f=bandFactor(x.p)*groupFactor(x.key,x.p)*keyFactor(x.key)*stackFactor(x.key,p); f=Math.min(1.15,Math.max(0.85,f)); if(Math.abs(f-1)<1e-9) return x; const p2=Math.min(0.995,Math.max(0.005,x.p*f)); return { ...x, p:p2, risk:riskOf(p2,autoCalib), fair:1/p2 }; });
         base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); const mkt=marketConsensusFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), risk:x.risk, reason:x.reason, fair:x.fair!=null?+x.fair.toFixed(2):undefined, odds:oddsResult.odds, mkt:mkt||undefined, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,identity:oddsResult.identity||null,checkedAt:generatedAt.toISOString()} }; });
         const CORE_PICK_KEYS = ['H','D','A','1X','X2','12','O1.5','U1.5','O2.5','U2.5','O3.5','U3.5','BttsY','BttsN'];
         const primary = mk.find(x=>CORE_PICK_KEYS.includes(x.key));
@@ -494,7 +522,7 @@ async function buildArchive(day, retro=false){
           fixture: { id:m.id, league:m.league, kickoff:m.kickoff,
             homeId:m.home.id, awayId:m.away.id },
           source: 'ESPN scoreboard',
-          model: 'oracle5d-1000-config-v3',
+          model: 'oracle5d-1100-stacked-v4',
           marketsVersion: 'prospective-market-v2',
           quality: forecastInputQuality(m, tables[m.league]||[], standingsRetrievedAt)
         };
@@ -511,7 +539,7 @@ async function buildArchive(day, retro=false){
   }
   out.sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)));
   const archive = { date:d, generated:previous&&previous.generated||generatedAt.toISOString(),
-    updated:generatedAt.toISOString(), retro, engine:'oracle5d-1000-config-v3', marketsVersion:'prospective-market-v2', autoCalibration:autoCalibMeta, matches:out };
+    updated:generatedAt.toISOString(), retro, engine:'oracle5d-1100-stacked-v4', marketsVersion:'prospective-market-v2', autoCalibration:autoCalibMeta, stackLearner:stackModel?{generatedAt:stackModel.generatedAt,published:Object.entries(stackModel.keys).filter(([,v])=>v.published).map(([k,v])=>({key:k,n:v.n}))}:null, matches:out };
   fs.writeFileSync(archivePath, JSON.stringify(archive));
   return archive;
 }

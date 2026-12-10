@@ -1,10 +1,15 @@
 /* ============ ORACLE 5D — Multi-model quantitative ensemble ============
-   Six independent statistical model families, computed from real league-table data:
+   Ten statistical paradigms, computed from real league-table data:
    M1 Poisson (shrunk attack/defence strengths)      M2 Dixon-Coles adjusted Poisson
    M3 Elo-proxy logistic (points-per-game based)     M4 Negative-binomial dispersion
    M5 Form-weighted Poisson (real last-5 strings)    M6 Heavy-Bayesian shrinkage Poisson
-   Final markets come from the weighted-consensus score matrix. No invented data: any
-   market is shown only when the model inputs (real standings + real form) exist.  */
+   M7 Bivariate Poisson (Karlis–Ntzoufras covariance)  M8 Skellam goal-difference first
+   M9 Gaussian score approximation                  M10 Davidson Bradley–Terry pairwise
+   Final markets come from the weighted-consensus score matrix; a stacking meta-learner
+   (trained hourly on the resolved ledger to minimize log-loss/Brier) reweights the
+   paradigm outputs on top. No invented data: any market is shown only when the model
+   inputs (real standings + real form) exist. The ten paradigms share the same real
+   inputs, so they are structurally distinct but not statistically independent.  */
 const MAXG = 9;
 const FACT = (()=>{const f=[1];for(let i=1;i<=40;i++)f[i]=f[i-1]*i;return f;})();
 const LGAMMA=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
@@ -84,6 +89,53 @@ function eloProbs(sh, sa, homeAdv=110, scale=260){
   const s = pH+pD+pA;
   return {h:pH/s, d:pD/s, a:pA/s};
 }
+function bivPoissonMatrix(lh, la, l3, max){
+  const l1=Math.max(lh-l3,1e-4), l2=Math.max(la-l3,1e-4);
+  const M=[];
+  for(let h=0;h<=max;h++){ M.push([]);
+    for(let a=0;a<=max;a++){
+      let s=0;
+      for(let k=0;k<=Math.min(h,a);k++)
+        s+=Math.pow(l1,h-k)/FACT[h-k]*Math.pow(l2,a-k)/FACT[a-k]*Math.pow(l3,k)/FACT[k];
+      M[h][a]=s;
+    } }
+  return normMatrix(M.map(r=>r.map(v=>v*Math.exp(-(l1+l2+l3)))));
+}
+function skellamMatrix(lh, la, nu, max){
+  const l1=lh/nu, l2=la/nu;
+  const diag=[];
+  for(let d=-max;d<=max;d++){
+    let s=0; for(let k=0;k<=40;k++){ const i=k+d; if(i>=0&&i<=40) s+=pois(l1,i)*pois(l2,k); }
+    diag[d+max]=s;
+  }
+  const M=[];
+  for(let h=0;h<=max;h++){ M.push(new Array(max+1).fill(0)); }
+  for(let d=-max;d<=max;d++){
+    const cells=[];
+    for(let h=0;h<=max;h++){ const a=h-d; if(a>=0&&a<=max){ const w=pois(l1,h)*pois(l2,a); cells.push([h,a,w]); } }
+    const wsum=cells.reduce((s,c)=>s+c[2],0);
+    cells.forEach(([h,a,w])=>{ M[h][a]=diag[d+max]*(wsum?w/wsum:0); });
+  }
+  return normMatrix(M);
+}
+const ncdf=z=>{ const t=1/(1+0.2316419*Math.abs(z)); const d=0.3989423*Math.exp(-z*z/2);
+  const p=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+  return z>0?1-p:p; };
+function normalMatrix(lh, la, k, max){
+  const sh=k*Math.sqrt(Math.max(lh,1e-4)), sa=k*Math.sqrt(Math.max(la,1e-4));
+  const marg=(mu,s)=>{ const m=[]; for(let g=0;g<=max;g++)
+    m[g]=g===0?ncdf((0.5-mu)/s):ncdf((g+0.5-mu)/s)-ncdf((g-0.5-mu)/s); return m; };
+  const mh=marg(lh,sh), ma=marg(la,sa);
+  const M=[];
+  for(let h=0;h<=max;h++){ M.push([]); for(let a=0;a<=max;a++) M[h][a]=mh[h]*ma[a]; }
+  return normMatrix(M);
+}
+function davidsonProbs(sh, sa, beta, nu){
+  const muH=Math.pow(Math.max(sh.ppg,0.01),beta)*Math.max(sh.atk,0.05);
+  const muA=Math.pow(Math.max(sa.ppg,0.01),beta)*Math.max(sa.atk,0.05);
+  const dr=nu*Math.sqrt(muH*muA), Z=muH+muA+dr;
+  return {h:muH/Z, d:dr/Z, a:muA/Z};
+}
 function negBinMatrix(lh, la, r){
   const q = r/(r+lh), p = r/(r+la);
   const nb=(k,q)=>{ // P(k) for NB with r successes, prob q (failures ~ goals)
@@ -143,13 +195,16 @@ function predictMatch(match,standings,intel){
  const aRole=intel&&intel.away&&intel.away.splits?roleEdge(intel.away.splits.away):0;
  const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa)*(1+h2hShift)*(1+hRole)*(1+hRest)*(1+hSos);
  const baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh)*(1-h2hShift)*(1+aRole)*(1+aRest)*(1+aSos);
- const models=[],familyWeights={POI:.22,DC:.18,ELO:.12,NB:.14,FORM:.18,BAY:.16};
- const familyCounts={POI:220,DC:180,ELO:120,NB:140,FORM:180,BAY:160};
+ /* Weights: the six established families scaled to share 90% of the ensemble, the four
+    newer paradigms (distinct mathematical constructions) hold the remaining 10% as a
+    bounded prior — the stacking meta-learner refines these weights from real outcomes. */
+ const models=[],familyWeights={POI:.198,DC:.162,ELO:.108,NB:.126,FORM:.162,BAY:.144,BVP:.04,SKM:.025,NRM:.025,DBT:.01};
+ const familyCounts={POI:220,DC:180,ELO:120,NB:140,FORM:180,BAY:160,BVP:30,SKM:20,NRM:20,DBT:30};
  const add=(family,index,name,M,x12=null)=>models.push({key:family+String(index).padStart(2,'0'),family,name,weight:familyWeights[family]/familyCounts[family],M,x12});
- /* 1000 parameterized specifications in six correlated statistical families — one uniform
-    0.1% ensemble weight each, preserving the family weights (POI 22% · DC 18% · ELO 12% ·
-    NB 14% · FORM 18% · BAY 16%). Not 1000 independent agents: a denser integration grid
-    over the same evidence, deterministic and bounded to the same parameter ranges. */
+ /* 1100 parameterized specifications across ten statistical paradigms — a denser
+    integration grid (1000) over the six established families plus exactly 100 configs
+    across four structurally distinct new paradigms. Not independent agents: all
+    specifications share the same real inputs, deterministic and range-bounded. */
  const lin=(n,a,b)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
  const hfs=lin(20,1.05,1.26),afs=lin(11,0.896,0.98);
  let pi=0; for(const hv of hfs) for(const av of afs){ pi++; add('POI',pi,'Poisson · home/away prior '+pi,scoreMatrix(baseH*hv/1.13,baseA*av/.95,MAXG)); }
@@ -163,18 +218,40 @@ function predictMatch(match,standings,intel){
  for(let i=0;i<180;i++){const s=fs[i];add('FORM',i+1,'Form-weighted Poisson · sensitivity '+s.toFixed(3),scoreMatrix(baseH*(1+(fh/fa-1)*s),baseA*(1+(fa/fh-1)*s),MAXG));}
  const ws=lin(160,0.70,1.00).map(v=>+v.toFixed(4));
  for(let i=0;i<160;i++){const w=ws[i];add('BAY',i+1,'Bayesian shrinkage · prior weight '+w.toFixed(3),scoreMatrix(baseH*w+ctx.avgGoals*(1-w),baseA*w+ctx.avgGoals*(1-w),MAXG));}
+ const l3s=lin(30,0.005,0.15).map(v=>+v.toFixed(4));
+ for(let i=0;i<30;i++)add('BVP',i+1,'Bivariate Poisson · covariance λ₃ '+l3s[i].toFixed(3),bivPoissonMatrix(baseH,baseA,l3s[i],MAXG));
+ const nus=lin(20,0.75,1.35).map(v=>+v.toFixed(3));
+ for(let i=0;i<20;i++)add('SKM',i+1,'Skellam goal-difference · variance ×'+nus[i].toFixed(2),skellamMatrix(baseH,baseA,nus[i],MAXG));
+ const ks=lin(20,0.90,1.70).map(v=>+v.toFixed(3));
+ for(let i=0;i<20;i++)add('NRM',i+1,'Gaussian score approx · σ scale '+ks[i].toFixed(2),normalMatrix(baseH,baseA,ks[i],MAXG));
+ const bts=lin(10,1.5,4.5).map(v=>+v.toFixed(2)),nuds=lin(3,0.8,1.4).map(v=>+v.toFixed(2));
+ let di=0; for(const bt of bts) for(const nd of nuds){ di++; add('DBT',di,'Davidson Bradley–Terry · β '+bt.toFixed(2)+' / draw ν '+nd.toFixed(2),null,davidsonProbs(sh,sa,bt,nd)); }
  const mm=models.filter(m=>m.M),mw=mm.reduce((s,m)=>s+m.weight,0),E=[];
  for(let h=0;h<=MAXG;h++){E.push([]);for(let a=0;a<=MAXG;a++)E[h][a]=mm.reduce((s,m)=>s+m.weight*m.M[h][a],0)/mw;}
  const EM=normMatrix(E),sumW=models.reduce((s,m)=>s+m.weight,0),x12={h:0,d:0,a:0};
  models.forEach(m=>{const p=m.M?(()=>{const z=matrixTotals(m.M);return {h:z.h,d:z.d,a:z.a};})():m.x12;x12.h+=m.weight*p.h/sumW;x12.d+=m.weight*p.d/sumW;x12.a+=m.weight*p.a/sumW;});
  const x=norm3(x12),blended=blendMatrixWithX12(EM,x),totals=matrixTotals(blended.M);
+ /* Per-paradigm aggregates feed the stacking meta-learner (trained on the resolved ledger). */
+ const paradigms={};
+ for(const f of Object.keys(familyCounts)){
+   const ms=models.filter(m=>m.family===f), mms=ms.filter(m=>m.M), wsum=ms.reduce((s,m)=>s+m.weight,0);
+   const agg={h:0,d:0,a:0,o25:null,btts:null};
+   if(mms.length){
+     const wm=mms.reduce((s,m)=>s+m.weight,0),F=[];
+     for(let h=0;h<=MAXG;h++){F.push([]);for(let a=0;a<=MAXG;a++)F[h][a]=mms.reduce((s,m)=>s+m.weight*m.M[h][a],0)/wm;}
+     const t=matrixTotals(normMatrix(F)); agg.h=t.h;agg.d=t.d;agg.a=t.a;agg.o25=t.o25;agg.btts=t.btts;
+   } else {
+     ms.forEach(m=>{agg.h+=m.weight*m.x12.h/wsum;agg.d+=m.weight*m.x12.d/wsum;agg.a+=m.weight*m.x12.a/wsum;});
+   }
+   paradigms[f]={h:+agg.h.toFixed(4),d:+agg.d.toFixed(4),a:+agg.a.toFixed(4),o25:agg.o25!=null?+agg.o25.toFixed(4):null,btts:agg.btts!=null?+agg.btts.toFixed(4):null};
+ }
  const lt=baseH+baseA,l1=0.45*lt,l2=0.55*lt;
  totals.h1o05=1-Math.exp(-l1); totals.h1u05=1-totals.h1o05;
  totals.h1o15=1-Math.exp(-l1)*(1+l1); totals.h1u15=1-totals.h1o15;
  totals.h2o05=1-Math.exp(-l2); totals.h2u05=1-totals.h2o05;
  totals.h2o15=1-Math.exp(-l2)*(1+l2); totals.h2u15=1-totals.h2o15;
  const intelInputs={home:h5?{last5:h5.last5,gp:h5.gp,gf:h5.gf,ga:h5.ga,recent:h5.recent||null}:null,away:a5?{last5:a5.last5,gp:a5.gp,gf:a5.gf,ga:a5.ga,recent:a5.recent||null}:null,h2h:hh,h2hShift:+h2hShift.toFixed(4),roleShifts:{home:+hRole.toFixed(4),away:+aRole.toFixed(4)},restShifts:{home:+hRest.toFixed(4),away:+aRest.toFixed(4)},sosShifts:{home:+hSos.toFixed(4),away:+aSos.toFixed(4)}};
- return {lamH:baseH,lamA:baseA,models,modelCount:1000,familyCount:6,matrix:blended.M,totals,x12:x,inputs:{th,ta,sh,sa,ctx,fh,fa,intel:intelInputs}};
+ return {lamH:baseH,lamA:baseA,models,modelCount:1100,familyCount:10,paradigms,matrix:blended.M,totals,x12:x,inputs:{th,ta,sh,sa,ctx,fh,fa,intel:intelInputs}};
 }
 function norm3(o){ const s=o.h+o.d+o.a; return {h:o.h/s, d:o.d/s, a:o.a/s}; }
 function blendMatrixWithX12(M, x12){

@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 523)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 524)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -201,7 +201,7 @@ function fixtureDetail(m){
   const safe = all.filter(mk=>mk.p>=0.70);
   const value = all.filter(mk=>mk.p<0.70 && mk.p>=0.55);
   const rest = all.filter(mk=>mk.p<0.55);
-  const reasonOf = mk => mk.reason ? esc(mk.reason) : 'Consensus of the 1000-configuration ensemble';
+  const reasonOf = mk => mk.reason ? esc(mk.reason) : 'Consensus of the 1100-configuration ensemble';
   const mktOf = mk => mk.mkt && Number.isFinite(mk.mkt.p)
     ? '<b>'+pct(mk.mkt.p)+'</b><span class="note"> · '+mk.mkt.books+'bk</span>'
     : '<span class="note">—</span>';
@@ -229,7 +229,7 @@ function fixtureDetail(m){
   return '<div class="top" style="display:flex;justify-content:space-between;gap:10px;font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3)">'
     +'<span>'+lg.c+' '+esc(lg.n)+' · '+esc(String(m.id))+'</span>'+stateChip(m)+'</div>'
     +'<h3 style="margin:12px 0 4px;font-size:22px">'+esc(m.home.name)+' <span style="color:var(--ink-4)">vs</span> '+esc(m.away.name)+'</h3>'
-    +'<p class="note">Kickoff '+o5dEat(m.kickoff)+' · forecast locked '+o5dEat(eng)+' · engine '+esc(m.engine||'oracle5d-1000-config-v3')+'</p>'
+    +'<p class="note">Kickoff '+o5dEat(m.kickoff)+' · forecast locked '+o5dEat(eng)+' · engine '+esc(m.engine||'oracle5d-1100-stacked-v4')+'</p>'
     +intelStrip
     +'<div class="x12" style="margin:14px 0">'
     +'<div class="cell"><small>HOME 1</small><b>'+(x.h!=null?pct(x.h):'—')+'</b></div>'
@@ -241,7 +241,7 @@ function fixtureDetail(m){
         + board(t('board_full'),t('board_full_note'),rest)
       : '<p class="note">No market rows stored for this fixture.</p>')
     +'<p class="note" style="margin-top:12px">'+t('mkt_note')+'</p>'
-    +'<p class="note">Probabilities are estimates from the 1000-configuration statistical ensemble with visible uncertainty — not guarantees and not betting advice. Prices are historical snapshot observations, never executable bets. Half-time markets settle only from verified half-time scores; missing data stays unscored, never guessed.</p>';
+    +'<p class="note">Probabilities are estimates from the 1100-configuration statistical ensemble with visible uncertainty — not guarantees and not betting advice. Prices are historical snapshot observations, never executable bets. Half-time markets settle only from verified half-time scores; missing data stays unscored, never guessed.</p>';
 }
 window.__o5dFixtures = {};
 window.openFixture = function(id){
