@@ -14,7 +14,6 @@ fs.mkdirSync(DATA, { recursive: true });
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const read = f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
-(0, eval)(read('i18n.js'));
 (0, eval)(read('models.js'));
 
 const LEAGUES = ['eng.1','eng.2','esp.1','esp.2','ita.1','ita.2','ger.1','ger.2','fra.1','fra.2',
