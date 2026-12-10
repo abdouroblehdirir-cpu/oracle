@@ -193,8 +193,17 @@ function predictMatch(match,standings,intel){
  const roleEdge=(rp)=>(!rp||rp.gp<3)?0:clamp((rp.gf-rp.ga)/rp.gp*0.05,-0.05,0.05);
  const hRole=intel&&intel.home&&intel.home.splits?roleEdge(intel.home.splits.home):0;
  const aRole=intel&&intel.away&&intel.away.splits?roleEdge(intel.away.splits.away):0;
- const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa)*(1+h2hShift)*(1+hRole)*(1+hRest)*(1+hSos);
- const baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh)*(1-h2hShift)*(1+aRole)*(1+aRest)*(1+aSos);
+ /* Empirical per-league home advantage from real completed home/away matches (intel.homeAdv):
+    the realized home/away goal ratio is blended with the 1.13/0.95 prior ratio (1.189),
+    shrunk by sample size (n/(n+80)) and bounded ±8%. The two lambdas are scaled inversely
+    (sqrt), so the expected-goal ratio moves while the total stays within ~1% at the bound. */
+ const haRaw=(intel&&intel.homeAdv&&Number.isFinite(intel.homeAdv.ratio)&&intel.homeAdv.ratio>0)?intel.homeAdv.ratio:null;
+ const haN=(intel&&intel.homeAdv&&Number.isFinite(intel.homeAdv.n))?intel.homeAdv.n:0;
+ const haW=haN>0?haN/(haN+80):0;
+ const haCorr=(haRaw==null||!haN)?1:Math.min(1.08,Math.max(0.92,1+haW*(haRaw/1.1895-1)));
+ const haG=Math.sqrt(haCorr);
+ const baseH=sh.atk*sa.def*ctx.avgGoals*1.13*Math.sqrt(fh/fa)*(1+h2hShift)*(1+hRole)*(1+hRest)*(1+hSos)*haG;
+ const baseA=sa.atk*sh.def*ctx.avgGoals*0.95*Math.sqrt(fa/fh)*(1-h2hShift)*(1+aRole)*(1+aRest)*(1+aSos)/haG;
  /* Weights: the six established families scaled to share 90% of the ensemble, the four
     newer paradigms (distinct mathematical constructions) hold the remaining 10% as a
     bounded prior — the stacking meta-learner refines these weights from real outcomes. */
@@ -250,7 +259,7 @@ function predictMatch(match,standings,intel){
  totals.h1o15=1-Math.exp(-l1)*(1+l1); totals.h1u15=1-totals.h1o15;
  totals.h2o05=1-Math.exp(-l2); totals.h2u05=1-totals.h2o05;
  totals.h2o15=1-Math.exp(-l2)*(1+l2); totals.h2u15=1-totals.h2o15;
- const intelInputs={home:h5?{last5:h5.last5,gp:h5.gp,gf:h5.gf,ga:h5.ga,recent:h5.recent||null}:null,away:a5?{last5:a5.last5,gp:a5.gp,gf:a5.gf,ga:a5.ga,recent:a5.recent||null}:null,h2h:hh,h2hShift:+h2hShift.toFixed(4),roleShifts:{home:+hRole.toFixed(4),away:+aRole.toFixed(4)},restShifts:{home:+hRest.toFixed(4),away:+aRest.toFixed(4)},sosShifts:{home:+hSos.toFixed(4),away:+aSos.toFixed(4)}};
+ const intelInputs={home:h5?{last5:h5.last5,gp:h5.gp,gf:h5.gf,ga:h5.ga,recent:h5.recent||null}:null,away:a5?{last5:a5.last5,gp:a5.gp,gf:a5.gf,ga:a5.ga,recent:a5.recent||null}:null,h2h:hh,h2hShift:+h2hShift.toFixed(4),roleShifts:{home:+hRole.toFixed(4),away:+aRole.toFixed(4)},restShifts:{home:+hRest.toFixed(4),away:+aRest.toFixed(4)},sosShifts:{home:+hSos.toFixed(4),away:+aSos.toFixed(4)},homeAdvShift:+(haG-1).toFixed(4),homeAdvSample:haRaw!=null?{ratio:haRaw,n:haN}:null};
  return {lamH:baseH,lamA:baseA,models,modelCount:1100,familyCount:10,paradigms,matrix:blended.M,totals,x12:x,inputs:{th,ta,sh,sa,ctx,fh,fa,intel:intelInputs}};
 }
 function norm3(o){ const s=o.h+o.d+o.a; return {h:o.h/s, d:o.d/s, a:o.a/s}; }
