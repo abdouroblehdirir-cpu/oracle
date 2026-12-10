@@ -2,12 +2,13 @@
 
 A static, football intelligence workspace running on GitHub Pages. Live fixtures, scores, standings and results come from ESPN's public soccer feeds; optional verified bookmaker prices come from OddFeeds captured in GitHub Actions only. No app server, no API key in the browser, no fees.
 
-## Presentation layer (rebuild 600)
+## Presentation layer (rebuild 700 — Liquid Glass 2.0)
 
-The site is six standalone static pages sharing one restrained design system — one dark ink field, one ion accent, ember used only for live state, two fonts (Space Grotesk for UI, JetBrains Mono for numbers and clocks), quiet glass panels, a 5D wireframe reduced to a small corner mark frozen by `prefers-reduced-motion`:
+The site is six standalone static pages sharing one Liquid Glass 2.0 design system — pure black void field with a quiet living nebula (canvas, cursor/scroll parallax, paused when the tab is hidden, removed entirely under `prefers-reduced-motion`), layered glass panels with chromatic hairlines (cyan top-left, violet bottom-right), a floating glass header with live EAT clock and record-status chip, cyan/teal energy accent with a soft violet secondary, no pure white text, two fonts (thin Space Grotesk for UI, JetBrains Mono for numbers and clocks):
 
-- `css/oracle.css` — the field system: hairline borders, light blur, inset highlights, ≥44px targets, ≥16px body, ≥12px labels, tabular figures, no horizontal scroll at 390px, no scanlines/orbs/neon/emoji icons.
-- `js/ui.js` — one job: the East Africa Time clock. `js/oracle5d.js` (background canvas, tesseract, toasts) was removed in the rebuild.
+- `css/oracle.css` — the glass system: multi-layer panels (gradient hairline via mask-composite, blur+saturate backdrop, inset highlight, hover depth), adaptive opacity, density modes (`data-density="compact"` shrinks pad/gap), ≥44px targets, ≥16px body, ≥12px labels, tabular figures, no horizontal scroll at 390px.
+- `js/field.js` — the nebula: ~80 soft sprites in three depth layers, sprite-cached radial glows, DPR capped at 1.5, eased cursor and scroll parallax, `visibilitychange` pause.
+- `js/ui.js` — the East Africa Time clock plus the density toggle (persisted in `localStorage`, `aria-pressed` reflected). `js/oracle5d.js` (background canvas, tesseract, toasts) was removed in the earlier rebuild.
 - Pages: **Overview** (`index.html` — definition of a probability, the static track record, the latest slate), **Fixtures** (`fixtures/` — EAT date stepper, competition filter, search, upcoming/live/final, per-fixture market rows with fair decimals, paradigm spreads, λ and top scorelines), **Performance** (`performance/` — fully static per-market results, calibration bands, hash status, archive dates), **Intelligence** (`intelligence/` — the ten families with weights and the live configuration spread for one selected upcoming fixture), **Methodology** (`methodology/`), **Verification** (`verify/` — chain status, drift, identity-match rate, what a hash does not prove).
 - `js/data.js` — shared verified-data layer; every displayed timestamp is East Africa Time (`Africa/Djibouti`, UTC+3). The published record (308 resolved market forecasts · 22 fixtures · 50.0% hit rate · mean p 50.0% · Brier 0.245 · log loss 0.689 · ECE 0.091) is static HTML on Overview and Performance and matches `data/research-history.json`; price cells show a number only for eligible pre-kickoff named-book quotes, and missing data stays missing.
 - `404.html` — quiet error page with links back to all six pages.
