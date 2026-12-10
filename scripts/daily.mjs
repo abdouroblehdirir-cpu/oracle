@@ -723,6 +723,52 @@ async function bootstrapShotLedger(maxCalls=40){
   if(batch.length) mergeShotLedger(batch);
 }
 
+/* Bake the verified track record into index.html at build time so the first
+   thing visitors and crawlers see is real evidence, not dashes: the block
+   between TRACK-RECORD markers is rewritten from data/research-history.json
+   (with an explicit no-data fallback), then the page script re-renders it live. */
+function updateTrackRecordBlock(){
+  const hp=path.join(ROOT,'index.html');
+  let html=fs.readFileSync(hp,'utf8');
+  const start=html.indexOf('<!-- TRACK-RECORD:START -->');
+  const end=html.indexOf('<!-- TRACK-RECORD:END -->');
+  if(start<0||end<0) return;
+  let rh=null;
+  try{ rh=JSON.parse(fs.readFileSync(path.join(DATA,'research-history.json'),'utf8')); }catch(e){}
+  const o=rh&&rh.overall;
+  const spark='<svg id="spark" class="float" width="140" height="42" viewBox="0 0 160 40" aria-hidden="true">\n            <defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0">\n              <stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#00f5d4"/>\n            </linearGradient></defs>\n            <path id="sparkPath" d="M 0 32 Q 25 28, 45 22 T 90 16 T 130 9 T 160 4" fill="none" stroke="url(#sparkGrad)" stroke-width="2.5" stroke-linecap="round"/>\n            <circle id="sparkDot" cx="160" cy="4" r="3.5" fill="#00f5d4"/>\n          </svg>';
+  let inner;
+  if(o&&Number.isFinite(o.n)&&o.n>0){
+    const asof=rh.generatedAt?String(rh.generatedAt).slice(0,10):'';
+    inner=`<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div class="kpi"><small>RESOLVED FORECASTS</small><div class="val" id="kN">${o.n}</div><div class="sub" id="kFix">${o.fixtures} fixtures settled</div></div>
+          <div class="kpi accent"><small>REALISED HIT RATE</small><div class="val" id="kHit">${(o.hitRate*100).toFixed(1)}%</div><div class="sub" id="kMean">mean p ${(o.meanProbability*100).toFixed(1)}%</div></div>
+        </div>
+        <div class="panel-vice" style="margin-top:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div>
+            <small class="note">BRIER · LOG LOSS</small>
+            <div class="mono" style="font-weight:700" id="kScores">${o.brier.toFixed(3)} · ${o.logLoss.toFixed(3)}</div>
+          </div>
+          ${spark}
+        </div>
+        <p class="note" style="margin-top:10px">Verified through ${asof} · computed prospectively, locked pre-kickoff, settled against real results. Full breakdown on the Performance page.</p>`;
+  }else{
+    inner=`<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div class="kpi"><small>RESOLVED FORECASTS</small><div class="val" id="kN">0</div><div class="sub" id="kFix">no settled forecasts yet</div></div>
+          <div class="kpi accent"><small>REALISED HIT RATE</small><div class="val" id="kHit">—</div><div class="sub" id="kMean">record populates as matches resolve</div></div>
+        </div>
+        <div class="panel-vice" style="margin-top:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div>
+            <small class="note">BRIER · LOG LOSS</small>
+            <div class="mono" style="font-weight:700" id="kScores">—</div>
+          </div>
+          ${spark}
+        </div>`;
+  }
+  html=html.slice(0,start)+'<!-- TRACK-RECORD:START -->\n        '+inner+'\n        '+html.slice(end);
+  fs.writeFileSync(hp,html);
+}
+
 async function auditPast(n=7){
   const auditPath = path.join(DATA, 'audit.json');
   let audit = fs.existsSync(auditPath)
@@ -1332,6 +1378,7 @@ async function auditPast(n=7){
   fs.writeFileSync(auditPath, JSON.stringify(audit));
 }
 try{
+  updateTrackRecordBlock(); console.log('track record block baked into index.html');
   for(let i=2;i>=1;i--){
     const d = ymd(addDays(dayUTC(), -i));
     if(!fs.existsSync(path.join(DATA, `archive-${d}.json`))){ await buildArchive(addDays(dayUTC(), -i), true); console.log('archive', d, '(retro)'); }
