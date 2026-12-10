@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 524)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 525)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).
@@ -203,7 +203,7 @@ function fixtureDetail(m){
   const rest = all.filter(mk=>mk.p<0.55);
   const reasonOf = mk => mk.reason ? esc(mk.reason) : 'Consensus of the 1100-configuration ensemble';
   const mktOf = mk => mk.mkt && Number.isFinite(mk.mkt.p)
-    ? '<b>'+pct(mk.mkt.p)+'</b><span class="note"> · '+mk.mkt.books+'bk</span>'
+    ? '<b>'+pct(mk.mkt.p)+'</b><span class="note"> · '+mk.mkt.books+'bk'+(mk.mktBlend&&mk.mktBlend.alpha!=null?' · anchored '+Math.round(mk.mktBlend.alpha*100)+'%':'')+'</span>'
     : '<span class="note">—</span>';
   const row = mk =>
     '<tr><td><b>'+esc(mk.sel)+'</b></td><td class="num">'+pct(mk.p)+'</td>'

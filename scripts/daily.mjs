@@ -370,12 +370,31 @@ async function buildArchive(day, retro=false){
     await fetchTeamSchedule(lg,id);
     return null;
   });
+  /* Empirical per-league home advantage from the real completed home/away matches already
+     fetched for team intel: home goals ÷ away goals across each fixture team's schedule.
+     The engine blends this with its 1.13/0.95 prior ratio, shrunk by sample size and
+     bounded ±8%; leagues without enough scored matches keep the global prior. */
+  const leagueHomeAdv=new Map();
+  for(const lg of [...new Set(eligiblePre.map(m=>m.league))]){
+    let hg=0, ag=0, n=0;
+    for(const [key,val] of TEAM_SCHED_CACHE.entries()){
+      if(!key.startsWith(lg+':')||!val||!Array.isArray(val.h2h)) continue;
+      for(const e of val.h2h){
+        const hs=e.ownerHome?e.ownerGoals:e.opponentGoals, as=e.ownerHome?e.opponentGoals:e.ownerGoals;
+        if(!Number.isFinite(hs)||!Number.isFinite(as)) continue;
+        hg+=hs; ag+=as; n++;
+      }
+    }
+    if(n>=40&&hg>0&&ag>0) leagueHomeAdv.set(lg,{n, homeGoals:hg, awayGoals:ag, ratio:+(hg/ag).toFixed(4)});
+  }
   const intelMap=new Map();
   for(const m of eligiblePre){
-    intelMap.set(String(m.id), buildFixtureIntel(
+    const intel=buildFixtureIntel(
       TEAM_SCHED_CACHE.get(m.league+':'+String(m.home.id))||{results:null,h2h:[]},
       TEAM_SCHED_CACHE.get(m.league+':'+String(m.away.id))||{results:null,h2h:[]},
-      m.home.id, m.away.id));
+      m.home.id, m.away.id);
+    intel.homeAdv=leagueHomeAdv.get(m.league)||null;
+    intelMap.set(String(m.id), intel);
   }
   /* Auto-calibration: bounded risk-tier adjustment from the most recent 30 resolved forecasts. */
   let autoCalib=1, autoCalibMeta=null;
@@ -510,7 +529,20 @@ async function buildArchive(day, retro=false){
         if(Object.keys(stack).length) base.stack = stack;
         let mk = buildMarkets(p, m, autoCalib).filter(x=>!x.key.startsWith('CS'));
         if(bandCalib.some(b=>b.factor!==1)||groupCalibCache.length||keyCalibCache.length) mk = mk.map(x=>{ let f=bandFactor(x.p)*groupFactor(x.key,x.p)*keyFactor(x.key)*stackFactor(x.key,p); f=Math.min(1.15,Math.max(0.85,f)); if(Math.abs(f-1)<1e-9) return x; const p2=Math.min(0.995,Math.max(0.005,x.p*f)); return { ...x, p:p2, risk:riskOf(p2,autoCalib), fair:1/p2 }; });
-        base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); const mkt=marketConsensusFor(m,{key:x.key},generatedAt.toISOString()); return { key:x.key, label:x.label, sel:x.sel, p:+x.p.toFixed(6), risk:x.risk, reason:x.reason, fair:x.fair!=null?+x.fair.toFixed(2):undefined, odds:oddsResult.odds, mkt:mkt||undefined, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,identity:oddsResult.identity||null,checkedAt:generatedAt.toISOString()} }; });
+        /* Market-anchored blending: where a pre-kickoff de-vigged consensus from ≥2 real
+           bookmakers exists, the engine probability is pulled toward it — weight scales
+           with book count (α up to 0.25 at 20+ books) and the shift is clamped ±10%.
+           Quotes are ≤ forecastAt (no look-ahead); the consensus probability and the exact
+           α used are persisted for audit. Markets without a consensus are unchanged. */
+        base.markets = mk.map(x=>{ const oddsResult=archivedOddsFor(m,{key:x.key},generatedAt.toISOString()); const mkt=marketConsensusFor(m,{key:x.key},generatedAt.toISOString());
+          let p3=x.p, mktBlend;
+          if(mkt&&Number.isFinite(mkt.p)&&mkt.p>0&&Number.isFinite(mkt.books)&&mkt.books>=2){
+            const alpha=Math.min(0.25,0.5*Math.min(1,mkt.books/40));
+            const raw=x.p*(1-alpha)+mkt.p*alpha;
+            p3=Math.min(x.p*1.10,Math.max(x.p*0.90,raw));
+            if(Math.abs(p3-x.p)>1e-9) mktBlend={p:+mkt.p.toFixed(4),books:mkt.books,alpha:+alpha.toFixed(3)};
+          }
+          return { key:x.key, label:x.label, sel:x.sel, p:+p3.toFixed(6), risk:riskOf(p3,autoCalib), reason:x.reason, fair:+(1/p3).toFixed(2), odds:oddsResult.odds, mkt:mkt||undefined, mktBlend, oddsAudit:{provider:'OddFeeds',reason:oddsResult.reason,identity:oddsResult.identity||null,checkedAt:generatedAt.toISOString()} }; });
         const CORE_PICK_KEYS = ['H','D','A','1X','X2','12','O1.5','U1.5','O2.5','U2.5','O3.5','U3.5','BttsY','BttsN'];
         const primary = mk.find(x=>CORE_PICK_KEYS.includes(x.key));
         if(primary && primary.p >= 0.5) base.pick = { key:primary.key, label:primary.label, sel:primary.sel, p:+primary.p.toFixed(6), risk:primary.risk, reason:primary.reason };
