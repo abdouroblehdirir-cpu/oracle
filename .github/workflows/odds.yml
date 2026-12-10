@@ -15,7 +15,9 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: oracle-data-publish
+  # Separate from daily.yml: shared pending slots caused the chained daily
+  # dispatch to be cancelled before it could start (and re-chain).
+  group: oracle-odds-publish
   cancel-in-progress: false
 jobs:
   collect:
