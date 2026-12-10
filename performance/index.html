@@ -3,317 +3,199 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Performance — ORACLE Ω 5D</title>
-<meta name="description" content="Prospective performance dashboard: market-by-market evaluation, calibration diagnostics, data quality and forecast audit. East Africa Time throughout.">
+<title>Performance — ORACLE Ω</title>
+<meta name="description" content="Prospective performance audit: 308 resolved market forecasts across 22 fixtures, per-market results, calibration bands, hash status and archive dates — all static, all in East Africa Time.">
 <link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/performance/">
-<meta property="og:title" content="Performance — ORACLE Ω 5D">
-<meta property="og:description" content="Prospective performance dashboard: market-by-market evaluation, calibration diagnostics, data quality and forecast audit. East Africa Time throughout.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/performance/">
-<meta name="theme-color" content="#03050a">
+<meta name="theme-color" content="#07090d">
 <link rel="manifest" href="../manifest.json">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=531">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=600">
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<canvas id="bg5d" aria-hidden="true"></canvas>
-<div class="scanlines" aria-hidden="true"></div>
-<div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div><div class="orb o3" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to main content</a>
 
-<header class="hud">
-  <div class="hud-in">
-    <a class="brand" href="../" style="text-decoration:none">
-      <div class="mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-          <polygon points="12 6 17.5 9.2 17.5 14.8 12 18 6.5 14.8 6.5 9.2 12 6" stroke="#8b5cf6"></polygon>
-          <circle cx="12" cy="12" r="2" fill="#00f5d4"></circle>
-        </svg>
-        <span class="pulse" aria-hidden="true"></span>
-      </div>
-      <div>
-        <b>ORACLE <span class="chip-tag">5D ENGINE</span></b>
-        <small><span class="dot" aria-hidden="true"></span><span class="hidesm">PERFORMANCE & AUDIT</span><span class="hidesm">·</span>EAT UTC+3</small>
-      </div>
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="../">
+      <svg class="mark" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <rect x="4" y="4" width="22" height="22" stroke-opacity=".5"></rect>
+        <rect class="spin" x="9" y="9" width="12" height="12"></rect>
+        <line x1="4" y1="4" x2="9" y2="9" stroke-opacity=".7"></line>
+        <line x1="26" y1="4" x2="21" y2="9" stroke-opacity=".7"></line>
+        <line x1="4" y1="26" x2="9" y2="21" stroke-opacity=".7"></line>
+        <line x1="26" y1="26" x2="21" y2="21" stroke-opacity=".7"></line>
+      </svg>
+      <span>
+        <b>ORACLE Ω</b><br>
+        <span class="brand-sub">1,100 correlated settings · 10 families · not 1,100 models</span>
+      </span>
     </a>
-    <nav class="mainnav" aria-label="Main navigation">
-      <a href="../" data-i18n="nav_overview">Overview</a>
-      <a href="../fixtures/" data-i18n="nav_fixtures">Fixtures</a>
-      <a href="./" class="on" data-i18n="nav_performance">Performance</a>
-      <a href="../intelligence/" data-i18n="nav_intelligence">Intelligence</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../">Overview</a>
+      <a href="../fixtures/">Fixtures</a>
+      <a href="./" aria-current="page">Performance</a>
+      <a href="../intelligence/">Intelligence</a>
       <a href="../methodology/">Methodology</a>
       <a href="../verify/">Verification</a>
     </nav>
-    <div class="hud-tools">
-      <span id="eatClock" aria-label="East Africa Time">--:-- EAT · UTC+3</span>
-      <button id="depthBtn" class="tool-btn" title="Cycle 5D spatial warp"><span class="dot-v" id="depthDot"></span>5D: <span id="depthLabel" style="color:var(--cyan)">HYPER</span></button>
-      <button id="themeBtn" class="tool-btn" title="Toggle theme"><span>LIGHT</span></button>
-      <button class="tool-btn" id="langBtn" onclick="toggleLang()" aria-label="Change language">EN</button>
-    </div>
+    <span class="clock" data-eat-clock>— EAT</span>
   </div>
 </header>
 
-<main id="main-content">
-<noscript><div class="glass5d panel" style="padding:14px 16px;margin:14px 0"><b>ORACLE Ω — 5D Football Intelligence</b><p class="note" style="margin-top:6px">This page needs JavaScript for live fixtures and interactivity. The methodology, data sources and audit protocol are described in the static text below; the full evidence is in the public <a href="https://github.com/abdouroblehdirir-cpu/oracle" target="_blank" rel="noopener" style="color:var(--cyan)">GitHub repository</a> (data/*.json, hash-chained and committed with GitHub timestamps). Estimates, never certainties — 18+.</p></div></noscript>
-  <section class="sec-head rv">
-    <div>
-      <span class="kicker">FORECAST AUDIT · <span id="stamp">—</span></span>
-      <h2>Performance, Judged Only By The Future</h2>
-      <p>Every number here comes from forecasts archived before kickoff and scored against retrieved final results. Retrospective re-predictions are excluded to prevent future-information leakage.</p>
-    </div>
-    <span class="tag cyan" id="methodChip">PROSPECTIVE-MARKET-V1</span>
+<main id="main" class="wrap">
+
+  <section aria-label="About this page">
+    <span class="kick ion">Performance</span>
+    <p class="note mt1" style="max-width:780px">This page answers one question: <b>how have the published forecasts
+    actually performed?</b> Everything below is prospective only — forecasts locked before kickoff, settled against
+    retrieved final results, never re-predicted with hindsight — and it is static HTML: the numbers match the
+    committed JSON ledgers (<span class="mono">data/research-history.json</span>,
+    <span class="mono">data/backtest.json</span>) and read fine with JavaScript off.</p>
   </section>
 
-  <section class="stat-strip rv" aria-label="Headline diagnostics">
-    <div class="glass5d kpi flat"><small>RESOLVED FORECASTS</small><div class="val" id="pN">—</div><div class="sub" id="pHits">— hits</div></div>
-    <div class="glass5d kpi accent flat"><small>REALISED HIT RATE</small><div class="val" id="pRate">—</div><div class="sub" id="pMean">mean p —</div></div>
-    <div class="glass5d kpi flat"><small>BRIER SCORE</small><div class="val" id="pBrier">—</div><div class="sub">lower is better</div></div>
-    <div class="glass5d kpi flat"><small>LOG LOSS</small><div class="val" id="pLog">—</div><div class="sub">lower is better</div></div>
-  </section>
-
-  <section class="stat-strip rv" aria-label="Market evidence quality">
-    <div class="glass5d kpi flat"><small>PRICED PICKS · FRESH AT FORECAST</small><div class="val" id="mePriced">—</div><div class="sub" id="mePricedSub">verified quotes ≤15 min old</div></div>
-    <div class="glass5d kpi flat"><small>FLAT-STAKE ROI</small><div class="val" id="meRoi">—</div><div class="sub" id="meRoiSub">1 unit per priced pick</div></div>
-    <div class="glass5d kpi flat"><small>CLV-TRACKED PICKS</small><div class="val" id="meClvN">—</div><div class="sub">same-bookmaker pre-kickoff movement</div></div>
-    <div class="glass5d kpi accent flat"><small>MEAN CLV</small><div class="val" id="meClv">—</div><div class="sub" id="meClvSub">implied-probability delta, pp</div></div>
-  </section>
-
-  <section class="g12 rv" aria-label="Market performance">
-    <div class="c8 glass5d panel">
-      <span class="kicker">MARKET-BY-MARKET PROSPECTIVE PERFORMANCE</span>
-      <p class="note" style="margin:8px 0 14px">Each market is evaluated separately. Samples are not interchangeable; correlated markets must not be combined into one accuracy claim.</p>
-      <div class="tblwrap"><table class="tbl" id="mktTable">
-        <tr><th>Market</th><th class="num">N</th><th class="num">Hits</th><th class="num">Hit rate</th><th class="num">Mean p</th><th class="num">Brier</th><th class="num">Log loss</th><th>Uncertainty</th></tr>
-      </table></div>
-    </div>
-    <div class="c4" style="display:flex;flex-direction:column;gap:18px">
-      <div class="glass5d panel">
-        <span class="kicker">CALIBRATION BANDS</span>
-        <p class="note" style="margin:8px 0 12px">Cyan = predicted band mean, amber = observed rate. Alignment means calibration.</p>
-        <div id="calib" style="display:flex;flex-direction:column;gap:12px"></div>
+  <!-- OVERALL RECORD (static, same numbers as the Overview and the JSON ledger) -->
+  <section aria-label="Overall record">
+    <div class="panel record pad-l">
+      <span class="kick ion">Overall record</span>
+      <h2 class="mt1">308 resolved market forecasts · 22 fixtures · verified through 2026-12-10</h2>
+      <div class="rec-grid">
+        <div><small>n</small><div class="v">308</div><div class="note-sm">settled market rows</div></div>
+        <div><small>Hits</small><div class="v">154</div><div class="note-sm">markets resolved true</div></div>
+        <div><small>Hit rate</small><div class="v">50.0%</div><div class="note-sm">154 / 308</div></div>
+        <div><small>Mean p</small><div class="v">50.0%</div><div class="note-sm">average stated probability</div></div>
+        <div><small>Brier</small><div class="v">0.245</div><div class="note-sm">coin-flip baseline 0.250</div></div>
+        <div><small>Log loss</small><div class="v">0.689</div><div class="note-sm">coin-flip baseline 0.693</div></div>
+        <div><small>ECE</small><div class="v">0.091</div><div class="note-sm">5-band calibration error</div></div>
+        <div><small>ROI / CLV</small><div class="v pill-dim">blank</div><div class="note-sm">not eligible — see below</div></div>
       </div>
-      <div class="glass5d panel">
-        <span class="kicker">FORECAST INTEGRITY</span>
-        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
-          <div class="kpi"><small>SHA-256 VERIFIED</small><div class="val" id="fVer">—</div></div>
-          <div class="kpi"><small>FAILED</small><div class="val" id="fFail">—</div></div>
-        </div>
-        <p class="note" id="fStatus" style="margin-top:10px">—</p>
-      </div>
+      <p class="note"><b>ROI and CLV are blank because priced picks are not eligible — blank is not zero.</b> Zero
+      would mean measured break-even. Blank means no settled forecast carried a quote meeting the pricing rule
+      (named bookmaker, full-time market, pre-match, timestamped at or before the forecast, within 15 minutes), so
+      nothing was measured.</p>
+      <div class="callout">22 fixtures is a small sample. The 308 rows are correlated markets from those 22 matches;
+      each market is also evaluated on its own below, and no combined “accuracy” claim is made across them.</div>
+      <div class="callout">Calibration read: hit rate matching mean p (50.0% vs 50.0%) is calibration, not an edge.</div>
+      <p class="note-sm">Scope note: a broader audit ledger (<span class="mono">data/backtest.json</span>, built from
+      <span class="mono">data/audit.json</span>) also tracks 574 settled rows across 41 fixtures under a looser rule
+      that includes earlier archived rows without a strict pre-kickoff timestamp; it reads 50.0% hit rate, Brier
+      0.233, log loss 0.660. The published record on this page uses the stricter pre-kickoff, deduplicated rule —
+      both ledgers are public in <span class="mono">data/</span>.</p>
     </div>
   </section>
 
-  <section class="g12 rv" aria-label="Continuous back-test">
-    <div class="c4 glass5d panel">
-      <span class="kicker">CONTINUOUS BACK-TEST · WALK-FORWARD</span>
-      <p class="note" style="margin:8px 0 12px">Every locked, archived forecast is re-scored against the retrieved final result on each hourly run. Nothing is re-predicted with hindsight — no future information can leak into these numbers. Band-wise corrections learned here are applied to every new forecast on the next run (bounded ±10%, shrunk by sample size).</p>
-      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
-        <div class="kpi"><small>BACK-TEST N</small><div class="val" id="btN">—</div></div>
-        <div class="kpi accent"><small>HIT RATE</small><div class="val" id="btRate">—</div><div class="sub" id="btMean">mean p —</div></div>
-        <div class="kpi"><small>BRIER</small><div class="val" id="btBrier">—</div></div>
-        <div class="kpi"><small>ECE</small><div class="val" id="btEce">—</div><div class="sub">calibration error</div></div>
+  <!-- MARKET TABLE (static; each market judged separately — correlated rows are not merged) -->
+  <section aria-label="Market-by-market results">
+    <div class="sec-head">
+      <div>
+        <span class="kick ion">By market</span>
+        <h2 class="mt1">Market-by-market prospective results</h2>
+        <p class="note">Each market is evaluated separately. Rows are correlated (1X2 and its double chances come
+        from the same matches), so this table is evidence per market, not a pooled accuracy claim.</p>
       </div>
-      <p class="note" id="btWindow" style="margin-top:10px">—</p>
-      <div class="tblwrap" style="margin-top:12px"><table class="tbl" id="btTierTable">
-        <tr><th>Risk tier</th><th class="num">N</th><th class="num">Hit rate</th><th class="num">Mean p</th></tr>
-      </table></div>
     </div>
-    <div class="c8" style="display:flex;flex-direction:column;gap:18px">
-      <div class="glass5d panel">
-        <span class="kicker">BACK-TEST BY MARKET GROUP</span>
-        <div class="tblwrap" style="margin-top:12px"><table class="tbl" id="btGroupTable">
-          <tr><th>Group</th><th class="num">N</th><th class="num">Hits</th><th class="num">Hit rate</th><th class="num">Mean p</th><th class="num">Brier</th></tr>
-        </table></div>
+    <div class="tblwrap"><table class="tbl">
+      <thead><tr><th>Market</th><th class="num">n</th><th class="num">Hits</th><th class="num">Hit rate</th><th class="num">Mean p</th><th class="num">Brier</th><th class="num">Log loss</th></tr></thead>
+      <tbody>
+        <tr><td>Double chance 1X</td><td class="num">22</td><td class="num">17</td><td class="num">77.3%</td><td class="num">65.5%</td><td class="num">0.218</td><td class="num">0.636</td></tr>
+        <tr><td>Double chance X2</td><td class="num">22</td><td class="num">15</td><td class="num">68.2%</td><td class="num">55.6%</td><td class="num">0.261</td><td class="num">0.724</td></tr>
+        <tr><td>Double chance 12</td><td class="num">22</td><td class="num">12</td><td class="num">54.5%</td><td class="num">78.9%</td><td class="num">0.309</td><td class="num">0.840</td></tr>
+        <tr><td>Home win</td><td class="num">22</td><td class="num">7</td><td class="num">31.8%</td><td class="num">44.4%</td><td class="num">0.261</td><td class="num">0.724</td></tr>
+        <tr><td>Draw</td><td class="num">22</td><td class="num">10</td><td class="num">45.5%</td><td class="num">21.1%</td><td class="num">0.309</td><td class="num">0.840</td></tr>
+        <tr><td>Away win</td><td class="num">22</td><td class="num">5</td><td class="num">22.7%</td><td class="num">34.5%</td><td class="num">0.218</td><td class="num">0.636</td></tr>
+        <tr><td>Over 1.5 goals</td><td class="num">22</td><td class="num">17</td><td class="num">77.3%</td><td class="num">84.4%</td><td class="num">0.175</td><td class="num">0.534</td></tr>
+        <tr><td>Over 2.5 goals</td><td class="num">22</td><td class="num">12</td><td class="num">54.5%</td><td class="num">66.0%</td><td class="num">0.265</td><td class="num">0.734</td></tr>
+        <tr><td>Over 3.5 goals</td><td class="num">22</td><td class="num">8</td><td class="num">36.4%</td><td class="num">46.1%</td><td class="num">0.277</td><td class="num">0.751</td></tr>
+        <tr><td>Under 1.5 goals</td><td class="num">22</td><td class="num">5</td><td class="num">22.7%</td><td class="num">15.6%</td><td class="num">0.175</td><td class="num">0.534</td></tr>
+        <tr><td>Under 2.5 goals</td><td class="num">22</td><td class="num">10</td><td class="num">45.5%</td><td class="num">34.0%</td><td class="num">0.265</td><td class="num">0.734</td></tr>
+        <tr><td>Under 3.5 goals</td><td class="num">22</td><td class="num">14</td><td class="num">63.6%</td><td class="num">53.9%</td><td class="num">0.277</td><td class="num">0.751</td></tr>
+        <tr><td>BTTS — Yes</td><td class="num">22</td><td class="num">14</td><td class="num">63.6%</td><td class="num">63.1%</td><td class="num">0.208</td><td class="num">0.605</td></tr>
+        <tr><td>BTTS — No</td><td class="num">22</td><td class="num">8</td><td class="num">36.4%</td><td class="num">36.9%</td><td class="num">0.208</td><td class="num">0.605</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note-sm mt1">With n = 22 per market, every rate here carries a wide uncertainty band (the ledger’s
+    cluster-bootstrap 95% intervals span tens of percentage points). No priced ROI exists for any market:
+    <b>pricedN = 0, ROI blank, CLV blank</b> for all 14 rows.</p>
+  </section>
+
+  <!-- CALIBRATION BANDS (static) -->
+  <section aria-label="Calibration bands">
+    <div class="sec-head">
+      <div>
+        <span class="kick ion">Calibration</span>
+        <h2 class="mt1">Predicted vs observed, by probability band</h2>
+        <p class="note">How often forecasts in each band were right, against how often they claimed to be. Bars show
+        observed rate; the white tick marks the band’s mean prediction.</p>
       </div>
-      <div class="glass5d panel">
-        <span class="kicker">ROLLING-30 HIT RATE · TREND</span>
-        <div id="btTrend" style="display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:12px"></div>
-        <p class="note" style="margin-top:8px">Hit rate over a rolling window of the 30 most recent resolved forecasts, ordered by forecast time.</p>
+    </div>
+    <div class="panel">
+      <div class="band"><span class="mono">0–20%</span><div class="track"><i style="width:26.3%"></i><u style="left:14.7%"></u></div><span class="nums">pred 14.7% · obs 26.3% · n=38</span></div>
+      <div class="band"><span class="mono">20–40%</span><div class="track"><i style="width:41.6%"></i><u style="left:29.1%"></u></div><span class="nums">pred 29.1% · obs 41.6% · n=77</span></div>
+      <div class="band"><span class="mono">40–60%</span><div class="track"><i style="width:50.0%"></i><u style="left:50.0%"></u></div><span class="nums">pred 50.0% · obs 50.0% · n=78</span></div>
+      <div class="band"><span class="mono">60–80%</span><div class="track"><i style="width:58.4%"></i><u style="left:70.9%"></u></div><span class="nums">pred 70.9% · obs 58.4% · n=77</span></div>
+      <div class="band"><span class="mono">80–100%</span><div class="track"><i style="width:73.7%"></i><u style="left:85.3%"></u></div><span class="nums">pred 85.3% · obs 73.7% · n=38</span></div>
+      <p class="note-sm mt2">The mid band is exactly calibrated; the extremes run hot (more hits than claimed in low
+      bands, fewer in high bands) — the engine’s published logit-space recalibration layer exists to correct exactly
+      this pattern as the ledger grows. With 308 rows these gaps are within small-sample noise; they are diagnostics,
+      not verdicts.</p>
+    </div>
+  </section>
+
+  <!-- HASH STATUS + ARCHIVE DATES (static) -->
+  <section aria-label="Hash status and archive dates">
+    <div class="grid g2">
+      <div class="panel">
+        <span class="kick ion">Hash status</span>
+        <table class="tbl mt1" style="min-width:0">
+          <tbody>
+            <tr><td>Verified (SHA-256 recomputed)</td><td class="num pill-ok">102</td></tr>
+            <tr><td>Failed</td><td class="num pill-ok">0</td></tr>
+            <tr><td>Legacy (published before hashing existed)</td><td class="num pill-dim">266</td></tr>
+          </tbody>
+        </table>
+        <p class="note-sm mt1">Legacy rows stay in the ledger untouched — they are labelled, never backfilled with
+        hashes. A hash proves the record was not edited since publication; it does not prove the inputs were right
+        (see <a href="../verify/">Verification</a>).</p>
       </div>
-      <div class="glass5d panel">
-        <span class="kicker">BACK-TEST BY ENGINE VERSION</span>
-        <div class="tblwrap" style="margin-top:12px"><table class="tbl" id="btVerTable">
-          <tr><th>Engine / markets</th><th class="num">N</th><th class="num">Hit rate</th><th class="num">Mean p</th><th class="num">Brier</th></tr>
-        </table></div>
+      <div class="panel">
+        <span class="kick ion">Archive dates</span>
+        <table class="tbl mt1" style="min-width:0">
+          <thead><tr><th>EAT date</th><th class="num">Fixtures</th><th class="num">With markets</th><th class="num">Rows</th><th>Engine</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">2026-12-06</td><td class="num">66</td><td class="num">0</td><td class="num">0</td><td class="mono">oracle5d-24-config-v1</td></tr>
+            <tr><td class="mono">2026-12-07</td><td class="num">12</td><td class="num">0</td><td class="num">0</td><td class="mono">oracle5d-24-config-v1</td></tr>
+            <tr><td class="mono">2026-12-08</td><td class="num">22</td><td class="num">19</td><td class="num">266</td><td class="mono">oracle5d-24-config-v1</td></tr>
+            <tr><td class="mono">2026-12-09</td><td class="num">27</td><td class="num">24</td><td class="num">376</td><td class="mono">oracle5d-100-config-v2</td></tr>
+            <tr><td class="mono">2026-12-10</td><td class="num">43</td><td class="num">43</td><td class="num">662</td><td class="mono">oracle5d-1100-stacked-v4</td></tr>
+            <tr><td class="mono">2026-12-11</td><td class="num">35</td><td class="num">35</td><td class="num">1190</td><td class="mono">oracle5d-1100-stacked-v4</td></tr>
+          </tbody>
+        </table>
+        <p class="note-sm mt1">Engine versions are listed as published; earlier versions are not re-scored under the
+        current one. Unsettled rows simply stay unsettled until a real result is retrieved.</p>
       </div>
     </div>
   </section>
 
-  <section class="g12 rv" aria-label="Operations">
-    <div class="c7 glass5d panel">
-      <span class="kicker">OPERATIONS HISTORY · LAST 60 RUNS</span>
-      <p class="note" style="margin:8px 0 12px">Selections archived per run (bar height) — the audit pipeline runs every hour on GitHub Actions.</p>
-      <div id="opsChart" style="display:flex;align-items:flex-end;gap:3px;height:120px"></div>
-      <div class="note" style="display:flex;justify-content:space-between;margin-top:8px"><span id="opsFrom">—</span><span id="opsTo">—</span></div>
-    </div>
-    <div class="c5 glass5d panel">
-      <span class="kicker">DATA QUALITY & ANOMALY WATCH</span>
-      <div class="tblwrap" style="margin-top:12px"><table class="tbl" id="dqTable"></table></div>
-      <div id="anomaly" style="margin-top:14px"></div>
-    </div>
-  </section>
-
-  <section class="glass5d panel rv" aria-label="Integrity warnings">
-    <span class="kicker">TRANSPARENT UNCERTAINTY</span>
-    <div id="warnings" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"></div>
-  </section>
 </main>
-<div id="toasts" aria-live="polite"></div>
 
 <footer class="site">
-  <div class="foot-in">
-    <div style="display:flex;align-items:center;gap:12px"><b>ORACLE // 5D FOOTBALL INTELLIGENCE</b><span>© 2026–2027</span></div>
-    <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--cyan)">SAMPLE-DEPENDENT</span><span>•</span><span>NOT A GUARANTEE</span></div>
+  <div class="wrap">
+    <div class="foot-row mono" style="font-size:12px;color:var(--text-3)">
+      <span>Source: ESPN public site API</span><span class="sep">·</span>
+      <span>Estimates, not betting advice</span><span class="sep">·</span>
+      <span>Football is uncertain</span><span class="sep">·</span>
+      <span>18+</span><span class="sep">·</span>
+      <span>All times EAT (Africa/Djibouti, UTC+3)</span>
+    </div>
+    <p class="foot-note">Live fixtures, scores, standings and results come from ESPN’s public soccer feeds; bookmaker
+    prices appear only from OddFeeds snapshots captured in GitHub Actions, never in the browser. Probabilities are
+    estimates from 1,100 parameterized statistical configurations across ten correlated paradigms sharing the same
+    inputs — not 1,100 independent models, not AI agents, and not certainty. Missing data stays missing. 18+.</p>
   </div>
-  <div class="resp">
-    <div class="resp-item"><span class="ri">Σ</span><div><b>Estimates, not certainties</b><small>Every percentage is a statistical estimate with visible uncertainty — never a guarantee and never betting advice.</small></div></div>
-    <div class="resp-item"><span class="ri">⛨</span><div><b>Locked &amp; audited</b><small>Forecasts and accumulators are hashed (SHA-256) and locked before kickoff, then audited publicly — no retro-fitted picks.</small></div></div>
-    <div class="resp-item"><span class="ri">18+</span><div><b>Play responsibly</b><small>Free and keyless. 18+ only. Football is uncertain — never stake more than you can afford to lose, and step away when it stops being fun. Free confidential support: <a href="https://www.begambleaware.org" target="_blank" rel="noopener" style="color:var(--cyan)">BeGambleAware</a> (UK) · <a href="https://www.gamblingtherapy.org" target="_blank" rel="noopener" style="color:var(--cyan)">Gambling Therapy</a> (global).</small></div></div>
-  </div>
-  <div class="foot-note">Diagnostics are sample-dependent and change as archives grow; small samples carry wide uncertainty and are labelled as such. ROI is unavailable until verified bookmaker prices are archived at forecast time. 18+ · EAT (UTC+3) throughout.</div>
 </footer>
 
-<script src="../js/i18n.js?v=531"></script>
-<script src="../js/api.js?v=531"></script>
-<script src="../js/data.js?v=531"></script>
-<script src="../js/oracle5d.js?v=531"></script>
-<script>
-(async function(){
-  const research = await loadResearch();
-  const audit = await loadAudit();
-  const integrity = await loadIntegrity();
-  const backtest = await loadBacktest();
-
-  if(audit){
-    const s = document.getElementById('stamp');
-    if(s) s.textContent = 'UPDATED '+o5dEat(audit.updated).toUpperCase();
-    const mc = document.getElementById('methodChip');
-    if(mc && audit.methodology) mc.textContent = String(audit.methodology).toUpperCase();
-    if(audit.forecastIntegrity){
-      document.getElementById('fVer').textContent = audit.forecastIntegrity.verified;
-      document.getElementById('fFail').textContent = audit.forecastIntegrity.failed;
-      document.getElementById('fStatus').textContent = 'Status: '+String(audit.forecastIntegrity.status||'—').replace(/_/g,' ')
-        +' · '+audit.forecastIntegrity.legacyWithoutHash+' legacy rows without hash (grandfathered, never re-hashed).';
-    }
-    if(audit.marketStats){
-      let pricedN=0, stake=0, profit=0, clvN=0, clvSum=0;
-      Object.values(audit.marketStats).forEach(m=>{
-        pricedN+=m.pricedN||0; stake+=m.stake||0; profit+=m.profit||0;
-        clvN+=m.clvN||0; clvSum+=Number.isFinite(m.meanClvPp)?m.meanClvPp*(m.clvN||0):0;
-      });
-      document.getElementById('mePriced').textContent = pricedN;
-      document.getElementById('mePricedSub').textContent = pricedN ? 'verified quotes ≤15 min old' : 'not yet available — first fresh quotes attach as new fixtures are forecast';
-      document.getElementById('meRoi').textContent = stake ? ((profit/stake)*100).toFixed(1)+'%' : '—';
-      document.getElementById('meRoiSub').textContent = stake ? ('1 unit × '+stake+' priced picks') : '1 unit per priced pick';
-      document.getElementById('meClvN').textContent = clvN;
-      document.getElementById('meClv').textContent = clvN ? ((clvSum/clvN)>=0?'+':'')+(clvSum/clvN).toFixed(2)+' pp' : '—';
-      document.getElementById('meClvSub').textContent = clvN ? 'positive = picks priced better than the later quote' : 'populates once pre-kickoff movement is observed';
-    }
-    if(audit.dataQuality){
-      const dq = audit.dataQuality;
-      document.getElementById('dqTable').innerHTML =
-        '<tr><th>Dimension</th><th class="num">Value</th></tr>'
-        +[['Archives',dq.archives],['Fixtures',dq.fixtures],['Missing league',dq.fixturesMissingLeague],['Missing kickoff',dq.fixturesMissingKickoff],['Missing forecast time',dq.fixturesMissingForecastAt],['Missing engine',dq.fixturesMissingEngine]]
-        .map(r=>'<tr><td>'+esc(r[0])+'</td><td class="num"><b>'+esc(r[1])+'</b></td></tr>').join('');
-    }
-    if(Array.isArray(audit.operationsHistory) && audit.operationsHistory.length){
-      const ops = audit.operationsHistory.slice(-60);
-      const max = Math.max.apply(null, ops.map(o=>o.selections||0).concat([1]));
-      document.getElementById('opsChart').innerHTML = ops.map(o=>
-        '<div title="'+esc(o.archiveDate)+' · '+esc(o.selections)+' selections" style="flex:1;background:linear-gradient(180deg,var(--cyan),var(--violet));opacity:.8;border-radius:3px 3px 0 0;height:'+Math.max(4,(o.selections||0)/max*100)+'%"></div>').join('');
-      document.getElementById('opsFrom').textContent = ops[0].archiveDate;
-      document.getElementById('opsTo').textContent = ops[ops.length-1].archiveDate;
-    }
-  }
-
-  if(research){
-    const o = research.overall || {};
-    document.getElementById('pN').textContent = o.n!=null ? o.n : '—';
-    document.getElementById('pHits').textContent = (o.hits!=null?o.hits:'—')+' hits';
-    document.getElementById('pRate').textContent = o.hitRate!=null ? pct(o.hitRate) : '—';
-    document.getElementById('pMean').textContent = 'mean p '+(o.meanProbability!=null?pct(o.meanProbability):'—');
-    document.getElementById('pBrier').textContent = o.brier!=null ? o.brier.toFixed(4) : '—';
-    document.getElementById('pLog').textContent = o.logLoss!=null ? o.logLoss.toFixed(4) : '—';
-
-    const tbl = document.getElementById('mktTable');
-    (research.byMarket||[]).forEach(m=>{
-      const tr = document.createElement('tr');
-      tr.innerHTML = '<td><b>'+esc(m.key)+'</b></td><td class="num">'+m.n+'</td><td class="num">'+m.hits+'</td>'
-        +'<td class="num">'+(m.hitRate!=null?pct(m.hitRate):'—')+'</td>'
-        +'<td class="num">'+(m.meanProbability!=null?pct(m.meanProbability):'—')+'</td>'
-        +'<td class="num">'+(m.brier!=null?m.brier.toFixed(3):'—')+'</td>'
-        +'<td class="num">'+(m.logLoss!=null?m.logLoss.toFixed(3):'—')+'</td>'
-        +'<td><span class="tag '+(m.uncertainty && m.uncertainty.status==='ok' ? 'low':'ghost')+'">'+esc(String(m.uncertainty?m.uncertainty.status:'—').replace(/_/g,' '))+'</span></td>';
-      tbl.appendChild(tr);
-    });
-
-    const cal = o.calibration || ((research.byMarket||[])[0] && research.byMarket[0].calibration) || [];
-    document.getElementById('calib').innerHTML = cal.length ? cal.map(b=>{
-      if(b.meanProbability==null) return '<div><div class="note" style="display:flex;justify-content:space-between"><span>BAND '+esc(b.band)+'</span><span>no resolved data</span></div><div class="bar"><i data-w="0"></i></div></div>';
-      const obs = b.observedRate||0;
-      return '<div><div class="note" style="display:flex;justify-content:space-between"><span>BAND '+esc(b.band)+' · N '+b.n+'</span><span style="color:var(--cyan)">pred '+pct(b.meanProbability,0)+' → obs '+pct(obs,0)+'</span></div>'
-        +'<div class="bar"><i data-w="'+(b.meanProbability*100).toFixed(1)+'"></i></div>'
-        +'<div class="bar amber" style="margin-top:3px"><i data-w="'+(obs*100).toFixed(1)+'"></i></div></div>';
-    }).join('') : '<p class="note">Calibration bands populate once resolved forecasts span multiple probability ranges.</p>';
-    animateBars(document);
-  }
-
-  if(backtest && backtest.overall){
-    const o = backtest.overall;
-    document.getElementById('btN').textContent = o.n!=null?o.n:'—';
-    document.getElementById('btRate').textContent = o.hitRate!=null?pct(o.hitRate):'—';
-    document.getElementById('btMean').textContent = 'mean p '+(o.meanProbability!=null?pct(o.meanProbability):'—');
-    document.getElementById('btBrier').textContent = o.brier!=null?o.brier.toFixed(4):'—';
-    document.getElementById('btEce').textContent = o.ece!=null?o.ece.toFixed(4):'—';
-    const w = backtest.window||{};
-    document.getElementById('btWindow').textContent = 'Window: '+(w.from?o5dEat(w.from):'—')+' → '+(w.to?o5dEat(w.to):'—')+' EAT · the full ledger is re-scored every hourly run.';
-    (backtest.byMarketGroup||[]).forEach(g=>{
-      const tr=document.createElement('tr');
-      tr.innerHTML='<td><b>'+esc(g.group)+'</b></td><td class="num">'+g.n+'</td><td class="num">'+g.hits+'</td>'
-        +'<td class="num">'+(g.hitRate!=null?pct(g.hitRate):'—')+'</td>'
-        +'<td class="num">'+(g.meanProbability!=null?pct(g.meanProbability):'—')+'</td>'
-        +'<td class="num">'+(g.brier!=null?g.brier.toFixed(3):'—')+'</td>';
-      document.getElementById('btGroupTable').appendChild(tr);
-    });
-    (backtest.byRiskTier||[]).forEach(t=>{
-      const tr=document.createElement('tr');
-      tr.innerHTML='<td><b>'+esc(t.tier)+'</b></td><td class="num">'+t.n+'</td>'
-        +'<td class="num">'+(t.hitRate!=null?pct(t.hitRate):'—')+'</td>'
-        +'<td class="num">'+(t.meanProbability!=null?pct(t.meanProbability):'—')+'</td>';
-      document.getElementById('btTierTable').appendChild(tr);
-    });
-    (backtest.byEngineVersion||[]).forEach(v=>{
-      const tr=document.createElement('tr');
-      tr.innerHTML='<td><b>'+esc(v.version)+'</b></td><td class="num">'+v.n+'</td>'
-        +'<td class="num">'+(v.hitRate!=null?pct(v.hitRate):'—')+'</td>'
-        +'<td class="num">'+(v.meanProbability!=null?pct(v.meanProbability):'—')+'</td>'
-        +'<td class="num">'+(v.brier!=null?v.brier.toFixed(3):'—')+'</td>';
-      document.getElementById('btVerTable').appendChild(tr);
-    });
-    const trend = backtest.trend||[];
-    if(trend.length){
-      document.getElementById('btTrend').innerHTML = trend.map(t=>{
-        const r=t.rolling30?t.rolling30.hitRate:0;
-        return '<div title="'+esc(t.date)+' · rolling-30 '+esc(t.rolling30?pct(t.rolling30.hitRate):'—')+'" style="flex:1;background:linear-gradient(180deg,var(--violet),var(--cyan));opacity:.85;border-radius:3px 3px 0 0;height:'+Math.max(4,r*100)+'%"></div>';
-      }).join('');
-    }
-  }
-
-  const warnHost = document.getElementById('warnings');
-  const warnings = (integrity && Array.isArray(integrity.warnings)) ? integrity.warnings : [];
-  const anomaly = audit && audit.anomalyWatch;
-  const items = warnings.map(w=>'<div class="warnbox">⚠ '+esc(w)+'</div>');
-  if(anomaly){
-    const a = anomaly.archive || {};
-    items.push('<div class="okbox">✓ Anomaly watch ('+esc(o5dEat(anomaly.generatedAt))+'): '+esc(a.selections!=null?a.selections:'—')+' selections in latest archive · '+esc(a.missingOdds!=null?a.missingOdds:'—')+' without verified prices · '+esc(a.duplicateFixtureIds||0)+' duplicate fixtures · settlement backlog '+esc(a.settlementBacklog||0)+'</div>');
-  }
-  warnHost.innerHTML = items.length ? items.join('') : '<div class="okbox">✓ No integrity warnings recorded.</div>';
-  window.o5dReveal();
-})();
-</script>
+<script src="../js/ui.js?v=600"></script>
 </body>
 </html>
