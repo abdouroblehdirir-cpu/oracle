@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — shared data layer (build 525)
+   ORACLE Ω · QUANTUM 5D — shared data layer (build 526)
    Reads only verified repository data (archives, audit,
    research history, standings, integrity, vault, odds).
    Every displayed timestamp is East Africa Time (UTC+3).

@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω · QUANTUM 5D — spatial experience engine (build 525)
+   ORACLE Ω · QUANTUM 5D — spatial experience engine (build 526)
    Purely cosmetic. Never touches prediction data. Pauses for
    prefers-reduced-motion and hidden tabs.
    - Living spatial field: drifting particles + perspective grid
