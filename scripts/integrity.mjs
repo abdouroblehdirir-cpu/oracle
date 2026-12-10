@@ -239,6 +239,13 @@ const report={
     fixtureMarketCoverage,
     marketCoverage
   },
+  source:(process.env.GITHUB_SERVER_URL&&process.env.GITHUB_RUN_ID)?{
+    repository:process.env.GITHUB_REPOSITORY||null,
+    runId:process.env.GITHUB_RUN_ID,
+    runUrl:(process.env.GITHUB_SERVER_URL+'/'+process.env.GITHUB_REPOSITORY+'/actions/runs/'+process.env.GITHUB_RUN_ID),
+    commit:process.env.GITHUB_SHA||null,
+    note:'A hash proves file content is unchanged; it cannot prove when the content was made. The git commit that first publishes each evidence file is timestamped by GitHub independently, so commit history is the timing evidence.'
+  }:undefined,
   warnings:[]
 };
 if(!report.prospectiveArchive.eligibleForecastTimeQuotes)report.warnings.push('No eligible forecast-time bookmaker quotes are attached to archived forecast markets.');
