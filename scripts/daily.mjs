@@ -417,7 +417,10 @@ async function buildArchive(day, retro=false){
     if(!Array.isArray(list)) return null;
     const recent=list.filter(e=>Number.isFinite(e.sot)&&e.sot>=0).slice(0,8);
     if(recent.length<6) return null;
-    return { sot:recent.reduce((s2,e)=>s2+e.sot,0)/recent.length, n:recent.length };
+    const faced=list.filter(e=>Number.isFinite(e.aSot)&&e.aSot>=0).slice(0,8);
+    const out={ sot:recent.reduce((s2,e)=>s2+e.sot,0)/recent.length, n:recent.length };
+    if(faced.length>=6){ out.aSot=faced.reduce((s2,e)=>s2+e.aSot,0)/faced.length; out.aN=faced.length; }
+    return out;
   };
   for(const m of eligiblePre){
     const intel=intelMap.get(String(m.id));
@@ -669,8 +672,9 @@ function mergeShotLedger(batch){
   for(const e of batch){
     if(!store.teams[e.key]) store.teams[e.key]=[];
     const list=store.teams[e.key];
-    if(list.some(x=>x.eid===e.eid)) continue;
-    list.push({date:e.date,eid:e.eid,shots:e.shots,sot:e.sot});
+    const ex=list.find(x=>x.eid===e.eid);
+    if(ex){ if(ex.aSot==null&&e.aSot!=null){ ex.aShots=e.aShots; ex.aSot=e.aSot; } continue; }
+    list.push(e.aSot!=null?{date:e.date,eid:e.eid,shots:e.shots,sot:e.sot,aShots:e.aShots,aSot:e.aSot}:{date:e.date,eid:e.eid,shots:e.shots,sot:e.sot});
   }
   for(const k of Object.keys(store.teams)){
     store.teams[k].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
@@ -689,8 +693,11 @@ async function bootstrapShotLedger(maxCalls=40){
   let store={teams:{}};
   try{ const parsed=JSON.parse(fs.readFileSync(sp,'utf8')); if(parsed&&parsed.teams) store=parsed; }catch(e){}
   if(!store.teams) store.teams={};
-  const seen=new Set();
-  for(const list of Object.values(store.teams)) (list||[]).forEach(e=>seen.add(String(e.eid)));
+  const seen=new Set(), complete=new Set();
+  for(const list of Object.values(store.teams)) for(const e of (list||[])){
+    seen.add(String(e.eid));
+    if(e.aSot!=null) complete.add(String(e.eid));
+  }
   const dates=fs.readdirSync(DATA).map(name=>name.match(/^archive-(\d{4}-\d{2}-\d{2})\.json$/)).filter(Boolean).map(m=>m[1]).sort().reverse();
   const targets=[];
   for(const d of dates){
@@ -699,7 +706,7 @@ async function bootstrapShotLedger(maxCalls=40){
       const arch=JSON.parse(fs.readFileSync(path.join(DATA,'archive-'+d+'.json'),'utf8'));
       for(const m of arch.matches||[]){
         if(targets.length>=maxCalls) break;
-        if(seen.has(String(m.id))) continue;
+        if(seen.has(String(m.id))&&complete.has(String(m.id))) continue;
         if(m.state!=='post'||!m.completed) continue;
         targets.push({league:m.league,id:String(m.id),kickoff:m.kickoff});
       }
@@ -712,11 +719,13 @@ async function bootstrapShotLedger(maxCalls=40){
       const j=await getJSON(`${SB}${m.league}/summary?event=${m.id}`);
       const statOf=(t,name)=>{ const st=(t.statistics||[]).find(x=>x.name===name); const v=st?parseFloat(st.displayValue):NaN; return Number.isFinite(v)?v:null; };
       const box=(j.boxscore&&j.boxscore.teams)||[];
+      const stats=box.map(t=>({tid:t.team&&t.team.id,shots:statOf(t,'totalShots'),sot:statOf(t,'shotsOnTarget')}));
       for(const t of box){
         const tid=t.team&&t.team.id; if(!tid) continue;
-        const shots=statOf(t,'totalShots'), sot=statOf(t,'shotsOnTarget');
-        if(shots==null||sot==null) continue;
-        batch.push({ key:m.league+':'+String(tid), date:String(m.kickoff).slice(0,10), eid:m.id, shots, sot });
+        const mine=stats.find(x=>x.tid===tid);
+        const opp=stats.find(x=>x.tid!==tid&&x.shots!=null&&x.sot!=null);
+        if(!mine||mine.shots==null||mine.sot==null) continue;
+        batch.push({ key:m.league+':'+String(tid), date:String(m.kickoff).slice(0,10), eid:m.id, shots:mine.shots, sot:mine.sot, aShots:opp?opp.shots:null, aSot:opp?opp.sot:null });
       }
     }catch(e){}
   }));
@@ -834,11 +843,13 @@ async function auditPast(n=7){
         }
         const statOf=(t,name)=>{ const st=(t.statistics||[]).find(x=>x.name===name); const v=st?parseFloat(st.displayValue):NaN; return Number.isFinite(v)?v:null; };
         const box=(j.boxscore&&j.boxscore.teams)||[];
+        const stats=box.map(t=>({tid:t.team&&t.team.id,shots:statOf(t,'totalShots'),sot:statOf(t,'shotsOnTarget')}));
         for(const t of box){
           const tid=t.team&&t.team.id; if(!tid) continue;
-          const shots=statOf(t,'totalShots'), sot=statOf(t,'shotsOnTarget');
-          if(shots==null||sot==null||!valid) continue;
-          shotsBatch.push({ key:m.league+':'+String(tid), date:String(m.kickoff).slice(0,10), eid:String(m.id), shots, sot });
+          const mine=stats.find(x=>x.tid===tid);
+          const opp=stats.find(x=>x.tid!==tid&&x.shots!=null&&x.sot!=null);
+          if(!mine||mine.shots==null||mine.sot==null||!valid) continue;
+          shotsBatch.push({ key:m.league+':'+String(tid), date:String(m.kickoff).slice(0,10), eid:String(m.id), shots:mine.shots, sot:mine.sot, aShots:opp?opp.shots:null, aSot:opp?opp.sot:null });
         }
       }catch{}
     }));
