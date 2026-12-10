@@ -1,0 +1,59 @@
+{
+  "schema": "oracle-evidence-manifest-v1",
+  "sequence": 99,
+  "createdAt": "2026-12-10T08:01:37.674Z",
+  "previousManifestSha256": "8c3c92b820663b7eca3d280ab401b9c36df364f9773cbc8974a35654d27e7ab0",
+  "evidence": [
+    {
+      "path": "data/archive-2026-12-06.json",
+      "bytes": 17381,
+      "sha256": "524e3f560f042a6228df1d22bbb86be045c356e9e99781ef2952b20b312e38c9"
+    },
+    {
+      "path": "data/archive-2026-12-07.json",
+      "bytes": 3277,
+      "sha256": "0de59f29440ad623cf1d72c24dcf58bf941c00f8d628e3d522ee4bf028611379"
+    },
+    {
+      "path": "data/archive-2026-12-08.json",
+      "bytes": 26517,
+      "sha256": "f1f4d0c197e561cd733ca584f6fbfa52f340288aaee9f0f40d81483e52bbecbb"
+    },
+    {
+      "path": "data/archive-2026-12-09.json",
+      "bytes": 119125,
+      "sha256": "3a24ddda5659753a7785ae68e3509d79b1714f385fadd3049560f63a3fc9952d"
+    },
+    {
+      "path": "data/archive-2026-12-10.json",
+      "bytes": 223882,
+      "sha256": "b9c3902f96824496695e5701c2658d95efe753009227a065f7570aa7813d5453"
+    },
+    {
+      "path": "data/archive-2026-12-11.json",
+      "bytes": 477937,
+      "sha256": "e3b065cf247ce48cf97ef485f478ec60f16f8efaf0946f26712addd9c7ccc454"
+    },
+    {
+      "path": "data/audit.json",
+      "bytes": 2115513,
+      "sha256": "f9a9567aa6043749ae07de0b08149d86a6ab7f084032542e89a2bdc897aebced"
+    },
+    {
+      "path": "data/odds.json",
+      "bytes": 12271614,
+      "sha256": "dbeb0201e7de9dd453105897e3174eaa3cddabdd5b95775981a84e773a096df9"
+    },
+    {
+      "path": "data/research-history.json",
+      "bytes": 1750568,
+      "sha256": "16508325b9f58edd735ae798667ee4262ad629ef7766dae24d52b8640bc2c133"
+    },
+    {
+      "path": "data/standings.json",
+      "bytes": 88065,
+      "sha256": "96232cf2b7e1ca341a09f6ca27980c5ef34cc531cbde28cf9a77c70bb1677dd6"
+    }
+  ],
+  "manifestSha256": "3fe5d39ce50567c4df0765407afcccfcb8e56121b6b6b381ba6aba2c1f60d7fd"
+}
