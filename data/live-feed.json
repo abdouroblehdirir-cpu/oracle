@@ -1,6 +1,6 @@
 {
   "schema": "oracle-live-feed-v1",
-  "generatedAt": "2026-12-11T23:08:50.835Z",
+  "generatedAt": "2026-12-11T23:09:28.074Z",
   "dateEAT": "2026-12-12",
   "timezone": "Africa/Djibouti (UTC+3)",
   "status": "degraded",
@@ -1306,6 +1306,27 @@
       "venue": "The Croud Meadow"
     },
     {
+      "id": "401878923",
+      "source": "ESPN",
+      "league": "bel.1",
+      "leagueName": "bel.1",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "5786",
+        "name": "KV Kortrijk",
+        "score": "0"
+      },
+      "away": {
+        "id": "22269",
+        "name": "Lommel SK",
+        "score": "0"
+      },
+      "venue": "Guldensporenstadion"
+    },
+    {
       "id": "401896804",
       "source": "ESPN",
       "league": "gre.1",
@@ -1390,27 +1411,6 @@
       "venue": "The BBSP Stadium"
     },
     {
-      "id": "401878923",
-      "source": "ESPN",
-      "league": "bel.1",
-      "leagueName": "bel.1",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "5786",
-        "name": "KV Kortrijk",
-        "score": "0"
-      },
-      "away": {
-        "id": "22269",
-        "name": "Lommel SK",
-        "score": "0"
-      },
-      "venue": "Guldensporenstadion"
-    },
-    {
       "id": "401883093",
       "source": "ESPN",
       "league": "esp.2",
@@ -1451,27 +1451,6 @@
         "score": "0"
       },
       "venue": "Estadio de la Cerámica"
-    },
-    {
-      "id": "401885373",
-      "source": "ESPN",
-      "league": "por.1",
-      "leagueName": "por.1",
-      "kickoff": "2026-12-12T15:30Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "12216",
-        "name": "Estoril",
-        "score": "0"
-      },
-      "away": {
-        "id": "12215",
-        "name": "Santa Clara",
-        "score": "0"
-      },
-      "venue": "Estádio António Coimbra da Mota"
     },
     {
       "id": "401875516",
@@ -1705,6 +1684,27 @@
       "venue": "Etihad Stadium"
     },
     {
+      "id": "401884705",
+      "source": "ESPN",
+      "league": "ger.1",
+      "leagueName": "ger.1",
+      "kickoff": "2026-12-12T17:30Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "268",
+        "name": "Borussia Mönchengladbach",
+        "score": "0"
+      },
+      "away": {
+        "id": "125",
+        "name": "Eintracht Frankfurt",
+        "score": "0"
+      },
+      "venue": "BORUSSIA-PARK"
+    },
+    {
       "id": "401882288",
       "source": "ESPN",
       "league": "esp.2",
@@ -1745,27 +1745,6 @@
         "score": "0"
       },
       "venue": "La Rosaleda"
-    },
-    {
-      "id": "401884705",
-      "source": "ESPN",
-      "league": "ger.1",
-      "leagueName": "ger.1",
-      "kickoff": "2026-12-12T17:30Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "268",
-        "name": "Borussia Mönchengladbach",
-        "score": "0"
-      },
-      "away": {
-        "id": "125",
-        "name": "Eintracht Frankfurt",
-        "score": "0"
-      },
-      "venue": "BORUSSIA-PARK"
     },
     {
       "id": "401875513",
@@ -1894,27 +1873,6 @@
       "venue": "Rudolf Harbig Stadium"
     },
     {
-      "id": "401874821",
-      "source": "ESPN",
-      "league": "ita.1",
-      "leagueName": "ita.1",
-      "kickoff": "2026-12-12T19:45Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "2572",
-        "name": "Como",
-        "score": "0"
-      },
-      "away": {
-        "id": "107",
-        "name": "Bologna",
-        "score": "0"
-      },
-      "venue": "Giuseppe Sinigaglia"
-    },
-    {
       "id": "401876376",
       "source": "ESPN",
       "league": "fra.1",
@@ -1997,6 +1955,27 @@
         "score": "0"
       },
       "venue": "Allianz Riviera"
+    },
+    {
+      "id": "401874821",
+      "source": "ESPN",
+      "league": "ita.1",
+      "leagueName": "ita.1",
+      "kickoff": "2026-12-12T19:45Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "2572",
+        "name": "Como",
+        "score": "0"
+      },
+      "away": {
+        "id": "107",
+        "name": "Bologna",
+        "score": "0"
+      },
+      "venue": "Giuseppe Sinigaglia"
     },
     {
       "id": "401878921",
@@ -2213,7 +2192,7 @@
   "pipeline": {
     "status": "degraded",
     "engineOutcome": "failure",
-    "updatedAt": "2026-12-11T23:08:51.246Z",
-    "note": "Forecast/settlement engine did not complete; previous committed audit remains authoritative."
+    "updatedAt": "2026-12-11T23:09:39.085Z",
+    "note": "Forecast/settlement engine failed this cycle; previous committed audit remains authoritative."
   }
 }
