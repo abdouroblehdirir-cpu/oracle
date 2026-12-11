@@ -120,16 +120,11 @@
         <div><small>Fixtures settled</small><div class="v" id="recordFixtures">46</div><div class="note-sm">a small sample</div></div>
       </div>
       <p class="note"><b>Odds-based metrics require eligible timestamped bookmaker quotes.</b>
-      <span id="recordPricing">No eligible timestamped pre-kickoff bookmaker snapshots (n=0); ROI and CLV are not estimable, not zero.</span></p>
-      <div class="callout" id="recordSampleNote">46 fixtures is still a modest sample. The 652 forecasts are correlated market rows from those
-      same 46 matches — they are not 652 independent games, and this page does not merge them into one accuracy
-      claim. Full per-market breakdowns are on the <a href="performance/">Performance</a> page.</div>
-      <p class="note-sm" id="recordIntervals">95% fixture-cluster bootstrap intervals load from the committed research ledger; intervals are suppressed when there are too few independent fixtures.</p>
-      <div class="callout" id="recordCalibrationRead">Calibration read: a hit rate matching the mean stated probability (50.0% vs 50.0%) is
-      <b>calibration</b> — the numbers are internally consistent. It is not an edge and not evidence of beating
-      anything.</div>
-      <p class="note-sm" id="recordUpdated">Recomputed automatically from the committed ledgers in
-      <span class="mono">data/</span> on every engine run · nothing is backfilled. The metric sample sizes and fixture-cluster confidence intervals are shown below.</p>
+      <span id="recordPricing">No eligible timestamped pre-kickoff bookmaker snapshots (priced n=0); ROI is not estimable. CLV mean is N/A (n=0); no value is inferred.</span></p>
+      <div class="callout" id="recordSampleNote">46 settled fixtures and 652 market rows. Rows from the same fixture are correlated; fixture clusters, not individual market rows, are resampled.</div>
+      <p class="note-sm" id="recordIntervals">95% fixture-cluster bootstrap (1,000 resamples; 46 fixture clusters): hit rate 0.500–0.500; mean probability 0.500–0.500; Brier 0.197–0.245; log loss 0.576–0.689; ECE 0.007–0.084. ROI 95% CI N/A (priced n=0); CLV mean 95% CI N/A (n=0). Exact sample size: n=652 settled market rows across 46 fixtures. Market rows are correlated within fixtures.</p>
+      <div class="callout" id="recordCalibrationRead">Calibration read: realized hit rate 50.0% versus mean stated probability 50.0%. Calibration is not an edge or proof of predictive advantage.</div>
+      <p class="note-sm" id="recordUpdated">Recomputed 12 Dec 2026, 02:12 EAT from the committed prospective ledger.</p>
     </div>
   </section>
   <!-- TRACK-RECORD:END -->

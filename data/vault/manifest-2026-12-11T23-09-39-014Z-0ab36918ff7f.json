@@ -2,7 +2,7 @@
   "schema": "oracle-evidence-manifest-v1",
   "sequence": 122,
   "createdAt": "2026-12-11T23:09:39.014Z",
-  "previousManifestSha256": "e540a6361be8e7ff2be9de4cc12f172bab42734b0ee1a58ca3d44b4057615c33",
+  "previousManifestSha256": "68220c968a8a0c1c80bb63e497b5e5c611e6a194663892fe4459bf0a324d8d1f",
   "evidence": [
     {
       "path": "data/archive-2026-12-06.json",
@@ -65,5 +65,5 @@
       "sha256": "daaf5efffc39ecc98bb075789d65e29f7272d9a506a2ab5169bb85368df5e0fb"
     }
   ],
-  "manifestSha256": "0ab36918ff7fdb534901b0d1ca576cf2b28568b2064b361e8197c5133c85741e"
+  "manifestSha256": "9376ed05288d583c41f89202c786fbc40dbe1a77f1eae342d33003ce7cab2a30"
 }
