@@ -46,7 +46,7 @@ jobs:
         env:
           ENGINE_OUTCOME: ${{ steps.engine.outcome }}
         run: |
-          node --input-type=module -e "import fs from 'node:fs'; const p='data/live-feed.json'; const d=JSON.parse(fs.readFileSync(p,'utf8')); d.pipeline={status:process.env.ENGINE_OUTCOME==='success'?'healthy':'degraded',engineOutcome:process.env.ENGINE_OUTCOME,updatedAt:new Date().toISOString(),note:process.env.ENGINE_OUTCOME==='success'?'Forecast and settlement scripts completed.':'Forecast/settlement engine failed this cycle; previous committed audit remains authoritative.'}; if(d.pipeline.status==='degraded') d.status='degraded'; fs.writeFileSync(p,JSON.stringify(d,null,2)+'\\n');"
+          node --input-type=module -e "import fs from 'node:fs'; const p='data/live-feed.json'; const d=JSON.parse(fs.readFileSync(p,'utf8')); d.pipeline={status:process.env.ENGINE_OUTCOME==='success'?'healthy':'degraded',engineOutcome:process.env.ENGINE_OUTCOME,updatedAt:new Date().toISOString(),note:process.env.ENGINE_OUTCOME==='success'?'Forecast and settlement scripts completed.':'Forecast/settlement engine failed this cycle; previous committed audit remains authoritative.'}; if(d.pipeline.status==='degraded') d.status='degraded'; fs.writeFileSync(p,JSON.stringify(d,null,2)+'\n');"
       - name: Publish feed and any successful ledger updates
         if: always()
         env:
@@ -63,7 +63,7 @@ jobs:
             git fetch origin main
             git rebase -X theirs origin/main
             node scripts/live-feed.mjs
-            node --input-type=module -e "import fs from 'node:fs'; const p='data/live-feed.json'; const d=JSON.parse(fs.readFileSync(p,'utf8')); d.pipeline={status:process.env.ENGINE_OUTCOME==='success'?'healthy':'degraded',engineOutcome:process.env.ENGINE_OUTCOME,updatedAt:new Date().toISOString(),note:process.env.ENGINE_OUTCOME==='success'?'Forecast and settlement scripts completed in the main execution step.':'Forecast/settlement engine did not complete; previous committed audit remains authoritative.'}; if(d.pipeline.status==='degraded') d.status='degraded'; fs.writeFileSync(p,JSON.stringify(d,null,2)+'\\n');"
+            node --input-type=module -e "import fs from 'node:fs'; const p='data/live-feed.json'; const d=JSON.parse(fs.readFileSync(p,'utf8')); d.pipeline={status:process.env.ENGINE_OUTCOME==='success'?'healthy':'degraded',engineOutcome:process.env.ENGINE_OUTCOME,updatedAt:new Date().toISOString(),note:process.env.ENGINE_OUTCOME==='success'?'Forecast and settlement scripts completed in the main execution step.':'Forecast/settlement engine did not complete; previous committed audit remains authoritative.'}; if(d.pipeline.status==='degraded') d.status='degraded'; fs.writeFileSync(p,JSON.stringify(d,null,2)+'\n');"
             git add data index.html
             if ! git diff --cached --quiet; then
               git commit -m "Refresh live feed on latest main [skip ci]"
