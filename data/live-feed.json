@@ -1,6 +1,6 @@
 {
   "schema": "oracle-live-feed-v1",
-  "generatedAt": "2026-12-11T23:09:44.530Z",
+  "generatedAt": "2026-12-11T23:10:20.259Z",
   "dateEAT": "2026-12-12",
   "timezone": "Africa/Djibouti (UTC+3)",
   "status": "degraded",
@@ -382,6 +382,27 @@
       "venue": "King Khalid Sport City Stadium"
     },
     {
+      "id": "401882771",
+      "source": "ESPN",
+      "league": "esp.1",
+      "leagueName": "esp.1",
+      "kickoff": "2026-12-12T13:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "1538",
+        "name": "Levante",
+        "score": "0"
+      },
+      "away": {
+        "id": "96",
+        "name": "Alavés",
+        "score": "0"
+      },
+      "venue": "Estadi Ciutat de València"
+    },
+    {
       "id": "401883089",
       "source": "ESPN",
       "league": "esp.2",
@@ -464,27 +485,6 @@
         "score": "0"
       },
       "venue": "Kirbiyik Holding Stadyumu"
-    },
-    {
-      "id": "401882771",
-      "source": "ESPN",
-      "league": "esp.1",
-      "leagueName": "esp.1",
-      "kickoff": "2026-12-12T13:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "1538",
-        "name": "Levante",
-        "score": "0"
-      },
-      "away": {
-        "id": "96",
-        "name": "Alavés",
-        "score": "0"
-      },
-      "venue": "Estadi Ciutat de València"
     },
     {
       "id": "401899496",
@@ -1390,25 +1390,25 @@
       "venue": "Guldensporenstadion"
     },
     {
-      "id": "401896804",
+      "id": "401882767",
       "source": "ESPN",
-      "league": "gre.1",
-      "leagueName": "gre.1",
-      "kickoff": "2026-12-12T15:00Z",
+      "league": "esp.1",
+      "leagueName": "esp.1",
+      "kickoff": "2026-12-12T15:15Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "132429",
-        "name": "Kalamata",
+        "id": "102",
+        "name": "Villarreal",
         "score": "0"
       },
       "away": {
-        "id": "11431",
-        "name": "Panetolikos",
+        "id": "101",
+        "name": "Rayo Vallecano",
         "score": "0"
       },
-      "venue": "Dimotiko Gipedo Neapolis Nikaias"
+      "venue": "Estadio de la Cerámica"
     },
     {
       "id": "401883093",
@@ -1430,27 +1430,6 @@
         "score": "0"
       },
       "venue": "Nuevo Mirandilla"
-    },
-    {
-      "id": "401882767",
-      "source": "ESPN",
-      "league": "esp.1",
-      "leagueName": "esp.1",
-      "kickoff": "2026-12-12T15:15Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "102",
-        "name": "Villarreal",
-        "score": "0"
-      },
-      "away": {
-        "id": "101",
-        "name": "Rayo Vallecano",
-        "score": "0"
-      },
-      "venue": "Estadio de la Cerámica"
     },
     {
       "id": "401885373",
@@ -1682,6 +1661,48 @@
         "score": "0"
       },
       "venue": "Easi Arena"
+    },
+    {
+      "id": "401882770",
+      "source": "ESPN",
+      "league": "esp.1",
+      "leagueName": "esp.1",
+      "kickoff": "2026-12-12T17:30Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "99",
+        "name": "Málaga",
+        "score": "0"
+      },
+      "away": {
+        "id": "83",
+        "name": "Barcelona",
+        "score": "0"
+      },
+      "venue": "La Rosaleda"
+    },
+    {
+      "id": "401878742",
+      "source": "ESPN",
+      "league": "eng.1",
+      "leagueName": "eng.1",
+      "kickoff": "2026-12-12T17:30Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "382",
+        "name": "Manchester City",
+        "score": "0"
+      },
+      "away": {
+        "id": "363",
+        "name": "Chelsea",
+        "score": "0"
+      },
+      "venue": "Etihad Stadium"
     },
     {
       "id": "401882288",
@@ -2041,6 +2062,48 @@
       "venue": "Elindus Arena"
     },
     {
+      "id": "401874821",
+      "source": "ESPN",
+      "league": "ita.1",
+      "leagueName": "ita.1",
+      "kickoff": "2026-12-12T19:45Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "2572",
+        "name": "Como",
+        "score": "0"
+      },
+      "away": {
+        "id": "107",
+        "name": "Bologna",
+        "score": "0"
+      },
+      "venue": "Giuseppe Sinigaglia"
+    },
+    {
+      "id": "401882775",
+      "source": "ESPN",
+      "league": "esp.1",
+      "leagueName": "esp.1",
+      "kickoff": "2026-12-12T20:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "244",
+        "name": "Real Betis",
+        "score": "0"
+      },
+      "away": {
+        "id": "87",
+        "name": "Racing Santander",
+        "score": "0"
+      },
+      "venue": "Estadio La Cartuja"
+    },
+    {
       "id": "401883301",
       "source": "ESPN",
       "league": "esp.2",
@@ -2213,7 +2276,7 @@
   "pipeline": {
     "status": "degraded",
     "engineOutcome": "failure",
-    "updatedAt": "2026-12-11T23:09:44.893Z",
-    "note": "Forecast/settlement engine did not complete; previous committed audit remains authoritative."
+    "updatedAt": "2026-12-11T23:10:29.187Z",
+    "note": "Forecast/settlement engine failed this cycle; previous committed audit remains authoritative."
   }
 }
