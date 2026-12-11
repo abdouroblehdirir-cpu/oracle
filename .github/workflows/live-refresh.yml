@@ -1,5 +1,10 @@
 name: ORACLE Ω — ten-minute public intelligence refresh
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-refresh.yml'
+      - 'scripts/live-feed.mjs'
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
