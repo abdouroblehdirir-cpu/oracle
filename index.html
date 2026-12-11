@@ -236,7 +236,7 @@
     el('recordUpdated').textContent='Recomputed '+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Djibouti',dateStyle:'medium',timeStyle:'short',hour12:false}).format(new Date(d.generatedAt))+' EAT from the committed prospective ledger.';
     const priced=Number(o.pricedN)||0;
     el('recordCalibrationRead').textContent='Calibration read: realized hit rate '+fmtPct(o.hitRate)+' versus mean stated probability '+fmtPct(o.meanProbability)+'. This is a calibration comparison, not an edge or proof of predictive advantage.';
-    el('recordPricing').textContent=priced?'Eligible timestamped bookmaker snapshots: '+priced+'. ROI is reported only for these rows.':'No eligible timestamped pre-kickoff bookmaker snapshots (n=0); ROI and CLV are not estimable, not zero.';
+    el('recordPricing').textContent=priced?'Eligible timestamped bookmaker snapshots: n='+priced+'. ROI '+fmtPct(o.roi)+' (95% CI '+range(u.roi)+'). CLV mean '+fmtNum(o.meanClvPp)+' (95% CI '+range(u.meanClvPp)+', n='+(o.clvN||0)+').':'No eligible timestamped pre-kickoff bookmaker snapshots (priced n=0); ROI is not estimable. CLV mean '+fmtNum(o.meanClvPp)+' (n='+(o.clvN||0)+'); no value is inferred.';
   }catch(e){
     const n=el('recordIntervals');if(n)n.textContent='Current committed metric file could not be loaded; static fallback values are shown.';
   }
