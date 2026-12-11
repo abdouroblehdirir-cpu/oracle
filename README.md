@@ -2,7 +2,11 @@
 
 A static, football intelligence workspace running on GitHub Pages. Live fixtures, scores, standings and results come from ESPN's public soccer feeds; optional verified bookmaker prices come from OddFeeds captured in GitHub Actions only. No app server, no API key in the browser, no fees.
 
-## Presentation layer (rebuild 800 — Liquid Glass 2.0, kinetic)
+## Presentation layer (rebuild 900 — Liquid Glass 2.0, kinetic, offline)
+
+- `sw.js` — offline service worker: shell documents served stale-while-revalidate, `data/*.json` ledgers network-first with cache fallback (offline shows the last committed snapshot, never a fabricated number), fonts cached, old caches evicted on activate. Registered from `js/ui.js`. The whole terminal works offline after first load, free, forever.
+- Discovery layer: Open Graph + Twitter summary cards and `color-scheme` on every page, JSON-LD `WebSite` on Overview, `sitemap.xml` with lastmod, `robots.txt`.
+
 
 The site is six standalone static pages sharing one Liquid Glass 2.0 design system — pure black void field with a quiet living nebula (canvas, cursor/scroll parallax, paused when the tab is hidden, removed entirely under `prefers-reduced-motion`), layered glass panels with chromatic hairlines (cyan top-left, violet bottom-right), a floating glass header with live EAT clock and record-status chip, cyan/teal energy accent with a soft violet secondary, no pure white text, two fonts (thin Space Grotesk for UI, JetBrains Mono for numbers and clocks):
 

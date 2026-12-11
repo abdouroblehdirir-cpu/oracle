@@ -1,24 +1,93 @@
 {
- "name": "ORACLE Ω — 5D Football Intelligence",
- "short_name": "ORACLE Ω",
- "description": "A futuristic football intelligence workspace for verified fixtures, calibrated statistical forecasts, market evidence and transparent performance auditing.",
- "start_url": "./",
- "scope": "./",
- "display": "standalone",
- "background_color": "#03050a",
- "theme_color": "#03050a",
- "lang": "en",
- "dir": "ltr",
- "categories": ["sports", "news"],
- "icons": [
-  {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
-  {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
- ],
- "shortcuts": [
-  {"name": "ORACLE Overview", "short_name": "Overview", "url": "./", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]},
-  {"name": "ORACLE Fixtures", "short_name": "Fixtures", "url": "fixtures/", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]},
-  {"name": "ORACLE Performance Centre", "short_name": "Performance", "url": "performance/", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]},
-  {"name": "ORACLE Intelligence", "short_name": "Intelligence", "url": "intelligence/", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]},
-  {"name": "ORACLE Verification Vault", "short_name": "Verification", "url": "verify/", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
- ]
+  "name": "ORACLE Ω — 5D Football Intelligence",
+  "short_name": "ORACLE Ω",
+  "description": "Free, static football probability estimates from 1,100 correlated statistical settings across ten paradigms, locked before kickoff and audited prospectively. East Africa Time throughout. Estimates, not betting advice.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000207",
+  "theme_color": "#000207",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "sports",
+    "news"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ORACLE Overview",
+      "short_name": "Overview",
+      "url": "./",
+      "icons": [
+        {
+          "src": "icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "ORACLE Fixtures",
+      "short_name": "Fixtures",
+      "url": "fixtures/",
+      "icons": [
+        {
+          "src": "icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "ORACLE Performance Centre",
+      "short_name": "Performance",
+      "url": "performance/",
+      "icons": [
+        {
+          "src": "icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "ORACLE Intelligence",
+      "short_name": "Intelligence",
+      "url": "intelligence/",
+      "icons": [
+        {
+          "src": "icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "ORACLE Verification Vault",
+      "short_name": "Verification",
+      "url": "verify/",
+      "icons": [
+        {
+          "src": "icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ],
+  "display_override": "standalone"
 }
