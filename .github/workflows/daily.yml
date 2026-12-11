@@ -1,17 +1,11 @@
-name: Manual archive repair (scheduled work moved to live refresh)
+name: Manual archive repair (legacy recovery)
 on:
-  # Forecast creation runs only on the scheduled cadence or an explicit manual
-  # dispatch. Script pushes must not create forecasts before the paired odds
-  # snapshot window, which would make later prices ineligible by design.
+  # Manual recovery only. Scheduled forecasting and settlement run in live-refresh.yml.
   workflow_dispatch:
 permissions:
   contents: write
-  actions: write
 concurrency:
-  # Own group per workflow: GitHub keeps only the newest pending run in a
-  # group, so a shared group let the chained odds dispatch cancel the pending
-  # daily dispatch. Cross-workflow push races are handled by the publish
-  # retry loop (rebase + regenerate, three attempts).
+  # Separate from the scheduled live-refresh publisher.
   group: oracle-daily-publish
   cancel-in-progress: false
 jobs:
