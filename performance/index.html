@@ -68,7 +68,8 @@
   <section aria-label="Overall record">
     <div class="panel record pad-l">
       <span class="kick ion">Overall record</span>
-      <h2 class="mt1" id="perfRecordTitle">652 resolved market forecasts · 46 fixtures</h2>\n      <p class="note-sm" id="perfIntervals">95% fixture-cluster bootstrap intervals will load from the committed audit ledger.</p>
+      <h2 class="mt1" id="perfRecordTitle">652 resolved market forecasts · 46 fixtures</h2>
+      <p class="note-sm" id="perfIntervals">95% fixture-cluster bootstrap intervals will load from the committed audit ledger.</p>
       <div class="rec-grid">
         <div><small>n</small><div class="v" id="perfN">652</div><div class="note-sm">settled market rows</div></div>
         <div><small>Hits</small><div class="v" id="perfHits">326</div><div class="note-sm">markets resolved true</div></div>
@@ -77,7 +78,7 @@
         <div><small>Brier</small><div class="v" id="perfBrier">0.222</div><div class="note-sm">coin-flip baseline 0.250</div></div>
         <div><small>Log loss</small><div class="v" id="perfLogLoss">0.634</div><div class="note-sm">coin-flip baseline 0.693</div></div>
         <div><small>ECE</small><div class="v" id="perfECE">0.042</div><div class="note-sm">5-band calibration error</div></div>
-        <div><small>ROI / CLV</small><div class="v" id="perfFixtures">46</div><div class="note-sm">settled fixture clusters</div></div>
+        <div><small>Settled fixtures</small><div class="v" id="perfFixtures">46</div><div class="note-sm">independent fixture clusters</div></div>
       </div>
       <p class="note" id="perfPricing"><b>ROI and CLV are not estimable without eligible timestamped odds snapshots.</b> Missing prices are never treated as zero.</p>
       <div class="callout">Market rows from the same fixture are correlated. The fixture, not each market row, is the independent resampling cluster; no pooled “accuracy” claim is made across markets.</div>
