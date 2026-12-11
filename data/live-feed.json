@@ -1,6 +1,6 @@
 {
   "schema": "oracle-live-feed-v1",
-  "generatedAt": "2026-12-11T23:06:55.580Z",
+  "generatedAt": "2026-12-11T23:07:09.386Z",
   "dateEAT": "2026-12-12",
   "timezone": "Africa/Djibouti (UTC+3)",
   "status": "degraded",
@@ -214,48 +214,6 @@
       "venue": "Eintracht-Stadion"
     },
     {
-      "id": "401881225",
-      "source": "ESPN",
-      "league": "eng.4",
-      "leagueName": "eng.4",
-      "kickoff": "2026-12-12T12:30Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "343",
-        "name": "Chesterfield",
-        "score": "0"
-      },
-      "away": {
-        "id": "386",
-        "name": "Grimsby Town",
-        "score": "0"
-      },
-      "venue": "SMH Group Stadium"
-    },
-    {
-      "id": "401881217",
-      "source": "ESPN",
-      "league": "eng.4",
-      "leagueName": "eng.4",
-      "kickoff": "2026-12-12T12:30Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "345",
-        "name": "Tranmere Rovers",
-        "score": "0"
-      },
-      "away": {
-        "id": "315",
-        "name": "York City",
-        "score": "0"
-      },
-      "venue": "Prenton Park"
-    },
-    {
       "id": "401880094",
       "source": "ESPN",
       "league": "eng.2",
@@ -361,67 +319,46 @@
       "venue": "Lamex Stadium"
     },
     {
-      "id": "401880094",
+      "id": "401881225",
       "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
+      "league": "eng.4",
+      "leagueName": "eng.4",
       "kickoff": "2026-12-12T12:30Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "394",
-        "name": "Preston North End",
+        "id": "343",
+        "name": "Chesterfield",
         "score": "0"
       },
       "away": {
-        "id": "369",
-        "name": "Middlesbrough",
+        "id": "386",
+        "name": "Grimsby Town",
         "score": "0"
       },
-      "venue": "Deepdale"
+      "venue": "SMH Group Stadium"
     },
     {
-      "id": "401880093",
+      "id": "401881217",
       "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
+      "league": "eng.4",
+      "leagueName": "eng.4",
       "kickoff": "2026-12-12T12:30Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "334",
-        "name": "Queens Park Rangers",
+        "id": "345",
+        "name": "Tranmere Rovers",
         "score": "0"
       },
       "away": {
-        "id": "395",
-        "name": "Watford",
+        "id": "315",
+        "name": "York City",
         "score": "0"
       },
-      "venue": "MATRADE Loftus Road"
-    },
-    {
-      "id": "401880091",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T12:30Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "336",
-        "name": "Stoke City",
-        "score": "0"
-      },
-      "away": {
-        "id": "383",
-        "name": "West Bromwich Albion",
-        "score": "0"
-      },
-      "venue": "bet365 Stadium"
+      "venue": "Prenton Park"
     },
     {
       "id": "401900855",
@@ -445,27 +382,6 @@
       "venue": "King Khalid Sport City Stadium"
     },
     {
-      "id": "401883089",
-      "source": "ESPN",
-      "league": "esp.2",
-      "leagueName": "esp.2",
-      "kickoff": "2026-12-12T13:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "17534",
-        "name": "Leganés",
-        "score": "0"
-      },
-      "away": {
-        "id": "5404",
-        "name": "Ceuta",
-        "score": "0"
-      },
-      "venue": "Estadio Municipal de Butarque"
-    },
-    {
       "id": "401882771",
       "source": "ESPN",
       "league": "esp.1",
@@ -487,25 +403,25 @@
       "venue": "Estadi Ciutat de València"
     },
     {
-      "id": "401888226",
+      "id": "401883089",
       "source": "ESPN",
-      "league": "tur.1",
-      "leagueName": "tur.1",
+      "league": "esp.2",
+      "leagueName": "esp.2",
       "kickoff": "2026-12-12T13:00Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "9078",
-        "name": "Alanyaspor",
+        "id": "17534",
+        "name": "Leganés",
         "score": "0"
       },
       "away": {
-        "id": "11429",
-        "name": "Samsunspor",
+        "id": "5404",
+        "name": "Ceuta",
         "score": "0"
       },
-      "venue": "Kirbiyik Holding Stadyumu"
+      "venue": "Estadio Municipal de Butarque"
     },
     {
       "id": "401876667",
@@ -548,6 +464,48 @@
         "score": "0"
       },
       "venue": "Stade Bauer"
+    },
+    {
+      "id": "401888226",
+      "source": "ESPN",
+      "league": "tur.1",
+      "leagueName": "tur.1",
+      "kickoff": "2026-12-12T13:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "9078",
+        "name": "Alanyaspor",
+        "score": "0"
+      },
+      "away": {
+        "id": "11429",
+        "name": "Samsunspor",
+        "score": "0"
+      },
+      "venue": "Kirbiyik Holding Stadyumu"
+    },
+    {
+      "id": "401874820",
+      "source": "ESPN",
+      "league": "ita.1",
+      "leagueName": "ita.1",
+      "kickoff": "2026-12-12T14:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "2925",
+        "name": "Cagliari",
+        "score": "0"
+      },
+      "away": {
+        "id": "17530",
+        "name": "Venezia",
+        "score": "0"
+      },
+      "venue": "Unipol Domus"
     },
     {
       "id": "401899496",
@@ -611,27 +569,6 @@
         "score": "0"
       },
       "venue": "Arena Garibaldi - Stadio Romeo Anconetani"
-    },
-    {
-      "id": "401874820",
-      "source": "ESPN",
-      "league": "ita.1",
-      "leagueName": "ita.1",
-      "kickoff": "2026-12-12T14:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "2925",
-        "name": "Cagliari",
-        "score": "0"
-      },
-      "away": {
-        "id": "17530",
-        "name": "Venezia",
-        "score": "0"
-      },
-      "venue": "Unipol Domus"
     },
     {
       "id": "401925391",
@@ -760,6 +697,153 @@
       "venue": "MHPArena"
     },
     {
+      "id": "401880100",
+      "source": "ESPN",
+      "league": "eng.2",
+      "leagueName": "eng.2",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "365",
+        "name": "Blackburn Rovers",
+        "score": "0"
+      },
+      "away": {
+        "id": "374",
+        "name": "Derby County",
+        "score": "0"
+      },
+      "venue": "Ewood Park"
+    },
+    {
+      "id": "401880098",
+      "source": "ESPN",
+      "league": "eng.2",
+      "leagueName": "eng.2",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "347",
+        "name": "Cardiff City",
+        "score": "0"
+      },
+      "away": {
+        "id": "376",
+        "name": "Southampton",
+        "score": "0"
+      },
+      "venue": "Cardiff City Stadium"
+    },
+    {
+      "id": "401880097",
+      "source": "ESPN",
+      "league": "eng.2",
+      "leagueName": "eng.2",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "372",
+        "name": "Charlton Athletic",
+        "score": "0"
+      },
+      "away": {
+        "id": "318",
+        "name": "Swansea City",
+        "score": "0"
+      },
+      "venue": "The Valley"
+    },
+    {
+      "id": "401880095",
+      "source": "ESPN",
+      "league": "eng.2",
+      "leagueName": "eng.2",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "385",
+        "name": "Portsmouth",
+        "score": "0"
+      },
+      "away": {
+        "id": "392",
+        "name": "Birmingham City",
+        "score": "0"
+      },
+      "venue": "Fratton Park"
+    },
+    {
+      "id": "401880092",
+      "source": "ESPN",
+      "league": "eng.2",
+      "leagueName": "eng.2",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "398",
+        "name": "Sheffield United",
+        "score": "0"
+      },
+      "away": {
+        "id": "379",
+        "name": "Burnley",
+        "score": "0"
+      },
+      "venue": "Bramall Lane"
+    },
+    {
+      "id": "401880090",
+      "source": "ESPN",
+      "league": "eng.2",
+      "leagueName": "eng.2",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "371",
+        "name": "West Ham United",
+        "score": "0"
+      },
+      "away": {
+        "id": "333",
+        "name": "Bristol City",
+        "score": "0"
+      },
+      "venue": "London Stadium"
+    },
+    {
+      "id": "401880089",
+      "source": "ESPN",
+      "league": "eng.2",
+      "leagueName": "eng.2",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "380",
+        "name": "Wolverhampton Wanderers",
+        "score": "0"
+      },
+      "away": {
+        "id": "391",
+        "name": "Millwall",
+        "score": "0"
+      },
+      "venue": "Molineux Stadium"
+    },
+    {
       "id": "401879206",
       "source": "ESPN",
       "league": "eng.1",
@@ -821,6 +905,195 @@
         "score": "0"
       },
       "venue": "Anfield"
+    },
+    {
+      "id": "401880706",
+      "source": "ESPN",
+      "league": "eng.3",
+      "leagueName": "eng.3",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "387",
+        "name": "Bradford City",
+        "score": "0"
+      },
+      "away": {
+        "id": "3802",
+        "name": "AFC Wimbledon",
+        "score": "0"
+      },
+      "venue": "Valley Parade"
+    },
+    {
+      "id": "401880704",
+      "source": "ESPN",
+      "league": "eng.3",
+      "leagueName": "eng.3",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "279",
+        "name": "Doncaster Rovers",
+        "score": "0"
+      },
+      "away": {
+        "id": "3129",
+        "name": "Bromley",
+        "score": "0"
+      },
+      "venue": "Eco-Power Stadium"
+    },
+    {
+      "id": "401880703",
+      "source": "ESPN",
+      "league": "eng.3",
+      "leagueName": "eng.3",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "335",
+        "name": "Huddersfield Town",
+        "score": "0"
+      },
+      "away": {
+        "id": "309",
+        "name": "Leyton Orient",
+        "score": "0"
+      },
+      "venue": "John Smith's Stadium"
+    },
+    {
+      "id": "401880068",
+      "source": "ESPN",
+      "league": "eng.3",
+      "leagueName": "eng.3",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "301",
+        "name": "Luton Town",
+        "score": "0"
+      },
+      "away": {
+        "id": "350",
+        "name": "Wigan Athletic",
+        "score": "0"
+      },
+      "venue": "Kenilworth Road"
+    },
+    {
+      "id": "401880067",
+      "source": "ESPN",
+      "league": "eng.3",
+      "leagueName": "eng.3",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "304",
+        "name": "Mansfield Town",
+        "score": "0"
+      },
+      "away": {
+        "id": "344",
+        "name": "Wycombe Wanderers",
+        "score": "0"
+      },
+      "venue": "One Call Stadium"
+    },
+    {
+      "id": "401880066",
+      "source": "ESPN",
+      "league": "eng.3",
+      "leagueName": "eng.3",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "390",
+        "name": "Milton Keynes Dons",
+        "score": "0"
+      },
+      "away": {
+        "id": "351",
+        "name": "Cambridge United",
+        "score": "0"
+      },
+      "venue": "Stadium MK"
+    },
+    {
+      "id": "401880065",
+      "source": "ESPN",
+      "league": "eng.3",
+      "leagueName": "eng.3",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "340",
+        "name": "Notts County",
+        "score": "0"
+      },
+      "away": {
+        "id": "307",
+        "name": "Plymouth Argyle",
+        "score": "0"
+      },
+      "venue": "Meadow Lane"
+    },
+    {
+      "id": "401880064",
+      "source": "ESPN",
+      "league": "eng.3",
+      "leagueName": "eng.3",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "311",
+        "name": "Oxford United",
+        "score": "0"
+      },
+      "away": {
+        "id": "346",
+        "name": "Blackpool",
+        "score": "0"
+      },
+      "venue": "The Kassam Stadium"
+    },
+    {
+      "id": "401880063",
+      "source": "ESPN",
+      "league": "eng.3",
+      "leagueName": "eng.3",
+      "kickoff": "2026-12-12T15:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "342",
+        "name": "Peterborough United",
+        "score": "0"
+      },
+      "away": {
+        "id": "397",
+        "name": "Barnsley",
+        "score": "0"
+      },
+      "venue": "London Road Stadium"
     },
     {
       "id": "401881228",
@@ -1033,363 +1306,6 @@
       "venue": "The Croud Meadow"
     },
     {
-      "id": "401880100",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "365",
-        "name": "Blackburn Rovers",
-        "score": "0"
-      },
-      "away": {
-        "id": "374",
-        "name": "Derby County",
-        "score": "0"
-      },
-      "venue": "Ewood Park"
-    },
-    {
-      "id": "401880098",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "347",
-        "name": "Cardiff City",
-        "score": "0"
-      },
-      "away": {
-        "id": "376",
-        "name": "Southampton",
-        "score": "0"
-      },
-      "venue": "Cardiff City Stadium"
-    },
-    {
-      "id": "401880097",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "372",
-        "name": "Charlton Athletic",
-        "score": "0"
-      },
-      "away": {
-        "id": "318",
-        "name": "Swansea City",
-        "score": "0"
-      },
-      "venue": "The Valley"
-    },
-    {
-      "id": "401880095",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "385",
-        "name": "Portsmouth",
-        "score": "0"
-      },
-      "away": {
-        "id": "392",
-        "name": "Birmingham City",
-        "score": "0"
-      },
-      "venue": "Fratton Park"
-    },
-    {
-      "id": "401880092",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "398",
-        "name": "Sheffield United",
-        "score": "0"
-      },
-      "away": {
-        "id": "379",
-        "name": "Burnley",
-        "score": "0"
-      },
-      "venue": "Bramall Lane"
-    },
-    {
-      "id": "401880090",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "371",
-        "name": "West Ham United",
-        "score": "0"
-      },
-      "away": {
-        "id": "333",
-        "name": "Bristol City",
-        "score": "0"
-      },
-      "venue": "London Stadium"
-    },
-    {
-      "id": "401880089",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "380",
-        "name": "Wolverhampton Wanderers",
-        "score": "0"
-      },
-      "away": {
-        "id": "391",
-        "name": "Millwall",
-        "score": "0"
-      },
-      "venue": "Molineux Stadium"
-    },
-    {
-      "id": "401880706",
-      "source": "ESPN",
-      "league": "eng.3",
-      "leagueName": "eng.3",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "387",
-        "name": "Bradford City",
-        "score": "0"
-      },
-      "away": {
-        "id": "3802",
-        "name": "AFC Wimbledon",
-        "score": "0"
-      },
-      "venue": "Valley Parade"
-    },
-    {
-      "id": "401880704",
-      "source": "ESPN",
-      "league": "eng.3",
-      "leagueName": "eng.3",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "279",
-        "name": "Doncaster Rovers",
-        "score": "0"
-      },
-      "away": {
-        "id": "3129",
-        "name": "Bromley",
-        "score": "0"
-      },
-      "venue": "Eco-Power Stadium"
-    },
-    {
-      "id": "401880703",
-      "source": "ESPN",
-      "league": "eng.3",
-      "leagueName": "eng.3",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "335",
-        "name": "Huddersfield Town",
-        "score": "0"
-      },
-      "away": {
-        "id": "309",
-        "name": "Leyton Orient",
-        "score": "0"
-      },
-      "venue": "John Smith's Stadium"
-    },
-    {
-      "id": "401880068",
-      "source": "ESPN",
-      "league": "eng.3",
-      "leagueName": "eng.3",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "301",
-        "name": "Luton Town",
-        "score": "0"
-      },
-      "away": {
-        "id": "350",
-        "name": "Wigan Athletic",
-        "score": "0"
-      },
-      "venue": "Kenilworth Road"
-    },
-    {
-      "id": "401880067",
-      "source": "ESPN",
-      "league": "eng.3",
-      "leagueName": "eng.3",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "304",
-        "name": "Mansfield Town",
-        "score": "0"
-      },
-      "away": {
-        "id": "344",
-        "name": "Wycombe Wanderers",
-        "score": "0"
-      },
-      "venue": "One Call Stadium"
-    },
-    {
-      "id": "401880066",
-      "source": "ESPN",
-      "league": "eng.3",
-      "leagueName": "eng.3",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "390",
-        "name": "Milton Keynes Dons",
-        "score": "0"
-      },
-      "away": {
-        "id": "351",
-        "name": "Cambridge United",
-        "score": "0"
-      },
-      "venue": "Stadium MK"
-    },
-    {
-      "id": "401880065",
-      "source": "ESPN",
-      "league": "eng.3",
-      "leagueName": "eng.3",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "340",
-        "name": "Notts County",
-        "score": "0"
-      },
-      "away": {
-        "id": "307",
-        "name": "Plymouth Argyle",
-        "score": "0"
-      },
-      "venue": "Meadow Lane"
-    },
-    {
-      "id": "401880064",
-      "source": "ESPN",
-      "league": "eng.3",
-      "leagueName": "eng.3",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "311",
-        "name": "Oxford United",
-        "score": "0"
-      },
-      "away": {
-        "id": "346",
-        "name": "Blackpool",
-        "score": "0"
-      },
-      "venue": "The Kassam Stadium"
-    },
-    {
-      "id": "401880063",
-      "source": "ESPN",
-      "league": "eng.3",
-      "leagueName": "eng.3",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "342",
-        "name": "Peterborough United",
-        "score": "0"
-      },
-      "away": {
-        "id": "397",
-        "name": "Barnsley",
-        "score": "0"
-      },
-      "venue": "London Road Stadium"
-    },
-    {
-      "id": "401878923",
-      "source": "ESPN",
-      "league": "bel.1",
-      "leagueName": "bel.1",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "5786",
-        "name": "KV Kortrijk",
-        "score": "0"
-      },
-      "away": {
-        "id": "22269",
-        "name": "Lommel SK",
-        "score": "0"
-      },
-      "venue": "Guldensporenstadion"
-    },
-    {
       "id": "401878313",
       "source": "ESPN",
       "league": "sco.1",
@@ -1453,151 +1369,25 @@
       "venue": "The BBSP Stadium"
     },
     {
-      "id": "401880100",
+      "id": "401878923",
       "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
+      "league": "bel.1",
+      "leagueName": "bel.1",
       "kickoff": "2026-12-12T15:00Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "365",
-        "name": "Blackburn Rovers",
+        "id": "5786",
+        "name": "KV Kortrijk",
         "score": "0"
       },
       "away": {
-        "id": "374",
-        "name": "Derby County",
+        "id": "22269",
+        "name": "Lommel SK",
         "score": "0"
       },
-      "venue": "Ewood Park"
-    },
-    {
-      "id": "401880098",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "347",
-        "name": "Cardiff City",
-        "score": "0"
-      },
-      "away": {
-        "id": "376",
-        "name": "Southampton",
-        "score": "0"
-      },
-      "venue": "Cardiff City Stadium"
-    },
-    {
-      "id": "401880097",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "372",
-        "name": "Charlton Athletic",
-        "score": "0"
-      },
-      "away": {
-        "id": "318",
-        "name": "Swansea City",
-        "score": "0"
-      },
-      "venue": "The Valley"
-    },
-    {
-      "id": "401880095",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "385",
-        "name": "Portsmouth",
-        "score": "0"
-      },
-      "away": {
-        "id": "392",
-        "name": "Birmingham City",
-        "score": "0"
-      },
-      "venue": "Fratton Park"
-    },
-    {
-      "id": "401880092",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "398",
-        "name": "Sheffield United",
-        "score": "0"
-      },
-      "away": {
-        "id": "379",
-        "name": "Burnley",
-        "score": "0"
-      },
-      "venue": "Bramall Lane"
-    },
-    {
-      "id": "401880090",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "371",
-        "name": "West Ham United",
-        "score": "0"
-      },
-      "away": {
-        "id": "333",
-        "name": "Bristol City",
-        "score": "0"
-      },
-      "venue": "London Stadium"
-    },
-    {
-      "id": "401880089",
-      "source": "ESPN",
-      "league": "eng.2",
-      "leagueName": "eng.2",
-      "kickoff": "2026-12-12T15:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "380",
-        "name": "Wolverhampton Wanderers",
-        "score": "0"
-      },
-      "away": {
-        "id": "391",
-        "name": "Millwall",
-        "score": "0"
-      },
-      "venue": "Molineux Stadium"
+      "venue": "Guldensporenstadion"
     },
     {
       "id": "401896804",
@@ -1621,27 +1411,6 @@
       "venue": "Dimotiko Gipedo Neapolis Nikaias"
     },
     {
-      "id": "401883093",
-      "source": "ESPN",
-      "league": "esp.2",
-      "leagueName": "esp.2",
-      "kickoff": "2026-12-12T15:15Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "3842",
-        "name": "Cádiz",
-        "score": "0"
-      },
-      "away": {
-        "id": "11487",
-        "name": "CD Sabadell",
-        "score": "0"
-      },
-      "venue": "Nuevo Mirandilla"
-    },
-    {
       "id": "401882767",
       "source": "ESPN",
       "league": "esp.1",
@@ -1663,25 +1432,25 @@
       "venue": "Estadio de la Cerámica"
     },
     {
-      "id": "401875516",
+      "id": "401883093",
       "source": "ESPN",
-      "league": "ned.1",
-      "leagueName": "ned.1",
-      "kickoff": "2026-12-12T15:30Z",
+      "league": "esp.2",
+      "leagueName": "esp.2",
+      "kickoff": "2026-12-12T15:15Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "153",
-        "name": "FC Utrecht",
+        "id": "3842",
+        "name": "Cádiz",
         "score": "0"
       },
       "away": {
-        "id": "143",
-        "name": "Fortuna Sittard",
+        "id": "11487",
+        "name": "CD Sabadell",
         "score": "0"
       },
-      "venue": "Stadion Galgenwaard"
+      "venue": "Nuevo Mirandilla"
     },
     {
       "id": "401885373",
@@ -1915,25 +1684,25 @@
       "venue": "Easi Arena"
     },
     {
-      "id": "401878742",
+      "id": "401882770",
       "source": "ESPN",
-      "league": "eng.1",
-      "leagueName": "eng.1",
+      "league": "esp.1",
+      "leagueName": "esp.1",
       "kickoff": "2026-12-12T17:30Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "382",
-        "name": "Manchester City",
+        "id": "99",
+        "name": "Málaga",
         "score": "0"
       },
       "away": {
-        "id": "363",
-        "name": "Chelsea",
+        "id": "83",
+        "name": "Barcelona",
         "score": "0"
       },
-      "venue": "Etihad Stadium"
+      "venue": "La Rosaleda"
     },
     {
       "id": "401882288",
@@ -1957,25 +1726,25 @@
       "venue": "Estadio Carlos Tartiere"
     },
     {
-      "id": "401882770",
+      "id": "401878742",
       "source": "ESPN",
-      "league": "esp.1",
-      "leagueName": "esp.1",
+      "league": "eng.1",
+      "leagueName": "eng.1",
       "kickoff": "2026-12-12T17:30Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "99",
-        "name": "Málaga",
+        "id": "382",
+        "name": "Manchester City",
         "score": "0"
       },
       "away": {
-        "id": "83",
-        "name": "Barcelona",
+        "id": "363",
+        "name": "Chelsea",
         "score": "0"
       },
-      "venue": "La Rosaleda"
+      "venue": "Etihad Stadium"
     },
     {
       "id": "401884705",
@@ -2272,25 +2041,25 @@
       "venue": "Elindus Arena"
     },
     {
-      "id": "401875515",
+      "id": "401882775",
       "source": "ESPN",
-      "league": "ned.1",
-      "leagueName": "ned.1",
+      "league": "esp.1",
+      "leagueName": "esp.1",
       "kickoff": "2026-12-12T20:00Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "2565",
-        "name": "PEC Zwolle",
+        "id": "244",
+        "name": "Real Betis",
         "score": "0"
       },
       "away": {
-        "id": "2566",
-        "name": "Excelsior",
+        "id": "87",
+        "name": "Racing Santander",
         "score": "0"
       },
-      "venue": "MAC³PARK Stadion"
+      "venue": "Estadio La Cartuja"
     },
     {
       "id": "401883301",
@@ -2314,25 +2083,25 @@
       "venue": "Estadio Gran Canaria"
     },
     {
-      "id": "401882775",
+      "id": "401875515",
       "source": "ESPN",
-      "league": "esp.1",
-      "leagueName": "esp.1",
+      "league": "ned.1",
+      "leagueName": "ned.1",
       "kickoff": "2026-12-12T20:00Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "244",
-        "name": "Real Betis",
+        "id": "2565",
+        "name": "PEC Zwolle",
         "score": "0"
       },
       "away": {
-        "id": "87",
-        "name": "Racing Santander",
+        "id": "2566",
+        "name": "Excelsior",
         "score": "0"
       },
-      "venue": "Estadio La Cartuja"
+      "venue": "MAC³PARK Stadion"
     },
     {
       "id": "401885372",
@@ -2444,7 +2213,7 @@
   "pipeline": {
     "status": "degraded",
     "engineOutcome": "failure",
-    "updatedAt": "2026-12-11T23:07:03.519Z",
-    "note": "Forecast/settlement engine failed this cycle; previous committed audit remains authoritative."
+    "updatedAt": "2026-12-11T23:07:09.746Z",
+    "note": "Forecast/settlement engine did not complete; previous committed audit remains authoritative."
   }
 }
