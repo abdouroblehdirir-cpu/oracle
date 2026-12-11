@@ -37,25 +37,50 @@ const records=[...selected.values()].sort((a,b)=>a.kickoff.localeCompare(b.kicko
 const settledRecords=records.filter(x=>x.outcome!==null);
 coverage.settledFixtures=new Set(settledRecords.map(x=>x.fixtureKey||x.league+'|'+x.id)).size;coverage.prospectiveMarkets=records.length;coverage.settledMarkets=settledRecords.length;coverage.unsettledMarkets=records.length-settledRecords.length;
 coverage.missingOdds=settledRecords.filter(x=>!x.oddsEligible).length;coverage.eligiblePricedMarkets=settledRecords.filter(x=>x.oddsEligible).length;coverage.missingCLV=settledRecords.filter(x=>x.clvPp===null).length;
+function calibrationError(rows){
+ const n=rows.length;if(!n)return null;
+ const bins=Array.from({length:5},(_,i)=>rows.filter(x=>Math.min(4,Math.floor(x.probability*5))===i));
+ return bins.reduce((sum,bin)=>sum+(bin.length/n)*(bin.length?Math.abs(bin.reduce((s,x)=>s+x.probability,0)/bin.length-bin.reduce((s,x)=>s+x.outcome,0)/bin.length):0),0);
+}
 function clusteredIntervals(rows,seedKey){
  const ids=[...new Set(rows.map(x=>x.fixtureKey||x.league+'|'+x.id))];
  const clusters=ids.map(id=>rows.filter(x=>(x.fixtureKey||x.league+'|'+x.id)===id));
- if(ids.length<20)return {status:'insufficient_clusters',clusters:ids.length,iterations:0,hitRate:null,brier:null,roi:null};
+ if(ids.length<20)return {status:'insufficient_clusters',clusters:ids.length,iterations:0,hitRate:null,brier:null,logLoss:null,ece:null,meanProbability:null,roi:null};
  let seed=0;for(const ch of seedKey)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const hit=[],brier=[],roi=[];
+ const hit=[],brier=[],logLoss=[],ece=[],meanProbability=[],roi=[];
  for(let r=0;r<1000;r++){
-  let n=0,h=0,bs=0,pn=0,profit=0;
-  for(let k=0;k<clusters.length;k++){
-   const group=clusters[Math.floor(rand()*clusters.length)];
-   for(const x of group){n++;h+=x.outcome;bs+=(x.probability-x.outcome)**2;if(x.oddsEligible){pn++;profit+=x.outcome?x.oddsPrice-1:-1;}}
+  const sample=[];
+  for(let k=0;k<clusters.length;k++) sample.push(...clusters[Math.floor(rand()*clusters.length)]);
+  const n=sample.length;if(!n)continue;
+  let h=0,bs=0,ll=0,mp=0,pn=0,profit=0;
+  for(const x of sample){
+   h+=x.outcome;bs+=(x.probability-x.outcome)**2;mp+=x.probability;
+   const p=Math.max(1e-15,Math.min(1-1e-15,x.probability));
+   ll-=x.outcome*Math.log(p)+(1-x.outcome)*Math.log(1-p);
+   if(x.oddsEligible){pn++;profit+=x.outcome?x.oddsPrice-1:-1;}
   }
-  if(n){hit.push(h/n);brier.push(bs/n);}if(pn)roi.push(profit/pn);
+  hit.push(h/n);brier.push(bs/n);logLoss.push(ll/n);meanProbability.push(mp/n);
+  const e=calibrationError(sample);if(e!==null)ece.push(e);
+  if(pn)roi.push(profit/pn);
  }
- const q=a=>{a.sort((x,y)=>x-y);return {low:a[Math.floor(.025*(a.length-1))],high:a[Math.floor(.975*(a.length-1))]};};
- return {status:'cluster_bootstrap_95',clusters:ids.length,iterations:1000,hitRate:q(hit),brier:q(brier),roi:roi.length?q(roi):null};
+ const q=a=>{if(!a.length)return null;a.sort((x,y)=>x-y);return {low:a[Math.floor(.025*(a.length-1))],high:a[Math.floor(.975*(a.length-1))]};};
+ return {status:'cluster_bootstrap_95',clusters:ids.length,iterations:1000,hitRate:q(hit),brier:q(brier),logLoss:q(logLoss),ece:q(ece),meanProbability:q(meanProbability),roi:q(roi)};
 }
-function summarize(rows,seedKey='all'){const n=rows.length;if(!n)return {n:0,fixtures:0,hits:0,hitRate:null,brier:null,logLoss:null,meanProbability:null,calibration:[],pricedN:0,roi:null,clvN:0,meanClvPp:null,uncertainty:{status:'no_data',clusters:0}};const hits=rows.reduce((s,x)=>s+x.outcome,0),brier=rows.reduce((s,x)=>s+(x.probability-x.outcome)**2,0)/n,logLoss=rows.reduce((s,x)=>{const p=Math.max(1e-15,Math.min(1-1e-15,x.probability));return s-(x.outcome*Math.log(p)+(1-x.outcome)*Math.log(1-p));},0)/n,meanProbability=rows.reduce((s,x)=>s+x.probability,0)/n,priced=rows.filter(x=>x.oddsEligible),profit=priced.reduce((s,x)=>s+(x.outcome?x.oddsPrice-1:-1),0),clv=rows.filter(x=>x.clvPp!==null),bins=Array.from({length:5},(_,i)=>rows.filter(x=>Math.min(4,Math.floor(x.probability*5))===i));return {n,fixtures:new Set(rows.map(x=>x.fixtureKey||x.league+'|'+x.id)).size,hits,hitRate:hits/n,brier,logLoss,meanProbability,uncertainty:clusteredIntervals(rows,seedKey),calibration:bins.map((a,i)=>({band:(i*20)+'-'+((i+1)*20),n:a.length,meanProbability:a.length?a.reduce((s,x)=>s+x.probability,0)/a.length:null,observedRate:a.length?a.reduce((s,x)=>s+x.outcome,0)/a.length:null})),pricedN:priced.length,roi:priced.length?profit/priced.length:null,clvN:clv.length,meanClvPp:clv.length?clv.reduce((s,x)=>s+x.clvPp,0)/clv.length:null};}
+function summarize(rows,seedKey='all'){
+ const n=rows.length;
+ if(!n)return {n:0,fixtures:0,hits:0,hitRate:null,brier:null,logLoss:null,ece:null,meanProbability:null,calibration:[],pricedN:0,roi:null,clvN:0,meanClvPp:null,uncertainty:{status:'no_data',clusters:0}};
+ const hits=rows.reduce((s,x)=>s+x.outcome,0);
+ const brier=rows.reduce((s,x)=>s+(x.probability-x.outcome)**2,0)/n;
+ const logLoss=rows.reduce((s,x)=>{const p=Math.max(1e-15,Math.min(1-1e-15,x.probability));return s-(x.outcome*Math.log(p)+(1-x.outcome)*Math.log(1-p));},0)/n;
+ const meanProbability=rows.reduce((s,x)=>s+x.probability,0)/n;
+ const bins=Array.from({length:5},(_,i)=>rows.filter(x=>Math.min(4,Math.floor(x.probability*5))===i));
+ const calibration=bins.map((a,i)=>({band:(i*20)+'-'+((i+1)*20),n:a.length,meanProbability:a.length?a.reduce((s,x)=>s+x.probability,0)/a.length:null,observedRate:a.length?a.reduce((s,x)=>s+x.outcome,0)/a.length:null}));
+ const ece=calibrationError(rows);
+ const priced=rows.filter(x=>x.oddsEligible),profit=priced.reduce((s,x)=>s+(x.outcome?x.oddsPrice-1:-1),0);
+ const clv=rows.filter(x=>x.clvPp!==null);
+ return {n,fixtures:new Set(rows.map(x=>x.fixtureKey||x.league+'|'+x.id)).size,hits,hitRate:hits/n,brier,logLoss,ece,meanProbability,uncertainty:clusteredIntervals(rows,seedKey),calibration,pricedN:priced.length,roi:priced.length?profit/priced.length:null,clvN:clv.length,meanClvPp:clv.length?clv.reduce((s,x)=>s+x.clvPp,0)/clv.length:null};
+}
 function group(rows,keyFn){const map=new Map();for(const row of rows){const key=keyFn(row);if(!map.has(key))map.set(key,[]);map.get(key).push(row);}return [...map.entries()].map(([key,items])=>({key,...summarize(items,key)})).sort((a,b)=>b.n-a.n||a.key.localeCompare(b.key));}
 function walkForward(rows){const out=[];const groups=new Map();for(const row of rows){const key=row.model+' | '+row.market;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}for(const [key,items] of groups){items.sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff));let tested=0,skippedWarmup=0,modelLoss=0,baselineLoss=0;for(const row of items){const prior=rows.filter(x=>x.market===row.market&&Date.parse(x.kickoff)<Date.parse(row.kickoff));const priorModel=prior.filter(x=>x.model===row.model);const baseFixtures=new Map();for(const x of prior){const fk=x.fixtureKey||x.league+'|'+x.id;if(!baseFixtures.has(fk))baseFixtures.set(fk,x.outcome);}const modelFixtures=new Set(priorModel.map(x=>x.fixtureKey||x.league+'|'+x.id));if(baseFixtures.size<30||modelFixtures.size<30){skippedWarmup++;continue;}const prevalence=[...baseFixtures.values()].reduce((s,x)=>s+x,0)/baseFixtures.size;modelLoss+=(row.probability-row.outcome)**2;baselineLoss+=(prevalence-row.outcome)**2;tested++;}out.push({key,minimumPriorFixtures:30,tested,skippedWarmup,modelBrier:tested?modelLoss/tested:null,baselineBrier:tested?baselineLoss/tested:null,brierSkill:tested&&baselineLoss>0?1-modelLoss/baselineLoss:null,status:tested>=30?'research_sample':'insufficient_prior_history'});}return out.sort((a,b)=>b.tested-a.tested||a.key.localeCompare(b.key));}
 const report={schema:'oracle-historical-research-v2',generatedAt:new Date().toISOString(),methodology:'prospective-deduplicated-market-v1',coverage,archiveDates:dates,overall:summarize(settledRecords,'overall'),byMarket:group(settledRecords,x=>x.market),byCompetitionMarket:group(settledRecords,x=>x.league+' | '+x.market),byModelMarket:group(settledRecords,x=>x.model+' | '+x.market),byDateMarket:group(settledRecords,x=>x.archiveDate+' | '+x.market),byMonthMarket:group(settledRecords,x=>x.kickoff.slice(0,7)+' | '+x.market),walkForward:walkForward(settledRecords),records};
