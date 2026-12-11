@@ -9,7 +9,7 @@
    No analytics, no third-party calls, nothing to pay for.
    ============================================================ */
 'use strict';
-var CACHE = 'oracle-v920';
+var CACHE = 'oracle-v921';
 var SHELL = [
   './',
   '404.html',
@@ -25,7 +25,7 @@ var SHELL = [
   'js/ui.js',
   'js/field.js',
   'icon.svg',
-  'manifest.json'
+  'manifest.json',\n  'data/live-feed.json'
 ];
 
 self.addEventListener('install', function(e){
