@@ -4,7 +4,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/live-refresh.yml'
-      - 'scripts/live-feed.mjs'\n      - 'scripts/research-history.mjs'\n      - 'index.html'\n      - 'sw.js'
+      - 'scripts/live-feed.mjs'
+      - 'scripts/research-history.mjs'
+      - 'index.html'
+      - 'sw.js'
       - 'js/models.js'
       - '.github/workflows/daily.yml'
       - '.github/workflows/odds.yml'
