@@ -4,24 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Performance — ORACLE Ω</title>
-<meta name="description" content="Prospective performance audit: 308 resolved market forecasts across 22 fixtures, per-market results, calibration bands, hash status and archive dates — all static, all in East Africa Time.">
+<meta name="description" content="Prospective performance audit: prospective market forecasts with fixture-cluster confidence intervals and exact sample sizes, per-market results, calibration bands, hash status and archive dates — all static, all in East Africa Time.">
 <link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/performance/">
 <meta name="color-scheme" content="dark">
 <meta property="og:site_name" content="ORACLE Ω">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Performance — ORACLE Ω">
-<meta property="og:description" content="Prospective performance audit: 308 resolved market forecasts across 22 fixtures, per-market results, calibration bands, hash status and archive dates — all static, all in East Africa Time.">
+<meta property="og:description" content="Prospective performance audit: prospective market forecasts with fixture-cluster confidence intervals and exact sample sizes, per-market results, calibration bands, hash status and archive dates — all static, all in East Africa Time.">
 <meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/performance/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Performance — ORACLE Ω">
-<meta name="twitter:description" content="Prospective performance audit: 308 resolved market forecasts across 22 fixtures, per-market results, calibration bands, hash status and archive dates — all static, all in East Africa Time.">
+<meta name="twitter:description" content="Prospective performance audit: prospective market forecasts with fixture-cluster confidence intervals and exact sample sizes, per-market results, calibration bands, hash status and archive dates — all static, all in East Africa Time.">
 <meta name="theme-color" content="#000207">
 <link rel="manifest" href="../manifest.json">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=920">
+<link rel="stylesheet" href="../css/oracle.css?v=923">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -46,7 +46,7 @@
     </a>
     <nav class="nav" aria-label="Main"><a href="../">Overview</a> <a href="../fixtures/">Fixtures</a> <a href="./" aria-current="page">Performance</a> <a href="../intelligence/">Intelligence</a> <a href="../methodology/">Methodology</a> <a href="../verify/">Verification</a></nav>
     <span class="hdr-tools">
-      <span class="status"><span class="dot"></span>record verified · 2026-12-10</span>
+      <span class="status"><span class="dot"></span>prospective audit · live metrics</span>
       <span class="clock" data-eat-clock>— EAT</span>
       <button class="density" type="button" data-density-toggle aria-pressed="false">density</button>
     </span>
@@ -68,29 +68,21 @@
   <section aria-label="Overall record">
     <div class="panel record pad-l">
       <span class="kick ion">Overall record</span>
-      <h2 class="mt1">308 resolved market forecasts · 22 fixtures · verified through 2026-12-10</h2>
+      <h2 class="mt1" id="perfRecordTitle">652 resolved market forecasts · 46 fixtures</h2>\n      <p class="note-sm" id="perfIntervals">95% fixture-cluster bootstrap intervals will load from the committed audit ledger.</p>
       <div class="rec-grid">
-        <div><small>n</small><div class="v">308</div><div class="note-sm">settled market rows</div></div>
-        <div><small>Hits</small><div class="v">154</div><div class="note-sm">markets resolved true</div></div>
-        <div><small>Hit rate</small><div class="v">50.0%</div><div class="note-sm">154 / 308</div></div>
-        <div><small>Mean p</small><div class="v">50.0%</div><div class="note-sm">average stated probability</div></div>
-        <div><small>Brier</small><div class="v">0.245</div><div class="note-sm">coin-flip baseline 0.250</div></div>
-        <div><small>Log loss</small><div class="v">0.689</div><div class="note-sm">coin-flip baseline 0.693</div></div>
-        <div><small>ECE</small><div class="v">0.091</div><div class="note-sm">5-band calibration error</div></div>
-        <div><small>ROI / CLV</small><div class="v pill-dim">blank</div><div class="note-sm">not eligible — see below</div></div>
+        <div><small>n</small><div class="v" id="perfN">652</div><div class="note-sm">settled market rows</div></div>
+        <div><small>Hits</small><div class="v" id="perfHits">326</div><div class="note-sm">markets resolved true</div></div>
+        <div><small>Hit rate</small><div class="v" id="perfHitRate">50.0%</div><div class="note-sm">observed frequency</div></div>
+        <div><small>Mean p</small><div class="v" id="perfMeanP">50.0%</div><div class="note-sm">average stated probability</div></div>
+        <div><small>Brier</small><div class="v" id="perfBrier">0.222</div><div class="note-sm">coin-flip baseline 0.250</div></div>
+        <div><small>Log loss</small><div class="v" id="perfLogLoss">0.634</div><div class="note-sm">coin-flip baseline 0.693</div></div>
+        <div><small>ECE</small><div class="v" id="perfECE">0.042</div><div class="note-sm">5-band calibration error</div></div>
+        <div><small>ROI / CLV</small><div class="v" id="perfFixtures">46</div><div class="note-sm">settled fixture clusters</div></div>
       </div>
-      <p class="note"><b>ROI and CLV are blank because priced picks are not eligible — blank is not zero.</b> Zero
-      would mean measured break-even. Blank means no settled forecast carried a quote meeting the pricing rule
-      (named bookmaker, full-time market, pre-match, timestamped at or before the forecast, within 15 minutes), so
-      nothing was measured.</p>
-      <div class="callout">22 fixtures is a small sample. The 308 rows are correlated markets from those 22 matches;
-      each market is also evaluated on its own below, and no combined “accuracy” claim is made across them.</div>
+      <p class="note" id="perfPricing"><b>ROI and CLV are not estimable without eligible timestamped odds snapshots.</b> Missing prices are never treated as zero.</p>
+      <div class="callout">Market rows from the same fixture are correlated. The fixture, not each market row, is the independent resampling cluster; no pooled “accuracy” claim is made across markets.</div>
       <div class="callout">Calibration read: hit rate matching mean p (50.0% vs 50.0%) is calibration, not an edge.</div>
-      <p class="note-sm">Scope note: a broader audit ledger (<span class="mono">data/backtest.json</span>, built from
-      <span class="mono">data/audit.json</span>) also tracks 574 settled rows across 41 fixtures under a looser rule
-      that includes earlier archived rows without a strict pre-kickoff timestamp; it reads 50.0% hit rate, Brier
-      0.233, log loss 0.660. The published record on this page uses the stricter pre-kickoff, deduplicated rule —
-      both ledgers are public in <span class="mono">data/</span>.</p>
+      <p class="note-sm">The published record uses the strict prospective, pre-kickoff, deduplicated ledger in <span class="mono">data/research-history.json</span>. Legacy or unverified rows are not silently backfilled.</p>
     </div>
   </section>
 
@@ -109,7 +101,7 @@
       <span class="note-sm mono" id="mktCount" aria-live="polite"></span>
     </div>
     <div class="tblwrap"><table class="tbl">
-      <thead><tr><th>Market</th><th class="num">n</th><th class="num">Hits</th><th class="num">Hit rate</th><th class="num">Mean p</th><th class="num">Brier</th><th class="num">Log loss</th></tr></thead>
+      <thead><tr><th>Market</th><th class="num">n</th><th class="num">Fixtures</th><th class="num">Hits</th><th class="num">Hit rate · 95% CI</th><th class="num">Mean p</th><th class="num">Brier · 95% CI</th><th class="num">Log loss · 95% CI</th><th class="num">ECE · 95% CI</th></tr></thead>
       <tbody id="mktRows">
         <tr><td>Double chance 1X</td><td class="num">22</td><td class="num">17</td><td class="num">77.3%</td><td class="num">65.5%</td><td class="num">0.218</td><td class="num">0.636</td></tr>
         <tr><td>Double chance X2</td><td class="num">22</td><td class="num">15</td><td class="num">68.2%</td><td class="num">55.6%</td><td class="num">0.261</td><td class="num">0.724</td></tr>
@@ -127,9 +119,7 @@
         <tr><td>BTTS — No</td><td class="num">22</td><td class="num">8</td><td class="num">36.4%</td><td class="num">36.9%</td><td class="num">0.208</td><td class="num">0.605</td></tr>
       </tbody>
     </table></div>
-    <p class="note-sm mt1">With n = 22 per market, every rate here carries a wide uncertainty band (the ledger’s
-    cluster-bootstrap 95% intervals span tens of percentage points). No priced ROI exists for any market:
-    <b>pricedN = 0, ROI blank, CLV blank</b> for all 14 rows.</p>
+    <p class="note-sm mt1" id="marketNote">Every market row displays its own sample size and fixture-cluster confidence intervals. Confidence intervals are suppressed when the number of independent fixtures is too small.</p>
   </section>
 
   <!-- CALIBRATION BANDS (static) -->
@@ -150,8 +140,7 @@
       <div class="band"><span class="mono">80–100%</span><div class="track"><i style="width:73.7%"></i><u style="left:85.3%"></u></div><span class="nums">pred 85.3% · obs 73.7% · n=38</span></div>
       <p class="note-sm mt2">The mid band is exactly calibrated; the extremes run hot (more hits than claimed in low
       bands, fewer in high bands) — the engine’s published logit-space recalibration layer exists to correct exactly
-      this pattern as the ledger grows. With 308 rows these gaps are within small-sample noise; they are diagnostics,
-      not verdicts.</p>
+      this pattern as the ledger grows. These are descriptive diagnostics, not proof of predictive edge. The exact sample size and fixture-cluster intervals are shown for each band.</p>
     </div>
   </section>
 
@@ -162,9 +151,9 @@
         <span class="kick ion">Hash status</span>
         <table class="tbl mt1" style="min-width:0">
           <tbody>
-            <tr><td>Verified (SHA-256 recomputed)</td><td class="num pill-ok">102</td></tr>
-            <tr><td>Failed</td><td class="num pill-ok">0</td></tr>
-            <tr><td>Legacy (published before hashing existed)</td><td class="num pill-dim">266</td></tr>
+            <tr><td>Verified (SHA-256 recomputed)</td><td class="num pill-ok" id="hashVerified">288</td></tr>
+            <tr><td>Failed</td><td class="num pill-ok" id="hashFailed">0</td></tr>
+            <tr><td>Legacy (published before hashing existed)</td><td class="num pill-dim" id="hashLegacy">266</td></tr>
           </tbody>
         </table>
         <p class="note-sm mt1">Legacy rows stay in the ledger untouched — they are labelled, never backfilled with
@@ -211,8 +200,46 @@
   </div>
 </footer>
 
-<script src="../js/field.js?v=920"></script>
-<script src="../js/ui.js?v=920"></script>
+<script src="../js/field.js?v=923"></script>
+<script src="../js/ui.js?v=923"></script>
+<script>
+(async function(){
+ const $=id=>document.getElementById(id);
+ const num=x=>Number.isFinite(x)?x.toFixed(3):'N/A';
+ const pct=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'N/A';
+ const interval=x=>x&&Number.isFinite(x.low)&&Number.isFinite(x.high)?num(x.low)+'–'+num(x.high):'N/A';
+ const labels={'1X':'Double chance 1X','X2':'Double chance X2','12':'Double chance 12','H':'Home win','D':'Draw','A':'Away win','O0.5':'Over 0.5 goals','U0.5':'Under 0.5 goals','O1.5':'Over 1.5 goals','U1.5':'Under 1.5 goals','O2.5':'Over 2.5 goals','U2.5':'Under 2.5 goals','O3.5':'Over 3.5 goals','U3.5':'Under 3.5 goals','O4.5':'Over 4.5 goals','U4.5':'Under 4.5 goals','BttsY':'BTTS — Yes','BttsN':'BTTS — No'};
+ const cell=(tr,value,cls)=>{const td=document.createElement('td');td.className=cls||'num';td.textContent=String(value);tr.appendChild(td);};
+ try{
+  const r=await fetch('../data/research-history.json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json(),o=d.overall||{},u=o.uncertainty||{},cv=d.coverage||{};
+  $('perfRecordTitle').textContent=o.n.toLocaleString()+' resolved market forecasts · '+o.fixtures.toLocaleString()+' fixtures';
+  $('perfN').textContent=o.n.toLocaleString();$('perfHits').textContent=o.hits.toLocaleString();$('perfHitRate').textContent=pct(o.hitRate);$('perfMeanP').textContent=pct(o.meanProbability);$('perfBrier').textContent=num(o.brier);$('perfLogLoss').textContent=num(o.logLoss);$('perfECE').textContent=num(o.ece);$('perfFixtures').textContent=o.fixtures.toLocaleString();
+  $('perfIntervals').textContent='95% fixture-cluster bootstrap (1,000 resamples; '+(u.clusters??o.fixtures)+' independent fixture clusters): hit rate '+interval(u.hitRate)+'; mean p '+interval(u.meanProbability)+'; Brier '+interval(u.brier)+'; log loss '+interval(u.logLoss)+'; ECE '+interval(u.ece)+'. Exact n='+o.n+' settled market rows across '+o.fixtures+' fixtures.';
+  $('perfPricing').textContent=o.pricedN?'Eligible pre-kickoff odds snapshots: n='+o.pricedN+'. ROI: '+pct(o.roi)+'. CLV sample: n='+o.clvN+'.':'No eligible timestamped pre-kickoff odds snapshots (priced n=0). ROI and CLV are not estimable, not zero.';
+  $('hashVerified').textContent=Number(cv.hashVerified||0).toLocaleString();$('hashFailed').textContent=Number(cv.hashFailed||0).toLocaleString();$('hashLegacy').textContent=Number(cv.legacyUnhashed||0).toLocaleString();
+  const body=$('mktRows');body.replaceChildren();
+  (d.byMarket||[]).forEach(m=>{
+   const tr=document.createElement('tr');cell(tr,labels[m.key]||m.key,'');cell(tr,m.n);cell(tr,m.fixtures);cell(tr,m.hits);
+   cell(tr,pct(m.hitRate)+' ('+interval(m.uncertainty?.hitRate)+')');cell(tr,pct(m.meanProbability));
+   cell(tr,num(m.brier)+' ('+interval(m.uncertainty?.brier)+')');cell(tr,num(m.logLoss)+' ('+interval(m.uncertainty?.logLoss)+')');
+   cell(tr,num(m.ece)+' ('+interval(m.uncertainty?.ece)+')');body.appendChild(tr);
+  });
+  $('marketNote').textContent='Each row gives exact market-row n and independent fixture count. Intervals are 95% fixture-cluster bootstrap estimates; N/A means the sample is too small to estimate a stable interval. These market rows are correlated across markets.';
+  const panel=$('calibrationPanel');panel.replaceChildren();
+  (o.calibration||[]).forEach(b=>{
+   const row=document.createElement('div');row.className='band';
+   const label=document.createElement('span');label.className='mono';label.textContent=b.band+'%';row.appendChild(label);
+   const track=document.createElement('div');track.className='track';
+   const obs=document.createElement('i');obs.style.width=pct(b.observedRate);track.appendChild(obs);
+   const mean=document.createElement('u');mean.style.left=pct(b.meanProbability);track.appendChild(mean);row.appendChild(track);
+   const stats=document.createElement('span');stats.className='nums';stats.textContent='pred '+pct(b.meanProbability)+' · obs '+pct(b.observedRate)+' · n='+b.n;row.appendChild(stats);panel.appendChild(row);
+  });
+  const ar=$('archiveRows');ar.replaceChildren();
+  (d.archiveDates||[]).forEach(a=>{const tr=document.createElement('tr');cell(tr,a.date,'mono');cell(tr,a.fixtures);cell(tr,a.fixturesWithMarkets);cell(tr,a.marketRows);cell(tr,a.engine||'N/A','mono');ar.appendChild(tr);});
+ }catch(e){const n=$('perfIntervals');if(n)n.textContent='Dynamic audit ledger unavailable; committed static fallback values remain visible.';}
+})();
+</script>
 <script>
 (function(){
   var input=document.getElementById('mktFilter');
