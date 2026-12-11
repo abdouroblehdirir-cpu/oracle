@@ -82,7 +82,7 @@
       </div>
       <p class="note" id="perfPricing"><b>ROI and CLV are not estimable without eligible timestamped odds snapshots.</b> Missing prices are never treated as zero.</p>
       <div class="callout">Market rows from the same fixture are correlated. The fixture, not each market row, is the independent resampling cluster; no pooled “accuracy” claim is made across markets.</div>
-      <div class="callout">Calibration read: hit rate matching mean p (50.0% vs 50.0%) is calibration, not an edge.</div>
+      <div class="callout" id="perfCalibrationRead">Calibration read: realized hit rate 50.0% versus mean stated probability 50.0%. Calibration is not an edge.</div>
       <p class="note-sm">The published record uses the strict prospective, pre-kickoff, deduplicated ledger in <span class="mono">data/research-history.json</span>. Legacy or unverified rows are not silently backfilled.</p>
     </div>
   </section>
@@ -217,7 +217,7 @@
   $('perfRecordTitle').textContent=o.n.toLocaleString()+' resolved market forecasts · '+o.fixtures.toLocaleString()+' fixtures';
   $('perfN').textContent=o.n.toLocaleString();$('perfHits').textContent=o.hits.toLocaleString();$('perfHitRate').textContent=pct(o.hitRate);$('perfMeanP').textContent=pct(o.meanProbability);$('perfBrier').textContent=num(o.brier);$('perfLogLoss').textContent=num(o.logLoss);$('perfECE').textContent=num(o.ece);$('perfFixtures').textContent=o.fixtures.toLocaleString();
   $('perfIntervals').textContent='95% fixture-cluster bootstrap (1,000 resamples; '+(u.clusters??o.fixtures)+' independent fixture clusters): hit rate '+interval(u.hitRate)+'; mean p '+interval(u.meanProbability)+'; Brier '+interval(u.brier)+'; log loss '+interval(u.logLoss)+'; ECE '+interval(u.ece)+'. Exact n='+o.n+' settled market rows across '+o.fixtures+' fixtures.';
-  $('perfPricing').textContent=o.pricedN?'Eligible pre-kickoff odds snapshots: n='+o.pricedN+'. ROI: '+pct(o.roi)+'. CLV sample: n='+o.clvN+'.':'No eligible timestamped pre-kickoff odds snapshots (priced n=0). ROI and CLV are not estimable, not zero.';
+  $('perfCalibrationRead').textContent='Calibration read: realized hit rate '+pct(o.hitRate)+' versus mean stated probability '+pct(o.meanProbability)+'. Calibration is not an edge or proof of predictive advantage.';\n  $('perfPricing').textContent=o.pricedN?'Eligible pre-kickoff odds snapshots: n='+o.pricedN+'. ROI: '+pct(o.roi)+'. CLV sample: n='+o.clvN+'.':'No eligible timestamped pre-kickoff odds snapshots (priced n=0). ROI and CLV are not estimable, not zero.';
   $('hashVerified').textContent=Number(cv.hashVerified||0).toLocaleString();$('hashFailed').textContent=Number(cv.hashFailed||0).toLocaleString();$('hashLegacy').textContent=Number(cv.legacyUnhashed||0).toLocaleString();
   const body=$('mktRows');body.replaceChildren();
   (d.byMarket||[]).forEach(m=>{
