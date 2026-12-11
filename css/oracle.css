@@ -458,3 +458,26 @@ html:not(.js) .explorer-bar{display:none}
 tr.hide{display:none}
 tr.flash td{animation:rowflash 1.4s var(--ease)}
 @keyframes rowflash{0%{background:rgba(84,224,255,.14)}100%{background:transparent}}
+
+/* ---------- top picks strip (build 910) ---------- */
+.top-picks{
+  display:flex;flex-direction:column;gap:6px;
+  border:1px solid rgba(84,224,255,.22);border-radius:var(--r-sm);
+  background:linear-gradient(150deg,rgba(84,224,255,.07),rgba(6,12,24,.4));
+  padding:10px 12px;
+}
+.top-picks .tp-kick{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ion);
+}
+.top-picks .tp-row{display:flex;gap:8px;flex-wrap:wrap}
+.top-picks .tp{
+  display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line-soft);border-radius:999px;
+  padding:5px 11px;background:rgba(6,12,24,.5);
+  font-size:13px;
+}
+.top-picks .tp b{font-weight:500;color:var(--text)}
+.top-picks .tp-p{font-variant-numeric:tabular-nums;color:var(--ion);font-weight:500}
+.top-picks .tp-fair{font-variant-numeric:tabular-nums;color:var(--text-3);font-size:12px}
+.top-picks .tp-note{font-size:11.5px;color:var(--text-3)}

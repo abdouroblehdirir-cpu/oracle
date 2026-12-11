@@ -182,6 +182,22 @@ function stateChip(m){
   if(s==='final') return '<span class="chip dim">FINAL</span>';
   return '<span class="chip ion">PRE-MATCH</span>';
 }
+function topPicks(m, n){
+  const list = (m.markets || [])
+    .filter(mk => Number.isFinite(mk.p) && mk.p > 0)
+    .slice().sort((a, b) => b.p - a.p)
+    .slice(0, n || 3);
+  if(!list.length) return '';
+  return '<div class="top-picks">'
+    + '<span class="tp-kick">Highest-probability estimates</span>'
+    + '<div class="tp-row">'
+    + list.map(mk => '<span class="tp"><b>' + esc(mk.sel) + '</b>'
+      + '<span class="mono tp-p">' + pct(mk.p, 0) + '</span>'
+      + '<span class="mono tp-fair">fair ' + fairDecimal(mk.p) + '</span></span>').join('')
+    + '</div>'
+    + '<span class="tp-note">ranked by probability · correlated rows from one match — not an accumulator tip</span>'
+    + '</div>';
+}
 function fixtureCard(m, opts){
   opts = opts || {};
   const lg = (typeof O5D_LEAGUES!=='undefined') ? O5D_LEAGUES.find(l=>l.slug===m.league) : null;
@@ -226,7 +242,8 @@ function fixtureCard(m, opts){
     const eoRow = !eo.absent
       ? '<div class="mk-row"><span class="sel">ESPN decimal 1X2</span><span class="p"></span><span class="fair"></span><span class="why">'+Number(eo.h).toFixed(2)+' / '+Number(eo.d).toFixed(2)+' / '+Number(eo.a).toFixed(2)+' (home/draw/away, '+esc(eo.providedBy)+' feed)</span></div>'
       : '<div class="mk-row"><span class="sel">ESPN decimal 1X2</span><span class="p"></span><span class="fair"></span><span class="why">no listed price — the feed does not supply home, draw and away together</span></div>';
-    body = '<div class="mk-rows">'
+    body = topPicks(m, 3)
+      + '<div class="mk-rows">'
       + cell('1 '+esc(m.home.name), x.h, 'H')
       + cell('X Draw', x.d, 'D')
       + cell('2 '+esc(m.away.name), x.a, 'A')
