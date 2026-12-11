@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const DATA=path.join(ROOT,'data');
 const report=JSON.parse(fs.readFileSync(path.join(DATA,'research-history.json'),'utf8'));
-const o=report.overall||{},u=o.uncertainty||{},coverage=report.coverage||{};
+const o=report.overall||{},u=o.uncertainty||{},coverage=report.coverage||{},integrity=report.settledIntegrity||{};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>Number.isFinite(x)?x.toFixed(3):'N/A';
 const pct=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'N/A';
@@ -32,7 +32,7 @@ const pricing=Number(o.pricedN)>0?'Eligible timestamped pre-kickoff bookmaker sn
 const clusters=u.clusters??o.fixtures??0;
 const intervalText='95% fixture-cluster bootstrap (1,000 resamples; '+clusters+' fixture clusters): hit rate '+ci(u.hitRate)+'; mean probability '+ci(u.meanProbability)+'; Brier '+ci(u.brier)+'; log loss '+ci(u.logLoss)+'; ECE '+ci(u.ece)+'. ROI 95% CI '+ci(u.roi)+' (priced n='+(o.pricedN||0)+'); CLV mean 95% CI '+ci(u.meanClvPp)+' (n='+(o.clvN||0)+'). Exact sample size: n='+o.n+' settled market rows across '+o.fixtures+' fixtures. Market rows are correlated within fixtures.';
 const calibrationRead='Calibration read: realized hit rate '+pct(o.hitRate)+' versus mean stated probability '+pct(o.meanProbability)+'. Calibration is not an edge or proof of predictive advantage.';
-const sampleNote=o.fixtures+' settled fixtures and '+o.n+' market rows. Rows from the same fixture are correlated; fixture clusters, not individual market rows, are resampled.';
+const sampleNote=o.fixtures+' settled fixtures and '+o.n+' market rows. Integrity split: '+(integrity.verified||0)+' hash-verified, '+(integrity.legacyUnhashed||0)+' legacy unhashed, '+(integrity.failed||0)+' hash-failed. Legacy rows remain disclosed, not labelled verified. Fixture clusters, not individual market rows, are resampled.';
 const stamp=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Djibouti',dateStyle:'medium',timeStyle:'short',hour12:false}).format(new Date(report.generatedAt))+' EAT';
 
 let home=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
@@ -53,9 +53,9 @@ for(const [id,value] of Object.entries({
  perfECE:num(o.ece),perfIntervals:intervalText,perfPricing:pricing,perfCalibrationRead:calibrationRead,
  perfSampleNote:sampleNote,marketNote:'Each market row displays exact market-row n and independent fixture count. Intervals are 95% fixture-cluster bootstrap estimates; N/A means the sample is too small to estimate a stable interval. Markets are correlated across fixtures.'
 })) perf=setText(perf,id,value);
-perf=setText(perf,'hashVerified',Number(coverage.hashVerified||0).toLocaleString());
-perf=setText(perf,'hashFailed',Number(coverage.hashFailed||0).toLocaleString());
-perf=setText(perf,'hashLegacy',Number(coverage.legacyUnhashed||0).toLocaleString());
+perf=setText(perf,'hashVerified',Number(integrity.verified||0).toLocaleString());
+perf=setText(perf,'hashFailed',Number(integrity.failed||0).toLocaleString());
+perf=setText(perf,'hashLegacy',Number(integrity.legacyUnhashed||0).toLocaleString());
 perf=setBody(perf,'mktRows',marketRows);
 perf=setBody(perf,'archiveRows',archiveRows);
 const panelStart=perf.indexOf('<div class="panel" id="calibrationPanel">');
