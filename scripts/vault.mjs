@@ -43,7 +43,7 @@ function verify(){
  return {schema:'oracle-vault-verification-v1',checkedAt:iso(),manifests:names.length,chainStatus:broken.length?'failed':names.length?'valid':'empty',broken,latestManifest:names.at(-1)||null,currentEvidenceFiles:current.length,driftStatus:drift.length?'changed':'clean',drift};
 }
 function repairChain(){
- const names=manifests();let previous=null;const changes=[];
+ const names=manifests();let previous=null;const changes=[];let repairFile=null;
  for(const name of names){
   const file=path.join(VAULT,name);let m;
   try{m=JSON.parse(fs.readFileSync(file,'utf8'));}catch{throw new Error('Cannot repair invalid manifest JSON: '+name);}
@@ -61,13 +61,13 @@ function repairChain(){
   previous=m.manifestSha256;
  }
  if(changes.length){
-  const createdAt=iso(),name='chain-repair-'+createdAt.replace(/[:.]/g,'-')+'.json';
+  const createdAt=iso(),name='chain-repair-'+createdAt.replace(/[:.]/g,'-')+'.json';repairFile=name;
   const record={schema:'oracle-vault-chain-repair-v1',createdAt,reason:'Concurrent GitHub Actions publications appended otherwise valid manifests from separate repository states. The evidence payloads and each original manifest self-hash were verified before relinking the previous-manifest pointers in timestamp order.',changedManifests:changes,note:'Original manifest versions remain available in Git commit history; this repair changes only chain pointers and the derived manifest hashes.'};
   fs.writeFileSync(path.join(VAULT,name),JSON.stringify(record,null,2)+'\\n',{flag:'wx'});
  }
  const result=verify();
  if(result.chainStatus==='failed')throw new Error('Evidence Vault chain remains invalid after repair: '+JSON.stringify(result.broken));
- console.log(JSON.stringify({repair:'completed',changed:changes.length,chainStatus:result.chainStatus,driftStatus:result.driftStatus,record:changes.length?'chain-repair-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json':null},null,2));
+ console.log(JSON.stringify({repair:'completed',changed:changes.length,chainStatus:result.chainStatus,driftStatus:result.driftStatus,record:repairFile},null,2));
 }
 if(process.argv.includes('--repair-chain')){ repairChain(); }else if(process.argv.includes('--verify')){
  const result=verify(); console.log(JSON.stringify(result,null,2)); if(result.chainStatus==='failed'||result.driftStatus==='changed')process.exitCode=2;
