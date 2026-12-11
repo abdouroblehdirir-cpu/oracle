@@ -155,8 +155,7 @@
             <tr><td>Legacy (published before hashing existed)</td><td class="num pill-dim" id="hashLegacy">266</td></tr>
           </tbody>
         </table>
-        <p class="note-sm mt1">Legacy rows stay in the ledger untouched — they are labelled, never backfilled with
-        hashes. A hash proves the record was not edited since publication; it does not prove the inputs were right
+        <p class="note-sm mt1" id="integrityNote">Counts refer to the settled market rows in the published record. Legacy rows stay in the ledger untouched — they are labelled, never backfilled with hashes. A hash proves the record was not edited since publication; it does not prove the inputs were right
         (see <a href="../verify/">Verification</a>).</p>
       </div>
       <div class="panel">
@@ -217,7 +216,7 @@
   $('perfIntervals').textContent='95% fixture-cluster bootstrap (1,000 resamples; '+(u.clusters??o.fixtures)+' independent fixture clusters): hit rate '+interval(u.hitRate)+'; mean p '+interval(u.meanProbability)+'; Brier '+interval(u.brier)+'; log loss '+interval(u.logLoss)+'; ECE '+interval(u.ece)+'. Exact n='+o.n+' settled market rows across '+o.fixtures+' fixtures.';
   $('perfCalibrationRead').textContent='Calibration read: realized hit rate '+pct(o.hitRate)+' versus mean stated probability '+pct(o.meanProbability)+'. Calibration is not an edge or proof of predictive advantage.';
   $('perfPricing').textContent=o.pricedN?'Eligible pre-kickoff odds snapshots: n='+o.pricedN+'. ROI '+pct(o.roi)+' (95% CI '+interval(u.roi)+'). CLV mean '+num(o.meanClvPp)+' (95% CI '+interval(u.meanClvPp)+', n='+(o.clvN||0)+').':'No eligible timestamped pre-kickoff odds snapshots (priced n=0). ROI is not estimable; CLV mean '+num(o.meanClvPp)+' (n='+(o.clvN||0)+').';
-  $('hashVerified').textContent=Number(iv.verified||0).toLocaleString();$('hashFailed').textContent=Number(iv.failed||0).toLocaleString();$('hashLegacy').textContent=Number(iv.legacyUnhashed||0).toLocaleString();
+  $('hashVerified').textContent=Number(iv.verified||0).toLocaleString();$('hashFailed').textContent=Number(iv.failed||0).toLocaleString();$('hashLegacy').textContent=Number(iv.legacyUnhashed||0).toLocaleString();\n  $('integrityNote').textContent='Settled-row integrity split: '+o.n+' total = '+(iv.verified||0)+' hash-verified + '+(iv.legacyUnhashed||0)+' legacy unhashed + '+(iv.failed||0)+' hash-failed. Legacy rows remain included in the prospective timestamped record but are not described as hash-verified.';
   const body=$('mktRows');body.replaceChildren();
   (d.byMarket||[]).forEach(m=>{
    const tr=document.createElement('tr');cell(tr,labels[m.key]||m.key,'');cell(tr,m.n);cell(tr,m.fixtures);cell(tr,m.hits);
