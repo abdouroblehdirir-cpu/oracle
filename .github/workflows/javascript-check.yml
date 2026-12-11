@@ -27,6 +27,7 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+          node --check sw.js
       - name: Validate inline portal JavaScript
         run: |
           python3 - <<'PY'
