@@ -6,6 +6,8 @@ on:
       - '.github/workflows/live-refresh.yml'
       - 'scripts/live-feed.mjs'
       - 'js/models.js'
+      - '.github/workflows/daily.yml'
+      - '.github/workflows/odds.yml'
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
