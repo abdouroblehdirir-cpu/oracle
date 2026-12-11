@@ -45,13 +45,14 @@ function calibrationError(rows){
 function clusteredIntervals(rows,seedKey){
  const ids=[...new Set(rows.map(x=>x.fixtureKey||x.league+'|'+x.id))];
  const clusters=ids.map(id=>rows.filter(x=>(x.fixtureKey||x.league+'|'+x.id)===id));
- if(ids.length<20)return {status:'insufficient_clusters',clusters:ids.length,iterations:0,hitRate:null,brier:null,logLoss:null,ece:null,meanProbability:null,roi:null};
+ if(ids.length<20)return {status:'insufficient_clusters',clusters:ids.length,iterations:0,hitRate:null,brier:null,logLoss:null,ece:null,meanProbability:null,calibration:null,roi:null};
  let seed=0;for(const ch of seedKey)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const hit=[],brier=[],logLoss=[],ece=[],meanProbability=[],roi=[];\n const calibrationRep=Array.from({length:5},()=>({mean:[],observed:[]}));
+ const hit=[],brier=[],logLoss=[],ece=[],meanProbability=[],roi=[];
+ const calibrationRep=Array.from({length:5},()=>({mean:[],observed:[]}));
  for(let r=0;r<1000;r++){
   const sample=[];
-  for(let k=0;k<clusters.length;k++) sample.push(...clusters[Math.floor(rand()*clusters.length)]);
+  for(let k=0;k<clusters.length;k++)sample.push(...clusters[Math.floor(rand()*clusters.length)]);
   const n=sample.length;if(!n)continue;
   let h=0,bs=0,ll=0,mp=0,pn=0,profit=0;
   for(const x of sample){
@@ -62,6 +63,13 @@ function clusteredIntervals(rows,seedKey){
   }
   hit.push(h/n);brier.push(bs/n);logLoss.push(ll/n);meanProbability.push(mp/n);
   const e=calibrationError(sample);if(e!==null)ece.push(e);
+  for(let i=0;i<5;i++){
+   const band=sample.filter(x=>Math.min(4,Math.floor(x.probability*5))===i);
+   if(band.length){
+    calibrationRep[i].mean.push(band.reduce((s,x)=>s+x.probability,0)/band.length);
+    calibrationRep[i].observed.push(band.reduce((s,x)=>s+x.outcome,0)/band.length);
+   }
+  }
   if(pn)roi.push(profit/pn);
  }
  const q=a=>{if(!a.length)return null;a.sort((x,y)=>x-y);return {low:a[Math.floor(.025*(a.length-1))],high:a[Math.floor(.975*(a.length-1))]};};
