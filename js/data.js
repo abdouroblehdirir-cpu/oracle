@@ -182,20 +182,40 @@ function stateChip(m){
   if(s==='final') return '<span class="chip dim">FINAL</span>';
   return '<span class="chip ion">PRE-MATCH</span>';
 }
-function topPicks(m, n){
-  const list = (m.markets || [])
-    .filter(mk => Number.isFinite(mk.p) && mk.p > 0)
-    .slice().sort((a, b) => b.p - a.p)
-    .slice(0, n || 3);
-  if(!list.length) return '';
+function topPicks(m){
+  const mks = (m && m.markets || []).filter(mk => Number.isFinite(mk.p) && mk.p > 0);
+  const x = x12FromMatch(m);
+  const homeName = (m.home && m.home.name) || 'Home';
+  const awayName = (m.away && m.away.name) || 'Away';
+  const result = [
+    {sel:'1 ' + homeName, p:x.h, key:'H'},
+    {sel:'X Draw',        p:x.d, key:'D'},
+    {sel:'2 ' + awayName, p:x.a, key:'A'}
+  ].filter(o => Number.isFinite(o.p)).sort((a, b) => b.p - a.p)[0] || null;
+  const goals = mks
+    .filter(mk => /^[OU]\d+(\.\d+)?$/.test(mk.key || ''))
+    .sort((a, b) => b.p - a.p)[0] || null;
+  const btts = ['BttsY','BttsN']
+    .map(k => mks.find(mk => mk.key === k))
+    .filter(Boolean).sort((a, b) => b.p - a.p)[0] || null;
+  const fam = [['Result', result], ['Goals', goals], ['Both score', btts]]
+    .filter(f => f[1]);
+  if(!fam.length) return '';
   return '<div class="top-picks">'
-    + '<span class="tp-kick">Highest-probability estimates</span>'
+    + '<span class="tp-kick">Engine read · best estimate per family</span>'
     + '<div class="tp-row">'
-    + list.map(mk => '<span class="tp"><b>' + esc(mk.sel) + '</b>'
-      + '<span class="mono tp-p">' + pct(mk.p, 0) + '</span>'
-      + '<span class="mono tp-fair">fair ' + fairDecimal(mk.p) + '</span></span>').join('')
+    + fam.map(f => {
+        const mk = f[1];
+        const sp = paradigmSpread(m, mk.key);
+        return '<span class="tp"><small class="tp-fam">' + esc(f[0]) + '</small>'
+          + '<b>' + esc(mk.sel || f[0]) + '</b>'
+          + '<span class="mono tp-p">' + pct(mk.p, 0) + '</span>'
+          + '<span class="mono tp-fair">fair ' + fairDecimal(mk.p) + '</span>'
+          + (sp ? '<span class="mono tp-spread">spread ' + esc(spreadText(sp)) + '</span>' : '')
+          + '</span>';
+      }).join('')
     + '</div>'
-    + '<span class="tp-note">ranked by probability · correlated rows from one match — not an accumulator tip</span>'
+    + '<span class="tp-note">one best estimate per family (result / goals / both score) · families read the same match — not an accumulator tip</span>'
     + '</div>';
 }
 function fixtureCard(m, opts){
@@ -242,7 +262,7 @@ function fixtureCard(m, opts){
     const eoRow = !eo.absent
       ? '<div class="mk-row"><span class="sel">ESPN decimal 1X2</span><span class="p"></span><span class="fair"></span><span class="why">'+Number(eo.h).toFixed(2)+' / '+Number(eo.d).toFixed(2)+' / '+Number(eo.a).toFixed(2)+' (home/draw/away, '+esc(eo.providedBy)+' feed)</span></div>'
       : '<div class="mk-row"><span class="sel">ESPN decimal 1X2</span><span class="p"></span><span class="fair"></span><span class="why">no listed price — the feed does not supply home, draw and away together</span></div>';
-    body = topPicks(m, 3)
+    body = topPicks(m)
       + '<div class="mk-rows">'
       + cell('1 '+esc(m.home.name), x.h, 'H')
       + cell('X Draw', x.d, 'D')
