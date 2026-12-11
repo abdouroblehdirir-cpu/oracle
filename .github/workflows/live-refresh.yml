@@ -42,7 +42,6 @@ jobs:
         continue-on-error: true
         run: |
           node scripts/daily.mjs
-          node scripts/vault.mjs
           node scripts/integrity.mjs
           node scripts/accumulators.mjs
           node scripts/backtest.mjs
@@ -50,6 +49,8 @@ jobs:
           node scripts/clv.mjs
           node scripts/research-history.mjs
           node scripts/render-audit-pages.mjs
+          node scripts/vault.mjs --repair-chain
+          node scripts/vault.mjs
       - name: Record engine health without suppressing feed publication
         if: always()
         env:
