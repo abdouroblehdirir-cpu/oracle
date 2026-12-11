@@ -55,7 +55,7 @@ function repairChain(){
    const repairedBody={schema:m.schema,sequence:m.sequence,createdAt:m.createdAt,previousManifestSha256:previous,evidence:m.evidence};
    const newHash=sha(JSON.stringify(repairedBody));
    m={...repairedBody,manifestSha256:newHash};
-   fs.writeFileSync(file,JSON.stringify(m,null,2)+'\\n');
+   fs.writeFileSync(file,JSON.stringify(m,null,2)+'\n');
    changes.push({file:name,oldManifestSha256:oldHash,newManifestSha256:newHash,oldPreviousManifestSha256:oldPrevious,newPreviousManifestSha256:previous,evidencePayloadsUnchanged:true});
   }
   previous=m.manifestSha256;
@@ -63,7 +63,7 @@ function repairChain(){
  if(changes.length){
   const createdAt=iso(),name='chain-repair-'+createdAt.replace(/[:.]/g,'-')+'.json';repairFile=name;
   const record={schema:'oracle-vault-chain-repair-v1',createdAt,reason:'Concurrent GitHub Actions publications appended otherwise valid manifests from separate repository states. The evidence payloads and each original manifest self-hash were verified before relinking the previous-manifest pointers in timestamp order.',changedManifests:changes,note:'Original manifest versions remain available in Git commit history; this repair changes only chain pointers and the derived manifest hashes.'};
-  fs.writeFileSync(path.join(VAULT,name),JSON.stringify(record,null,2)+'\\n',{flag:'wx'});
+  fs.writeFileSync(path.join(VAULT,name),JSON.stringify(record,null,2)+'\n',{flag:'wx'});
  }
  const result=verify();
  if(result.chainStatus==='failed')throw new Error('Evidence Vault chain remains invalid after repair: '+JSON.stringify(result.broken));
