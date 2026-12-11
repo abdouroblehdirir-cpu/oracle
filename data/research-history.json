@@ -1,6 +1,6 @@
 {
   "schema": "oracle-historical-research-v2",
-  "generatedAt": "2026-12-11T23:13:13.172Z",
+  "generatedAt": "2026-12-11T23:14:14.084Z",
   "methodology": "prospective-deduplicated-market-v1",
   "coverage": {
     "archives": 8,
@@ -15,12 +15,17 @@
     "invalidKickoffOrForecastTime": 0,
     "postKickoffForecastsExcluded": 0,
     "unsupportedMarkets": 32,
-    "hashVerified": 288,
+    "hashVerified": 8552,
     "hashFailed": 0,
     "legacyUnhashed": 266,
     "missingOdds": 652,
     "eligiblePricedMarkets": 0,
     "missingCLV": 652
+  },
+  "settledIntegrity": {
+    "verified": 386,
+    "failed": 0,
+    "legacyUnhashed": 266
   },
   "archiveDates": [
     {
