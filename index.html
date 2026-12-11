@@ -75,6 +75,21 @@
     </div>
   </section>
 
+
+  <section aria-label="Live feed health" id="liveHealth" class="live-health">
+    <div class="panel pad-l">
+      <div class="live-top"><div><span class="kick ion">Live intelligence feed</span><h2 class="mt1">Public match data · automated refresh</h2></div><span id="liveBadge" class="live-badge">CHECKING</span></div>
+      <div class="live-grid">
+        <div><small>Feed state</small><strong id="liveState">Awaiting feed check</strong></div>
+        <div><small>Events in latest snapshot</small><strong id="liveEvents">—</strong></div>
+        <div><small>Finished events observed</small><strong id="liveFinished">—</strong></div>
+        <div><small>Last generated · EAT</small><strong id="liveUpdated">—</strong></div>
+      </div>
+      <p class="note" id="liveSources">ESPN and SofaScore source health will appear here when the first automated snapshot is published.</p>
+      <p class="note-sm">Ten-minute GitHub Actions schedule is best-effort, not a guaranteed real-time SLA. Source failures are shown as degraded; missing data is never replaced with estimates or zeroes.</p>
+    </div>
+  </section>
+
   <!-- WHAT THIS IS -->
   <section aria-label="What this is">
     <div class="panel pad-l">
@@ -197,5 +212,29 @@
   }
 })();
 </script>
+
+<script>
+(async function(){
+  const el=id=>document.getElementById(id);
+  try{
+    const r=await fetch('data/live-feed.json?ts='+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    const eat=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Djibouti',dateStyle:'medium',timeStyle:'short',hour12:false}).format(new Date(d.generatedAt))+' EAT';
+    el('liveBadge').textContent=String(d.status||'unknown').toUpperCase();
+    el('liveBadge').dataset.state=d.status||'unknown';
+    el('liveState').textContent=d.status==='healthy'?'All configured feeds responded':d.status==='degraded'?'Partial source availability':'Feed unavailable';
+    el('liveEvents').textContent=Number.isFinite(d.counts?.events)?d.counts.events.toLocaleString():'—';
+    el('liveFinished').textContent=Number.isFinite(d.counts?.finished)?d.counts.finished.toLocaleString():'—';
+    el('liveUpdated').textContent=eat;
+    const e=d.sourceStatus?.espn||{},s=d.sourceStatus?.sofascore||{};
+    el('liveSources').textContent='ESPN: '+(e.status||'unknown')+' ('+(e.competitionsSucceeded??'—')+'/'+(e.competitionsAttempted??'—')+' competitions); SofaScore: '+(s.status||'unknown')+'.';
+  }catch(err){
+    el('liveBadge').textContent='DEGRADED';el('liveBadge').dataset.state='degraded';
+    el('liveState').textContent='Snapshot unavailable';el('liveSources').textContent='Live feed could not be loaded. Existing committed records remain available; no substitute figures are shown.';
+  }
+})();
+</script>
+
 </body>
 </html>
