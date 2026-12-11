@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-11T23:01:54.173Z",
+  "generated": "2026-12-11T23:03:00.004Z",
   "engine": "oracle5d-100-config-v2",
   "legSizes": [
     6,
@@ -12,7 +12,7 @@
   "accumulators": [
     {
       "date": "2026-12-13",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 6,
       "mode": "prospective",
@@ -87,7 +87,7 @@
     },
     {
       "date": "2026-12-13",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 7,
       "mode": "prospective",
@@ -172,7 +172,7 @@
     },
     {
       "date": "2026-12-13",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 8,
       "mode": "prospective",
@@ -267,7 +267,7 @@
     },
     {
       "date": "2026-12-13",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 10,
       "mode": "prospective",
@@ -382,7 +382,7 @@
     },
     {
       "date": "2026-12-13",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 15,
       "mode": "prospective",
@@ -547,7 +547,7 @@
     },
     {
       "date": "2026-12-13",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 20,
       "mode": "prospective",
@@ -762,7 +762,7 @@
     },
     {
       "date": "2026-12-12",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 6,
       "mode": "prospective",
@@ -837,7 +837,7 @@
     },
     {
       "date": "2026-12-12",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 7,
       "mode": "prospective",
@@ -922,7 +922,7 @@
     },
     {
       "date": "2026-12-12",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 8,
       "mode": "prospective",
@@ -1017,7 +1017,7 @@
     },
     {
       "date": "2026-12-12",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 10,
       "mode": "prospective",
@@ -1132,7 +1132,7 @@
     },
     {
       "date": "2026-12-12",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 15,
       "mode": "prospective",
@@ -1297,7 +1297,7 @@
     },
     {
       "date": "2026-12-12",
-      "builtAt": "2026-12-11T23:01:54.173Z",
+      "builtAt": "2026-12-11T23:03:00.004Z",
       "engine": "oracle5d-100-config-v2",
       "legs": 20,
       "mode": "prospective",
