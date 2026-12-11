@@ -1,5 +1,5 @@
 /* ============================================================
-   ORACLE Ω — offline service worker (build 900)
+   ORACLE Ω — offline service worker (build 924)
    The whole terminal works offline after first load:
    - shell documents: stale-while-revalidate (instant, self-updating)
    - data/*.json ledgers: network-first with cache fallback, so the
