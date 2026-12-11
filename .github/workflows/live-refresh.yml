@@ -1,0 +1,60 @@
+name: ORACLE Ω — ten-minute public intelligence refresh
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: oracle-daily-publish
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect public ESPN and SofaScore feed status
+        run: node scripts/live-feed.mjs
+      - name: Re-run the existing forecast, settlement and audit engine
+        run: |
+          node scripts/daily.mjs
+          node scripts/research-history.mjs
+          node scripts/vault.mjs
+          node scripts/integrity.mjs
+          node scripts/accumulators.mjs
+          node scripts/backtest.mjs
+          node scripts/stack-learner.mjs
+      - name: Publish refreshed static data safely
+        run: |
+          set -e
+          git config user.name "oracle5d-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh live feed, forecasts and settlement ledger [skip ci]"
+          fi
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase -X theirs origin/main
+            node scripts/live-feed.mjs
+            node scripts/daily.mjs
+            node scripts/research-history.mjs
+            node scripts/vault.mjs
+            node scripts/integrity.mjs
+            node scripts/accumulators.mjs
+            node scripts/backtest.mjs
+            node scripts/stack-learner.mjs
+            git add data index.html
+            if ! git diff --cached --quiet; then
+              git commit -m "Rebuild live intelligence on latest main [skip ci]"
+            fi
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Concurrent update; retry $attempt"
+          done
+          exit 1
