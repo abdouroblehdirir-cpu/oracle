@@ -1,0 +1,69 @@
+{
+  "schema": "oracle-evidence-manifest-v1",
+  "sequence": 128,
+  "createdAt": "2026-12-11T23:14:40.675Z",
+  "previousManifestSha256": "dcf65394ceb6b3a4c306cd1fb08da39796d55d1ed4d7d03e350ace0775a7d0cb",
+  "evidence": [
+    {
+      "path": "data/archive-2026-12-06.json",
+      "bytes": 17381,
+      "sha256": "524e3f560f042a6228df1d22bbb86be045c356e9e99781ef2952b20b312e38c9"
+    },
+    {
+      "path": "data/archive-2026-12-07.json",
+      "bytes": 3277,
+      "sha256": "0de59f29440ad623cf1d72c24dcf58bf941c00f8d628e3d522ee4bf028611379"
+    },
+    {
+      "path": "data/archive-2026-12-08.json",
+      "bytes": 26517,
+      "sha256": "f1f4d0c197e561cd733ca584f6fbfa52f340288aaee9f0f40d81483e52bbecbb"
+    },
+    {
+      "path": "data/archive-2026-12-09.json",
+      "bytes": 119125,
+      "sha256": "3a24ddda5659753a7785ae68e3509d79b1714f385fadd3049560f63a3fc9952d"
+    },
+    {
+      "path": "data/archive-2026-12-10.json",
+      "bytes": 223894,
+      "sha256": "3cdc3a68274d836dcd5ea30f41911d00dbed03e85b9394804d30f957dddf6cb5"
+    },
+    {
+      "path": "data/archive-2026-12-11.json",
+      "bytes": 477949,
+      "sha256": "77c94303c31747600502caf6938749a82cf81e2bb52aaa3014372292cd6829cf"
+    },
+    {
+      "path": "data/archive-2026-12-12.json",
+      "bytes": 1517401,
+      "sha256": "3dd02e67bbd466298dba550430f1d7cc31ab9fd989aae53112abac167a3879f0"
+    },
+    {
+      "path": "data/archive-2026-12-13.json",
+      "bytes": 1141163,
+      "sha256": "6901cfb4c5f1e26647b4fa4be35bff43f053c89fa49deed9a967c9b4b8eeb195"
+    },
+    {
+      "path": "data/audit.json",
+      "bytes": 5709436,
+      "sha256": "4f8ef87207c06d4616318c5c809b91e106ab787556ea2ff02839d22ed0d4361d"
+    },
+    {
+      "path": "data/odds.json",
+      "bytes": 6541690,
+      "sha256": "412251e7c542eb5bae56a1711c03d199346ff811deea5903bc350f763baa4b8f"
+    },
+    {
+      "path": "data/research-history.json",
+      "bytes": 6114405,
+      "sha256": "398c26e753e40d1cb54af58756d73afdc24355cde63ea35f4e14860cb7e4f495"
+    },
+    {
+      "path": "data/standings.json",
+      "bytes": 88104,
+      "sha256": "049e3e64b51ff8d497c5df59b3f31a8c86e5ec1bad15bc7de6987a669cf26535"
+    }
+  ],
+  "manifestSha256": "1802c7e22f906a9e1c25d22fec9b3cb0cb39898453b779f13506c6e85c3e666b"
+}

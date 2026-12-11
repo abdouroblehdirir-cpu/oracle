@@ -81,7 +81,7 @@
         <div><small>Settled fixtures</small><div class="v" id="perfFixtures">46</div><div class="note-sm">independent fixture clusters</div></div>
       </div>
       <p class="note" id="perfPricing">No eligible timestamped pre-kickoff bookmaker snapshots (priced n=0); ROI is not estimable. CLV mean is N/A (n=0); no value is inferred.</p>
-      <div class="callout" id="perfSampleNote">46 settled fixtures and 652 market rows. Rows from the same fixture are correlated; fixture clusters, not individual market rows, are resampled.</div>
+      <div class="callout" id="perfSampleNote">46 settled fixtures and 652 market rows. Integrity split: 386 hash-verified, 266 legacy unhashed, 0 hash-failed. Legacy rows remain disclosed, not labelled verified. Fixture clusters, not individual market rows, are resampled.</div>
       <div class="callout" id="perfCalibrationRead">Calibration read: realized hit rate 50.0% versus mean stated probability 50.0%. Calibration is not an edge or proof of predictive advantage.</div>
       <p class="note-sm">The published record uses the strict prospective, pre-kickoff, deduplicated ledger in <span class="mono">data/research-history.json</span>. Legacy or unverified rows are not silently backfilled.</p>
     </div>
@@ -150,7 +150,7 @@
         <span class="kick ion">Hash status</span>
         <table class="tbl mt1" style="min-width:0">
           <tbody>
-            <tr><td>Verified (SHA-256 recomputed)</td><td class="num pill-ok" id="hashVerified">8,552</td></tr>
+            <tr><td>Verified (SHA-256 recomputed)</td><td class="num pill-ok" id="hashVerified">386</td></tr>
             <tr><td>Failed</td><td class="num pill-ok" id="hashFailed">0</td></tr>
             <tr><td>Legacy (published before hashing existed)</td><td class="num pill-dim" id="hashLegacy">266</td></tr>
           </tbody>

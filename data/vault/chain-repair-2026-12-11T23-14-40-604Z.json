@@ -1,0 +1,16 @@
+{
+  "schema": "oracle-vault-chain-repair-v1",
+  "createdAt": "2026-12-11T23:14:40.604Z",
+  "reason": "Concurrent GitHub Actions publications appended otherwise valid manifests from separate repository states. The evidence payloads and each original manifest self-hash were verified before relinking the previous-manifest pointers in timestamp order.",
+  "changedManifests": [
+    {
+      "file": "manifest-2026-12-11T23-13-13-928Z-b86f2b3fcb1c.json",
+      "oldManifestSha256": "b86f2b3fcb1c48ef9e26aa84bb21e4b71ec4d447d569afff4285e9c1c3ac31d7",
+      "newManifestSha256": "dcf65394ceb6b3a4c306cd1fb08da39796d55d1ed4d7d03e350ace0775a7d0cb",
+      "oldPreviousManifestSha256": "cbe112ed3b75043c93223afc2305689ecf90b6f7d7809fad37621d158f3119b2",
+      "newPreviousManifestSha256": "7727483d034e1a3997c12411b7420244a72125fe9038e6e066cd08e1bd1ba0c4",
+      "evidencePayloadsUnchanged": true
+    }
+  ],
+  "note": "Original manifest versions remain available in Git commit history; this repair changes only chain pointers and the derived manifest hashes."
+}
