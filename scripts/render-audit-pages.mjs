@@ -55,7 +55,8 @@ for(const [id,value] of Object.entries({
 })) perf=setText(perf,id,value);
 perf=setText(perf,'hashVerified',Number(integrity.verified||0).toLocaleString());
 perf=setText(perf,'hashFailed',Number(integrity.failed||0).toLocaleString());
-perf=setText(perf,'hashLegacy',Number(integrity.legacyUnhashed||0).toLocaleString());\nperf=setText(perf,'integrityNote','Settled-row integrity split: '+o.n+' total = '+(integrity.verified||0)+' hash-verified + '+(integrity.legacyUnhashed||0)+' legacy unhashed + '+(integrity.failed||0)+' hash-failed. Legacy rows remain included in the prospective timestamped record but are not described as hash-verified.');
+perf=setText(perf,'hashLegacy',Number(integrity.legacyUnhashed||0).toLocaleString());
+perf=setText(perf,'integrityNote','Settled-row integrity split: '+o.n+' total = '+(integrity.verified||0)+' hash-verified + '+(integrity.legacyUnhashed||0)+' legacy unhashed + '+(integrity.failed||0)+' hash-failed. Legacy rows remain included in the prospective timestamped record but are not described as hash-verified.');
 perf=setBody(perf,'mktRows',marketRows);
 perf=setBody(perf,'archiveRows',archiveRows);
 const panelStart=perf.indexOf('<div class="panel" id="calibrationPanel">');
