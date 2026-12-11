@@ -38,7 +38,7 @@ const stamp=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Djibouti',dateStyl
 let home=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
 for(const [id,value] of Object.entries({
  recordTitle:o.n.toLocaleString()+' resolved market forecasts · '+o.fixtures.toLocaleString()+' fixtures',
- recordN:o.n.toLocaleString(),recordHits:o.hits.toLocaleString(),recordFixtures:o.fixtures.toLocaleString(),
+ recordN:o.n.toLocaleString(),recordHits:o.hits.toLocaleString(),recordHitsNote:'of '+o.n+' settled rows',recordFixtures:o.fixtures.toLocaleString(),
  recordHitRate:pct(o.hitRate),recordMeanProbability:pct(o.meanProbability),recordBrier:num(o.brier),
  recordLogLoss:num(o.logLoss),recordECE:num(o.ece),recordIntervals:intervalText,recordUpdated:'Recomputed '+stamp+' from the committed prospective ledger.',
  recordPricing:pricing,recordCalibrationRead:calibrationRead,recordSampleNote:sampleNote
