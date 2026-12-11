@@ -217,7 +217,7 @@
 (async function(){
   const el=id=>document.getElementById(id);
   try{
-    const r=await fetch('data/live-feed.json?ts='+Date.now(),{cache:'no-store'});
+    const r=await fetch('data/live-feed.json,{cache:'no-store'});
     if(!r.ok) throw new Error('HTTP '+r.status);
     const d=await r.json();
     const eat=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Djibouti',dateStyle:'medium',timeStyle:'short',hour12:false}).format(new Date(d.generatedAt))+' EAT';
