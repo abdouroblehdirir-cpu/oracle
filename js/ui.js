@@ -18,6 +18,18 @@
   docEl.classList.add('js');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- 0. offline shell (service worker, build 900) ---------- */
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    try{
+      var swBase = document.documentElement.getAttribute('data-base');
+      if(swBase === null){
+        var mo2 = location.pathname.match(/^(.*\/oracle\/)/);
+        swBase = mo2 ? mo2[1].slice(location.origin.length) : './';
+      }
+      navigator.serviceWorker.register(swBase + 'sw.js').catch(function(){});
+    }catch(e){}
+  }
+
   /* ---------- 1. EAT clock ---------- */
   function fmt(){
     var now = new Date();
