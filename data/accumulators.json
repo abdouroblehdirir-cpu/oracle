@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10T20:00:30.181Z",
+  "generated": "2026-12-11T22:54:44.378Z",
   "engine": "oracle5d-100-config-v2",
   "legSizes": [
     6,
@@ -10,6 +10,1506 @@
     20
   ],
   "accumulators": [
+    {
+      "date": "2026-12-13",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 6,
+      "mode": "prospective",
+      "combinedP": 0.386028,
+      "fairOdds": 2.5905,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401878918",
+          "home": "Club Brugge",
+          "away": "KVC Westerlo",
+          "league": "bel.1",
+          "kickoff": "2026-12-13T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.878666
+        },
+        {
+          "id": "401875518",
+          "home": "FC Groningen",
+          "away": "Feyenoord Rotterdam",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T13:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.853143
+        },
+        {
+          "id": "401875520",
+          "home": "Ajax Amsterdam",
+          "away": "SC Cambuur",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.852758
+        },
+        {
+          "id": "401843508",
+          "home": "SK Brann",
+          "away": "Aalesund",
+          "league": "nor.1",
+          "kickoff": "2026-12-13T16:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.850607
+        },
+        {
+          "id": "401902847",
+          "home": "Crystal Palace",
+          "away": "Manchester City",
+          "league": "eng.w.1",
+          "kickoff": "2026-12-13T12:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846425
+        },
+        {
+          "id": "401874766",
+          "home": "Internazionale",
+          "away": "Torino",
+          "league": "ita.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.838746
+        }
+      ],
+      "digest": "d358c416d5a4f739ebd52a794bd982c059daeb7a1f19d77ef08c2daf1b06fa65"
+    },
+    {
+      "date": "2026-12-13",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 7,
+      "mode": "prospective",
+      "combinedP": 0.321477,
+      "fairOdds": 3.1106,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401878918",
+          "home": "Club Brugge",
+          "away": "KVC Westerlo",
+          "league": "bel.1",
+          "kickoff": "2026-12-13T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.878666
+        },
+        {
+          "id": "401875518",
+          "home": "FC Groningen",
+          "away": "Feyenoord Rotterdam",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T13:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.853143
+        },
+        {
+          "id": "401875520",
+          "home": "Ajax Amsterdam",
+          "away": "SC Cambuur",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.852758
+        },
+        {
+          "id": "401843508",
+          "home": "SK Brann",
+          "away": "Aalesund",
+          "league": "nor.1",
+          "kickoff": "2026-12-13T16:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.850607
+        },
+        {
+          "id": "401902847",
+          "home": "Crystal Palace",
+          "away": "Manchester City",
+          "league": "eng.w.1",
+          "kickoff": "2026-12-13T12:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846425
+        },
+        {
+          "id": "401874766",
+          "home": "Internazionale",
+          "away": "Torino",
+          "league": "ita.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.838746
+        },
+        {
+          "id": "401884702",
+          "home": "Werder Bremen",
+          "away": "Bayer Leverkusen",
+          "league": "ger.1",
+          "kickoff": "2026-12-13T18:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.832781
+        }
+      ],
+      "digest": "67e5b3c365a9f9879fd45ea1df08357ba243dd25f7a192745f6a27af9d27a964"
+    },
+    {
+      "date": "2026-12-13",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 8,
+      "mode": "prospective",
+      "combinedP": 0.265487,
+      "fairOdds": 3.7667,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401878918",
+          "home": "Club Brugge",
+          "away": "KVC Westerlo",
+          "league": "bel.1",
+          "kickoff": "2026-12-13T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.878666
+        },
+        {
+          "id": "401875518",
+          "home": "FC Groningen",
+          "away": "Feyenoord Rotterdam",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T13:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.853143
+        },
+        {
+          "id": "401875520",
+          "home": "Ajax Amsterdam",
+          "away": "SC Cambuur",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.852758
+        },
+        {
+          "id": "401843508",
+          "home": "SK Brann",
+          "away": "Aalesund",
+          "league": "nor.1",
+          "kickoff": "2026-12-13T16:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.850607
+        },
+        {
+          "id": "401902847",
+          "home": "Crystal Palace",
+          "away": "Manchester City",
+          "league": "eng.w.1",
+          "kickoff": "2026-12-13T12:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846425
+        },
+        {
+          "id": "401874766",
+          "home": "Internazionale",
+          "away": "Torino",
+          "league": "ita.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.838746
+        },
+        {
+          "id": "401884702",
+          "home": "Werder Bremen",
+          "away": "Bayer Leverkusen",
+          "league": "ger.1",
+          "kickoff": "2026-12-13T18:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.832781
+        },
+        {
+          "id": "401876372",
+          "home": "Lorient",
+          "away": "Lille",
+          "league": "fra.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.825836
+        }
+      ],
+      "digest": "503c0c014b1586a1c67311f79ba695f4d37b2ecf33ed4a87cf3b12d6a70fe2b4"
+    },
+    {
+      "date": "2026-12-13",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 10,
+      "mode": "prospective",
+      "combinedP": 0.17798,
+      "fairOdds": 5.6186,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401878918",
+          "home": "Club Brugge",
+          "away": "KVC Westerlo",
+          "league": "bel.1",
+          "kickoff": "2026-12-13T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.878666
+        },
+        {
+          "id": "401875518",
+          "home": "FC Groningen",
+          "away": "Feyenoord Rotterdam",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T13:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.853143
+        },
+        {
+          "id": "401875520",
+          "home": "Ajax Amsterdam",
+          "away": "SC Cambuur",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.852758
+        },
+        {
+          "id": "401843508",
+          "home": "SK Brann",
+          "away": "Aalesund",
+          "league": "nor.1",
+          "kickoff": "2026-12-13T16:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.850607
+        },
+        {
+          "id": "401902847",
+          "home": "Crystal Palace",
+          "away": "Manchester City",
+          "league": "eng.w.1",
+          "kickoff": "2026-12-13T12:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846425
+        },
+        {
+          "id": "401874766",
+          "home": "Internazionale",
+          "away": "Torino",
+          "league": "ita.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.838746
+        },
+        {
+          "id": "401884702",
+          "home": "Werder Bremen",
+          "away": "Bayer Leverkusen",
+          "league": "ger.1",
+          "kickoff": "2026-12-13T18:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.832781
+        },
+        {
+          "id": "401876372",
+          "home": "Lorient",
+          "away": "Lille",
+          "league": "fra.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.825836
+        },
+        {
+          "id": "401878311",
+          "home": "Heart of Midlothian",
+          "away": "Motherwell",
+          "league": "sco.1",
+          "kickoff": "2026-12-13T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.819943
+        },
+        {
+          "id": "401877505",
+          "home": "Sanfrecce Hiroshima",
+          "away": "Kashima Antlers",
+          "league": "jpn.1",
+          "kickoff": "2026-12-13T05:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.817607
+        }
+      ],
+      "digest": "24704d73e32de062d0314547c21dc30ed29ec48b3f1a055f1a7b24b94f29b6d8"
+    },
+    {
+      "date": "2026-12-13",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 15,
+      "mode": "prospective",
+      "combinedP": 0.059631,
+      "fairOdds": 16.7698,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401878918",
+          "home": "Club Brugge",
+          "away": "KVC Westerlo",
+          "league": "bel.1",
+          "kickoff": "2026-12-13T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.878666
+        },
+        {
+          "id": "401875518",
+          "home": "FC Groningen",
+          "away": "Feyenoord Rotterdam",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T13:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.853143
+        },
+        {
+          "id": "401875520",
+          "home": "Ajax Amsterdam",
+          "away": "SC Cambuur",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.852758
+        },
+        {
+          "id": "401843508",
+          "home": "SK Brann",
+          "away": "Aalesund",
+          "league": "nor.1",
+          "kickoff": "2026-12-13T16:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.850607
+        },
+        {
+          "id": "401902847",
+          "home": "Crystal Palace",
+          "away": "Manchester City",
+          "league": "eng.w.1",
+          "kickoff": "2026-12-13T12:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846425
+        },
+        {
+          "id": "401874766",
+          "home": "Internazionale",
+          "away": "Torino",
+          "league": "ita.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.838746
+        },
+        {
+          "id": "401884702",
+          "home": "Werder Bremen",
+          "away": "Bayer Leverkusen",
+          "league": "ger.1",
+          "kickoff": "2026-12-13T18:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.832781
+        },
+        {
+          "id": "401876372",
+          "home": "Lorient",
+          "away": "Lille",
+          "league": "fra.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.825836
+        },
+        {
+          "id": "401878311",
+          "home": "Heart of Midlothian",
+          "away": "Motherwell",
+          "league": "sco.1",
+          "kickoff": "2026-12-13T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.819943
+        },
+        {
+          "id": "401877505",
+          "home": "Sanfrecce Hiroshima",
+          "away": "Kashima Antlers",
+          "league": "jpn.1",
+          "kickoff": "2026-12-13T05:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.817607
+        },
+        {
+          "id": "401879207",
+          "home": "Crystal Palace",
+          "away": "Manchester United",
+          "league": "eng.1",
+          "kickoff": "2026-12-13T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.811621
+        },
+        {
+          "id": "401843509",
+          "home": "Fredrikstad",
+          "away": "Molde",
+          "league": "nor.1",
+          "kickoff": "2026-12-13T16:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.806923
+        },
+        {
+          "id": "401877508",
+          "home": "Urawa Red Diamonds",
+          "away": "Kawasaki Frontale",
+          "league": "jpn.1",
+          "kickoff": "2026-12-13T06:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.804941
+        },
+        {
+          "id": "401876369",
+          "home": "Stade Rennais",
+          "away": "AS Monaco",
+          "league": "fra.1",
+          "kickoff": "2026-12-13T16:15Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.79854
+        },
+        {
+          "id": "401925389",
+          "home": "Churchill Brothers",
+          "away": "FC GOA",
+          "league": "ind.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.795886
+        }
+      ],
+      "digest": "a1e2a929be08ecc502a005c836440f884c3f071b091931241c48767d8155b124"
+    },
+    {
+      "date": "2026-12-13",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 20,
+      "mode": "prospective",
+      "combinedP": 0.017988,
+      "fairOdds": 55.5926,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401878918",
+          "home": "Club Brugge",
+          "away": "KVC Westerlo",
+          "league": "bel.1",
+          "kickoff": "2026-12-13T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.878666
+        },
+        {
+          "id": "401875518",
+          "home": "FC Groningen",
+          "away": "Feyenoord Rotterdam",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T13:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.853143
+        },
+        {
+          "id": "401875520",
+          "home": "Ajax Amsterdam",
+          "away": "SC Cambuur",
+          "league": "ned.1",
+          "kickoff": "2026-12-13T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.852758
+        },
+        {
+          "id": "401843508",
+          "home": "SK Brann",
+          "away": "Aalesund",
+          "league": "nor.1",
+          "kickoff": "2026-12-13T16:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.850607
+        },
+        {
+          "id": "401902847",
+          "home": "Crystal Palace",
+          "away": "Manchester City",
+          "league": "eng.w.1",
+          "kickoff": "2026-12-13T12:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.846425
+        },
+        {
+          "id": "401874766",
+          "home": "Internazionale",
+          "away": "Torino",
+          "league": "ita.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.838746
+        },
+        {
+          "id": "401884702",
+          "home": "Werder Bremen",
+          "away": "Bayer Leverkusen",
+          "league": "ger.1",
+          "kickoff": "2026-12-13T18:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.832781
+        },
+        {
+          "id": "401876372",
+          "home": "Lorient",
+          "away": "Lille",
+          "league": "fra.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.825836
+        },
+        {
+          "id": "401878311",
+          "home": "Heart of Midlothian",
+          "away": "Motherwell",
+          "league": "sco.1",
+          "kickoff": "2026-12-13T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.819943
+        },
+        {
+          "id": "401877505",
+          "home": "Sanfrecce Hiroshima",
+          "away": "Kashima Antlers",
+          "league": "jpn.1",
+          "kickoff": "2026-12-13T05:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.817607
+        },
+        {
+          "id": "401879207",
+          "home": "Crystal Palace",
+          "away": "Manchester United",
+          "league": "eng.1",
+          "kickoff": "2026-12-13T19:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.811621
+        },
+        {
+          "id": "401843509",
+          "home": "Fredrikstad",
+          "away": "Molde",
+          "league": "nor.1",
+          "kickoff": "2026-12-13T16:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.806923
+        },
+        {
+          "id": "401877508",
+          "home": "Urawa Red Diamonds",
+          "away": "Kawasaki Frontale",
+          "league": "jpn.1",
+          "kickoff": "2026-12-13T06:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.804941
+        },
+        {
+          "id": "401876369",
+          "home": "Stade Rennais",
+          "away": "AS Monaco",
+          "league": "fra.1",
+          "kickoff": "2026-12-13T16:15Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.79854
+        },
+        {
+          "id": "401925389",
+          "home": "Churchill Brothers",
+          "away": "FC GOA",
+          "league": "ind.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.795886
+        },
+        {
+          "id": "401896713",
+          "home": "AEK Athens",
+          "away": "Volos NFC",
+          "league": "gre.1",
+          "kickoff": "2026-12-13T17:00Z",
+          "key": "1X",
+          "sel": "AEK Athens / Draw",
+          "p": 0.789397
+        },
+        {
+          "id": "401884706",
+          "home": "Mainz",
+          "away": "SC Freiburg",
+          "league": "ger.1",
+          "kickoff": "2026-12-13T14:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.787173
+        },
+        {
+          "id": "401878917",
+          "home": "KAA Gent",
+          "away": "Sint-Truidense",
+          "league": "bel.1",
+          "kickoff": "2026-12-13T18:15Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.786911
+        },
+        {
+          "id": "401878741",
+          "home": "Sunderland",
+          "away": "Nottingham Forest",
+          "league": "eng.1",
+          "kickoff": "2026-12-13T14:00Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.785688
+        },
+        {
+          "id": "401881731",
+          "home": "RB Salzburg",
+          "away": "Wolfsberger",
+          "league": "aut.1",
+          "kickoff": "2026-12-13T13:30Z",
+          "key": "1X",
+          "sel": "RB Salzburg / Draw",
+          "p": 0.785183
+        }
+      ],
+      "digest": "799e463648a601a81bd41ceb77a5acef3b4b1363a669c5a58cebf141d6cb8b93"
+    },
+    {
+      "date": "2026-12-12",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 6,
+      "mode": "prospective",
+      "combinedP": 0.29615,
+      "fairOdds": 3.3767,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401882775",
+          "home": "Real Betis",
+          "away": "Racing Santander",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T20:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.834536
+        },
+        {
+          "id": "401878742",
+          "home": "Manchester City",
+          "away": "Chelsea",
+          "league": "eng.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.821378
+        },
+        {
+          "id": "401875513",
+          "home": "Heerenveen",
+          "away": "Go Ahead Eagles",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T17:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.816462
+        },
+        {
+          "id": "401896710",
+          "home": "Levadiakos",
+          "away": "Asteras Tripoli",
+          "league": "gre.1",
+          "kickoff": "2026-12-12T16:30Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.810603
+        },
+        {
+          "id": "401884705",
+          "home": "Borussia Mönchengladbach",
+          "away": "Eintracht Frankfurt",
+          "league": "ger.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.808736
+        },
+        {
+          "id": "401875516",
+          "home": "FC Utrecht",
+          "away": "Fortuna Sittard",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T15:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.807185
+        }
+      ],
+      "digest": "afc9f110c220e66c1a0abdc1929036d2e2205a930fcc7f6f33c0d7cb5cdf8712"
+    },
+    {
+      "date": "2026-12-12",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 7,
+      "mode": "prospective",
+      "combinedP": 0.237466,
+      "fairOdds": 4.2111,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401882775",
+          "home": "Real Betis",
+          "away": "Racing Santander",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T20:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.834536
+        },
+        {
+          "id": "401878742",
+          "home": "Manchester City",
+          "away": "Chelsea",
+          "league": "eng.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.821378
+        },
+        {
+          "id": "401875513",
+          "home": "Heerenveen",
+          "away": "Go Ahead Eagles",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T17:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.816462
+        },
+        {
+          "id": "401896710",
+          "home": "Levadiakos",
+          "away": "Asteras Tripoli",
+          "league": "gre.1",
+          "kickoff": "2026-12-12T16:30Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.810603
+        },
+        {
+          "id": "401884705",
+          "home": "Borussia Mönchengladbach",
+          "away": "Eintracht Frankfurt",
+          "league": "ger.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.808736
+        },
+        {
+          "id": "401875516",
+          "home": "FC Utrecht",
+          "away": "Fortuna Sittard",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T15:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.807185
+        },
+        {
+          "id": "401882770",
+          "home": "Málaga",
+          "away": "Barcelona",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "X2",
+          "sel": "Draw / Barcelona",
+          "p": 0.801844
+        }
+      ],
+      "digest": "7fad35a779b6b52658fba3b07409651fc32e72b257a353af1da9a3058deaa775"
+    },
+    {
+      "date": "2026-12-12",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 8,
+      "mode": "prospective",
+      "combinedP": 0.188765,
+      "fairOdds": 5.2976,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401882775",
+          "home": "Real Betis",
+          "away": "Racing Santander",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T20:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.834536
+        },
+        {
+          "id": "401878742",
+          "home": "Manchester City",
+          "away": "Chelsea",
+          "league": "eng.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.821378
+        },
+        {
+          "id": "401875513",
+          "home": "Heerenveen",
+          "away": "Go Ahead Eagles",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T17:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.816462
+        },
+        {
+          "id": "401896710",
+          "home": "Levadiakos",
+          "away": "Asteras Tripoli",
+          "league": "gre.1",
+          "kickoff": "2026-12-12T16:30Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.810603
+        },
+        {
+          "id": "401884705",
+          "home": "Borussia Mönchengladbach",
+          "away": "Eintracht Frankfurt",
+          "league": "ger.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.808736
+        },
+        {
+          "id": "401875516",
+          "home": "FC Utrecht",
+          "away": "Fortuna Sittard",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T15:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.807185
+        },
+        {
+          "id": "401882770",
+          "home": "Málaga",
+          "away": "Barcelona",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "X2",
+          "sel": "Draw / Barcelona",
+          "p": 0.801844
+        },
+        {
+          "id": "401884703",
+          "home": "FC Cologne",
+          "away": "RB Leipzig",
+          "league": "ger.1",
+          "kickoff": "2026-12-12T14:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.794913
+        }
+      ],
+      "digest": "066f9c6a379d4b874920e6d49eea6d7f7759cf3b73fca49d41351c6ee602685f"
+    },
+    {
+      "date": "2026-12-12",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 10,
+      "mode": "prospective",
+      "combinedP": 0.118009,
+      "fairOdds": 8.4739,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401882775",
+          "home": "Real Betis",
+          "away": "Racing Santander",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T20:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.834536
+        },
+        {
+          "id": "401878742",
+          "home": "Manchester City",
+          "away": "Chelsea",
+          "league": "eng.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.821378
+        },
+        {
+          "id": "401875513",
+          "home": "Heerenveen",
+          "away": "Go Ahead Eagles",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T17:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.816462
+        },
+        {
+          "id": "401896710",
+          "home": "Levadiakos",
+          "away": "Asteras Tripoli",
+          "league": "gre.1",
+          "kickoff": "2026-12-12T16:30Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.810603
+        },
+        {
+          "id": "401884705",
+          "home": "Borussia Mönchengladbach",
+          "away": "Eintracht Frankfurt",
+          "league": "ger.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.808736
+        },
+        {
+          "id": "401875516",
+          "home": "FC Utrecht",
+          "away": "Fortuna Sittard",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T15:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.807185
+        },
+        {
+          "id": "401882770",
+          "home": "Málaga",
+          "away": "Barcelona",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "X2",
+          "sel": "Draw / Barcelona",
+          "p": 0.801844
+        },
+        {
+          "id": "401884703",
+          "home": "FC Cologne",
+          "away": "RB Leipzig",
+          "league": "ger.1",
+          "kickoff": "2026-12-12T14:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.794913
+        },
+        {
+          "id": "401888227",
+          "home": "Eyupspor",
+          "away": "Galatasaray",
+          "league": "tur.1",
+          "kickoff": "2026-12-12T16:00Z",
+          "key": "X2",
+          "sel": "Draw / Galatasaray",
+          "p": 0.794248
+        },
+        {
+          "id": "401902848",
+          "home": "Chelsea",
+          "away": "London City Lionesses",
+          "league": "eng.w.1",
+          "kickoff": "2026-12-12T12:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.787116
+        }
+      ],
+      "digest": "29cd47793e0181eb52bd054b791575316801f5ec8d4e76ba3cbfeef909470f25"
+    },
+    {
+      "date": "2026-12-12",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 15,
+      "mode": "prospective",
+      "combinedP": 0.034669,
+      "fairOdds": 28.8442,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401882775",
+          "home": "Real Betis",
+          "away": "Racing Santander",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T20:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.834536
+        },
+        {
+          "id": "401878742",
+          "home": "Manchester City",
+          "away": "Chelsea",
+          "league": "eng.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.821378
+        },
+        {
+          "id": "401875513",
+          "home": "Heerenveen",
+          "away": "Go Ahead Eagles",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T17:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.816462
+        },
+        {
+          "id": "401896710",
+          "home": "Levadiakos",
+          "away": "Asteras Tripoli",
+          "league": "gre.1",
+          "kickoff": "2026-12-12T16:30Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.810603
+        },
+        {
+          "id": "401884705",
+          "home": "Borussia Mönchengladbach",
+          "away": "Eintracht Frankfurt",
+          "league": "ger.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.808736
+        },
+        {
+          "id": "401875516",
+          "home": "FC Utrecht",
+          "away": "Fortuna Sittard",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T15:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.807185
+        },
+        {
+          "id": "401882770",
+          "home": "Málaga",
+          "away": "Barcelona",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "X2",
+          "sel": "Draw / Barcelona",
+          "p": 0.801844
+        },
+        {
+          "id": "401884703",
+          "home": "FC Cologne",
+          "away": "RB Leipzig",
+          "league": "ger.1",
+          "kickoff": "2026-12-12T14:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.794913
+        },
+        {
+          "id": "401888227",
+          "home": "Eyupspor",
+          "away": "Galatasaray",
+          "league": "tur.1",
+          "kickoff": "2026-12-12T16:00Z",
+          "key": "X2",
+          "sel": "Draw / Galatasaray",
+          "p": 0.794248
+        },
+        {
+          "id": "401902848",
+          "home": "Chelsea",
+          "away": "London City Lionesses",
+          "league": "eng.w.1",
+          "kickoff": "2026-12-12T12:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.787116
+        },
+        {
+          "id": "401881223",
+          "home": "Exeter City",
+          "away": "Rochdale",
+          "league": "eng.4",
+          "kickoff": "2026-12-12T15:00Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.785342
+        },
+        {
+          "id": "401885027",
+          "home": "Dynamo Dresden",
+          "away": "Energie Cottbus",
+          "league": "ger.2",
+          "kickoff": "2026-12-12T19:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.782749
+        },
+        {
+          "id": "401883301",
+          "home": "Las Palmas",
+          "away": "RC Celta Fortuna",
+          "league": "esp.2",
+          "kickoff": "2026-12-12T20:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.782601
+        },
+        {
+          "id": "401880706",
+          "home": "Bradford City",
+          "away": "AFC Wimbledon",
+          "league": "eng.3",
+          "kickoff": "2026-12-12T15:00Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.781514
+        },
+        {
+          "id": "401878922",
+          "home": "RAAL La Louvière",
+          "away": "Antwerp",
+          "league": "bel.1",
+          "kickoff": "2026-12-12T17:15Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.78138
+        }
+      ],
+      "digest": "4826ab0c374c7cf4e8f541a55a14de2bcb5588ba19ed40269f7c9b560ca23874"
+    },
+    {
+      "date": "2026-12-12",
+      "builtAt": "2026-12-11T22:54:44.378Z",
+      "engine": "oracle5d-100-config-v2",
+      "legs": 20,
+      "mode": "prospective",
+      "combinedP": 0.00982,
+      "fairOdds": 101.833,
+      "settled": 0,
+      "hits": 0,
+      "status": "PENDING",
+      "legList": [
+        {
+          "id": "401882775",
+          "home": "Real Betis",
+          "away": "Racing Santander",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T20:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.834536
+        },
+        {
+          "id": "401878742",
+          "home": "Manchester City",
+          "away": "Chelsea",
+          "league": "eng.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.821378
+        },
+        {
+          "id": "401875513",
+          "home": "Heerenveen",
+          "away": "Go Ahead Eagles",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T17:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.816462
+        },
+        {
+          "id": "401896710",
+          "home": "Levadiakos",
+          "away": "Asteras Tripoli",
+          "league": "gre.1",
+          "kickoff": "2026-12-12T16:30Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.810603
+        },
+        {
+          "id": "401884705",
+          "home": "Borussia Mönchengladbach",
+          "away": "Eintracht Frankfurt",
+          "league": "ger.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.808736
+        },
+        {
+          "id": "401875516",
+          "home": "FC Utrecht",
+          "away": "Fortuna Sittard",
+          "league": "ned.1",
+          "kickoff": "2026-12-12T15:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.807185
+        },
+        {
+          "id": "401882770",
+          "home": "Málaga",
+          "away": "Barcelona",
+          "league": "esp.1",
+          "kickoff": "2026-12-12T17:30Z",
+          "key": "X2",
+          "sel": "Draw / Barcelona",
+          "p": 0.801844
+        },
+        {
+          "id": "401884703",
+          "home": "FC Cologne",
+          "away": "RB Leipzig",
+          "league": "ger.1",
+          "kickoff": "2026-12-12T14:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.794913
+        },
+        {
+          "id": "401888227",
+          "home": "Eyupspor",
+          "away": "Galatasaray",
+          "league": "tur.1",
+          "kickoff": "2026-12-12T16:00Z",
+          "key": "X2",
+          "sel": "Draw / Galatasaray",
+          "p": 0.794248
+        },
+        {
+          "id": "401902848",
+          "home": "Chelsea",
+          "away": "London City Lionesses",
+          "league": "eng.w.1",
+          "kickoff": "2026-12-12T12:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.787116
+        },
+        {
+          "id": "401881223",
+          "home": "Exeter City",
+          "away": "Rochdale",
+          "league": "eng.4",
+          "kickoff": "2026-12-12T15:00Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.785342
+        },
+        {
+          "id": "401885027",
+          "home": "Dynamo Dresden",
+          "away": "Energie Cottbus",
+          "league": "ger.2",
+          "kickoff": "2026-12-12T19:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.782749
+        },
+        {
+          "id": "401883301",
+          "home": "Las Palmas",
+          "away": "RC Celta Fortuna",
+          "league": "esp.2",
+          "kickoff": "2026-12-12T20:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.782601
+        },
+        {
+          "id": "401880706",
+          "home": "Bradford City",
+          "away": "AFC Wimbledon",
+          "league": "eng.3",
+          "kickoff": "2026-12-12T15:00Z",
+          "key": "U3.5",
+          "sel": "Under 3.5",
+          "p": 0.781514
+        },
+        {
+          "id": "401878922",
+          "home": "RAAL La Louvière",
+          "away": "Antwerp",
+          "league": "bel.1",
+          "kickoff": "2026-12-12T17:15Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.78138
+        },
+        {
+          "id": "401880066",
+          "home": "Milton Keynes Dons",
+          "away": "Cambridge United",
+          "league": "eng.3",
+          "kickoff": "2026-12-12T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.779811
+        },
+        {
+          "id": "401876376",
+          "home": "Angers",
+          "away": "Strasbourg",
+          "league": "fra.1",
+          "kickoff": "2026-12-12T19:45Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.778749
+        },
+        {
+          "id": "401880098",
+          "home": "Cardiff City",
+          "away": "Southampton",
+          "league": "eng.2",
+          "kickoff": "2026-12-12T15:00Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.775773
+        },
+        {
+          "id": "401881225",
+          "home": "Chesterfield",
+          "away": "Grimsby Town",
+          "league": "eng.4",
+          "kickoff": "2026-12-12T12:30Z",
+          "key": "O1.5",
+          "sel": "Over 1.5",
+          "p": 0.775497
+        },
+        {
+          "id": "401885029",
+          "home": "Hertha Berlin",
+          "away": "SV Darmstadt 98",
+          "league": "ger.2",
+          "kickoff": "2026-12-12T12:00Z",
+          "key": "1X",
+          "sel": "Hertha Berlin / Draw",
+          "p": 0.775331
+        }
+      ],
+      "digest": "f51ed4acd0f3d68e592d8fe20b871f397ed00ee32904911289517fe718e2a3fe"
+    },
     {
       "date": "2026-12-11",
       "builtAt": "2026-12-09T21:20:47.430Z",
@@ -2280,10 +3780,10 @@
     }
   ],
   "summary": {
-    "total": 18,
-    "pending": 18,
+    "total": 30,
+    "pending": 30,
     "hit": 0,
     "miss": 0,
-    "newlyLocked": 0
+    "newlyLocked": 12
   }
 }
