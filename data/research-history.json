@@ -1,6 +1,6 @@
 {
   "schema": "oracle-historical-research-v2",
-  "generatedAt": "2026-12-11T23:01:53.666Z",
+  "generatedAt": "2026-12-11T23:02:49.374Z",
   "methodology": "prospective-deduplicated-market-v1",
   "coverage": {
     "archives": 8,
@@ -87,6 +87,7 @@
     "hitRate": 0.5,
     "brier": 0.22168299698799387,
     "logLoss": 0.6338997803783122,
+    "ece": 0.042403042944785294,
     "meanProbability": 0.5,
     "uncertainty": {
       "status": "cluster_bootstrap_95",
@@ -99,6 +100,18 @@
       "brier": {
         "low": 0.19720166579771917,
         "high": 0.24463149849294838
+      },
+      "logLoss": {
+        "low": 0.5762973038419841,
+        "high": 0.6889815652313036
+      },
+      "ece": {
+        "low": 0.006660299382716113,
+        "high": 0.08365896296296288
+      },
+      "meanProbability": {
+        "low": 0.4999999999999999,
+        "high": 0.5000000000000001
       },
       "roi": null
     },
@@ -148,6 +161,7 @@
       "hitRate": 0.6304347826086957,
       "brier": 0.2522489025407608,
       "logLoss": 0.7076392591881108,
+      "ece": 0.1471266739130434,
       "meanProbability": 0.7775614565217392,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -160,6 +174,18 @@
         "brier": {
           "low": 0.17591722081208697,
           "high": 0.3244964177820652
+        },
+        "logLoss": {
+          "low": 0.5349428174644157,
+          "high": 0.8707946010232511
+        },
+        "ece": {
+          "low": 0.037679630434782674,
+          "high": 0.27728108695652154
+        },
+        "meanProbability": {
+          "low": 0.7677762826086957,
+          "high": 0.7874641521739129
         },
         "roi": null
       },
@@ -208,6 +234,7 @@
       "hitRate": 0.6956521739130435,
       "brier": 0.20828527940713037,
       "logLoss": 0.6069491609962172,
+      "ece": 0.14113952173913044,
       "meanProbability": 0.6360301739130435,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -220,6 +247,18 @@
         "brier": {
           "low": 0.1598926761403478,
           "high": 0.26376955172382605
+        },
+        "logLoss": {
+          "low": 0.4928452471112568,
+          "high": 0.7327097369221598
+        },
+        "ece": {
+          "low": 0.07777369565217389,
+          "high": 0.2821397173913044
+        },
+        "meanProbability": {
+          "low": 0.5912004782608694,
+          "high": 0.680741652173913
         },
         "roi": null
       },
@@ -268,6 +307,7 @@
       "hitRate": 0.30434782608695654,
       "brier": 0.20828527940713037,
       "logLoss": 0.6069491609962172,
+      "ece": 0.1411395217391304,
       "meanProbability": 0.3639698260869566,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -280,6 +320,18 @@
         "brier": {
           "low": 0.16091014402043477,
           "high": 0.25847168551136956
+        },
+        "logLoss": {
+          "low": 0.4968600674584553,
+          "high": 0.7280655737588104
+        },
+        "ece": {
+          "low": 0.07878702173913042,
+          "high": 0.2769899130434783
+        },
+        "meanProbability": {
+          "low": 0.31987239130434797,
+          "high": 0.40701350000000003
         },
         "roi": null
       },
@@ -328,6 +380,7 @@
       "hitRate": 0.3695652173913043,
       "brier": 0.2212042239806305,
       "logLoss": 0.6312476015123264,
+      "ece": 0.08406710869565212,
       "meanProbability": 0.3985178043478261,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -340,6 +393,18 @@
         "brier": {
           "low": 0.1850012241147826,
           "high": 0.25752673372289137
+        },
+        "logLoss": {
+          "low": 0.5534315415386227,
+          "high": 0.708807016433269
+        },
+        "ece": {
+          "low": 0.031586,
+          "high": 0.2219010434782609
+        },
+        "meanProbability": {
+          "low": 0.3673700217391305,
+          "high": 0.42869234782608706
         },
         "roi": null
       },
@@ -388,6 +453,7 @@
       "hitRate": 0.6304347826086957,
       "brier": 0.22120422398063047,
       "logLoss": 0.6312476015123264,
+      "ece": 0.08406710869565218,
       "meanProbability": 0.6014821956521736,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -400,6 +466,18 @@
         "brier": {
           "low": 0.18450326741526082,
           "high": 0.2566410271962174
+        },
+        "logLoss": {
+          "low": 0.5541107589866101,
+          "high": 0.7066731071168562
+        },
+        "ece": {
+          "low": 0.025685978260869498,
+          "high": 0.2158881304347826
+        },
+        "meanProbability": {
+          "low": 0.5687036304347826,
+          "high": 0.631351108695652
         },
         "roi": null
       },
@@ -448,6 +526,7 @@
       "hitRate": 0.3695652173913043,
       "brier": 0.2522489025407609,
       "logLoss": 0.7076392591881108,
+      "ece": 0.14712667391304346,
       "meanProbability": 0.22243854347826086,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -460,6 +539,18 @@
         "brier": {
           "low": 0.17782309314439132,
           "high": 0.3305490385379783
+        },
+        "logLoss": {
+          "low": 0.5402807387589795,
+          "high": 0.8860362932790679
+        },
+        "ece": {
+          "low": 0.03566115217391304,
+          "high": 0.289696847826087
+        },
+        "meanProbability": {
+          "low": 0.21202054347826088,
+          "high": 0.23227376086956517
         },
         "roi": null
       },
@@ -508,6 +599,7 @@
       "hitRate": 0.32608695652173914,
       "brier": 0.22399815710489127,
       "logLoss": 0.6391812138677467,
+      "ece": 0.1088055,
       "meanProbability": 0.4135915,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -520,6 +612,18 @@
         "brier": {
           "low": 0.18085658631969567,
           "high": 0.272768380439913
+        },
+        "logLoss": {
+          "low": 0.5442372751574283,
+          "high": 0.7486767518601792
+        },
+        "ece": {
+          "low": 0.06090617391304352,
+          "high": 0.25487180434782614
+        },
+        "meanProbability": {
+          "low": 0.37176763043478245,
+          "high": 0.4628590434782609
         },
         "roi": null
       },
@@ -568,6 +672,7 @@
       "hitRate": 0.782608695652174,
       "brier": 0.1707296060076304,
       "logLoss": 0.5213938444851369,
+      "ece": 0.05139832608695646,
       "meanProbability": 0.8179877608695653,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -580,6 +685,18 @@
         "brier": {
           "low": 0.09953337064152178,
           "high": 0.25638955522821744
+        },
+        "logLoss": {
+          "low": 0.346679416756218,
+          "high": 0.729090328566901
+        },
+        "ece": {
+          "low": 0.015231847826087075,
+          "high": 0.19030228260869553
+        },
+        "meanProbability": {
+          "low": 0.7925254347826085,
+          "high": 0.8404253043478258
         },
         "roi": null
       },
@@ -628,6 +745,7 @@
       "hitRate": 0.5434782608695652,
       "brier": 0.2453129596090652,
       "logLoss": 0.6876422900484735,
+      "ece": 0.07284449999999996,
       "meanProbability": 0.6163227608695653,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -640,6 +758,18 @@
         "brier": {
           "low": 0.1958418103731304,
           "high": 0.29291798982756523
+        },
+        "logLoss": {
+          "low": 0.5780143502070463,
+          "high": 0.7961145094987745
+        },
+        "ece": {
+          "low": 0.042055804347826145,
+          "high": 0.2371893478260869
+        },
+        "meanProbability": {
+          "low": 0.5809320652173912,
+          "high": 0.6513949347826088
         },
         "roi": null
       },
@@ -688,6 +818,7 @@
       "hitRate": 0.391304347826087,
       "brier": 0.24672834600936955,
       "logLoss": 0.6846899572649994,
+      "ece": 0.12620915217391304,
       "meanProbability": 0.4108908913043478,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -700,6 +831,18 @@
         "brier": {
           "low": 0.203844588469826,
           "high": 0.29353597028676087
+        },
+        "logLoss": {
+          "low": 0.5938562127344319,
+          "high": 0.783578639604809
+        },
+        "ece": {
+          "low": 0.05285832608695653,
+          "high": 0.2747005434782609
+        },
+        "meanProbability": {
+          "low": 0.3693816739130435,
+          "high": 0.453383695652174
         },
         "roi": null
       },
@@ -748,6 +891,7 @@
       "hitRate": 0.21739130434782608,
       "brier": 0.1707296060076304,
       "logLoss": 0.5213938444851369,
+      "ece": 0.05139832608695653,
       "meanProbability": 0.18201223913043477,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -760,6 +904,18 @@
         "brier": {
           "low": 0.10241064798969562,
           "high": 0.2441452343135653
+        },
+        "logLoss": {
+          "low": 0.3470290349743397,
+          "high": 0.701832062111337
+        },
+        "ece": {
+          "low": 0.011780804347826072,
+          "high": 0.17498167391304348
+        },
+        "meanProbability": {
+          "low": 0.15716547826086955,
+          "high": 0.2059691956521738
         },
         "roi": null
       },
@@ -808,6 +964,7 @@
       "hitRate": 0.45652173913043476,
       "brier": 0.2453129596090652,
       "logLoss": 0.6876422900484735,
+      "ece": 0.07284449999999996,
       "meanProbability": 0.38367723913043483,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -820,6 +977,18 @@
         "brier": {
           "low": 0.1995903552916957,
           "high": 0.29591558609319557
+        },
+        "logLoss": {
+          "low": 0.5878631427466082,
+          "high": 0.8001247326449011
+        },
+        "ece": {
+          "low": 0.040487217391304384,
+          "high": 0.25104417391304346
+        },
+        "meanProbability": {
+          "low": 0.3476991739130435,
+          "high": 0.4162212826086957
         },
         "roi": null
       },
@@ -868,6 +1037,7 @@
       "hitRate": 0.6086956521739131,
       "brier": 0.24672834600936955,
       "logLoss": 0.6846899572649994,
+      "ece": 0.12620915217391313,
       "meanProbability": 0.5891091086956523,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -880,6 +1050,18 @@
         "brier": {
           "low": 0.2007219410415,
           "high": 0.2915802079675435
+        },
+        "logLoss": {
+          "low": 0.5849552618999091,
+          "high": 0.7790774313510402
+        },
+        "ece": {
+          "low": 0.05212441304347819,
+          "high": 0.27587206521739127
+        },
+        "meanProbability": {
+          "low": 0.5487207608695652,
+          "high": 0.6288199347826084
         },
         "roi": null
       },
@@ -928,6 +1110,7 @@
       "hitRate": 0.6739130434782609,
       "brier": 0.22399815710489127,
       "logLoss": 0.639181213867747,
+      "ece": 0.10880549999999999,
       "meanProbability": 0.5864085000000001,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -940,6 +1123,18 @@
         "brier": {
           "low": 0.17917311851426088,
           "high": 0.2740143623360434
+        },
+        "logLoss": {
+          "low": 0.5387304755471376,
+          "high": 0.7510003729102641
+        },
+        "ece": {
+          "low": 0.06251932608695664,
+          "high": 0.26567573913043485
+        },
+        "meanProbability": {
+          "low": 0.5404520652173913,
+          "high": 0.6341392173913044
         },
         "roi": null
       },
@@ -988,6 +1183,7 @@
       "hitRate": 1,
       "brier": 0.0016815838250000001,
       "logLoss": 0.04185753429081264,
+      "ece": 0.04099300000000006,
       "meanProbability": 0.9590069999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -995,6 +1191,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1042,6 +1241,7 @@
       "hitRate": 0,
       "brier": 0.05697500805,
       "logLoss": 0.27271013802469024,
+      "ece": 0.238683,
       "meanProbability": 0.238683,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1049,6 +1249,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1096,6 +1299,7 @@
       "hitRate": 0,
       "brier": 0.0016815838250000001,
       "logLoss": 0.04185753429081264,
+      "ece": 0.040993,
       "meanProbability": 0.040993,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1103,6 +1307,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1150,6 +1357,7 @@
       "hitRate": 1,
       "brier": 0.056975008049999984,
       "logLoss": 0.2727101380246902,
+      "ece": 0.23868299999999998,
       "meanProbability": 0.761317,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1157,6 +1365,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1206,6 +1417,7 @@
       "hitRate": 0.5454545454545454,
       "brier": 0.3072975476558182,
       "logLoss": 0.8361430330694426,
+      "ece": 0.26041818181818194,
       "meanProbability": 0.8058727272727274,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1213,6 +1425,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1260,6 +1475,7 @@
       "hitRate": 0.8181818181818182,
       "brier": 0.21051081501972727,
       "logLoss": 0.6351598282262647,
+      "ece": 0.41677518181818174,
       "meanProbability": 0.6299857272727272,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1267,6 +1483,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1314,6 +1533,7 @@
       "hitRate": 0.18181818181818182,
       "brier": 0.21051081501972727,
       "logLoss": 0.6351598282262647,
+      "ece": 0.41677518181818185,
       "meanProbability": 0.3700142727272727,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1321,6 +1541,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1368,6 +1591,7 @@
       "hitRate": 0.2727272727272727,
       "brier": 0.17332434980045452,
       "logLoss": 0.5286213119437629,
+      "ece": 0.10639263636363636,
       "meanProbability": 0.29382281818181816,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1375,6 +1599,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1422,6 +1649,7 @@
       "hitRate": 0.7272727272727273,
       "brier": 0.17332434980045452,
       "logLoss": 0.5286213119437629,
+      "ece": 0.10639263636363638,
       "meanProbability": 0.706177181818182,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1429,6 +1657,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1476,6 +1707,7 @@
       "hitRate": 0.45454545454545453,
       "brier": 0.3072975476558182,
       "logLoss": 0.8361430330694426,
+      "ece": 0.26041818181818177,
       "meanProbability": 0.19412727272727273,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1483,6 +1715,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1530,6 +1765,7 @@
       "hitRate": 0.36363636363636365,
       "brier": 0.19304168737754548,
       "logLoss": 0.5717998347557683,
+      "ece": 0.07840699999999999,
       "meanProbability": 0.43585845454545447,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1537,6 +1773,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1584,6 +1823,7 @@
       "hitRate": 0.8181818181818182,
       "brier": 0.1588980407900909,
       "logLoss": 0.5110216688358044,
+      "ece": 0.12536154545454556,
       "meanProbability": 0.8988266363636366,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1591,6 +1831,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1638,6 +1881,7 @@
       "hitRate": 0.6363636363636364,
       "brier": 0.2751277631531818,
       "logLoss": 0.764878891705632,
+      "ece": 0.2033595454545455,
       "meanProbability": 0.7510535454545455,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1645,6 +1889,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1692,6 +1939,7 @@
       "hitRate": 0.36363636363636365,
       "brier": 0.30392616332609085,
       "logLoss": 0.8079192884568408,
+      "ece": 0.20308572727272728,
       "meanProbability": 0.5667220909090909,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1699,6 +1947,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1746,6 +1997,7 @@
       "hitRate": 0.18181818181818182,
       "brier": 0.1588980407900909,
       "logLoss": 0.5110216688358044,
+      "ece": 0.12536154545454545,
       "meanProbability": 0.10117336363636364,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1753,6 +2005,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1800,6 +2055,7 @@
       "hitRate": 0.36363636363636365,
       "brier": 0.2751277631531818,
       "logLoss": 0.764878891705632,
+      "ece": 0.20335954545454543,
       "meanProbability": 0.24894645454545455,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1807,6 +2063,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1854,6 +2113,7 @@
       "hitRate": 0.6363636363636364,
       "brier": 0.30392616332609085,
       "logLoss": 0.8079192884568408,
+      "ece": 0.2030857272727273,
       "meanProbability": 0.4332779090909091,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1861,6 +2121,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1908,6 +2171,7 @@
       "hitRate": 0.6363636363636364,
       "brier": 0.19304168737754548,
       "logLoss": 0.5717998347557683,
+      "ece": 0.07840700000000003,
       "meanProbability": 0.5641415454545455,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1915,6 +2179,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -1962,6 +2229,7 @@
       "hitRate": 0.9,
       "brier": 0.1143572908916,
       "logLoss": 0.4027057508525642,
+      "ece": 0.1417334,
       "meanProbability": 0.7582666,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -1969,6 +2237,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2016,6 +2287,7 @@
       "hitRate": 0.5,
       "brier": 0.2484387222604,
       "logLoss": 0.6868702264643829,
+      "ece": 0.10858480000000001,
       "meanProbability": 0.6085848,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2023,6 +2295,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2070,6 +2345,7 @@
       "hitRate": 0.5,
       "brier": 0.2484387222604,
       "logLoss": 0.6868702264643829,
+      "ece": 0.10858480000000002,
       "meanProbability": 0.39141519999999996,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2077,6 +2353,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2124,6 +2403,7 @@
       "hitRate": 0.6,
       "brier": 0.2598658823563,
       "logLoss": 0.710692099497994,
+      "ece": 0.31505590000000006,
       "meanProbability": 0.4050469,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2131,6 +2411,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2178,6 +2461,7 @@
       "hitRate": 0.4,
       "brier": 0.2598658823563,
       "logLoss": 0.710692099497994,
+      "ece": 0.31505590000000006,
       "meanProbability": 0.5949531,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2185,6 +2469,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2232,6 +2519,7 @@
       "hitRate": 0.1,
       "brier": 0.1143572908916,
       "logLoss": 0.4027057508525642,
+      "ece": 0.14173340000000004,
       "meanProbability": 0.24173340000000004,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2239,6 +2527,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2286,6 +2577,7 @@
       "hitRate": 0.4,
       "brier": 0.2196613109778,
       "logLoss": 0.6305655613736819,
+      "ece": 0.03314879999999999,
       "meanProbability": 0.3668512,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2293,6 +2585,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2340,6 +2635,7 @@
       "hitRate": 0.7,
       "brier": 0.21618902220410002,
       "logLoss": 0.6237056209161548,
+      "ece": 0.1747167000000001,
       "meanProbability": 0.7975939000000001,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2347,6 +2643,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2394,6 +2693,7 @@
       "hitRate": 0.5,
       "brier": 0.2650472112587,
       "logLoss": 0.7248604927075651,
+      "ece": 0.07702650000000003,
       "meanProbability": 0.5770264999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2401,6 +2701,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2448,6 +2751,7 @@
       "hitRate": 0.3,
       "brier": 0.24814070635729996,
       "logLoss": 0.6924248458543889,
+      "ece": 0.1403513,
       "meanProbability": 0.3603483,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2455,6 +2759,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2502,6 +2809,7 @@
       "hitRate": 0.3,
       "brier": 0.21618902220410002,
       "logLoss": 0.6237056209161546,
+      "ece": 0.1747167,
       "meanProbability": 0.2024061,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2509,6 +2817,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2556,6 +2867,7 @@
       "hitRate": 0.5,
       "brier": 0.2650472112587,
       "logLoss": 0.7248604927075651,
+      "ece": 0.07702650000000005,
       "meanProbability": 0.42297350000000006,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2563,6 +2875,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2610,6 +2925,7 @@
       "hitRate": 0.7,
       "brier": 0.2481407063573,
       "logLoss": 0.6924248458543889,
+      "ece": 0.14035129999999998,
       "meanProbability": 0.6396517,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2617,6 +2933,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2664,6 +2983,7 @@
       "hitRate": 0.6,
       "brier": 0.2196613109778,
       "logLoss": 0.6305655613736819,
+      "ece": 0.03314880000000003,
       "meanProbability": 0.6331488000000001,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2671,6 +2991,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2718,6 +3041,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.21228305335900002,
       "logLoss": 0.6042543089001525,
+      "ece": 0.22153411111111104,
       "meanProbability": 0.7799492222222222,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2725,6 +3049,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2772,6 +3099,7 @@
       "hitRate": 0.5555555555555556,
       "brier": 0.20030000074255558,
       "logLoss": 0.5837476695872823,
+      "ece": 0.26815455555555556,
       "meanProbability": 0.5846363333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2779,6 +3107,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2826,6 +3157,7 @@
       "hitRate": 0.4444444444444444,
       "brier": 0.20030000074255555,
       "logLoss": 0.5837476695872823,
+      "ece": 0.26815455555555556,
       "meanProbability": 0.4153636666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2833,6 +3165,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2880,6 +3215,7 @@
       "hitRate": 0.1111111111111111,
       "brier": 0.20858916651133333,
       "logLoss": 0.6048015860087804,
+      "ece": 0.3243517777777778,
       "meanProbability": 0.4354628888888889,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2887,6 +3223,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2934,6 +3273,7 @@
       "hitRate": 0.8888888888888888,
       "brier": 0.20858916651133333,
       "logLoss": 0.6048015860087804,
+      "ece": 0.3243517777777778,
       "meanProbability": 0.564537111111111,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2941,6 +3281,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -2988,6 +3331,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.212283053359,
       "logLoss": 0.6042543089001525,
+      "ece": 0.22153411111111107,
       "meanProbability": 0.22005077777777776,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -2995,6 +3339,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3042,6 +3389,7 @@
       "hitRate": 0.2222222222222222,
       "brier": 0.14577607467577777,
       "logLoss": 0.4538459614033025,
+      "ece": 0.22044133333333332,
       "meanProbability": 0.36458555555555555,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3049,6 +3397,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3096,6 +3447,7 @@
       "hitRate": 0.8888888888888888,
       "brier": 0.12593490595355555,
       "logLoss": 0.41942751849956833,
+      "ece": 0.17080466666666663,
       "meanProbability": 0.8001024444444444,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3103,6 +3455,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3150,6 +3505,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.18727954488466667,
       "logLoss": 0.5575316911375152,
+      "ece": 0.08378355555555556,
       "meanProbability": 0.5922093333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3157,6 +3513,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3204,6 +3563,7 @@
       "hitRate": 0.5555555555555556,
       "brier": 0.19045089398466666,
       "logLoss": 0.5597896274521871,
+      "ece": 0.2529122222222222,
       "meanProbability": 0.3885851111111111,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3211,6 +3571,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3258,6 +3621,7 @@
       "hitRate": 0.1111111111111111,
       "brier": 0.12593490595355558,
       "logLoss": 0.41942751849956833,
+      "ece": 0.17080466666666666,
       "meanProbability": 0.19989755555555555,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3265,6 +3629,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3312,6 +3679,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.1872795448846667,
       "logLoss": 0.5575316911375152,
+      "ece": 0.08378355555555556,
       "meanProbability": 0.4077906666666666,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3319,6 +3687,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3366,6 +3737,7 @@
       "hitRate": 0.4444444444444444,
       "brier": 0.19045089398466664,
       "logLoss": 0.559789627452187,
+      "ece": 0.25291222222222226,
       "meanProbability": 0.611414888888889,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3373,6 +3745,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3420,6 +3795,7 @@
       "hitRate": 0.7777777777777778,
       "brier": 0.14577607467577777,
       "logLoss": 0.4538459614033024,
+      "ece": 0.22044133333333327,
       "meanProbability": 0.6354144444444444,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3427,6 +3803,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3474,6 +3853,7 @@
       "hitRate": 0.5,
       "brier": 0.33934608738050004,
       "logLoss": 0.9145681698399472,
+      "ece": 0.27414700000000003,
       "meanProbability": 0.7741469999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3481,6 +3861,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3528,6 +3911,7 @@
       "hitRate": 0.625,
       "brier": 0.23552963806,
       "logLoss": 0.6567879792733614,
+      "ece": 0.29959900000000006,
       "meanProbability": 0.71297075,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3535,6 +3919,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3582,6 +3969,7 @@
       "hitRate": 0.375,
       "brier": 0.23552963806000002,
       "logLoss": 0.6567879792733614,
+      "ece": 0.29959899999999995,
       "meanProbability": 0.28702925,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3589,6 +3977,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3636,6 +4027,7 @@
       "hitRate": 0.375,
       "brier": 0.2308782458835,
       "logLoss": 0.6552783330017469,
+      "ece": 0.05477025000000002,
       "meanProbability": 0.42977024999999996,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3643,6 +4035,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3690,6 +4085,7 @@
       "hitRate": 0.625,
       "brier": 0.23087824588349998,
       "logLoss": 0.6552783330017469,
+      "ece": 0.05477024999999995,
       "meanProbability": 0.57022975,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3697,6 +4093,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3744,6 +4143,7 @@
       "hitRate": 0.5,
       "brier": 0.33934608738050004,
       "logLoss": 0.9145681698399472,
+      "ece": 0.274147,
       "meanProbability": 0.225853,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3751,6 +4151,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3798,6 +4201,7 @@
       "hitRate": 0.125,
       "brier": 0.26463602623662497,
       "logLoss": 0.7253384979486722,
+      "ece": 0.38672612500000003,
       "meanProbability": 0.487117625,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3805,6 +4209,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3852,6 +4259,7 @@
       "hitRate": 0.875,
       "brier": 0.10448880483599998,
       "logLoss": 0.3561636734508193,
+      "ece": 0.07530724999999999,
       "meanProbability": 0.79969275,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3859,6 +4267,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3906,6 +4317,7 @@
       "hitRate": 0.5,
       "brier": 0.244401424319,
       "logLoss": 0.6838042360440053,
+      "ece": 0.19485874999999997,
       "meanProbability": 0.58504375,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3913,6 +4325,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -3960,6 +4375,7 @@
       "hitRate": 0.375,
       "brier": 0.25383521905225,
       "logLoss": 0.6972138643850969,
+      "ece": 0.27138399999999996,
       "meanProbability": 0.37333099999999997,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -3967,6 +4383,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4014,6 +4433,7 @@
       "hitRate": 0.125,
       "brier": 0.10448880483599998,
       "logLoss": 0.3561636734508193,
+      "ece": 0.07530725000000002,
       "meanProbability": 0.20030725,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4021,6 +4441,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4068,6 +4491,7 @@
       "hitRate": 0.5,
       "brier": 0.244401424319,
       "logLoss": 0.6838042360440053,
+      "ece": 0.19485875000000002,
       "meanProbability": 0.41495625,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4075,6 +4499,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4122,6 +4549,7 @@
       "hitRate": 0.625,
       "brier": 0.25383521905225,
       "logLoss": 0.6972138643850969,
+      "ece": 0.271384,
       "meanProbability": 0.626669,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4129,6 +4557,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4176,6 +4607,7 @@
       "hitRate": 0.875,
       "brier": 0.26463602623662497,
       "logLoss": 0.7253384979486722,
+      "ece": 0.38672612500000003,
       "meanProbability": 0.512882375,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4183,6 +4615,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4230,6 +4665,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.23105621529666667,
       "logLoss": 0.6584968809386789,
+      "ece": 0.10004133333333332,
       "meanProbability": 0.766708,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4237,6 +4673,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4284,6 +4723,7 @@
       "hitRate": 1,
       "brier": 0.201886804751,
       "logLoss": 0.5802140781467918,
+      "ece": 0.4097596666666667,
       "meanProbability": 0.5902403333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4291,6 +4731,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4338,6 +4781,7 @@
       "hitRate": 0,
       "brier": 0.201886804751,
       "logLoss": 0.5802140781467918,
+      "ece": 0.40975966666666663,
       "meanProbability": 0.4097596666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4345,6 +4789,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4392,6 +4839,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.27772381338300006,
       "logLoss": 0.7489424017367132,
+      "ece": 0.18111500000000003,
       "meanProbability": 0.4855516666666666,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4399,6 +4847,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4446,6 +4897,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.27772381338299995,
       "logLoss": 0.7489424017367131,
+      "ece": 0.18111499999999997,
       "meanProbability": 0.5144483333333333,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4453,6 +4905,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4500,6 +4955,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.23105621529666667,
       "logLoss": 0.6584968809386789,
+      "ece": 0.10004133333333334,
       "meanProbability": 0.23329199999999997,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4507,6 +4963,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4554,6 +5013,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.497155445378,
       "logLoss": 1.2787292557619716,
+      "ece": 0.6958913333333332,
       "meanProbability": 0.356948,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4561,6 +5021,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4608,6 +5071,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.42225408030766665,
       "logLoss": 1.0927405265115397,
+      "ece": 0.42884700000000003,
       "meanProbability": 0.7621803333333333,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4615,6 +5079,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4662,6 +5129,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.28008346282399993,
       "logLoss": 0.7534278506848819,
+      "ece": 0.1897560000000001,
       "meanProbability": 0.5230893333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4669,6 +5137,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4716,6 +5187,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.24335391634766668,
       "logLoss": 0.6871397113926799,
+      "ece": 0.028325666666666638,
       "meanProbability": 0.3050076666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4723,6 +5195,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4770,6 +5245,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.4222540803076667,
       "logLoss": 1.09274052651154,
+      "ece": 0.428847,
       "meanProbability": 0.23781966666666668,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4777,6 +5253,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4824,6 +5303,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.28008346282399993,
       "logLoss": 0.7534278506848819,
+      "ece": 0.18975599999999992,
       "meanProbability": 0.4769106666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4831,6 +5311,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4878,6 +5361,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.24335391634766668,
       "logLoss": 0.68713971139268,
+      "ece": 0.028325666666666693,
       "meanProbability": 0.6949923333333333,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4885,6 +5369,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4932,6 +5419,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.49715544537800005,
       "logLoss": 1.2787292557619716,
+      "ece": 0.6958913333333333,
       "meanProbability": 0.643052,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4939,6 +5427,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -4986,6 +5477,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.3758386377446666,
       "logLoss": 0.9680706638411071,
+      "ece": 0.40519066666666664,
       "meanProbability": 0.738524,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -4993,6 +5485,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5040,6 +5535,7 @@
       "hitRate": 1,
       "brier": 0.13045041415533334,
       "logLoss": 0.4473631081815377,
+      "ece": 0.3600266666666666,
       "meanProbability": 0.6399733333333333,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5047,6 +5543,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5094,6 +5593,7 @@
       "hitRate": 0,
       "brier": 0.13045041415533334,
       "logLoss": 0.44736310818153785,
+      "ece": 0.36002666666666666,
       "meanProbability": 0.3600266666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5101,6 +5601,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5148,6 +5651,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.23005202368566668,
       "logLoss": 0.6525340196700812,
+      "ece": 0.13730100000000006,
       "meanProbability": 0.4706343333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5155,6 +5659,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5202,6 +5709,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.23005202368566666,
       "logLoss": 0.6525340196700812,
+      "ece": 0.1373009999999999,
       "meanProbability": 0.5293656666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5209,6 +5717,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5256,6 +5767,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.37583863774466675,
       "logLoss": 0.9680706638411071,
+      "ece": 0.40519066666666664,
       "meanProbability": 0.261476,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5263,6 +5775,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5310,6 +5825,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.24059871747499997,
       "logLoss": 0.675794345670207,
+      "ece": 0.22275299999999998,
       "meanProbability": 0.37849700000000003,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5317,6 +5833,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5364,6 +5883,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.21819914033233334,
       "logLoss": 0.6225715083797335,
+      "ece": 0.06842766666666678,
       "meanProbability": 0.7350943333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5371,6 +5891,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5418,6 +5941,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.19441749486200002,
       "logLoss": 0.581340684023761,
+      "ece": 0.15653399999999995,
       "meanProbability": 0.48986733333333327,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5425,6 +5949,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5472,6 +5999,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.17697972763066672,
       "logLoss": 0.5272746432293592,
+      "ece": 0.05719266666666667,
       "meanProbability": 0.27614066666666665,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5479,6 +6007,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5526,6 +6057,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.21819914033233334,
       "logLoss": 0.6225715083797335,
+      "ece": 0.06842766666666666,
       "meanProbability": 0.26490566666666665,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5533,6 +6065,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5580,6 +6115,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.194417494862,
       "logLoss": 0.5813406840237609,
+      "ece": 0.15653399999999995,
       "meanProbability": 0.5101326666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5587,6 +6123,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5634,6 +6173,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.17697972763066663,
       "logLoss": 0.5272746432293592,
+      "ece": 0.05719266666666678,
       "meanProbability": 0.7238593333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5641,6 +6181,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5688,6 +6231,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.24059871747499997,
       "logLoss": 0.675794345670207,
+      "ece": 0.22275299999999998,
       "meanProbability": 0.621503,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5695,6 +6239,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5742,6 +6289,7 @@
       "hitRate": 0.5,
       "brier": 0.31680142267300004,
       "logLoss": 0.8461191386016386,
+      "ece": 0.478688,
       "meanProbability": 0.796073,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5749,6 +6297,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5796,6 +6347,7 @@
       "hitRate": 1,
       "brier": 0.048583948512500016,
       "logLoss": 0.23671830561791662,
+      "ece": 0.20721850000000003,
       "meanProbability": 0.7927815,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5803,6 +6355,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5850,6 +6405,7 @@
       "hitRate": 0,
       "brier": 0.048583948512499996,
       "logLoss": 0.23671830561791662,
+      "ece": 0.2072185,
       "meanProbability": 0.2072185,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5857,6 +6413,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5904,6 +6463,7 @@
       "hitRate": 0.5,
       "brier": 0.21125582743249996,
       "logLoss": 0.6128820204461501,
+      "ece": 0.45106549999999995,
       "meanProbability": 0.4117065,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5911,6 +6471,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -5958,6 +6521,7 @@
       "hitRate": 0.5,
       "brier": 0.21125582743250002,
       "logLoss": 0.6128820204461503,
+      "ece": 0.4510655,
       "meanProbability": 0.5882935,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -5965,6 +6529,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6012,6 +6579,7 @@
       "hitRate": 0.5,
       "brier": 0.31680142267300004,
       "logLoss": 0.8461191386016386,
+      "ece": 0.478688,
       "meanProbability": 0.203927,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6019,6 +6587,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6066,6 +6637,7 @@
       "hitRate": 0.5,
       "brier": 0.17075409268,
       "logLoss": 0.5279948006752255,
+      "ece": 0.403558,
       "meanProbability": 0.588854,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6073,6 +6645,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6120,6 +6695,7 @@
       "hitRate": 1,
       "brier": 0.0016815838250000001,
       "logLoss": 0.04185753429081264,
+      "ece": 0.04099300000000006,
       "meanProbability": 0.9590069999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6127,6 +6703,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6174,6 +6753,7 @@
       "hitRate": 1,
       "brier": 0.026554475714500005,
       "logLoss": 0.17786456059220596,
+      "ece": 0.16294150000000007,
       "meanProbability": 0.8370584999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6181,6 +6761,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6228,6 +6811,7 @@
       "hitRate": 0.5,
       "brier": 0.2716442315865,
       "logLoss": 0.7383739468382856,
+      "ece": 0.13494450000000002,
       "meanProbability": 0.6349445,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6235,6 +6819,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6282,6 +6869,7 @@
       "hitRate": 0.5,
       "brier": 0.259584163028,
       "logLoss": 0.7126583883021271,
+      "ece": 0.08190200000000003,
       "meanProbability": 0.41809799999999997,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6289,6 +6877,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6336,6 +6927,7 @@
       "hitRate": 0,
       "brier": 0.05697500805,
       "logLoss": 0.27271013802469024,
+      "ece": 0.238683,
       "meanProbability": 0.238683,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6343,6 +6935,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6390,6 +6985,7 @@
       "hitRate": 0,
       "brier": 0.0016815838250000001,
       "logLoss": 0.04185753429081264,
+      "ece": 0.040993,
       "meanProbability": 0.040993,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6397,6 +6993,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6444,6 +7043,7 @@
       "hitRate": 0,
       "brier": 0.026554475714500002,
       "logLoss": 0.17786456059220596,
+      "ece": 0.16294150000000002,
       "meanProbability": 0.16294150000000002,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6451,6 +7051,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6498,6 +7101,7 @@
       "hitRate": 0.5,
       "brier": 0.27164423158650003,
       "logLoss": 0.7383739468382857,
+      "ece": 0.13494450000000002,
       "meanProbability": 0.3650555,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6505,6 +7109,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6552,6 +7159,7 @@
       "hitRate": 0.5,
       "brier": 0.259584163028,
       "logLoss": 0.7126583883021271,
+      "ece": 0.08190200000000003,
       "meanProbability": 0.581902,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6559,6 +7167,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6606,6 +7217,7 @@
       "hitRate": 1,
       "brier": 0.056975008049999984,
       "logLoss": 0.2727101380246902,
+      "ece": 0.23868299999999998,
       "meanProbability": 0.761317,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6613,6 +7225,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6660,6 +7275,7 @@
       "hitRate": 0.5,
       "brier": 0.17075409267999997,
       "logLoss": 0.5279948006752254,
+      "ece": 0.403558,
       "meanProbability": 0.411146,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -6667,6 +7283,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -6716,6 +7335,7 @@
       "hitRate": 0.6363636363636364,
       "brier": 0.24931469708020454,
       "logLoss": 0.7013447192147686,
+      "ece": 0.1403563863636363,
       "meanProbability": 0.7767200227272727,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -6728,6 +7348,18 @@
         "brier": {
           "low": 0.17355557661949997,
           "high": 0.32698289500025
+        },
+        "logLoss": {
+          "low": 0.528069426679504,
+          "high": 0.8799927154637697
+        },
+        "ece": {
+          "low": 0.033090295454545456,
+          "high": 0.2830168181818183
+        },
+        "meanProbability": {
+          "low": 0.7661186818181815,
+          "high": 0.7865739090909092
         },
         "roi": null
       },
@@ -6776,6 +7408,7 @@
       "hitRate": 0.6818181818181818,
       "brier": 0.2155444308114318,
       "logLoss": 0.6237778362406854,
+      "ece": 0.15697397727272733,
       "meanProbability": 0.6289051136363636,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -6788,6 +7421,18 @@
         "brier": {
           "low": 0.1654812221540227,
           "high": 0.2706964440520454
+        },
+        "logLoss": {
+          "low": 0.5083651622435892,
+          "high": 0.7586474061262514
+        },
+        "ece": {
+          "low": 0.08234059090909088,
+          "high": 0.2902125
+        },
+        "meanProbability": {
+          "low": 0.5843166590909091,
+          "high": 0.6725378863636364
         },
         "roi": null
       },
@@ -6836,6 +7481,7 @@
       "hitRate": 0.3181818181818182,
       "brier": 0.21554443081143174,
       "logLoss": 0.6237778362406853,
+      "ece": 0.15697397727272727,
       "meanProbability": 0.3710948863636364,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -6848,6 +7494,18 @@
         "brier": {
           "low": 0.1666261415587727,
           "high": 0.2695631579678637
+        },
+        "logLoss": {
+          "low": 0.5107989533480309,
+          "high": 0.749580675411898
+        },
+        "ece": {
+          "low": 0.08978570454545459,
+          "high": 0.3019379545454545
+        },
+        "meanProbability": {
+          "low": 0.32576013636363643,
+          "high": 0.41615034090909087
         },
         "roi": null
       },
@@ -6896,6 +7554,7 @@
       "hitRate": 0.36363636363636365,
       "brier": 0.22165642382372733,
       "logLoss": 0.6320824006516982,
+      "ece": 0.06738536363636358,
       "meanProbability": 0.3979183181818181,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -6908,6 +7567,18 @@
         "brier": {
           "low": 0.18725719410484087,
           "high": 0.2584308112507046
+        },
+        "logLoss": {
+          "low": 0.5586484185004635,
+          "high": 0.7098250377783861
+        },
+        "ece": {
+          "low": 0.02862272727272726,
+          "high": 0.20366840909090914
+        },
+        "meanProbability": {
+          "low": 0.36686304545454546,
+          "high": 0.42777147727272735
         },
         "roi": null
       },
@@ -6956,6 +7627,7 @@
       "hitRate": 0.6363636363636364,
       "brier": 0.22165642382372733,
       "logLoss": 0.6320824006516982,
+      "ece": 0.06738536363636365,
       "meanProbability": 0.6020816818181817,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -6968,6 +7640,18 @@
         "brier": {
           "low": 0.18717552145277275,
           "high": 0.2601156521329773
+        },
+        "logLoss": {
+          "low": 0.5581254526098873,
+          "high": 0.7140331869997842
+        },
+        "ece": {
+          "low": 0.029618409090909077,
+          "high": 0.2028942045454546
+        },
+        "meanProbability": {
+          "low": 0.5716658636363636,
+          "high": 0.6342311363636361
         },
         "roi": null
       },
@@ -7016,6 +7700,7 @@
       "hitRate": 0.36363636363636365,
       "brier": 0.24931469708020454,
       "logLoss": 0.7013447192147686,
+      "ece": 0.14035638636363637,
       "meanProbability": 0.22327997727272725,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -7028,6 +7713,18 @@
         "brier": {
           "low": 0.1710504903561136,
           "high": 0.329198611809841
+        },
+        "logLoss": {
+          "low": 0.5225325336526951,
+          "high": 0.8827391850807842
+        },
+        "ece": {
+          "low": 0.03189036363636364,
+          "high": 0.2816927045454546
+        },
+        "meanProbability": {
+          "low": 0.21378436363636363,
+          "high": 0.23330886363636366
         },
         "roi": null
       },
@@ -7076,6 +7773,7 @@
       "hitRate": 0.3181818181818182,
       "brier": 0.22641834185147722,
       "logLoss": 0.6442351417401341,
+      "ece": 0.10971238636363637,
       "meanProbability": 0.4056250227272727,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -7088,6 +7786,18 @@
         "brier": {
           "low": 0.18361673569045445,
           "high": 0.27550630020702266
+        },
+        "logLoss": {
+          "low": 0.548728711984471,
+          "high": 0.7557755600895404
+        },
+        "ece": {
+          "low": 0.0572439090909091,
+          "high": 0.2596247954545455
+        },
+        "meanProbability": {
+          "low": 0.3605398636363636,
+          "high": 0.44941931818181824
         },
         "roi": null
       },
@@ -7136,6 +7846,7 @@
       "hitRate": 0.7727272727272727,
       "brier": 0.17728302102095453,
       "logLoss": 0.5370088119348156,
+      "ece": 0.061141045454545406,
       "meanProbability": 0.8171209090909092,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -7148,6 +7859,18 @@
         "brier": {
           "low": 0.10391675136559092,
           "high": 0.2562368613330909
+        },
+        "logLoss": {
+          "low": 0.3535027207882896,
+          "high": 0.7388560815184056
+        },
+        "ece": {
+          "low": 0.019958181818181958,
+          "high": 0.19550613636363637
+        },
+        "meanProbability": {
+          "low": 0.7929254545454545,
+          "high": 0.8430854545454545
         },
         "roi": null
       },
@@ -7196,6 +7919,7 @@
       "hitRate": 0.5454545454545454,
       "brier": 0.24411608361009093,
       "logLoss": 0.6853363056489367,
+      "ece": 0.07002177272727268,
       "meanProbability": 0.6154763181818182,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -7208,6 +7932,18 @@
         "brier": {
           "low": 0.1978533459591363,
           "high": 0.29655915709506825
+        },
+        "logLoss": {
+          "low": 0.581377982854423,
+          "high": 0.8046381926907732
+        },
+        "ece": {
+          "low": 0.03951577272727272,
+          "high": 0.24320659090909097
+        },
+        "meanProbability": {
+          "low": 0.5781685681818183,
+          "high": 0.6536730227272728
         },
         "roi": null
       },
@@ -7256,6 +7992,7 @@
       "hitRate": 0.38636363636363635,
       "brier": 0.24614399069034087,
       "logLoss": 0.6834186649451299,
+      "ece": 0.13566874999999998,
       "meanProbability": 0.4105632954545454,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -7268,6 +8005,18 @@
         "brier": {
           "low": 0.20178649232486362,
           "high": 0.2932553504854545
+        },
+        "logLoss": {
+          "low": 0.5875408778675859,
+          "high": 0.7839700550906816
+        },
+        "ece": {
+          "low": 0.05859984090909097,
+          "high": 0.2818450227272727
+        },
+        "meanProbability": {
+          "low": 0.3696450681818181,
+          "high": 0.45453581818181804
         },
         "roi": null
       },
@@ -7316,6 +8065,7 @@
       "hitRate": 0.22727272727272727,
       "brier": 0.17728302102095453,
       "logLoss": 0.5370088119348155,
+      "ece": 0.06114104545454547,
       "meanProbability": 0.18287909090909088,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -7328,6 +8078,18 @@
         "brier": {
           "low": 0.10193182445431818,
           "high": 0.25122254153311374
+        },
+        "logLoss": {
+          "low": 0.3495618558546619,
+          "high": 0.720592497862557
+        },
+        "ece": {
+          "low": 0.015979772727272742,
+          "high": 0.20036327272727272
+        },
+        "meanProbability": {
+          "low": 0.15742322727272726,
+          "high": 0.20645747727272729
         },
         "roi": null
       },
@@ -7376,6 +8138,7 @@
       "hitRate": 0.45454545454545453,
       "brier": 0.24411608361009093,
       "logLoss": 0.6853363056489367,
+      "ece": 0.0700217727272727,
       "meanProbability": 0.3845236818181819,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -7388,6 +8151,18 @@
         "brier": {
           "low": 0.19463386188104545,
           "high": 0.2927009361732726
+        },
+        "logLoss": {
+          "low": 0.5763071382788995,
+          "high": 0.7923707110971585
+        },
+        "ece": {
+          "low": 0.044146704545454545,
+          "high": 0.2410740454545455
+        },
+        "meanProbability": {
+          "low": 0.346952909090909,
+          "high": 0.4226778636363637
         },
         "roi": null
       },
@@ -7436,6 +8211,7 @@
       "hitRate": 0.6136363636363636,
       "brier": 0.24614399069034087,
       "logLoss": 0.6834186649451299,
+      "ece": 0.13566875000000003,
       "meanProbability": 0.5894367045454546,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -7448,6 +8224,18 @@
         "brier": {
           "low": 0.20055548788372723,
           "high": 0.2950796167042728
+        },
+        "logLoss": {
+          "low": 0.5837872839698963,
+          "high": 0.7878533378401609
+        },
+        "ece": {
+          "low": 0.05584565909090916,
+          "high": 0.2770531818181819
+        },
+        "meanProbability": {
+          "low": 0.5482837500000002,
+          "high": 0.6295028863636364
         },
         "roi": null
       },
@@ -7496,6 +8284,7 @@
       "hitRate": 0.6818181818181818,
       "brier": 0.22641834185147722,
       "logLoss": 0.6442351417401342,
+      "ece": 0.10971238636363637,
       "meanProbability": 0.5943749772727273,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -7508,6 +8297,18 @@
         "brier": {
           "low": 0.1779098827903409,
           "high": 0.27633141645236353
+        },
+        "logLoss": {
+          "low": 0.5367903831034803,
+          "high": 0.7562111169330574
+        },
+        "ece": {
+          "low": 0.06144118181818188,
+          "high": 0.26740829545454536
+        },
+        "meanProbability": {
+          "low": 0.5523387272727273,
+          "high": 0.6364782272727274
         },
         "roi": null
       },
@@ -7556,6 +8357,7 @@
       "hitRate": 0.5,
       "brier": 0.31680142267300004,
       "logLoss": 0.8461191386016386,
+      "ece": 0.478688,
       "meanProbability": 0.796073,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -7563,6 +8365,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -7610,6 +8415,7 @@
       "hitRate": 1,
       "brier": 0.048583948512500016,
       "logLoss": 0.23671830561791662,
+      "ece": 0.20721850000000003,
       "meanProbability": 0.7927815,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -7617,6 +8423,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -7664,6 +8473,7 @@
       "hitRate": 0,
       "brier": 0.048583948512499996,
       "logLoss": 0.23671830561791662,
+      "ece": 0.2072185,
       "meanProbability": 0.2072185,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -7671,6 +8481,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -7718,6 +8531,7 @@
       "hitRate": 0.5,
       "brier": 0.21125582743249996,
       "logLoss": 0.6128820204461501,
+      "ece": 0.45106549999999995,
       "meanProbability": 0.4117065,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -7725,6 +8539,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -7772,6 +8589,7 @@
       "hitRate": 0.5,
       "brier": 0.21125582743250002,
       "logLoss": 0.6128820204461503,
+      "ece": 0.4510655,
       "meanProbability": 0.5882935,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -7779,6 +8597,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -7826,6 +8647,7 @@
       "hitRate": 0.5,
       "brier": 0.31680142267300004,
       "logLoss": 0.8461191386016386,
+      "ece": 0.478688,
       "meanProbability": 0.203927,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -7833,6 +8655,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -7880,6 +8705,7 @@
       "hitRate": 0.5,
       "brier": 0.17075409268,
       "logLoss": 0.5279948006752255,
+      "ece": 0.403558,
       "meanProbability": 0.588854,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -7887,6 +8713,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -7934,6 +8763,7 @@
       "hitRate": 1,
       "brier": 0.0016815838250000001,
       "logLoss": 0.04185753429081264,
+      "ece": 0.04099300000000006,
       "meanProbability": 0.9590069999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -7941,6 +8771,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -7988,6 +8821,7 @@
       "hitRate": 1,
       "brier": 0.026554475714500005,
       "logLoss": 0.17786456059220596,
+      "ece": 0.16294150000000007,
       "meanProbability": 0.8370584999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -7995,6 +8829,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -8042,6 +8879,7 @@
       "hitRate": 0.5,
       "brier": 0.2716442315865,
       "logLoss": 0.7383739468382856,
+      "ece": 0.13494450000000002,
       "meanProbability": 0.6349445,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -8049,6 +8887,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -8096,6 +8937,7 @@
       "hitRate": 0.5,
       "brier": 0.259584163028,
       "logLoss": 0.7126583883021271,
+      "ece": 0.08190200000000003,
       "meanProbability": 0.41809799999999997,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -8103,6 +8945,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -8150,6 +8995,7 @@
       "hitRate": 0,
       "brier": 0.05697500805,
       "logLoss": 0.27271013802469024,
+      "ece": 0.238683,
       "meanProbability": 0.238683,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -8157,6 +9003,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -8204,6 +9053,7 @@
       "hitRate": 0,
       "brier": 0.0016815838250000001,
       "logLoss": 0.04185753429081264,
+      "ece": 0.040993,
       "meanProbability": 0.040993,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -8211,6 +9061,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -8258,6 +9111,7 @@
       "hitRate": 0,
       "brier": 0.026554475714500002,
       "logLoss": 0.17786456059220596,
+      "ece": 0.16294150000000002,
       "meanProbability": 0.16294150000000002,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -8265,6 +9119,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -8312,6 +9169,7 @@
       "hitRate": 0.5,
       "brier": 0.27164423158650003,
       "logLoss": 0.7383739468382857,
+      "ece": 0.13494450000000002,
       "meanProbability": 0.3650555,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -8319,6 +9177,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -8366,6 +9227,7 @@
       "hitRate": 0.5,
       "brier": 0.259584163028,
       "logLoss": 0.7126583883021271,
+      "ece": 0.08190200000000003,
       "meanProbability": 0.581902,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -8373,6 +9235,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -8420,6 +9285,7 @@
       "hitRate": 1,
       "brier": 0.056975008049999984,
       "logLoss": 0.2727101380246902,
+      "ece": 0.23868299999999998,
       "meanProbability": 0.761317,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -8427,6 +9293,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -8474,6 +9343,7 @@
       "hitRate": 0.5,
       "brier": 0.17075409267999997,
       "logLoss": 0.5279948006752254,
+      "ece": 0.403558,
       "meanProbability": 0.411146,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -8481,6 +9351,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -8530,6 +9403,7 @@
       "hitRate": 0.7083333333333334,
       "brier": 0.20063496448862503,
       "logLoss": 0.5859081898897339,
+      "ece": 0.11455920833333344,
       "meanProbability": 0.7670802916666667,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -8542,6 +9416,18 @@
         "brier": {
           "low": 0.11621823498045832,
           "high": 0.29668644624270835
+        },
+        "logLoss": {
+          "low": 0.39861788349247035,
+          "high": 0.7983678636307322
+        },
+        "ece": {
+          "low": 0.02758816666666667,
+          "high": 0.2946440833333335
+        },
+        "meanProbability": {
+          "low": 0.7543743749999999,
+          "high": 0.7811087499999999
         },
         "roi": null
       },
@@ -8590,6 +9476,7 @@
       "hitRate": 0.625,
       "brier": 0.19898359869908333,
       "logLoss": 0.5807482177795759,
+      "ece": 0.09236808333333336,
       "meanProbability": 0.6188774166666667,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -8602,6 +9489,18 @@
         "brier": {
           "low": 0.14371139540612501,
           "high": 0.25901476430879167
+        },
+        "logLoss": {
+          "low": 0.4607324549985188,
+          "high": 0.7083912481625259
+        },
+        "ece": {
+          "low": 0.04980195833333338,
+          "high": 0.27805783333333334
+        },
+        "meanProbability": {
+          "low": 0.553184,
+          "high": 0.6765307083333333
         },
         "roi": null
       },
@@ -8650,6 +9549,7 @@
       "hitRate": 0.375,
       "brier": 0.19898359869908333,
       "logLoss": 0.5807482177795757,
+      "ece": 0.0923680833333333,
       "meanProbability": 0.3811225833333334,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -8662,6 +9562,18 @@
         "brier": {
           "low": 0.14355104390750004,
           "high": 0.2581290042687083
+        },
+        "logLoss": {
+          "low": 0.4592365255356637,
+          "high": 0.7115191146225449
+        },
+        "ece": {
+          "low": 0.048659750000000015,
+          "high": 0.2753295416666666
+        },
+        "meanProbability": {
+          "low": 0.3238336666666667,
+          "high": 0.4400371666666667
         },
         "roi": null
       },
@@ -8710,6 +9622,7 @@
       "hitRate": 0.375,
       "brier": 0.23285954367029163,
       "logLoss": 0.6555625570400628,
+      "ece": 0.10785729166666669,
       "meanProbability": 0.4252062916666668,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -8722,6 +9635,18 @@
         "brier": {
           "low": 0.19345304602500002,
           "high": 0.2686608449415417
+        },
+        "logLoss": {
+          "low": 0.5736578563387275,
+          "high": 0.729143215339071
+        },
+        "ece": {
+          "low": 0.058695124999999966,
+          "high": 0.29401437499999994
+        },
+        "meanProbability": {
+          "low": 0.39297566666666667,
+          "high": 0.4536761249999999
         },
         "roi": null
       },
@@ -8770,6 +9695,7 @@
       "hitRate": 0.625,
       "brier": 0.23285954367029163,
       "logLoss": 0.6555625570400628,
+      "ece": 0.10785729166666663,
       "meanProbability": 0.5747937083333334,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -8782,6 +9708,18 @@
         "brier": {
           "low": 0.19603600541825006,
           "high": 0.26927075059641675
+        },
+        "logLoss": {
+          "low": 0.5792851880972768,
+          "high": 0.7313437434404376
+        },
+        "ece": {
+          "low": 0.06079916666666662,
+          "high": 0.29625770833333354
+        },
+        "meanProbability": {
+          "low": 0.5453947083333333,
+          "high": 0.6068873333333332
         },
         "roi": null
       },
@@ -8830,6 +9768,7 @@
       "hitRate": 0.2916666666666667,
       "brier": 0.20063496448862503,
       "logLoss": 0.5859081898897339,
+      "ece": 0.11455920833333334,
       "meanProbability": 0.23291970833333334,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -8842,6 +9781,18 @@
         "brier": {
           "low": 0.11240985801312502,
           "high": 0.29464745463870834
+        },
+        "logLoss": {
+          "low": 0.38809710217126653,
+          "high": 0.7932676729971994
+        },
+        "ece": {
+          "low": 0.026477416666666684,
+          "high": 0.29411579166666657
+        },
+        "meanProbability": {
+          "low": 0.21899500000000008,
+          "high": 0.2459217916666667
         },
         "roi": null
       },
@@ -8890,6 +9841,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.19049592165187498,
       "logLoss": 0.5614017460303172,
+      "ece": 0.15432804166666672,
       "meanProbability": 0.3859575416666667,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -8902,6 +9854,18 @@
         "brier": {
           "low": 0.14100844966262502,
           "high": 0.24734116049324997
+        },
+        "logLoss": {
+          "low": 0.4540025467975746,
+          "high": 0.6842389496152993
+        },
+        "ece": {
+          "low": 0.08065391666666664,
+          "high": 0.31663025
+        },
+        "meanProbability": {
+          "low": 0.3297134583333334,
+          "high": 0.4449672500000001
         },
         "roi": null
       },
@@ -8950,6 +9914,7 @@
       "hitRate": 0.7916666666666666,
       "brier": 0.16679211450204165,
       "logLoss": 0.5098061467492198,
+      "ece": 0.11471845833333333,
       "meanProbability": 0.7940108749999998,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -8962,6 +9927,18 @@
         "brier": {
           "low": 0.08035595165383332,
           "high": 0.2705747278867917
+        },
+        "logLoss": {
+          "low": 0.3054409579475135,
+          "high": 0.7572269567323883
+        },
+        "ece": {
+          "low": 0.023744500000000016,
+          "high": 0.2834190833333333
+        },
+        "meanProbability": {
+          "low": 0.7639494583333334,
+          "high": 0.8211315000000002
         },
         "roi": null
       },
@@ -9010,6 +9987,7 @@
       "hitRate": 0.5416666666666666,
       "brier": 0.2276053735128334,
       "logLoss": 0.6452983372108808,
+      "ece": 0.06862891666666665,
       "meanProbability": 0.5766516666666667,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -9022,6 +10000,18 @@
         "brier": {
           "low": 0.184924988017,
           "high": 0.2783595368776251
+        },
+        "logLoss": {
+          "low": 0.5551493679936592,
+          "high": 0.7531381833690377
+        },
+        "ece": {
+          "low": 0.037956041666666676,
+          "high": 0.29149225000000006
+        },
+        "meanProbability": {
+          "low": 0.5373727916666666,
+          "high": 0.62032175
         },
         "roi": null
       },
@@ -9070,6 +10060,7 @@
       "hitRate": 0.4166666666666667,
       "brier": 0.21856552576595836,
       "logLoss": 0.6237289921627459,
+      "ece": 0.10918604166666661,
       "meanProbability": 0.36522362500000005,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -9082,6 +10073,18 @@
         "brier": {
           "low": 0.159982491413375,
           "high": 0.28113983706408335
+        },
+        "logLoss": {
+          "low": 0.49836159285542586,
+          "high": 0.7585666275805925
+        },
+        "ece": {
+          "low": 0.045550583333333394,
+          "high": 0.2999789583333333
+        },
+        "meanProbability": {
+          "low": 0.32287429166666665,
+          "high": 0.40868499999999996
         },
         "roi": null
       },
@@ -9130,6 +10133,7 @@
       "hitRate": 0.20833333333333334,
       "brier": 0.16679211450204165,
       "logLoss": 0.5098061467492198,
+      "ece": 0.11471845833333329,
       "meanProbability": 0.205989125,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -9142,6 +10146,18 @@
         "brier": {
           "low": 0.08313661617508335,
           "high": 0.2663695614775417
+        },
+        "logLoss": {
+          "low": 0.310380403503348,
+          "high": 0.7429606275190759
+        },
+        "ece": {
+          "low": 0.028435374999999947,
+          "high": 0.27771783333333333
+        },
+        "meanProbability": {
+          "low": 0.17718979166666668,
+          "high": 0.23492979166666664
         },
         "roi": null
       },
@@ -9190,6 +10206,7 @@
       "hitRate": 0.4583333333333333,
       "brier": 0.2276053735128334,
       "logLoss": 0.6452983372108808,
+      "ece": 0.06862891666666666,
       "meanProbability": 0.42334833333333327,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -9202,6 +10219,18 @@
         "brier": {
           "low": 0.1801604681542084,
           "high": 0.27391256639387507
+        },
+        "logLoss": {
+          "low": 0.5445629043261548,
+          "high": 0.7432079261883399
+        },
+        "ece": {
+          "low": 0.042571583333333385,
+          "high": 0.27332933333333337
+        },
+        "meanProbability": {
+          "low": 0.3787826250000001,
+          "high": 0.46505258333333344
         },
         "roi": null
       },
@@ -9250,6 +10279,7 @@
       "hitRate": 0.5833333333333334,
       "brier": 0.21856552576595836,
       "logLoss": 0.623728992162746,
+      "ece": 0.10918604166666662,
       "meanProbability": 0.6347763750000001,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -9262,6 +10292,18 @@
         "brier": {
           "low": 0.15805982677066668,
           "high": 0.27962632709258334
+        },
+        "logLoss": {
+          "low": 0.4959835633658946,
+          "high": 0.7540721213471698
+        },
+        "ece": {
+          "low": 0.04486666666666672,
+          "high": 0.3074409583333332
+        },
+        "meanProbability": {
+          "low": 0.5875280416666667,
+          "high": 0.6781237083333335
         },
         "roi": null
       },
@@ -9310,6 +10352,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.19049592165187498,
       "logLoss": 0.5614017460303172,
+      "ece": 0.15432804166666658,
       "meanProbability": 0.6140424583333334,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -9322,6 +10365,18 @@
         "brier": {
           "low": 0.1375908676092917,
           "high": 0.2406559773369583
+        },
+        "logLoss": {
+          "low": 0.4492115899919869,
+          "high": 0.6720239709999817
+        },
+        "ece": {
+          "low": 0.08033291666666662,
+          "high": 0.31655387500000004
+        },
+        "meanProbability": {
+          "low": 0.5599886666666666,
+          "high": 0.66525775
         },
         "roi": null
       },
@@ -9370,6 +10425,7 @@
       "hitRate": 0.5263157894736842,
       "brier": 0.31814577052578946,
       "logLoss": 0.8614373370793073,
+      "ece": 0.26483210526315787,
       "meanProbability": 0.7911478947368421,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9377,6 +10433,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9424,6 +10483,7 @@
       "hitRate": 0.7894736842105263,
       "brier": 0.2249863004113684,
       "logLoss": 0.6498545122349617,
+      "ece": 0.2519972631578947,
       "meanProbability": 0.6796840000000001,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9431,6 +10491,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9478,6 +10541,7 @@
       "hitRate": 0.21052631578947367,
       "brier": 0.22498630041136836,
       "logLoss": 0.6498545122349616,
+      "ece": 0.2519972631578947,
       "meanProbability": 0.32031600000000005,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9485,6 +10549,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9532,6 +10599,7 @@
       "hitRate": 0.2631578947368421,
       "brier": 0.18400450089752632,
       "logLoss": 0.5518241239123892,
+      "ece": 0.10025015789473683,
       "meanProbability": 0.3634080526315789,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9539,6 +10607,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9586,6 +10657,7 @@
       "hitRate": 0.7368421052631579,
       "brier": 0.1840045008975263,
       "logLoss": 0.5518241239123892,
+      "ece": 0.10025015789473678,
       "meanProbability": 0.6365919473684211,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9593,6 +10665,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9640,6 +10715,7 @@
       "hitRate": 0.47368421052631576,
       "brier": 0.31814577052578946,
       "logLoss": 0.8614373370793073,
+      "ece": 0.2648321052631579,
       "meanProbability": 0.2088521052631579,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9647,6 +10723,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9694,6 +10773,7 @@
       "hitRate": 0.3157894736842105,
       "brier": 0.27219750827836836,
       "logLoss": 0.7526167789827084,
+      "ece": 0.24449257894736842,
       "meanProbability": 0.47083173684210516,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9701,6 +10781,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9748,6 +10831,7 @@
       "hitRate": 0.8421052631578947,
       "brier": 0.12446054557726315,
       "logLoss": 0.3992743294575451,
+      "ece": 0.04044652631578954,
       "meanProbability": 0.8491596842105265,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9755,6 +10839,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9802,6 +10889,7 @@
       "hitRate": 0.5789473684210527,
       "brier": 0.24792305441326315,
       "logLoss": 0.6979039502986786,
+      "ece": 0.13243126315789464,
       "meanProbability": 0.6682129473684211,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9809,6 +10897,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9856,6 +10947,7 @@
       "hitRate": 0.42105263157894735,
       "brier": 0.29399504292794737,
       "logLoss": 0.7862828738082583,
+      "ece": 0.20747573684210527,
       "meanProbability": 0.47089889473684216,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9863,6 +10955,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9910,6 +11005,7 @@
       "hitRate": 0.15789473684210525,
       "brier": 0.12446054557726315,
       "logLoss": 0.3992743294575451,
+      "ece": 0.04044652631578947,
       "meanProbability": 0.15084031578947368,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9917,6 +11013,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -9964,6 +11063,7 @@
       "hitRate": 0.42105263157894735,
       "brier": 0.2479230544132632,
       "logLoss": 0.6979039502986786,
+      "ece": 0.13243126315789472,
       "meanProbability": 0.331787052631579,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -9971,6 +11071,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10018,6 +11121,7 @@
       "hitRate": 0.5789473684210527,
       "brier": 0.29399504292794737,
       "logLoss": 0.7862828738082583,
+      "ece": 0.20747573684210524,
       "meanProbability": 0.5291011052631579,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10025,6 +11129,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10072,6 +11179,7 @@
       "hitRate": 0.6842105263157895,
       "brier": 0.27219750827836836,
       "logLoss": 0.7526167789827085,
+      "ece": 0.24449257894736837,
       "meanProbability": 0.5291682631578948,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10079,6 +11187,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10126,6 +11237,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.247813576386,
       "logLoss": 0.7074333202642148,
+      "ece": 0.10869666666666677,
       "meanProbability": 0.7753633333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10133,6 +11245,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10180,6 +11295,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.17692559204466665,
       "logLoss": 0.5448228155506358,
+      "ece": 0.41845999999999994,
       "meanProbability": 0.496778,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10187,6 +11303,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10234,6 +11353,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.17692559204466665,
       "logLoss": 0.5448228155506358,
+      "ece": 0.41845999999999994,
       "meanProbability": 0.503222,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10241,6 +11361,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10288,6 +11411,7 @@
       "hitRate": 1,
       "brier": 0.36355991265633336,
       "logLoss": 0.939743315423371,
+      "ece": 0.5926283333333333,
       "meanProbability": 0.40737166666666663,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10295,6 +11419,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10342,6 +11469,7 @@
       "hitRate": 0,
       "brier": 0.3635599126563333,
       "logLoss": 0.939743315423371,
+      "ece": 0.5926283333333333,
       "meanProbability": 0.5926283333333333,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10349,6 +11477,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10396,6 +11527,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.247813576386,
       "logLoss": 0.707433320264215,
+      "ece": 0.10869666666666664,
       "meanProbability": 0.22463666666666668,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10403,6 +11535,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10450,6 +11585,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.18675348329699995,
       "logLoss": 0.5429917108390947,
+      "ece": 0.16453899999999994,
       "meanProbability": 0.27214166666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10457,6 +11593,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10504,6 +11643,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.495266920778,
       "logLoss": 1.387519021547222,
+      "ece": 0.47904733333333327,
       "meanProbability": 0.8123806666666668,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10511,6 +11651,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10558,6 +11701,7 @@
       "hitRate": 0.3333333333333333,
       "brier": 0.37044304795233335,
       "logLoss": 0.961403397831249,
+      "ece": 0.2717203333333333,
       "meanProbability": 0.6050536666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10565,6 +11709,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10612,6 +11759,7 @@
       "hitRate": 0,
       "brier": 0.17267516080566667,
       "logLoss": 0.5289558733090524,
+      "ece": 0.3961783333333333,
       "meanProbability": 0.3961783333333333,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10619,6 +11767,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10666,6 +11817,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.49526692077800005,
       "logLoss": 1.3875190215472222,
+      "ece": 0.47904733333333327,
       "meanProbability": 0.18761933333333336,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10673,6 +11825,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10720,6 +11875,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.3704430479523333,
       "logLoss": 0.9614033978312487,
+      "ece": 0.27172033333333334,
       "meanProbability": 0.39494633333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10727,6 +11883,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10774,6 +11933,7 @@
       "hitRate": 1,
       "brier": 0.17267516080566667,
       "logLoss": 0.5289558733090524,
+      "ece": 0.39617833333333335,
       "meanProbability": 0.6038216666666667,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10781,6 +11941,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10828,6 +11991,7 @@
       "hitRate": 0.6666666666666666,
       "brier": 0.186753483297,
       "logLoss": 0.5429917108390947,
+      "ece": 0.16453899999999994,
       "meanProbability": 0.7278583333333334,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10835,6 +11999,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10882,6 +12049,7 @@
       "hitRate": 1,
       "brier": 0.0016815838250000001,
       "logLoss": 0.04185753429081264,
+      "ece": 0.04099300000000006,
       "meanProbability": 0.9590069999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10889,6 +12057,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10936,6 +12107,7 @@
       "hitRate": 0,
       "brier": 0.05697500805,
       "logLoss": 0.27271013802469024,
+      "ece": 0.238683,
       "meanProbability": 0.238683,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10943,6 +12115,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -10990,6 +12165,7 @@
       "hitRate": 0,
       "brier": 0.0016815838250000001,
       "logLoss": 0.04185753429081264,
+      "ece": 0.040993,
       "meanProbability": 0.040993,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -10997,6 +12173,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -11044,6 +12223,7 @@
       "hitRate": 1,
       "brier": 0.056975008049999984,
       "logLoss": 0.2727101380246902,
+      "ece": 0.23868299999999998,
       "meanProbability": 0.761317,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -11051,6 +12231,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -11100,6 +12283,7 @@
       "hitRate": 0.6304347826086957,
       "brier": 0.2522489025407608,
       "logLoss": 0.7076392591881108,
+      "ece": 0.1471266739130434,
       "meanProbability": 0.7775614565217392,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11112,6 +12296,18 @@
         "brier": {
           "low": 0.17954725474147823,
           "high": 0.3337245618654565
+        },
+        "logLoss": {
+          "low": 0.5417357220544536,
+          "high": 0.8929568466289264
+        },
+        "ece": {
+          "low": 0.04276215217391308,
+          "high": 0.29403147826086956
+        },
+        "meanProbability": {
+          "low": 0.7667656086956522,
+          "high": 0.7870502608695651
         },
         "roi": null
       },
@@ -11160,6 +12356,7 @@
       "hitRate": 0.6956521739130435,
       "brier": 0.20828527940713037,
       "logLoss": 0.6069491609962172,
+      "ece": 0.14113952173913044,
       "meanProbability": 0.6360301739130435,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11172,6 +12369,18 @@
         "brier": {
           "low": 0.1608049072348913,
           "high": 0.2629175521875435
+        },
+        "logLoss": {
+          "low": 0.4960011491011672,
+          "high": 0.7316283503546314
+        },
+        "ece": {
+          "low": 0.07728610869565214,
+          "high": 0.2748897391304347
+        },
+        "meanProbability": {
+          "low": 0.5897564782608695,
+          "high": 0.6786613913043478
         },
         "roi": null
       },
@@ -11220,6 +12429,7 @@
       "hitRate": 0.30434782608695654,
       "brier": 0.20828527940713037,
       "logLoss": 0.6069491609962172,
+      "ece": 0.1411395217391304,
       "meanProbability": 0.3639698260869566,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11232,6 +12442,18 @@
         "brier": {
           "low": 0.15797142949626086,
           "high": 0.2623880523176739
+        },
+        "logLoss": {
+          "low": 0.48795558209351986,
+          "high": 0.7331859207733069
+        },
+        "ece": {
+          "low": 0.07537984782608695,
+          "high": 0.2827443260869565
+        },
+        "meanProbability": {
+          "low": 0.3197863695652174,
+          "high": 0.4065103695652175
         },
         "roi": null
       },
@@ -11280,6 +12502,7 @@
       "hitRate": 0.3695652173913043,
       "brier": 0.2212042239806305,
       "logLoss": 0.6312476015123264,
+      "ece": 0.08406710869565212,
       "meanProbability": 0.3985178043478261,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11292,6 +12515,18 @@
         "brier": {
           "low": 0.18642627111363042,
           "high": 0.2564170299055651
+        },
+        "logLoss": {
+          "low": 0.5572487963374645,
+          "high": 0.7059138545914297
+        },
+        "ece": {
+          "low": 0.03086469565217388,
+          "high": 0.21867080434782604
+        },
+        "meanProbability": {
+          "low": 0.36978597826086956,
+          "high": 0.4290540000000001
         },
         "roi": null
       },
@@ -11340,6 +12575,7 @@
       "hitRate": 0.6304347826086957,
       "brier": 0.22120422398063047,
       "logLoss": 0.6312476015123264,
+      "ece": 0.08406710869565218,
       "meanProbability": 0.6014821956521736,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11352,6 +12588,18 @@
         "brier": {
           "low": 0.1873740127424347,
           "high": 0.25897244491895643
+        },
+        "logLoss": {
+          "low": 0.5588204811674218,
+          "high": 0.7119601136289024
+        },
+        "ece": {
+          "low": 0.02746145652173907,
+          "high": 0.2314233913043478
+        },
+        "meanProbability": {
+          "low": 0.5721536956521739,
+          "high": 0.6306043478260868
         },
         "roi": null
       },
@@ -11400,6 +12648,7 @@
       "hitRate": 0.3695652173913043,
       "brier": 0.2522489025407609,
       "logLoss": 0.7076392591881108,
+      "ece": 0.14712667391304346,
       "meanProbability": 0.22243854347826086,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11412,6 +12661,18 @@
         "brier": {
           "low": 0.17591369543134788,
           "high": 0.33479969294108697
+        },
+        "logLoss": {
+          "low": 0.5339037500356487,
+          "high": 0.8965377882737762
+        },
+        "ece": {
+          "low": 0.03499156521739131,
+          "high": 0.2947035434782609
+        },
+        "meanProbability": {
+          "low": 0.21258308695652167,
+          "high": 0.2323922391304348
         },
         "roi": null
       },
@@ -11460,6 +12721,7 @@
       "hitRate": 0.32608695652173914,
       "brier": 0.22399815710489127,
       "logLoss": 0.6391812138677467,
+      "ece": 0.1088055,
       "meanProbability": 0.4135915,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11472,6 +12734,18 @@
         "brier": {
           "low": 0.17781802484673906,
           "high": 0.2711858301138043
+        },
+        "logLoss": {
+          "low": 0.5355636419504353,
+          "high": 0.7434170734686064
+        },
+        "ece": {
+          "low": 0.06450730434782607,
+          "high": 0.2587155652173913
+        },
+        "meanProbability": {
+          "low": 0.3679013913043479,
+          "high": 0.4616941956521739
         },
         "roi": null
       },
@@ -11520,6 +12794,7 @@
       "hitRate": 0.782608695652174,
       "brier": 0.1707296060076304,
       "logLoss": 0.5213938444851369,
+      "ece": 0.05139832608695646,
       "meanProbability": 0.8179877608695653,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11532,6 +12807,18 @@
         "brier": {
           "low": 0.09836177874904344,
           "high": 0.25315510831576093
+        },
+        "logLoss": {
+          "low": 0.3435328015020627,
+          "high": 0.7197106648141954
+        },
+        "ece": {
+          "low": 0.015248847826086792,
+          "high": 0.19145802173913035
+        },
+        "meanProbability": {
+          "low": 0.7927622173913044,
+          "high": 0.840799043478261
         },
         "roi": null
       },
@@ -11580,6 +12867,7 @@
       "hitRate": 0.5434782608695652,
       "brier": 0.2453129596090652,
       "logLoss": 0.6876422900484735,
+      "ece": 0.07284449999999996,
       "meanProbability": 0.6163227608695653,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11592,6 +12880,18 @@
         "brier": {
           "low": 0.19829589027773914,
           "high": 0.2928126603933913
+        },
+        "logLoss": {
+          "low": 0.5834933284755529,
+          "high": 0.7924259387822303
+        },
+        "ece": {
+          "low": 0.04205845652173911,
+          "high": 0.2458012826086956
+        },
+        "meanProbability": {
+          "low": 0.5812070217391305,
+          "high": 0.6528005
         },
         "roi": null
       },
@@ -11640,6 +12940,7 @@
       "hitRate": 0.391304347826087,
       "brier": 0.24672834600936955,
       "logLoss": 0.6846899572649994,
+      "ece": 0.12620915217391304,
       "meanProbability": 0.4108908913043478,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11652,6 +12953,18 @@
         "brier": {
           "low": 0.20504605582682608,
           "high": 0.28928171047100004
+        },
+        "logLoss": {
+          "low": 0.5942198161559833,
+          "high": 0.7768915582825543
+        },
+        "ece": {
+          "low": 0.051951608695652185,
+          "high": 0.25365736956521734
+        },
+        "meanProbability": {
+          "low": 0.3721750434782608,
+          "high": 0.45257476086956516
         },
         "roi": null
       },
@@ -11700,6 +13013,7 @@
       "hitRate": 0.21739130434782608,
       "brier": 0.1707296060076304,
       "logLoss": 0.5213938444851369,
+      "ece": 0.05139832608695653,
       "meanProbability": 0.18201223913043477,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11712,6 +13026,18 @@
         "brier": {
           "low": 0.1002897851018696,
           "high": 0.25036540400917395
+        },
+        "logLoss": {
+          "low": 0.35207427118394496,
+          "high": 0.7208155072972048
+        },
+        "ece": {
+          "low": 0.011713934782608664,
+          "high": 0.18054817391304345
+        },
+        "meanProbability": {
+          "low": 0.15994734782608697,
+          "high": 0.20424530434782606
         },
         "roi": null
       },
@@ -11760,6 +13086,7 @@
       "hitRate": 0.45652173913043476,
       "brier": 0.2453129596090652,
       "logLoss": 0.6876422900484735,
+      "ece": 0.07284449999999996,
       "meanProbability": 0.38367723913043483,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11772,6 +13099,18 @@
         "brier": {
           "low": 0.20097987579673915,
           "high": 0.2941451569646304
+        },
+        "logLoss": {
+          "low": 0.5872408647504342,
+          "high": 0.8012352880379815
+        },
+        "ece": {
+          "low": 0.040241304347826135,
+          "high": 0.24139536956521734
+        },
+        "meanProbability": {
+          "low": 0.34755973913043475,
+          "high": 0.4237399130434781
         },
         "roi": null
       },
@@ -11820,6 +13159,7 @@
       "hitRate": 0.6086956521739131,
       "brier": 0.24672834600936955,
       "logLoss": 0.6846899572649994,
+      "ece": 0.12620915217391313,
       "meanProbability": 0.5891091086956523,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11832,6 +13172,18 @@
         "brier": {
           "low": 0.20376539379426084,
           "high": 0.2895955168710653
+        },
+        "logLoss": {
+          "low": 0.5943571480854267,
+          "high": 0.7762510069647541
+        },
+        "ece": {
+          "low": 0.05359997826086947,
+          "high": 0.27964200000000006
+        },
+        "meanProbability": {
+          "low": 0.5490894782608694,
+          "high": 0.6287086304347825
         },
         "roi": null
       },
@@ -11880,6 +13232,7 @@
       "hitRate": 0.6739130434782609,
       "brier": 0.22399815710489127,
       "logLoss": 0.639181213867747,
+      "ece": 0.10880549999999999,
       "meanProbability": 0.5864085000000001,
       "uncertainty": {
         "status": "cluster_bootstrap_95",
@@ -11892,6 +13245,18 @@
         "brier": {
           "low": 0.17978898490047826,
           "high": 0.27470154681147824
+        },
+        "logLoss": {
+          "low": 0.5432792508368436,
+          "high": 0.754670182203018
+        },
+        "ece": {
+          "low": 0.06107247826086948,
+          "high": 0.254240043478261
+        },
+        "meanProbability": {
+          "low": 0.5393072608695654,
+          "high": 0.6308364565217393
         },
         "roi": null
       },
@@ -11940,6 +13305,7 @@
       "hitRate": 1,
       "brier": 0.0016815838250000001,
       "logLoss": 0.04185753429081264,
+      "ece": 0.04099300000000006,
       "meanProbability": 0.9590069999999999,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -11947,6 +13313,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -11994,6 +13363,7 @@
       "hitRate": 0,
       "brier": 0.05697500805,
       "logLoss": 0.27271013802469024,
+      "ece": 0.238683,
       "meanProbability": 0.238683,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -12001,6 +13371,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -12048,6 +13421,7 @@
       "hitRate": 0,
       "brier": 0.0016815838250000001,
       "logLoss": 0.04185753429081264,
+      "ece": 0.040993,
       "meanProbability": 0.040993,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -12055,6 +13429,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
@@ -12102,6 +13479,7 @@
       "hitRate": 1,
       "brier": 0.056975008049999984,
       "logLoss": 0.2727101380246902,
+      "ece": 0.23868299999999998,
       "meanProbability": 0.761317,
       "uncertainty": {
         "status": "insufficient_clusters",
@@ -12109,6 +13487,9 @@
         "iterations": 0,
         "hitRate": null,
         "brier": null,
+        "logLoss": null,
+        "ece": null,
+        "meanProbability": null,
         "roi": null
       },
       "calibration": [
