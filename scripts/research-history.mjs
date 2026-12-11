@@ -59,7 +59,8 @@ function clusteredIntervals(rows,seedKey){
    h+=x.outcome;bs+=(x.probability-x.outcome)**2;mp+=x.probability;
    const p=Math.max(1e-15,Math.min(1-1e-15,x.probability));
    ll-=x.outcome*Math.log(p)+(1-x.outcome)*Math.log(1-p);
-   if(x.oddsEligible){pn++;profit+=x.outcome?x.oddsPrice-1:-1;}\n   if(x.clvPp!==null)clv.push(x.clvPp);
+   if(x.oddsEligible){pn++;profit+=x.outcome?x.oddsPrice-1:-1;}
+   if(x.clvPp!==null)clv.push(x.clvPp);
   }
   hit.push(h/n);brier.push(bs/n);logLoss.push(ll/n);meanProbability.push(mp/n);
   const e=calibrationError(sample);if(e!==null)ece.push(e);
