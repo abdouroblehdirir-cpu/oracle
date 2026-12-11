@@ -28,6 +28,8 @@ jobs:
       - name: Collect public ESPN and SofaScore feed status
         run: node scripts/live-feed.mjs
       - name: Re-run the existing forecast, settlement and audit engine
+        id: engine
+        continue-on-error: true
         run: |
           node scripts/daily.mjs
           node scripts/research-history.mjs
@@ -36,29 +38,30 @@ jobs:
           node scripts/accumulators.mjs
           node scripts/backtest.mjs
           node scripts/stack-learner.mjs
-      - name: Publish refreshed static data safely
+      - name: Record engine health without suppressing feed publication
+        if: always()
+        env:
+          ENGINE_OUTCOME: ${{ steps.engine.outcome }}
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p='data/live-feed.json'; const d=JSON.parse(fs.readFileSync(p,'utf8')); d.pipeline={status:process.env.ENGINE_OUTCOME==='success'?'healthy':'degraded',engineOutcome:process.env.ENGINE_OUTCOME,updatedAt:new Date().toISOString(),note:process.env.ENGINE_OUTCOME==='success'?'Forecast and settlement scripts completed.':'Forecast/settlement engine failed this cycle; previous committed audit remains authoritative.'}; if(d.pipeline.status==='degraded') d.status='degraded'; fs.writeFileSync(p,JSON.stringify(d,null,2)+'\\n');"
+      - name: Publish feed and any successful ledger updates
+        if: always()
         run: |
           set -e
           git config user.name "oracle5d-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data index.html
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh live feed, forecasts and settlement ledger [skip ci]"
+            git commit -m "Refresh live feed and forecast audit [skip ci]"
           fi
           for attempt in 1 2 3; do
             git fetch origin main
             git rebase -X theirs origin/main
             node scripts/live-feed.mjs
-            node scripts/daily.mjs
-            node scripts/research-history.mjs
-            node scripts/vault.mjs
-            node scripts/integrity.mjs
-            node scripts/accumulators.mjs
-            node scripts/backtest.mjs
-            node scripts/stack-learner.mjs
+            node --input-type=module -e "import fs from 'node:fs'; const p='data/live-feed.json'; const d=JSON.parse(fs.readFileSync(p,'utf8')); d.pipeline={status:'degraded',engineOutcome:'not-recomputed-after-rebase',updatedAt:new Date().toISOString(),note:'Feed refreshed after concurrent update; forecast engine health is recorded from the main execution step.'}; d.status='degraded'; fs.writeFileSync(p,JSON.stringify(d,null,2)+'\\n');"
             git add data index.html
             if ! git diff --cached --quiet; then
-              git commit -m "Rebuild live intelligence on latest main [skip ci]"
+              git commit -m "Refresh live feed on latest main [skip ci]"
             fi
             if git push origin HEAD:main; then exit 0; fi
             echo "Concurrent update; retry $attempt"
