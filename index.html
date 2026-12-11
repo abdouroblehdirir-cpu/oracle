@@ -125,7 +125,7 @@
       same 46 matches — they are not 652 independent games, and this page does not merge them into one accuracy
       claim. Full per-market breakdowns are on the <a href="performance/">Performance</a> page.</div>
       <p class="note-sm" id="recordIntervals">95% fixture-cluster bootstrap intervals load from the committed research ledger; intervals are suppressed when there are too few independent fixtures.</p>
-      <div class="callout">Calibration read: a hit rate matching the mean stated probability (50.0% vs 50.0%) is
+      <div class="callout" id="recordCalibrationRead">Calibration read: a hit rate matching the mean stated probability (50.0% vs 50.0%) is
       <b>calibration</b> — the numbers are internally consistent. It is not an edge and not evidence of beating
       anything.</div>
       <p class="note-sm" id="recordUpdated">Recomputed automatically from the committed ledgers in
@@ -235,7 +235,7 @@
     el('recordIntervals').textContent='95% fixture-cluster bootstrap intervals (1,000 resamples; '+(u.clusters??o.fixtures)+' fixture clusters): hit rate '+range(u.hitRate)+'; Brier '+range(u.brier)+'; log loss '+range(u.logLoss)+'; ECE '+range(u.ece)+'; mean probability '+range(u.meanProbability)+'. Sample size: n='+o.n+' market rows across '+o.fixtures+' fixtures. Market rows are correlated within fixtures.';
     el('recordUpdated').textContent='Recomputed '+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Djibouti',dateStyle:'medium',timeStyle:'short',hour12:false}).format(new Date(d.generatedAt))+' EAT from the committed prospective ledger.';
     const priced=Number(o.pricedN)||0;
-    el('recordPricing').textContent=priced?'Eligible timestamped bookmaker snapshots: '+priced+'. ROI is reported only for these rows.':'No eligible timestamped pre-kickoff bookmaker snapshots (n=0); ROI and CLV are not estimable, not zero.';
+    el('recordCalibrationRead').textContent='Calibration read: realized hit rate '+fmtPct(o.hitRate)+' versus mean stated probability '+fmtPct(o.meanProbability)+'. This is a calibration comparison, not an edge or proof of predictive advantage.';\n    el('recordPricing').textContent=priced?'Eligible timestamped bookmaker snapshots: '+priced+'. ROI is reported only for these rows.':'No eligible timestamped pre-kickoff bookmaker snapshots (n=0); ROI and CLV are not estimable, not zero.';
   }catch(e){
     const n=el('recordIntervals');if(n)n.textContent='Current committed metric file could not be loaded; static fallback values are shown.';
   }
