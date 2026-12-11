@@ -77,6 +77,8 @@ function summarize(rows,seedKey='all'){
  const bins=Array.from({length:5},(_,i)=>rows.filter(x=>Math.min(4,Math.floor(x.probability*5))===i));
  const calibration=bins.map((a,i)=>({band:(i*20)+'-'+((i+1)*20),n:a.length,meanProbability:a.length?a.reduce((s,x)=>s+x.probability,0)/a.length:null,observedRate:a.length?a.reduce((s,x)=>s+x.outcome,0)/a.length:null}));
  const ece=calibrationError(rows);
+ const uncertainty=clusteredIntervals(rows,seedKey);
+ calibration.forEach((b,i)=>{b.uncertainty=uncertainty.calibration?.[i]||null;});
  const priced=rows.filter(x=>x.oddsEligible),profit=priced.reduce((s,x)=>s+(x.outcome?x.oddsPrice-1:-1),0);
  const clv=rows.filter(x=>x.clvPp!==null);
  return {n,fixtures:new Set(rows.map(x=>x.fixtureKey||x.league+'|'+x.id)).size,hits,hitRate:hits/n,brier,logLoss,ece,meanProbability,uncertainty,calibration,pricedN:priced.length,roi:priced.length?profit/priced.length:null,clvN:clv.length,meanClvPp:clv.length?clv.reduce((s,x)=>s+x.clvPp,0)/clv.length:null};
