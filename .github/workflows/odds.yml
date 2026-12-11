@@ -1,52 +1,11 @@
-name: Odds snapshot (OddFeeds)
+name: Odds snapshot (disabled — zero-key operation)
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/odds.yml'
-      - 'scripts/odds.mjs'
-      - 'scripts/clv.mjs'
-      - 'scripts/integrity.mjs'
-  schedule:
-    # Run every hour, twenty minutes before the forecast/archive scan at :05 UTC,
-    # so each hourly forecast run pairs with a snapshot at most ~1 hour old.
-    - cron: '45 * * * *'
   workflow_dispatch:
 permissions:
-  contents: write
-concurrency:
-  # Separate from daily.yml: shared pending slots caused the chained daily
-  # dispatch to be cancelled before it could start (and re-chain).
-  group: oracle-odds-publish
-  cancel-in-progress: false
+  contents: read
 jobs:
-  collect:
+  notice:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Collect bookmaker prices
-        env:
-          ODDFEEDS_API_KEY: ${{ secrets.ODDFEEDS_API_KEY }}
-        run: node scripts/odds.mjs
-      - name: Update same-bookmaker pre-kickoff price movement
-        run: node scripts/clv.mjs
-      - name: Build forecast integrity audit
-        run: node scripts/integrity.mjs
-      - name: Publish odds and CLV updates safely
-        run: |
-          git config user.name "oracle5d-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add data
-          if ! git diff --cached --quiet; then
-            git commit -m "Refresh OddFeeds snapshot and CLV observations [skip ci]"
-            # Keep the newest remote snapshot/archive if writers overlap, then recompute CLV.
-            git pull --rebase -X theirs origin main
-            node scripts/clv.mjs
-            node scripts/integrity.mjs
-            git add data
-            git diff --cached --quiet || git commit -m "Rebuild CLV observations on latest main [skip ci]"
-            git push
-          fi
+      - name: Explain disabled paid provider
+        run: echo "Automatic OddFeeds calls are disabled. Historical odds snapshots remain in data/; no paid API, key, or external odds provider is used by the zero-key refresh pipeline."
