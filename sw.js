@@ -26,7 +26,8 @@ var SHELL = [
   'js/field.js',
   'icon.svg',
   'manifest.json',
-  'data/live-feed.json',\n  'data/research-history.json'
+  'data/live-feed.json',
+  'data/research-history.json'
 ];
 
 self.addEventListener('install', function(e){
