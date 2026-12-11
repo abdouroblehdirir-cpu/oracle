@@ -6,7 +6,7 @@ permissions:
   contents: write
 concurrency:
   # Separate from the scheduled live-refresh publisher.
-  group: oracle-daily-publish
+  group: oracle-live-feed-publish
   cancel-in-progress: false
 jobs:
   run:
@@ -30,7 +30,10 @@ jobs:
       - name: Rebuild prospective research metrics
         run: node scripts/research-history.mjs
       - name: Bake static audit pages
-        run: node scripts/render-audit-pages.mjs
+        run: |
+          node scripts/render-audit-pages.mjs
+          node scripts/vault.mjs --repair-chain
+          node scripts/vault.mjs
       - name: Publish refreshed archive safely
         run: |
           set -e
@@ -45,8 +48,7 @@ jobs:
             git fetch origin main
             git rebase -X theirs origin/main
             node scripts/daily.mjs
-            node scripts/vault.mjs
-            node scripts/integrity.mjs
+              node scripts/integrity.mjs
             node scripts/accumulators.mjs
             node scripts/backtest.mjs
             node scripts/stack-learner.mjs
