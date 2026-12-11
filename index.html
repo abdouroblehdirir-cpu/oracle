@@ -86,7 +86,7 @@
         <div><small>Last generated · EAT</small><strong id="liveUpdated">—</strong></div>
       </div>
       <p class="note" id="liveSources">ESPN and SofaScore source health will appear here when the first automated snapshot is published.</p>
-      <p class="note-sm">Ten-minute GitHub Actions schedule is best-effort, not a guaranteed real-time SLA. Source failures are shown as degraded; missing data is never replaced with estimates or zeroes.</p>
+      <div id="liveMatches" class="live-matches" aria-live="polite"><span class="note-sm">Waiting for the first committed fixture snapshot.</span></div><p class="note-sm">Ten-minute GitHub Actions schedule is best-effort, not a guaranteed real-time SLA. Source failures are shown as degraded; missing data is never replaced with estimates or zeroes.</p>
     </div>
   </section>
 
@@ -228,7 +228,7 @@
     el('liveFinished').textContent=Number.isFinite(d.counts?.finished)?d.counts.finished.toLocaleString():'—';
     el('liveUpdated').textContent=eat;
     const e=d.sourceStatus?.espn||{},s=d.sourceStatus?.sofascore||{};
-    el('liveSources').textContent='ESPN: '+(e.status||'unknown')+' ('+(e.competitionsSucceeded??'—')+'/'+(e.competitionsAttempted??'—')+' competitions); SofaScore: '+(s.status||'unknown')+'.';
+    el('liveSources').textContent='ESPN: '+(e.status||'unknown')+' ('+(e.competitionsSucceeded??'—')+'/'+(e.competitionsAttempted??'—')+' competitions); SofaScore: '+(s.status||'unknown')+'.';\n    const rows=Array.isArray(d.events)?d.events.filter(x=>!x.completed).slice(0,8):[];\n    const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Djibouti',hour:'2-digit',minute:'2-digit',hour12:false});\n    el('liveMatches').innerHTML=rows.length?'<div class="live-match-list">'+rows.map(x=>'<div class="live-match"><span class="live-league">'+String(x.leagueName||x.league||'Football').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]))+'</span><strong>'+String(x.home?.name||'Home').replace(/[&<>]/g,'')+' <i>vs</i> '+String(x.away?.name||'Away').replace(/[&<>]/g,'')+'</strong><span class="live-time">'+(x.kickoff&&Number.isFinite(Date.parse(x.kickoff))?fmt.format(new Date(x.kickoff))+' EAT':'Kickoff unverified')+'</span></div>').join('')+'</div>':'<span class="note-sm">No upcoming fixtures in the latest public-feed snapshot.</span>';
   }catch(err){
     el('liveBadge').textContent='DEGRADED';el('liveBadge').dataset.state='degraded';
     el('liveState').textContent='Snapshot unavailable';el('liveSources').textContent='Live feed could not be loaded. Existing committed records remain available; no substitute figures are shown.';
