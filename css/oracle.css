@@ -1,9 +1,9 @@
 /* ============================================================
-   ORACLE Ω — Liquid Glass 2.0 design system (rebuild 700)
+   ORACLE Ω — Liquid Glass 2.0 design system (void / variable type)
    Deep void field · living nebula · layered liquid glass.
    Cyan/teal energy accent · soft violet secondary · no pure white.
-   Two fonts: thin geometric grotesque (UI) + precise mono (data).
-   Motion is purposeful, physics-eased, frozen by reduced-motion.
+   Variable optical sans (UI) + precise mono (data).
+   Ambient particles only; depth appears on hover; reduced-motion is respected.
    ============================================================ */
 :root{
   --void:#000000;               /* page field — pure black void, faint blue cast */
