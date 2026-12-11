@@ -6,6 +6,7 @@ on:
       - '.github/workflows/live-refresh.yml'
       - 'scripts/live-feed.mjs'
       - 'scripts/research-history.mjs'
+      - 'scripts/render-audit-pages.mjs'
       - 'index.html'
       - 'performance/index.html'
       - 'sw.js'
@@ -41,13 +42,14 @@ jobs:
         continue-on-error: true
         run: |
           node scripts/daily.mjs
-          node scripts/research-history.mjs
           node scripts/vault.mjs
           node scripts/integrity.mjs
           node scripts/accumulators.mjs
           node scripts/backtest.mjs
           node scripts/stack-learner.mjs
           node scripts/clv.mjs
+          node scripts/research-history.mjs
+          node scripts/render-audit-pages.mjs
       - name: Record engine health without suppressing feed publication
         if: always()
         env:
@@ -62,7 +64,7 @@ jobs:
           set -e
           git config user.name "oracle5d-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data index.html
+          git add data index.html performance/index.html
           if ! git diff --cached --quiet; then
             git commit -m "Refresh live feed and forecast audit [skip ci]"
           fi
