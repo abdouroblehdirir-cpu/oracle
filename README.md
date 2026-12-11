@@ -5,7 +5,7 @@ A static, football intelligence workspace running on GitHub Pages. Live fixtures
 ## Presentation layer (rebuild 900 — Liquid Glass 2.0, kinetic, offline)
 
 - `sw.js` — offline service worker: shell documents served stale-while-revalidate, `data/*.json` ledgers network-first with cache fallback (offline shows the last committed snapshot, never a fabricated number), fonts cached, old caches evicted on activate. Registered from `js/ui.js`. The whole terminal works offline after first load, free, forever.
-- Top-3 picks strip (build 910): every fixture card leads with its three highest-probability estimates — selection, probability, fair decimal — labeled as correlated rows, not an accumulator tip. Rendered by `topPicks()` in `js/data.js` wherever `fixtureCard()` is used (Fixtures, Overview slate).
+- Engine-read strip (build 920): every fixture card leads with one best estimate per family — Result (highest-probability 1X2 outcome), Goals (highest-probability full-match totals line), Both score (BTTS yes/no) — each with selection, probability, fair decimal, and paradigm spread where the ledger persists one. Families are distinct reads of the same match; the strip is labeled as such, never an accumulator tip. Rendered by `topPicks()` in `js/data.js` wherever `fixtureCard()` is used (Fixtures, Overview slate).
 - Discovery layer: Open Graph + Twitter summary cards and `color-scheme` on every page, JSON-LD `WebSite` on Overview, `sitemap.xml` with lastmod, `robots.txt`.
 
 
