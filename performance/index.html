@@ -234,7 +234,7 @@
    const track=document.createElement('div');track.className='track';
    const obs=document.createElement('i');obs.style.width=pct(b.observedRate);track.appendChild(obs);
    const mean=document.createElement('u');mean.style.left=pct(b.meanProbability);track.appendChild(mean);row.appendChild(track);
-   const stats=document.createElement('span');stats.className='nums';stats.textContent='pred '+pct(b.meanProbability)+' · obs '+pct(b.observedRate)+' · n='+b.n;row.appendChild(stats);panel.appendChild(row);
+   const stats=document.createElement('span');stats.className='nums';stats.textContent='pred '+pct(b.meanProbability)+' (95% '+interval(b.uncertainty?.meanProbability)+') · obs '+pct(b.observedRate)+' (95% '+interval(b.uncertainty?.observedRate)+') · n='+b.n;row.appendChild(stats);panel.appendChild(row);
   });
   const ar=$('archiveRows');ar.replaceChildren();
   (d.archiveDates||[]).forEach(a=>{const tr=document.createElement('tr');cell(tr,a.date,'mono');cell(tr,a.fixtures);cell(tr,a.fixturesWithMarkets);cell(tr,a.marketRows);cell(tr,a.engine||'N/A','mono');ar.appendChild(tr);});
