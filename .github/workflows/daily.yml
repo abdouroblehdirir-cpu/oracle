@@ -24,15 +24,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Collect a pre-forecast odds snapshot first: the 40-minute freshness guard
-      # makes this a no-op when the :45 odds run already produced a fresh snapshot,
-      # and a self-healing fresh collect when that run was skipped or delayed —
-      # without it, quote age at forecast time exceeds the 15-minute eligibility
-      # window and forecast-time prices (ROI / CLV evidence) never attach.
-      - name: Fresh pre-forecast odds snapshot (budget-guarded)
-        run: node scripts/odds.mjs
-        env:
-          ODDFEEDS_API_KEY: ${{ secrets.ODDFEEDS_API_KEY }}
       - run: node scripts/daily.mjs
       - name: Build cross-date historical research index
         run: node scripts/research-history.mjs
@@ -94,7 +85,6 @@ jobs:
             echo "Sleeping $DELAY s to the top of the hour before dispatching the next run."
             sleep "$DELAY"
             gh workflow run daily.yml --ref main || echo "dispatch failed; hourly cron remains the fallback"
-            gh workflow run odds.yml --ref main || echo "odds dispatch failed; its cron remains the fallback"
           else
             echo "Within 60 s of the hour boundary; the cron schedule covers this slot."
           fi
