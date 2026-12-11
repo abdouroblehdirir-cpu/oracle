@@ -32,7 +32,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          for page in (Path('verify/index.html'), Path('methodology/index.html')):
+          for page in (Path('index.html'), Path('performance/index.html'), Path('verify/index.html'), Path('methodology/index.html')):
               source = page.read_text(encoding='utf-8')
               scripts = re.findall(r'<script>(.*?)</script>', source, re.S)
               if not scripts:
