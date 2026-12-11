@@ -6,8 +6,8 @@
    Motion is purposeful, physics-eased, frozen by reduced-motion.
    ============================================================ */
 :root{
-  --void:#000207;               /* page field — pure black void, faint blue cast */
-  --void-2:#01050d;
+  --void:#000000;               /* page field — pure black void, faint blue cast */
+  --void-2:#03060a;
   --text:#dce8f4;               /* brightest text — never pure white */
   --text-2:#8fa5bd;
   --text-3:#5a7188;
@@ -23,7 +23,7 @@
   --line-soft:rgba(150,196,255,.07);
   --glass-hi:rgba(210,235,255,.055);
   --glass-lo:rgba(130,160,220,.02);
-  --font-ui:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-ui:"Inter","Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --r-lg:18px;
   --r:12px;
@@ -52,7 +52,7 @@ body{
   font-weight:400;
   line-height:1.6;
   letter-spacing:.002em;
-  -webkit-font-smoothing:antialiased;
+  font-optical-sizing:auto;\n  font-variation-settings:normal;\n  -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
   min-height:100vh;
   overflow-x:hidden;
