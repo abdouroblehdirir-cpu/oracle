@@ -340,6 +340,21 @@ function riskOf(p, calib){
   if(c>=0.55) return 'med';
   return 'high';
 }
+/* Plain-language evidence labels used by both the browser and the Node archive runner.
+   Keep this local: the prediction engine must not depend on a page-only translation global. */
+function t(key){
+  const labels={
+    why_even:'balanced points-per-game profile',
+    why_strong:'home-side edge from the available table inputs',
+    why_away:'away-side edge from the available table inputs',
+    why_cagey:'lower-scoring profile in the current goal model',
+    why_goals:'goal expectation supports a higher-scoring profile',
+    why_elo:'rating-based matchup signal',
+    why_form:'recent form and league-table inputs',
+    heat_note:'uncertainty reflects model disagreement and calibration; this is not a certainty grade'
+  };
+  return labels[key] || 'evidence summary unavailable';
+}
 function reasonFor(pred, match, key){
   const I = pred.inputs;
   const hh = I.intel && I.intel.h2h;
