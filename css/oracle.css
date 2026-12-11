@@ -52,7 +52,9 @@ body{
   font-weight:400;
   line-height:1.6;
   letter-spacing:.002em;
-  font-optical-sizing:auto;\n  font-variation-settings:normal;\n  -webkit-font-smoothing:antialiased;
+  font-optical-sizing:auto;
+  font-variation-settings:normal;
+  -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
   min-height:100vh;
   overflow-x:hidden;
