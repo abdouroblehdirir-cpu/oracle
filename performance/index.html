@@ -155,8 +155,7 @@
             <tr><td>Legacy (published before hashing existed)</td><td class="num pill-dim" id="hashLegacy">266</td></tr>
           </tbody>
         </table>
-        <p class="note-sm mt1" id="integrityNote">Counts refer to the settled market rows in the published record. Legacy rows stay in the ledger untouched — they are labelled, never backfilled with hashes. A hash proves the record was not edited since publication; it does not prove the inputs were right
-        (see <a href="../verify/">Verification</a>).</p>
+        <p class="note-sm mt1" id="integrityNote">Settled-row integrity split: 652 total = 386 hash-verified + 266 legacy unhashed + 0 hash-failed. Legacy rows remain included in the prospective timestamped record but are not described as hash-verified.</p>
       </div>
       <div class="panel">
         <span class="kick ion">Archive dates</span>
