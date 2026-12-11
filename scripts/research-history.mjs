@@ -45,10 +45,10 @@ function calibrationError(rows){
 function clusteredIntervals(rows,seedKey){
  const ids=[...new Set(rows.map(x=>x.fixtureKey||x.league+'|'+x.id))];
  const clusters=ids.map(id=>rows.filter(x=>(x.fixtureKey||x.league+'|'+x.id)===id));
- if(ids.length<20)return {status:'insufficient_clusters',clusters:ids.length,iterations:0,hitRate:null,brier:null,logLoss:null,ece:null,meanProbability:null,calibration:null,roi:null};
+ if(ids.length<20)return {status:'insufficient_clusters',clusters:ids.length,iterations:0,hitRate:null,brier:null,logLoss:null,ece:null,meanProbability:null,calibration:null,roi:null,meanClvPp:null};
  let seed=0;for(const ch of seedKey)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const hit=[],brier=[],logLoss=[],ece=[],meanProbability=[],roi=[];
+ const hit=[],brier=[],logLoss=[],ece=[],meanProbability=[],roi=[],clv=[];
  const calibrationRep=Array.from({length:5},()=>({mean:[],observed:[]}));
  for(let r=0;r<1000;r++){
   const sample=[];
@@ -59,7 +59,7 @@ function clusteredIntervals(rows,seedKey){
    h+=x.outcome;bs+=(x.probability-x.outcome)**2;mp+=x.probability;
    const p=Math.max(1e-15,Math.min(1-1e-15,x.probability));
    ll-=x.outcome*Math.log(p)+(1-x.outcome)*Math.log(1-p);
-   if(x.oddsEligible){pn++;profit+=x.outcome?x.oddsPrice-1:-1;}
+   if(x.oddsEligible){pn++;profit+=x.outcome?x.oddsPrice-1:-1;}\n   if(x.clvPp!==null)clv.push(x.clvPp);
   }
   hit.push(h/n);brier.push(bs/n);logLoss.push(ll/n);meanProbability.push(mp/n);
   const e=calibrationError(sample);if(e!==null)ece.push(e);
@@ -73,7 +73,7 @@ function clusteredIntervals(rows,seedKey){
   if(pn)roi.push(profit/pn);
  }
  const q=a=>{if(!a.length)return null;a.sort((x,y)=>x-y);return {low:a[Math.floor(.025*(a.length-1))],high:a[Math.floor(.975*(a.length-1))]};};
- return {status:'cluster_bootstrap_95',clusters:ids.length,iterations:1000,hitRate:q(hit),brier:q(brier),logLoss:q(logLoss),ece:q(ece),meanProbability:q(meanProbability),calibration:calibrationRep.map((b,i)=>({band:(i*20)+'-'+((i+1)*20),meanProbability:q(b.mean),observedRate:q(b.observed)})),roi:q(roi)};
+ return {status:'cluster_bootstrap_95',clusters:ids.length,iterations:1000,hitRate:q(hit),brier:q(brier),logLoss:q(logLoss),ece:q(ece),meanProbability:q(meanProbability),meanClvPp:q(clv),calibration:calibrationRep.map((b,i)=>({band:(i*20)+'-'+((i+1)*20),meanProbability:q(b.mean),observedRate:q(b.observed)})),roi:q(roi)};
 }
 function summarize(rows,seedKey='all'){
  const n=rows.length;
