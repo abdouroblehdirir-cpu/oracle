@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   syntax:
-    name: Check JavaScript and Node scripts
+    name: Check JavaScript, data integrity and Node scripts
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -50,3 +50,5 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+      - name: Run read-only forecast data quality gate
+        run: node scripts/quality-gate.mjs
