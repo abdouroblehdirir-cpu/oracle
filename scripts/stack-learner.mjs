@@ -17,7 +17,7 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const DATA=path.join(ROOT,'data');
 const outPath=path.join(DATA,'stack.json');
 const PARAS=['POI','DC','ELO','NB','FORM','BAY','BVP','SKM','NRM','DBT'];
-const KEYS=['H','D','A','O2.5','BttsY'];
+const KEYS=['H','D','A','1X','X2','O2.5','U2.5','BttsY','BttsN'];
 const MIN_N=30, L2=0.02, ITERS=2000, LR=0.3, WCLIP=2.5;
 
 const logit=p=>{ p=Math.min(0.999,Math.max(0.001,p)); return Math.log(p/(1-p)); };
@@ -83,14 +83,23 @@ for(const key of KEYS){
     brB+=(r.pBase-r.y)**2; brS+=(pS-r.y)**2;
   }
   const n=rows.length;
+  /* Publish gate: a stacked model goes live only when it strictly beats the base
+     ensemble on log-loss AND does not degrade Brier beyond a small tolerance.
+     Otherwise the static ensemble prior stays in charge for that key. */
+  const llBm=llB/n, llSm=llS/n, brBm=brB/n, brSm=brS/n;
+  const improves = llSm < llBm && brSm <= brBm + 0.002;
   const w={}; rows[0].paras.forEach((pa,i)=>w[pa]=+model.w[i].toFixed(4));
-  keys[key]={ n, published:true, intercept:+model.b.toFixed(4), weights:w,
-    loglossBase:+(llB/n).toFixed(4), loglossStack:+(llS/n).toFixed(4),
-    brierBase:+(brB/n).toFixed(4), brierStack:+(brS/n).toFixed(4) };
+  keys[key]= improves
+    ? { n, published:true, intercept:+model.b.toFixed(4), weights:w,
+        loglossBase:+llBm.toFixed(4), loglossStack:+llSm.toFixed(4),
+        brierBase:+brBm.toFixed(4), brierStack:+brSm.toFixed(4) }
+    : { n, published:false, reason:'no_improvement_over_base',
+        loglossBase:+llBm.toFixed(4), loglossStack:+llSm.toFixed(4),
+        brierBase:+brBm.toFixed(4), brierStack:+brSm.toFixed(4) };
 }
 
 const out={ generatedAt:new Date().toISOString(), engine:'oracle5d-1100-stacked-v4',
-  minSample:MIN_N, note:'Stacking meta-learner over ten paradigm outputs (L2 logistic, trained on the resolved ledger to minimize log-loss; Brier reported). In-sample metrics until out-of-sample history accumulates. Unpublished keys fall back to the static ensemble prior.',
+  minSample:MIN_N, note:'Stacking meta-learner over ten paradigm outputs (L2 logistic, trained on the resolved ledger to minimize log-loss; Brier reported). In-sample metrics until out-of-sample history accumulates. A model is published only when it strictly beats the base ensemble on log-loss without degrading Brier beyond a 0.002 tolerance; unpublished keys fall back to the static ensemble prior.',
   keys };
 fs.writeFileSync(outPath, JSON.stringify(out,null,2)+'\n');
 

@@ -566,8 +566,17 @@ async function buildArchive(day, retro=false){
   const X12_PARAS=['POI','DC','ELO','NB','FORM','BAY','BVP','SKM','NRM','DBT'];
   const MATRIX_PARAS=['POI','DC','NB','FORM','BAY','BVP','SKM','NRM'];
   const stackFeat=(p,key)=>{ const pg=p.paradigms||{};
-    const v=pa=>key==='H'?pg[pa]&&pg[pa].h:key==='D'?pg[pa]&&pg[pa].d:key==='A'?pg[pa]&&pg[pa].a:key==='O2.5'?pg[pa]&&pg[pa].o25:key==='BttsY'?pg[pa]&&pg[pa].btts:null;
-    const list=(key==='H'||key==='D'||key==='A')?X12_PARAS:MATRIX_PARAS;
+    const v=pa=>key==='H'?pg[pa]&&pg[pa].h
+      :key==='D'?pg[pa]&&pg[pa].d
+      :key==='A'?pg[pa]&&pg[pa].a
+      :key==='1X'?(Number.isFinite(pg[pa]&&pg[pa].h)&&Number.isFinite(pg[pa]&&pg[pa].d)?pg[pa].h+pg[pa].d:null)
+      :key==='X2'?(Number.isFinite(pg[pa]&&pg[pa].d)&&Number.isFinite(pg[pa]&&pg[pa].a)?pg[pa].d+pg[pa].a:null)
+      :key==='O2.5'?pg[pa]&&pg[pa].o25
+      :key==='U2.5'?(Number.isFinite(pg[pa]&&pg[pa].o25)?1-pg[pa].o25:null)
+      :key==='BttsY'?pg[pa]&&pg[pa].btts
+      :key==='BttsN'?(Number.isFinite(pg[pa]&&pg[pa].btts)?1-pg[pa].btts:null)
+      :null;
+    const list=(key==='H'||key==='D'||key==='A'||key==='1X'||key==='X2')?X12_PARAS:MATRIX_PARAS;
     const vals=list.map(pa=>{ const x=v(pa); return (x==null||!Number.isFinite(x))?null:x; });
     return {list, vals}; };
   const stackFactor=(key,p2)=>{
@@ -606,7 +615,7 @@ async function buildArchive(day, retro=false){
       const p = predictMatch(m, tables[m.league]||[], intel);
       if(p){
         if(intel && (intel.home||intel.away||intel.h2h)) base.teamIntel = intel;
-        const stack={}; ['H','D','A','O2.5','BttsY'].forEach(key=>{ const {list,vals}=stackFeat(p,key); if(!vals.some(v=>v===null)){ const o={}; list.forEach((pa,i)=>o[pa]=+vals[i].toFixed(4)); stack[key]=o; } });
+        const stack={}; ['H','D','A','1X','X2','O2.5','U2.5','BttsY','BttsN'].forEach(key=>{ const {list,vals}=stackFeat(p,key); if(!vals.some(v=>v===null)){ const o={}; list.forEach((pa,i)=>o[pa]=+vals[i].toFixed(4)); stack[key]=o; } });
         if(Object.keys(stack).length) base.stack = stack;
         let mk = buildMarkets(p, m, autoCalib).filter(x=>!x.key.startsWith('CS'));
         if(bandCalib.some(b=>b.factor!==1)||groupCalibCache.length||keyCalibCache.length) mk = mk.map(x=>{ let f=bandFactor(x.p)*groupFactor(x.key,x.p)*keyFactor(x.key)*stackFactor(x.key,p); f=Math.min(1.15,Math.max(0.85,f)); if(Math.abs(f-1)<1e-9) return x; const p2=Math.min(0.995,Math.max(0.005,x.p*f)); return { ...x, p:p2, risk:riskOf(p2,autoCalib), fair:1/p2 }; });

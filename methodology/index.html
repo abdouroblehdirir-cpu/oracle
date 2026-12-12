@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=930">
+<link rel="stylesheet" href="../css/oracle.css?v=931">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -141,6 +141,17 @@
       published input ledger (<code>drawCalibration</code>).</p>
     </div>
   </section>
+  <section aria-label="Engine revision 2.2">
+    <div class="panel pad-l">
+      <span class="kick ion">Engine revisions</span>
+      <p class="note mt1"><b>Revision 2.2 — December 2026.</b> The stacking meta-learner now covers five additional
+      markets (1X, X2, Under 2.5, BTTS No in addition to the original H, D, A, Over 2.5, BTTS Yes), always derived
+      from the same per-paradigm outputs stored with each locked forecast. A strict publish gate was added: a stacked
+      model goes live for a market only when it strictly beats the base ensemble on log-loss over the resolved ledger
+      without degrading Brier beyond a 0.002 tolerance; otherwise that market keeps the static ensemble prior. The
+      learner's own published metrics make this check auditable in <code>data/stack.json</code>.</p>
+    </div>
+  </section>
 </main>
 
 <footer class="site">
@@ -162,7 +173,7 @@
   </div>
 </footer>
 
-<script src="../js/field.js?v=930"></script>
-<script src="../js/ui.js?v=930"></script>
+<script src="../js/field.js?v=931"></script>
+<script src="../js/ui.js?v=931"></script>
 </body>
 </html>

@@ -564,3 +564,27 @@ tr.flash td{animation:rowflash 1.4s var(--ease)}
   .btn,.btn:hover,.btn:active{transform:none}
   .live-badge[data-state="degraded"]{animation:none}
 }
+
+
+/* ============================================================
+   ORACLE Ω — Liquid Glass 2.2 refinement layer (purely additive)
+   Living grids · native-control accent · anchored controls.
+   ============================================================ */
+:root{accent-color:var(--ion)}
+/* fixture cards: soft entrance stagger across each grid (motion-safe) */
+@media (prefers-reduced-motion:no-preference){
+  .fgrid .fcard{animation:cardIn .5s var(--ease) both}
+  .fgrid .fcard:nth-child(1){animation-delay:.03s}
+  .fgrid .fcard:nth-child(2){animation-delay:.07s}
+  .fgrid .fcard:nth-child(3){animation-delay:.11s}
+  .fgrid .fcard:nth-child(4){animation-delay:.15s}
+  .fgrid .fcard:nth-child(5){animation-delay:.19s}
+  .fgrid .fcard:nth-child(6){animation-delay:.23s}
+  .fgrid .fcard:nth-child(7){animation-delay:.27s}
+  .fgrid .fcard:nth-child(8){animation-delay:.31s}
+  @keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+/* fixtures controls stay anchored while the slate scrolls (wide screens only) */
+@media(min-width:961px){
+  section[aria-label="Controls"] .panel{position:sticky;top:76px;z-index:4}
+}
