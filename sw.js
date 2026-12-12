@@ -9,7 +9,7 @@
    No analytics, no third-party calls, nothing to pay for.
    ============================================================ */
 'use strict';
-var CACHE = 'oracle-v924';
+var CACHE = 'oracle-v925';
 var SHELL = [
   './',
   '404.html',
