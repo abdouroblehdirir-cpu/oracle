@@ -29,6 +29,8 @@ jobs:
         run: node scripts/clv.mjs
       - name: Rebuild prospective research metrics
         run: node scripts/research-history.mjs
+      - name: Enforce forecast data quality
+        run: node scripts/quality-gate.mjs
       - name: Bake static audit pages
         run: |
           node scripts/render-audit-pages.mjs
@@ -39,7 +41,7 @@ jobs:
           set -e
           git config user.name "oracle5d-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data index.html performance/index.html performance/index.html
+          git add data index.html performance/index.html
           if ! git diff --cached --quiet; then
             git commit -m "Daily engine archive & audit [skip ci]"
           fi
@@ -48,12 +50,13 @@ jobs:
             git fetch origin main
             git rebase -X theirs origin/main
             node scripts/daily.mjs
-              node scripts/integrity.mjs
+            node scripts/integrity.mjs
             node scripts/accumulators.mjs
             node scripts/backtest.mjs
             node scripts/stack-learner.mjs
             node scripts/clv.mjs
             node scripts/research-history.mjs
+            node scripts/quality-gate.mjs
             node scripts/render-audit-pages.mjs
             git add data index.html performance/index.html
             if ! git diff --cached --quiet; then
@@ -66,4 +69,3 @@ jobs:
           done
           echo "Could not publish after three retries." >&2
           exit 1
-
