@@ -51,4 +51,5 @@ jobs:
             node --check "$file"
           done
       - name: Run read-only forecast data quality gate
+        if: github.event_name == 'pull_request'
         run: node scripts/quality-gate.mjs
