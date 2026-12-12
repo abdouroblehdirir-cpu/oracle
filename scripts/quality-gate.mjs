@@ -88,7 +88,7 @@ if (stack) {
   pass('Stack learner schema and published coefficients validated (' + entries.length + ' markets)');
 }
 
-const archiveNames = fs.readdirSync(DATA).filter(name => /^archive-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(name)).sort();
+const archiveNames = fs.readdirSync(DATA).filter(name => /^archive-\d{4}-\d{2}-\d{2}\.json$/.test(name)).sort();
 let fixtures = 0, marketRows = 0, badMarkets = 0, badTimes = 0, duplicateMarkets = 0;
 for (const name of archiveNames) {
   let archive;
