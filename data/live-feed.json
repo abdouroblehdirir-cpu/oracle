@@ -1,6 +1,6 @@
 {
   "schema": "oracle-live-feed-v1",
-  "generatedAt": "2026-12-12T09:58:45.774Z",
+  "generatedAt": "2026-12-12T09:59:18.052Z",
   "dateEAT": "2026-12-12",
   "timezone": "Africa/Djibouti (UTC+3)",
   "status": "degraded",
@@ -116,7 +116,7 @@
       "kickoff": "2026-12-12T08:40Z",
       "status": "in",
       "completed": false,
-      "detail": "52'",
+      "detail": "53'",
       "home": {
         "id": "5328",
         "name": "Melbourne Victory",
@@ -424,48 +424,6 @@
       "venue": "Estadi Ciutat de València"
     },
     {
-      "id": "401888226",
-      "source": "ESPN",
-      "league": "tur.1",
-      "leagueName": "tur.1",
-      "kickoff": "2026-12-12T13:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "9078",
-        "name": "Alanyaspor",
-        "score": "0"
-      },
-      "away": {
-        "id": "11429",
-        "name": "Samsunspor",
-        "score": "0"
-      },
-      "venue": "Kirbiyik Holding Stadyumu"
-    },
-    {
-      "id": "401888226",
-      "source": "ESPN",
-      "league": "tur.1",
-      "leagueName": "tur.1",
-      "kickoff": "2026-12-12T13:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "9078",
-        "name": "Alanyaspor",
-        "score": "0"
-      },
-      "away": {
-        "id": "11429",
-        "name": "Samsunspor",
-        "score": "0"
-      },
-      "venue": "Kirbiyik Holding Stadyumu"
-    },
-    {
       "id": "401876667",
       "source": "ESPN",
       "league": "fra.2",
@@ -506,6 +464,27 @@
         "score": "0"
       },
       "venue": "Stade Bauer"
+    },
+    {
+      "id": "401888226",
+      "source": "ESPN",
+      "league": "tur.1",
+      "leagueName": "tur.1",
+      "kickoff": "2026-12-12T13:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "9078",
+        "name": "Alanyaspor",
+        "score": "0"
+      },
+      "away": {
+        "id": "11429",
+        "name": "Samsunspor",
+        "score": "0"
+      },
+      "venue": "Kirbiyik Holding Stadyumu"
     },
     {
       "id": "401874820",
@@ -1411,25 +1390,25 @@
       "venue": "The BBSP Stadium"
     },
     {
-      "id": "401896804",
+      "id": "401878923",
       "source": "ESPN",
-      "league": "gre.1",
-      "leagueName": "gre.1",
+      "league": "bel.1",
+      "leagueName": "bel.1",
       "kickoff": "2026-12-12T15:00Z",
       "status": "pre",
       "completed": false,
       "detail": "Scheduled",
       "home": {
-        "id": "132429",
-        "name": "Kalamata",
+        "id": "5786",
+        "name": "KV Kortrijk",
         "score": "0"
       },
       "away": {
-        "id": "11431",
-        "name": "Panetolikos",
+        "id": "22269",
+        "name": "Lommel SK",
         "score": "0"
       },
-      "venue": "Dimotiko Gipedo Neapolis Nikaias"
+      "venue": "Guldensporenstadion"
     },
     {
       "id": "401883093",
@@ -1472,6 +1451,27 @@
         "score": "0"
       },
       "venue": "Estadio de la Cerámica"
+    },
+    {
+      "id": "401885373",
+      "source": "ESPN",
+      "league": "por.1",
+      "leagueName": "por.1",
+      "kickoff": "2026-12-12T15:30Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "12216",
+        "name": "Estoril",
+        "score": "0"
+      },
+      "away": {
+        "id": "12215",
+        "name": "Santa Clara",
+        "score": "0"
+      },
+      "venue": "Estádio António Coimbra da Mota"
     },
     {
       "id": "401875516",
@@ -1537,27 +1537,6 @@
       "venue": "Recep Tayyip Erdogan Stadium"
     },
     {
-      "id": "401881727",
-      "source": "ESPN",
-      "league": "aut.1",
-      "leagueName": "aut.1",
-      "kickoff": "2026-12-12T16:00Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "18794",
-        "name": "WSG Swarovski Tirol",
-        "score": "0"
-      },
-      "away": {
-        "id": "4405",
-        "name": "SC Rheindorf Altach",
-        "score": "0"
-      },
-      "venue": "Tivoli Stadion Tirol"
-    },
-    {
       "id": "401900858",
       "source": "ESPN",
       "league": "ksa.1",
@@ -1577,6 +1556,27 @@
         "score": "0"
       },
       "venue": "Al-Awwal Park"
+    },
+    {
+      "id": "401881727",
+      "source": "ESPN",
+      "league": "aut.1",
+      "leagueName": "aut.1",
+      "kickoff": "2026-12-12T16:00Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "18794",
+        "name": "WSG Swarovski Tirol",
+        "score": "0"
+      },
+      "away": {
+        "id": "4405",
+        "name": "SC Rheindorf Altach",
+        "score": "0"
+      },
+      "venue": "Tivoli Stadion Tirol"
     },
     {
       "id": "401899498",
@@ -1684,48 +1684,6 @@
       "venue": "Easi Arena"
     },
     {
-      "id": "401878742",
-      "source": "ESPN",
-      "league": "eng.1",
-      "leagueName": "eng.1",
-      "kickoff": "2026-12-12T17:30Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "382",
-        "name": "Manchester City",
-        "score": "0"
-      },
-      "away": {
-        "id": "363",
-        "name": "Chelsea",
-        "score": "0"
-      },
-      "venue": "Etihad Stadium"
-    },
-    {
-      "id": "401884705",
-      "source": "ESPN",
-      "league": "ger.1",
-      "leagueName": "ger.1",
-      "kickoff": "2026-12-12T17:30Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "268",
-        "name": "Borussia Mönchengladbach",
-        "score": "0"
-      },
-      "away": {
-        "id": "125",
-        "name": "Eintracht Frankfurt",
-        "score": "0"
-      },
-      "venue": "BORUSSIA-PARK"
-    },
-    {
       "id": "401882288",
       "source": "ESPN",
       "league": "esp.2",
@@ -1747,6 +1705,27 @@
       "venue": "Estadio Carlos Tartiere"
     },
     {
+      "id": "401878742",
+      "source": "ESPN",
+      "league": "eng.1",
+      "leagueName": "eng.1",
+      "kickoff": "2026-12-12T17:30Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "382",
+        "name": "Manchester City",
+        "score": "0"
+      },
+      "away": {
+        "id": "363",
+        "name": "Chelsea",
+        "score": "0"
+      },
+      "venue": "Etihad Stadium"
+    },
+    {
       "id": "401882770",
       "source": "ESPN",
       "league": "esp.1",
@@ -1766,6 +1745,27 @@
         "score": "0"
       },
       "venue": "La Rosaleda"
+    },
+    {
+      "id": "401884705",
+      "source": "ESPN",
+      "league": "ger.1",
+      "leagueName": "ger.1",
+      "kickoff": "2026-12-12T17:30Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "268",
+        "name": "Borussia Mönchengladbach",
+        "score": "0"
+      },
+      "away": {
+        "id": "125",
+        "name": "Eintracht Frankfurt",
+        "score": "0"
+      },
+      "venue": "BORUSSIA-PARK"
     },
     {
       "id": "401875513",
@@ -1894,6 +1894,69 @@
       "venue": "Rudolf Harbig Stadium"
     },
     {
+      "id": "401874821",
+      "source": "ESPN",
+      "league": "ita.1",
+      "leagueName": "ita.1",
+      "kickoff": "2026-12-12T19:45Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "2572",
+        "name": "Como",
+        "score": "0"
+      },
+      "away": {
+        "id": "107",
+        "name": "Bologna",
+        "score": "0"
+      },
+      "venue": "Giuseppe Sinigaglia"
+    },
+    {
+      "id": "401878921",
+      "source": "ESPN",
+      "league": "bel.1",
+      "leagueName": "bel.1",
+      "kickoff": "2026-12-12T19:45Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "13450",
+        "name": "Waasland-Beveren",
+        "score": "0"
+      },
+      "away": {
+        "id": "3610",
+        "name": "Cercle Brugge KSV",
+        "score": "0"
+      },
+      "venue": "Freethielstadion"
+    },
+    {
+      "id": "401878920",
+      "source": "ESPN",
+      "league": "bel.1",
+      "leagueName": "bel.1",
+      "kickoff": "2026-12-12T19:45Z",
+      "status": "pre",
+      "completed": false,
+      "detail": "Scheduled",
+      "home": {
+        "id": "4691",
+        "name": "Zulte-Waregem",
+        "score": "0"
+      },
+      "away": {
+        "id": "559",
+        "name": "Standard Liege",
+        "score": "0"
+      },
+      "venue": "Elindus Arena"
+    },
+    {
       "id": "401876376",
       "source": "ESPN",
       "league": "fra.1",
@@ -1976,69 +2039,6 @@
         "score": "0"
       },
       "venue": "Allianz Riviera"
-    },
-    {
-      "id": "401874821",
-      "source": "ESPN",
-      "league": "ita.1",
-      "leagueName": "ita.1",
-      "kickoff": "2026-12-12T19:45Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "2572",
-        "name": "Como",
-        "score": "0"
-      },
-      "away": {
-        "id": "107",
-        "name": "Bologna",
-        "score": "0"
-      },
-      "venue": "Giuseppe Sinigaglia"
-    },
-    {
-      "id": "401878921",
-      "source": "ESPN",
-      "league": "bel.1",
-      "leagueName": "bel.1",
-      "kickoff": "2026-12-12T19:45Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "13450",
-        "name": "Waasland-Beveren",
-        "score": "0"
-      },
-      "away": {
-        "id": "3610",
-        "name": "Cercle Brugge KSV",
-        "score": "0"
-      },
-      "venue": "Freethielstadion"
-    },
-    {
-      "id": "401878920",
-      "source": "ESPN",
-      "league": "bel.1",
-      "leagueName": "bel.1",
-      "kickoff": "2026-12-12T19:45Z",
-      "status": "pre",
-      "completed": false,
-      "detail": "Scheduled",
-      "home": {
-        "id": "4691",
-        "name": "Zulte-Waregem",
-        "score": "0"
-      },
-      "away": {
-        "id": "559",
-        "name": "Standard Liege",
-        "score": "0"
-      },
-      "venue": "Elindus Arena"
     },
     {
       "id": "401883301",
@@ -2213,7 +2213,7 @@
   "pipeline": {
     "status": "healthy",
     "engineOutcome": "success",
-    "updatedAt": "2026-12-12T09:59:17.388Z",
-    "note": "Forecast, settlement, audit and data-quality gates completed."
+    "updatedAt": "2026-12-12T09:59:19.439Z",
+    "note": "Forecast, settlement, audit and data-quality gates completed in the main execution step."
   }
 }
