@@ -1,31 +1,175 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ORACLE Ω · Independent Forecast Verification</title><meta name="description" content="Read-only verification of ORACLE archived forecasts and their SHA-256 provenance fingerprints.">
-<meta name="theme-color" content="#020409"><link rel="stylesheet" href="../css/style.css?v=210"><link rel="stylesheet" href="../css/oracle5d.css?v=210">
-<style>
-.verify-wrap{max-width:920px;margin:5vh auto;padding:20px}.verify-card{padding:24px;border:1px solid #12305c;border-radius:18px;background:rgba(6,12,32,.88);box-shadow:0 15px 60px #0008}.verify-title{font-family:'Unbounded',sans-serif;letter-spacing:.08em}.verify-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}.verify-stat{padding:14px;border:1px solid #142c50;border-radius:12px;background:#061027}.verify-stat small{display:block;color:#8b93b8}.verify-stat b{display:block;margin-top:6px;overflow-wrap:anywhere}.verify-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin:18px 0}.verify-form label{display:grid;gap:6px;color:#a5b2d4;font-size:13px}.verify-form input{min-width:0;padding:12px;border-radius:8px;background:#061027;color:#eef2ff;border:1px solid #12305c}.verify-form button{align-self:end;padding:12px 18px;border-radius:8px;background:#2bd9a9;color:white;border:0;font-weight:700}.verify-note{color:#a5b2d4;font-size:13px;line-height:1.6}.verify-status{font-weight:800;letter-spacing:.08em}.ok{color:#2dffae}.bad{color:#ff5470}.unknown{color:#9fd8ff}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#081026;padding:14px;border-radius:10px;color:#cdd6ea}@media(max-width:620px){.verify-form{grid-template-columns:1fr}.verify-form button{width:100%}}
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-</head><body>
-<a class="skip-link" href="#main-content">Skip to main content</a><div class="research-subnav"><a class="brand-back" href="../">← ORACLE Ω</a><nav aria-label="Platform and research navigation"><a href="../">Overview</a><a href="../guide/">Platform Guide</a><a href="../methodology/">Methodology</a><a href="../execution/">Execution Audit</a><a href="../verify/" aria-current="page">Verification</a><a href="../compare/">Accountability</a><a href="../history/">Historical Lab</a></nav><span>EAT · UTC+3</span></div><div class="backdrop"></div><div class="grid5d"></div>
-<main id="main-content" class="verify-wrap"><section class="verify-card">
-<p class="verify-note"><a href="../">← ORACLE Ω HOME</a></p>
-<h1 class="verify-title">INDEPENDENT FORECAST VERIFICATION</h1>
-<p class="verify-note">Read-only inspection of a published daily archive. Enter the archive date and exact fixture ID to inspect the forecast record, its provenance fields and its SHA-256 digest.</p>
-<form class="verify-form" id="lookup"><label>Archive date (EAT)<input id="date" type="date" required></label><label>Fixture ID<input id="fixture" placeholder="Exact archived fixture ID" required></label><button type="submit">VERIFY FORECAST</button></form>
-<div id="result" aria-live="polite"><p class="verify-note">No forecast selected yet.</p></div>
-<p class="verify-note">A valid digest shows that the archived forecast fields match the digest stored with that record. It does not prove the source feed was truthful, that a prediction was accurate, or that a repository administrator could not rewrite both record and digest. This portal does not provide betting advice.</p>
-</section></main>
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Verification — ORACLE Ω</title>
+<meta name="description" content="Verification chain status, drift, hash counts, identity-match rate and snapshot age for the ORACLE Ω forecast ledger — plus a plain statement of what a hash does not prove.">
+<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/verify/">
+<meta name="color-scheme" content="dark">
+<meta property="og:site_name" content="ORACLE Ω">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Verification — ORACLE Ω">
+<meta property="og:description" content="Verification chain status, drift, hash counts, identity-match rate and snapshot age for the ORACLE Ω forecast ledger — plus a plain statement of what a hash does not prove.">
+<meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/verify/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Verification — ORACLE Ω">
+<meta name="twitter:description" content="Verification chain status, drift, hash counts, identity-match rate and snapshot age for the ORACLE Ω forecast ledger — plus a plain statement of what a hash does not prove.">
+<meta name="theme-color" content="#000207">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=931">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<canvas class="nebula" aria-hidden="true"></canvas>
+
+<header class="hdr">
+  <div class="hdr-glass">
+    <a class="brand" href="../">
+      <svg class="mark" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <rect x="4" y="4" width="22" height="22" stroke-opacity=".5"></rect>
+        <rect class="spin" x="9" y="9" width="12" height="12"></rect>
+        <line x1="4" y1="4" x2="9" y2="9" stroke-opacity=".7"></line>
+        <line x1="26" y1="4" x2="21" y2="9" stroke-opacity=".7"></line>
+        <line x1="4" y1="26" x2="9" y2="21" stroke-opacity=".7"></line>
+        <line x1="26" y1="26" x2="21" y2="21" stroke-opacity=".7"></line>
+      </svg>
+      <span>
+        <b>ORACLE Ω</b><br>
+        <span class="brand-sub">1,100 correlated settings · 10 families · not 1,100 models</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../">Overview</a> <a href="../fixtures/">Fixtures</a> <a href="../performance/">Performance</a> <a href="../intelligence/">Intelligence</a> <a href="../methodology/">Methodology</a> <a href="./" aria-current="page">Verification</a></nav>
+    <span class="hdr-tools">
+      <span class="status" data-state="checking" aria-label="Public feed status; not a forecast confidence signal"><span class="dot" aria-hidden="true"></span><span data-feed-status>checking feeds</span></span>
+      <span class="clock" data-eat-clock>— EAT</span>
+      <button class="density" type="button" data-density-toggle aria-pressed="false">density</button>
+    </span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section aria-label="About this page">
+    <span class="kick ion">Verification</span>
+    <p class="note mt1" style="max-width:780px">This page answers one question: <b>can the published record be
+    checked independently?</b> It reports the state of the hash chain, the drift watch, and how the price snapshot
+    links to the engine’s fixtures — and it is explicit about what a hash does <i>not</i> prove.</p>
+  </section>
+
+  <!-- CHAIN STATUS (static core; live ages added by JS) -->
+  <section aria-label="Chain status">
+    <div class="panel pad-l">
+      <span class="kick ion">Chain status</span>
+      <div class="grid g4 mt1">
+        <div class="stat panel"><small>Manifest chain</small><div class="v pill-ok">VALID</div><div class="s" id="chainManifests">93 manifests checked 2026-12-10 · 05:04 EAT</div></div>
+        <div class="stat panel"><small>Drift watch</small><div class="v pill-ok">CLEAN</div><div class="s">0 drifted evidence files at last check</div></div>
+        <div class="stat panel"><small>Forecast hashes</small><div class="v">102</div><div class="s">0 failed · 266 legacy (labelled, never backfilled)</div></div>
+        <div class="stat panel"><small>Snapshot age</small><div class="v mono" id="snapAge">—</div><div class="s" id="snapStamp">OddFeeds snapshot generated 2026-12-10 · 04:54 EAT</div></div>
+      </div>
+      <p class="note-sm mt1">The vault re-computes every manifest SHA-256 on each pipeline run and links each
+      manifest to the previous one. Status values above come from
+      <span class="mono">data/vault/latest-verification.json</span> at the last engine run; the live age is fetched
+      with JavaScript when available.</p>
+    </div>
+  </section>
+
+  <!-- IDENTITY MATCH RATE -->
+  <section aria-label="Identity match rate">
+    <div class="grid g2">
+      <div class="panel">
+        <span class="kick ion">Identity-match rate</span>
+        <table class="tbl mt1" style="min-width:0">
+          <tbody>
+            <tr><td>Exact name + kickoff matches</td><td class="num">20</td></tr>
+            <tr><td>High-confidence alias matches</td><td class="num">3</td></tr>
+            <tr><td>Oracle fixtures targeted by the snapshot</td><td class="num">46</td></tr>
+            <tr><td>Linked (exact + alias)</td><td class="num">23 of 46 · 50.0%</td></tr>
+          </tbody>
+        </table>
+        <p class="note-sm mt1">Provider names are matched against the engine’s fixture list with normalized team
+        names and a kickoff tolerance; only exact or high-confidence links are used, and the rest are reported as
+        unlinked rather than guessed.</p>
+      </div>
+      <div class="panel">
+        <span class="kick ion">What a hash does not prove</span>
+        <ul class="note mt1" style="padding-left:20px;display:grid;gap:8px">
+          <li>It is self-published: the same repository holds the hashes and the data, so a hash proves a record was
+          not edited <i>since its commit</i> — not that an external party witnessed it.</li>
+          <li>It does not prove the inputs were correct — only that the recorded inputs are the ones the forecast
+          was computed from.</li>
+          <li>It does not prove the timestamp is true; the pre-kickoff claim rests on the commit timeline, which is
+          public but not a cryptographic attestation.</li>
+          <li>Git history provides a revision timeline, not a WORM guarantee or a digital signature.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO REPRODUCE -->
+  <section aria-label="How to reproduce">
+    <div class="panel">
+      <span class="kick ion">Reproduce it yourself</span>
+      <p class="note mt1">Every claim on this site is recomputable from committed files: forecasts and their
+      SHA-256 payloads live in <span class="mono">data/archive-*.json</span>, the settled ledger in
+      <span class="mono">data/research-history.json</span> and <span class="mono">data/backtest.json</span>, the
+      integrity report in <span class="mono">data/integrity.json</span>, and the manifest chain in
+      <span class="mono">data/vault/</span>. Clone the public repository and re-hash any record with
+      <span class="mono">sha256sum</span> or any SHA-256 tool.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Source: ESPN public site API</span><span class="sep">·</span>
+      <span>Estimates, not betting advice</span><span class="sep">·</span>
+      <span>Football is uncertain</span><span class="sep">·</span>
+      <span>18+</span><span class="sep">·</span>
+      <span>All times EAT (Africa/Djibouti, UTC+3)</span>
+    </div>
+    <details>
+      <summary>Method notes &amp; data sources</summary>
+      <p class="foot-note">Live fixtures, scores, standings and results come from ESPN’s public soccer feeds; bookmaker
+      prices appear only from OddFeeds snapshots captured in GitHub Actions, never in the browser. Probabilities are
+      estimates from 1,100 parameterized statistical configurations across ten correlated paradigms sharing the same
+      inputs — not 1,100 independent models, not AI agents, and not certainty. Missing data stays missing. 18+.</p>
+    </details>
+  </div>
+</footer>
+
+<script src="../js/data.js?v=931"></script>
+<script src="../js/field.js?v=931"></script>
+<script src="../js/ui.js?v=931"></script>
 <script>
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function stable(v){if(Array.isArray(v))return '['+v.map(x=>x===undefined?'null':stable(x)).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}';return JSON.stringify(v);}
-function payload(f){const p=f.forecastIntegrity||{};return {schema:'oracle-forecast-v1',fixture:{id:String(f.id),league:String(f.league),kickoff:String(f.kickoff),homeId:String(f.home&&f.home.id),awayId:String(f.away&&f.away.id)},forecastAt:f.forecastAt||p.capturedAt||null,capturedAt:p.capturedAt||null,source:p.source||null,model:p.model||null,marketsVersion:p.marketsVersion||null,quality:p.quality||null,x12:f.x12||null,pick:f.pick?{key:f.pick.key,p:f.pick.p,risk:f.pick.risk||null}:null,markets:(f.markets||[]).map(m=>({key:m.key,p:m.p})).sort((a,b)=>String(a.key).localeCompare(String(b.key)))};}
-async function digest(f){if(!crypto.subtle)throw new Error('Web Crypto is unavailable in this browser context.');const bytes=new TextEncoder().encode(stable(payload(f)));const hash=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');}
-function stat(k,v){return '<div class="verify-stat"><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>';}
-async function verify(date,id){const root=$('result');root.innerHTML='<p class="verify-note">Loading published archive…</p>';try{const r=await fetch('../data/archive-'+encodeURIComponent(date)+'.json',{cache:'no-store'});if(!r.ok)throw new Error('Archive not found (HTTP '+r.status+'). Check the date and whether a daily archive was published.');const archive=await r.json();const f=(archive.matches||[]).find(x=>String(x.id)===id);if(!f)throw new Error('Fixture ID not found in this archive. IDs are exact and case-sensitive.');const p=f.forecastIntegrity||{};let status='UNHASHED LEGACY RECORD',cls='unknown',actual='Not available';if(p.digest&&p.hashAlgorithm==='SHA-256'){actual=await digest(f);const good=actual===p.digest;status=good?'HASH VERIFIED':'HASH MISMATCH';cls=good?'ok':'bad';}else if(p.digest){status='UNSUPPORTED HASH ALGORITHM';cls='unknown';}
-const markets=(f.markets||[]).map(m=>'<tr><td>'+esc(m.key)+'</td><td>'+esc(m.p==null?'N/A':(Number(m.p)*100).toFixed(2)+'%')+'</td></tr>').join('');
-root.innerHTML='<h2 class="verify-status '+cls+'">'+status+'</h2><div class="verify-grid">'+stat('Fixture',((f.home&&f.home.name)||'Home')+' vs '+((f.away&&f.away.name)||'Away'))+stat('Competition',f.league||'N/A')+stat('Kickoff',f.kickoff||'N/A')+stat('Forecast captured',p.capturedAt||f.forecastAt||'N/A')+stat('Source',p.source||'N/A')+stat('Engine / version',p.model||'N/A')+stat('Hash algorithm',p.hashAlgorithm||'None')+stat('Market version',p.marketsVersion||'N/A')+'</div><h3>Market probabilities</h3><table style="width:100%;text-align:left"><thead><tr><th>Market</th><th>Forecast probability</th></tr></thead><tbody>'+markets+'</tbody></table><h3>Stored SHA-256 digest</h3><pre>'+esc(p.digest||'No digest stored')+'</pre><h3>Recomputed digest</h3><pre>'+esc(actual)+'</pre><p class="verify-note">Record status: '+esc(f.state||'Archive state not specified')+'. A verified digest is an integrity check, not an outcome-performance certification.</p>';}catch(e){root.innerHTML='<p class="verify-status bad">'+esc(e.message)+'</p>';}}
-$('lookup').addEventListener('submit',e=>{e.preventDefault();verify($('date').value,$('fixture').value.trim());});
-const q=new URLSearchParams(location.search);if(q.has('date')&&q.has('fixture')){$('date').value=q.get('date');$('fixture').value=q.get('fixture');verify(q.get('date'),q.get('fixture'));}
-<script src="../js/quantum.js?v=210"></script>
-</body></html>
+(async function(){
+  try{
+    const v=await loadVault();
+    if(v){
+      const cm=document.getElementById('chainManifests');
+      if(cm) cm.textContent=(v.manifests||'—')+' manifests checked '+eatStamp(v.checkedAt);
+    }
+    const r=await fetch((window.O5D_BASE||'')+'data/odds.json',{cache:'no-store'});
+    if(r.ok){
+      const o=await r.json();
+      const gen=Date.parse(o.generatedAt||'');
+      if(Number.isFinite(gen)){
+        const mins=Math.max(0,Math.round((Date.now()-gen)/60000));
+        const age=document.getElementById('snapAge');
+        const st=document.getElementById('snapStamp');
+        if(age) age.textContent=mins<60?mins+' min':Math.floor(mins/60)+' h '+(mins%60)+' m';
+        if(st) st.textContent='OddFeeds snapshot generated '+eatStamp(o.generatedAt);
+      }
+    }
+  }catch(e){ /* static stamps above remain */ }
+})();
+</script>
+</body>
+</html>

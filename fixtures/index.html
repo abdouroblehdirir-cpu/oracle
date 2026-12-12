@@ -1,21 +1,240 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-base="../">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,follow">
-<meta name="theme-color" content="#020409">
-<meta http-equiv="refresh" content="0;url=../?view=picks">
-<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/?view=picks">
-<title>ORACLE Ω · Opening Fixtures</title>
-<style>
-*{box-sizing:border-box}html,body{min-height:100%;margin:0;background:#020409;color:#eef2ff;font-family:'Space Grotesk',system-ui,sans-serif}
-body{display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,rgba(62,242,197,.12),transparent 55%),#020409}
-main{width:min(560px,100%);padding:28px;border:1px solid rgba(62,242,197,.2);border-radius:18px;background:rgba(6,14,36,.88);text-align:center}
-p{color:#a5b2d4;line-height:1.6}a{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:10px 16px;border:1px solid rgba(62,242,197,.35);border-radius:9px;color:#c4ffe9;text-decoration:none;font-weight:700}
-small{display:block;margin-top:18px;color:#8b97bd}
-</style>
-<script>location.replace('../?view=picks');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Fixtures — ORACLE Ω</title>
+<meta name="description" content="Today's football slate in East Africa Time: locked probability estimates per market, expected goals, top scorelines, and ESPN decimal prices only when the feed lists home, draw and away.">
+<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/fixtures/">
+<meta name="color-scheme" content="dark">
+<meta property="og:site_name" content="ORACLE Ω">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fixtures — ORACLE Ω">
+<meta property="og:description" content="Today's football slate in East Africa Time: locked probability estimates per market, expected goals, top scorelines, and ESPN decimal prices only when the feed lists home, draw and away.">
+<meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/fixtures/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Fixtures — ORACLE Ω">
+<meta name="twitter:description" content="Today's football slate in East Africa Time: locked probability estimates per market, expected goals, top scorelines, and ESPN decimal prices only when the feed lists home, draw and away.">
+<meta name="theme-color" content="#000207">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=931">
 </head>
-<body><main><p>ORACLE WORKSPACE ROUTER</p><h1>Opening Fixtures</h1><p>Taking you directly to the fixtures workspace.</p><a href="../?view=picks">Continue to Fixtures ↗</a><small>ORACLE Ω · EAT / UTC+3</small></main></body>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<canvas class="nebula" aria-hidden="true"></canvas>
+
+<header class="hdr">
+  <div class="hdr-glass">
+    <a class="brand" href="../">
+      <svg class="mark" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <rect x="4" y="4" width="22" height="22" stroke-opacity=".5"></rect>
+        <rect class="spin" x="9" y="9" width="12" height="12"></rect>
+        <line x1="4" y1="4" x2="9" y2="9" stroke-opacity=".7"></line>
+        <line x1="26" y1="4" x2="21" y2="9" stroke-opacity=".7"></line>
+        <line x1="4" y1="26" x2="9" y2="21" stroke-opacity=".7"></line>
+        <line x1="26" y1="26" x2="21" y2="21" stroke-opacity=".7"></line>
+      </svg>
+      <span>
+        <b>ORACLE Ω</b><br>
+        <span class="brand-sub">1,100 correlated settings · 10 families · not 1,100 models</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../">Overview</a> <a href="./" aria-current="page">Fixtures</a> <a href="../performance/">Performance</a> <a href="../intelligence/">Intelligence</a> <a href="../methodology/">Methodology</a> <a href="../verify/">Verification</a></nav>
+    <span class="hdr-tools">
+      <span class="status" data-state="checking" aria-label="Public feed status; not a forecast confidence signal"><span class="dot" aria-hidden="true"></span><span data-feed-status>checking feeds</span></span>
+      <span class="clock" data-eat-clock>— EAT</span>
+      <button class="density" type="button" data-density-toggle aria-pressed="false">density</button>
+    </span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section aria-label="About this page">
+    <span class="kick ion">Fixtures</span>
+    <p class="note mt1" style="max-width:760px">This page answers one question: <b>what does the engine estimate for
+    today’s matches?</b> Numbers come from the locked pre-match archive for the selected day; λ comes from the
+    engine run live on the current league table. If a club is missing from the table, its card says “no estimate”
+    and nothing else. If the ESPN feed does not list home, draw and away together, there is no listed price.</p>
+  </section>
+
+  <section aria-label="Controls">
+    <div class="panel">
+      <div class="row">
+        <div class="tabs" role="group" aria-label="Date stepper">
+          <button type="button" class="tab" id="dayPrev">◀ Prev</button>
+          <button type="button" class="tab on" id="dayToday" aria-pressed="true">Today</button>
+          <button type="button" class="tab" id="dayNext">Next ▶</button>
+        </div>
+        <span class="chip mono" id="dayLabel">—</span>
+        <select class="ctrl" id="compFilter" aria-label="Competition filter" style="min-width:180px">
+          <option value="">All competitions</option>
+        </select>
+        <input class="ctrl" id="searchBox" type="search" placeholder="Search teams…" aria-label="Search teams" style="min-width:160px;flex:1;max-width:260px">
+      </div>
+      <div class="tabs mt1" role="group" aria-label="Match state">
+        <button type="button" class="tab on" data-state="pre" aria-pressed="true">Upcoming</button>
+        <button type="button" class="tab" data-state="live" aria-pressed="false">Live</button>
+        <button type="button" class="tab" data-state="final" aria-pressed="false">Final</button>
+      </div>
+      <p class="note-sm mt1" id="feedStatus">Loading the ESPN slate and the locked archive…</p>
+    </div>
+  </section>
+
+  <section aria-label="Fixture list">
+    <div class="fgrid" id="fixGrid"></div>
+    <p class="note mt1" id="fixEmpty" hidden>No matches match these filters for the selected day. Nothing is
+    estimated to fill the gap.</p>
+    <div class="callout mt1">Cards show probability, fair decimal (1/p) and the spread across the ten published
+    paradigms where the archive persists them. λ is computed live from the current league table with the same
+    production engine; it is not the archived forecast. Kickoff times are EAT. A book price appears only when a
+    named book quoted full-time, pre-match, at or before the forecast and within 15 minutes — any other gap between
+    a quote and the model fair price is <b>not expected value</b>, and no price means EV is unavailable, not zero.</div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Source: ESPN public site API</span><span class="sep">·</span>
+      <span>Estimates, not betting advice</span><span class="sep">·</span>
+      <span>Football is uncertain</span><span class="sep">·</span>
+      <span>18+</span><span class="sep">·</span>
+      <span>All times EAT (Africa/Djibouti, UTC+3)</span>
+    </div>
+    <details>
+      <summary>Method notes &amp; data sources</summary>
+      <p class="foot-note">Live fixtures, scores, standings and results come from ESPN’s public soccer feeds; bookmaker
+      prices appear only from OddFeeds snapshots captured in GitHub Actions, never in the browser. Probabilities are
+      estimates from 1,100 parameterized statistical configurations across ten correlated paradigms sharing the same
+      inputs — not 1,100 independent models, not AI agents, and not certainty. Missing data stays missing. 18+.</p>
+    </details>
+  </div>
+</footer>
+
+<script src="../js/api.js?v=931"></script>
+<script src="../js/models.js?v=931"></script>
+<script src="../js/data.js?v=931"></script>
+<script src="../js/field.js?v=931"></script>
+<script src="../js/ui.js?v=931"></script>
+<script>
+(function(){
+  const grid=document.getElementById('fixGrid');
+  const empty=document.getElementById('fixEmpty');
+  const dayLabel=document.getElementById('dayLabel');
+  const feedStatus=document.getElementById('feedStatus');
+  const compFilter=document.getElementById('compFilter');
+  const searchBox=document.getElementById('searchBox');
+  const tabs={pre:null,live:null,final:null};
+  document.querySelectorAll('[data-state]').forEach(b=>tabs[b.dataset.state]=b);
+  let dayOffset=0, stateFilter='pre', fixtures=[], tables={};
+
+  function dayDate(){ return addDays(todayUTC(), dayOffset); }
+
+  function merge(arch, espn){
+    const byId=new Map();
+    (espn||[]).forEach(m=>byId.set(String(m.id), Object.assign(m,{markets:null})));
+    (arch&&arch.matches||[]).forEach(m=>{
+      const k=String(m.id);
+      if(byId.has(k)) byId.get(k).markets=m.markets||null;
+      else byId.set(k, m);   /* archive-only fixture (e.g. next-day deck) */
+    });
+    return [...byId.values()];
+  }
+
+  function lambdaFor(m){
+    const table=tables[m.league];
+    if(!table||!Array.isArray(table)) return null;
+    const idIn=t=>t.some(r=>String(r.id)===String(m.home.id))&&t.some(r=>String(r.id)===String(m.away.id));
+    if(!idIn(table)){
+      m.noEstimateReason='at least one club is not in the league table for '+m.leagueName;
+      return null;
+    }
+    try{
+      const pred=predictMatch(m, table, null);
+      if(!pred) { m.noEstimateReason='the engine’s required table inputs are incomplete for this league'; return null; }
+      return {lamH:pred.lamH, lamA:pred.lamA, scorelines:(pred.totals.cs||[]).slice(0,3)};
+    }catch(e){ m.noEstimateReason='the live engine could not evaluate this fixture'; return null; }
+  }
+
+  function visible(){
+    const q=searchBox.value.trim().toLowerCase();
+    return fixtures.filter(m=>{
+      if(stateOf(m)!==stateFilter) return false;
+      if(compFilter.value && m.league!==compFilter.value) return false;
+      if(q && !((m.home.name||'')+' '+(m.away.name||'')).toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function render(){
+    const list=visible();
+    grid.innerHTML=list.map(m=>{
+      const lam=lambdaFor(m);
+      return fixtureCard(m,{lambda:lam, scorelines:lam&&lam.scorelines, expand:true});
+    }).join('');
+    empty.hidden=list.length>0;
+    feedStatus.textContent='ESPN feed: '+O5D_FEED_STATUS.succeeded+'/'+O5D_FEED_STATUS.attempted+' competitions · '
+      +(fixtures.filter(m=>stateOf(m)==='pre').length)+' upcoming · '
+      +(fixtures.filter(m=>stateOf(m)==='live').length)+' live · '
+      +(fixtures.filter(m=>stateOf(m)==='final').length)+' final · day '+dayLabel.textContent;
+  }
+
+  function populateCompetitions(){
+    const seen=new Map();
+    fixtures.forEach(m=>{ if(m.league&&!seen.has(m.league)) seen.set(m.league, m.leagueName||m.league); });
+    [...seen.entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]))).forEach(([slug,name])=>{
+      const o=document.createElement('option'); o.value=slug; o.textContent=name; compFilter.appendChild(o);
+    });
+  }
+
+  function labelDay(){
+    const key=eatKey(dayOffset)||'—';
+    dayLabel.textContent=(dayOffset===0?'Today ':dayOffset>0?'+':'')+key+' · EAT';
+    document.getElementById('dayPrev').textContent='◀ '+eatKey(dayOffset-1);
+    document.getElementById('dayNext').textContent=eatKey(dayOffset+1)+' ▶';
+  }
+
+  async function load(){
+    labelDay();
+    feedStatus.textContent='Loading EAT day '+dayLabel.textContent+'…';
+    grid.innerHTML=''; empty.hidden=true;
+    compFilter.innerHTML='<option value="">All competitions</option>';
+    const [arch,espn]=await Promise.all([
+      loadDayArchive(dayOffset),
+      fetchAllFixtures(dayDate()).catch(()=>[])
+    ]);
+    fixtures=merge(arch,espn).sort((a,b)=>new Date(a.kickoff)-new Date(b.kickoff));
+    populateCompetitions();
+    render();
+  }
+
+  document.getElementById('dayPrev').addEventListener('click',()=>{dayOffset--;load();});
+  document.getElementById('dayNext').addEventListener('click',()=>{dayOffset++;load();});
+  document.getElementById('dayToday').addEventListener('click',()=>{dayOffset=0;load();});
+  Object.entries(tabs).forEach(([st,btn])=>{
+    btn.addEventListener('click',()=>{
+      stateFilter=st;
+      Object.values(tabs).forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false');});
+      btn.classList.add('on'); btn.setAttribute('aria-pressed','true');
+      render();
+    });
+  });
+  compFilter.addEventListener('change',render);
+  searchBox.addEventListener('input',render);
+
+  (async()=>{
+    try{ const s=await loadStandingsData(); tables=(s&&s.tables)||{}; }
+    catch(e){ tables={}; }
+    await load();   /* tables first: a missing club must mean “no estimate”, never a missing-table guess */
+  })();
+})();
+</script>
+</body>
 </html>

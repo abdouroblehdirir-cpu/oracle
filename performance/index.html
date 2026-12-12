@@ -1,21 +1,261 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-base="../">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,follow">
-<meta name="theme-color" content="#020409">
-<meta http-equiv="refresh" content="0;url=../?view=performance">
-<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/?view=performance">
-<title>ORACLE Ω · Opening Performance Centre</title>
-<style>
-*{box-sizing:border-box}html,body{min-height:100%;margin:0;background:#020409;color:#eef2ff;font-family:'Space Grotesk',system-ui,sans-serif}
-body{display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,rgba(62,242,197,.12),transparent 55%),#020409}
-main{width:min(560px,100%);padding:28px;border:1px solid rgba(62,242,197,.2);border-radius:18px;background:rgba(6,14,36,.88);text-align:center}
-p{color:#a5b2d4;line-height:1.6}a{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:10px 16px;border:1px solid rgba(62,242,197,.35);border-radius:9px;color:#c4ffe9;text-decoration:none;font-weight:700}
-small{display:block;margin-top:18px;color:#8b97bd}
-</style>
-<script>location.replace('../?view=performance');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Performance — ORACLE Ω</title>
+<meta name="description" content="Prospective performance audit: prospective market forecasts with fixture-cluster confidence intervals and exact sample sizes, per-market results, calibration bands, hash status and archive dates — all static, all in East Africa Time.">
+<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/performance/">
+<meta name="color-scheme" content="dark">
+<meta property="og:site_name" content="ORACLE Ω">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Performance — ORACLE Ω">
+<meta property="og:description" content="Prospective performance audit: prospective market forecasts with fixture-cluster confidence intervals and exact sample sizes, per-market results, calibration bands, hash status and archive dates — all static, all in East Africa Time.">
+<meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/performance/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Performance — ORACLE Ω">
+<meta name="twitter:description" content="Prospective performance audit: prospective market forecasts with fixture-cluster confidence intervals and exact sample sizes, per-market results, calibration bands, hash status and archive dates — all static, all in East Africa Time.">
+<meta name="theme-color" content="#000207">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=931">
 </head>
-<body><main><p>ORACLE WORKSPACE ROUTER</p><h1>Opening Performance Centre</h1><p>Taking you directly to the performance centre workspace.</p><a href="../?view=performance">Continue to Performance Centre ↗</a><small>ORACLE Ω · EAT / UTC+3</small></main></body>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<canvas class="nebula" aria-hidden="true"></canvas>
+
+<header class="hdr">
+  <div class="hdr-glass">
+    <a class="brand" href="../">
+      <svg class="mark" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <rect x="4" y="4" width="22" height="22" stroke-opacity=".5"></rect>
+        <rect class="spin" x="9" y="9" width="12" height="12"></rect>
+        <line x1="4" y1="4" x2="9" y2="9" stroke-opacity=".7"></line>
+        <line x1="26" y1="4" x2="21" y2="9" stroke-opacity=".7"></line>
+        <line x1="4" y1="26" x2="9" y2="21" stroke-opacity=".7"></line>
+        <line x1="26" y1="26" x2="21" y2="21" stroke-opacity=".7"></line>
+      </svg>
+      <span>
+        <b>ORACLE Ω</b><br>
+        <span class="brand-sub">1,100 correlated settings · 10 families · not 1,100 models</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../">Overview</a> <a href="../fixtures/">Fixtures</a> <a href="./" aria-current="page">Performance</a> <a href="../intelligence/">Intelligence</a> <a href="../methodology/">Methodology</a> <a href="../verify/">Verification</a></nav>
+    <span class="hdr-tools">
+      <span class="status" data-state="checking" aria-label="Public feed status; not a forecast confidence signal"><span class="dot" aria-hidden="true"></span><span data-feed-status>checking feeds</span></span>
+      <span class="clock" data-eat-clock>— EAT</span>
+      <button class="density" type="button" data-density-toggle aria-pressed="false">density</button>
+    </span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section aria-label="About this page">
+    <span class="kick ion">Performance</span>
+    <p class="note mt1" style="max-width:780px">This page answers one question: <b>how have the published forecasts
+    actually performed?</b> Everything below is prospective only — forecasts locked before kickoff, settled against
+    retrieved final results, never re-predicted with hindsight — and it is static HTML: the numbers match the
+    committed JSON ledgers (<span class="mono">data/research-history.json</span>,
+    <span class="mono">data/backtest.json</span>) and read fine with JavaScript off.</p>
+  </section>
+
+  <!-- OVERALL RECORD (static, same numbers as the Overview and the JSON ledger) -->
+  <section aria-label="Overall record">
+    <div class="panel record pad-l">
+      <span class="kick ion">Overall record</span>
+      <h2 class="mt1" id="perfRecordTitle">976 resolved market forecasts · 64 fixtures</h2>
+      <p class="note-sm" id="perfIntervals">95% fixture-cluster bootstrap (1,000 resamples; 64 fixture clusters): hit rate 0.500–0.500; mean probability 0.494–0.497; Brier 0.195–0.232; log loss 0.572–0.657; ECE 0.008–0.059. ROI 95% CI N/A (priced n=0); CLV mean 95% CI N/A (n=0). Exact sample size: n=976 settled market rows across 64 fixtures. Market rows are correlated within fixtures.</p>
+      <div class="rec-grid">
+        <div><small>n</small><div class="v" id="perfN">976</div><div class="note-sm">settled market rows</div></div>
+        <div><small>Hits</small><div class="v" id="perfHits">488</div><div class="note-sm">markets resolved true</div></div>
+        <div><small>Hit rate</small><div class="v" id="perfHitRate">50.0%</div><div class="note-sm">observed frequency</div></div>
+        <div><small>Mean p</small><div class="v" id="perfMeanP">49.6%</div><div class="note-sm">average stated probability</div></div>
+        <div><small>Brier</small><div class="v" id="perfBrier">0.213</div><div class="note-sm">coin-flip baseline 0.250</div></div>
+        <div><small>Log loss</small><div class="v" id="perfLogLoss">0.613</div><div class="note-sm">coin-flip baseline 0.693</div></div>
+        <div><small>ECE</small><div class="v" id="perfECE">0.023</div><div class="note-sm">5-band calibration error</div></div>
+        <div><small>Settled fixtures</small><div class="v" id="perfFixtures">64</div><div class="note-sm">independent fixture clusters</div></div>
+      </div>
+      <p class="note" id="perfPricing">No eligible timestamped pre-kickoff bookmaker snapshots (priced n=0); ROI is not estimable. CLV mean is N/A (n=0); no value is inferred.</p>
+      <div class="callout" id="perfSampleNote">64 settled fixtures and 976 market rows. Integrity split: 710 hash-verified, 266 legacy unhashed, 0 hash-failed. Legacy rows remain disclosed, not labelled verified. Fixture clusters, not individual market rows, are resampled.</div>
+      <div class="callout" id="perfCalibrationRead">Calibration read: realized hit rate 50.0% versus mean stated probability 49.6%. Calibration is not an edge or proof of predictive advantage.</div>
+      <p class="note-sm">The published record uses the strict prospective, pre-kickoff, deduplicated ledger in <span class="mono">data/research-history.json</span>. Legacy or unverified rows are not silently backfilled.</p>
+    </div>
+  </section>
+
+  <!-- MARKET TABLE (static; each market judged separately — correlated rows are not merged) -->
+  <section aria-label="Market-by-market results">
+    <div class="sec-head">
+      <div>
+        <span class="kick ion">By market</span>
+        <h2 class="mt1">Market-by-market prospective results</h2>
+        <p class="note">Each market is evaluated separately. Rows are correlated (1X2 and its double chances come
+        from the same matches), so this table is evidence per market, not a pooled accuracy claim.</p>
+      </div>
+    </div>
+    <div class="explorer-bar">
+      <input class="ctrl" id="mktFilter" type="search" placeholder="Filter markets — try 1X2, over, BTTS…" aria-label="Filter market rows">
+      <span class="note-sm mono" id="mktCount" aria-live="polite"></span>
+    </div>
+    <div class="tblwrap"><table class="tbl">
+      <thead><tr><th>Market</th><th class="num">n</th><th class="num">Fixtures</th><th class="num">Hits</th><th class="num">Hit rate · 95% CI</th><th class="num">Mean p</th><th class="num">Brier · 95% CI</th><th class="num">Log loss · 95% CI</th><th class="num">ECE · 95% CI</th></tr></thead>
+      <tbody id="mktRows"><tr><td>Double chance 12</td><td class="num">64</td><td class="num">64</td><td class="num">44</td><td class="num">68.8% (0.563–0.797)</td><td class="num">74.6%</td><td class="num">0.228 (0.171–0.291)</td><td class="num">0.656 (0.525–0.798)</td><td class="num">0.059 (0.012–0.180)</td></tr>
+<tr><td>Double chance 1X</td><td class="num">64</td><td class="num">64</td><td class="num">45</td><td class="num">70.3% (0.594–0.797)</td><td class="num">63.6%</td><td class="num">0.196 (0.161–0.234)</td><td class="num">0.580 (0.499–0.669)</td><td class="num">0.106 (0.041–0.212)</td></tr>
+<tr><td>Away win</td><td class="num">64</td><td class="num">64</td><td class="num">19</td><td class="num">29.7% (0.188–0.406)</td><td class="num">35.7%</td><td class="num">0.194 (0.156–0.235)</td><td class="num">0.574 (0.486–0.672)</td><td class="num">0.097 (0.043–0.207)</td></tr>
+<tr><td>BTTS — No</td><td class="num">64</td><td class="num">64</td><td class="num">24</td><td class="num">37.5% (0.266–0.500)</td><td class="num">42.3%</td><td class="num">0.226 (0.198–0.254)</td><td class="num">0.641 (0.583–0.702)</td><td class="num">0.058 (0.029–0.180)</td></tr>
+<tr><td>BTTS — Yes</td><td class="num">64</td><td class="num">64</td><td class="num">40</td><td class="num">62.5% (0.500–0.750)</td><td class="num">57.8%</td><td class="num">0.226 (0.198–0.256)</td><td class="num">0.642 (0.583–0.705)</td><td class="num">0.058 (0.024–0.183)</td></tr>
+<tr><td>Draw</td><td class="num">64</td><td class="num">64</td><td class="num">20</td><td class="num">31.3% (0.203–0.438)</td><td class="num">24.3%</td><td class="num">0.226 (0.168–0.292)</td><td class="num">0.651 (0.518–0.799)</td><td class="num">0.070 (0.015–0.197)</td></tr>
+<tr><td>Home win</td><td class="num">64</td><td class="num">64</td><td class="num">25</td><td class="num">39.1% (0.266–0.516)</td><td class="num">40.0%</td><td class="num">0.235 (0.197–0.275)</td><td class="num">0.661 (0.579–0.753)</td><td class="num">0.085 (0.038–0.203)</td></tr>
+<tr><td>Over 1.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">48</td><td class="num">75.0% (0.641–0.844)</td><td class="num">78.4%</td><td class="num">0.179 (0.123–0.234)</td><td class="num">0.539 (0.404–0.672)</td><td class="num">0.041 (0.016–0.157)</td></tr>
+<tr><td>Over 2.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">35</td><td class="num">54.7% (0.422–0.672)</td><td class="num">58.5%</td><td class="num">0.241 (0.208–0.277)</td><td class="num">0.678 (0.605–0.760)</td><td class="num">0.071 (0.040–0.205)</td></tr>
+<tr><td>Over 3.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">26</td><td class="num">40.6% (0.281–0.516)</td><td class="num">39.9%</td><td class="num">0.246 (0.208–0.280)</td><td class="num">0.684 (0.603–0.756)</td><td class="num">0.081 (0.039–0.208)</td></tr>
+<tr><td>Under 1.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">16</td><td class="num">25.0% (0.156–0.375)</td><td class="num">20.9%</td><td class="num">0.178 (0.128–0.246)</td><td class="num">0.538 (0.415–0.706)</td><td class="num">0.041 (0.017–0.164)</td></tr>
+<tr><td>Under 2.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">29</td><td class="num">45.3% (0.328–0.578)</td><td class="num">41.5%</td><td class="num">0.241 (0.204–0.275)</td><td class="num">0.677 (0.598–0.753)</td><td class="num">0.103 (0.044–0.224)</td></tr>
+<tr><td>Under 3.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">38</td><td class="num">59.4% (0.469–0.719)</td><td class="num">59.8%</td><td class="num">0.247 (0.213–0.282)</td><td class="num">0.685 (0.614–0.760)</td><td class="num">0.078 (0.037–0.213)</td></tr>
+<tr><td>Double chance X2</td><td class="num">64</td><td class="num">64</td><td class="num">39</td><td class="num">60.9% (0.484–0.719)</td><td class="num">59.5%</td><td class="num">0.238 (0.196–0.280)</td><td class="num">0.667 (0.577–0.761)</td><td class="num">0.086 (0.042–0.213)</td></tr>
+<tr><td>Over 0.5 goals</td><td class="num">20</td><td class="num">20</td><td class="num">19</td><td class="num">95.0% (0.850–1.000)</td><td class="num">85.3%</td><td class="num">0.054 (0.020–0.119)</td><td class="num">0.232 (0.142–0.389)</td><td class="num">0.097 (0.005–0.157)</td></tr>
+<tr><td>Over 4.5 goals</td><td class="num">20</td><td class="num">20</td><td class="num">5</td><td class="num">25.0% (0.100–0.450)</td><td class="num">22.4%</td><td class="num">0.184 (0.088–0.296)</td><td class="num">0.551 (0.326–0.817)</td><td class="num">0.069 (0.031–0.280)</td></tr>
+<tr><td>Under 0.5 goals</td><td class="num">20</td><td class="num">20</td><td class="num">1</td><td class="num">5.0% (0.000–0.150)</td><td class="num">8.7%</td><td class="num">0.045 (0.006–0.120)</td><td class="num">0.184 (0.076–0.383)</td><td class="num">0.037 (0.005–0.100)</td></tr>
+<tr><td>Under 4.5 goals</td><td class="num">20</td><td class="num">20</td><td class="num">15</td><td class="num">75.0% (0.550–0.900)</td><td class="num">74.0%</td><td class="num">0.181 (0.099–0.277)</td><td class="num">0.544 (0.360–0.758)</td><td class="num">0.106 (0.045–0.298)</td></tr></tbody>
+    </table></div>
+    <p class="note-sm mt1" id="marketNote">Each market row displays exact market-row n and independent fixture count. Intervals are 95% fixture-cluster bootstrap estimates; N/A means the sample is too small to estimate a stable interval. Markets are correlated across fixtures.</p>
+  </section>
+
+  <!-- CALIBRATION BANDS (static) -->
+  <section aria-label="Calibration bands">
+    <div class="sec-head">
+      <div>
+        <span class="kick ion">Calibration</span>
+        <h2 class="mt1">Predicted vs observed, by probability band</h2>
+        <p class="note">How often forecasts in each band were right, against how often they claimed to be. Bars show
+        observed rate; the white tick marks the band’s mean prediction.</p>
+      </div>
+    </div>
+    <div class="panel" id="calibrationPanel"><div class="band"><span class="mono">0–20%</span><div class="track"><i style="width:18.3%"></i><u style="left:13.4%"></u></div><span class="nums">pred 13.4% (95% 0.126–0.141) · obs 18.3% (95% 0.112–0.262) · n=93</span></div>
+<div class="band"><span class="mono">20–40%</span><div class="track"><i style="width:33.2%"></i><u style="left:29.7%"></u></div><span class="nums">pred 29.7% (95% 0.291–0.304) · obs 33.2% (95% 0.281–0.387) · n=253</span></div>
+<div class="band"><span class="mono">40–60%</span><div class="track"><i style="width:49.3%"></i><u style="left:50.0%"></u></div><span class="nums">pred 50.0% (95% 0.498–0.502) · obs 49.3% (95% 0.483–0.500) · n=286</span></div>
+<div class="band"><span class="mono">60–80%</span><div class="track"><i style="width:67.6%"></i><u style="left:69.9%"></u></div><span class="nums">pred 69.9% (95% 0.692–0.705) · obs 67.6% (95% 0.623–0.724) · n=259</span></div>
+<div class="band"><span class="mono">80–100%</span><div class="track"><i style="width:83.5%"></i><u style="left:85.0%"></u></div><span class="nums">pred 85.0% (95% 0.842–0.857) · obs 83.5% (95% 0.753–0.907) · n=85</span></div>
+    </div>
+  </section>
+
+  <!-- HASH STATUS + ARCHIVE DATES (static) -->
+  <section aria-label="Hash status and archive dates">
+    <div class="grid g2">
+      <div class="panel">
+        <span class="kick ion">Hash status</span>
+        <table class="tbl mt1" style="min-width:0">
+          <tbody>
+            <tr><td>Verified (SHA-256 recomputed)</td><td class="num pill-ok" id="hashVerified">710</td></tr>
+            <tr><td>Failed</td><td class="num pill-ok" id="hashFailed">0</td></tr>
+            <tr><td>Legacy (published before hashing existed)</td><td class="num pill-dim" id="hashLegacy">266</td></tr>
+          </tbody>
+        </table>
+        <p class="note-sm mt1" id="integrityNote">Settled-row integrity split: 976 total = 710 hash-verified + 266 legacy unhashed + 0 hash-failed. Legacy rows remain included in the prospective timestamped record but are not described as hash-verified.</p>
+      </div>
+      <div class="panel">
+        <span class="kick ion">Archive dates</span>
+        <table class="tbl mt1" style="min-width:0">
+          <thead><tr><th>EAT date</th><th class="num">Fixtures</th><th class="num">With markets</th><th class="num">Rows</th><th>Engine</th></tr></thead>
+          <tbody id="archiveRows"><tr><td class="mono">2026-12-06</td><td class="num">66</td><td class="num">0</td><td class="num">0</td><td class="mono">oracle5d-24-config-v1</td></tr>
+<tr><td class="mono">2026-12-07</td><td class="num">12</td><td class="num">0</td><td class="num">0</td><td class="mono">oracle5d-24-config-v1</td></tr>
+<tr><td class="mono">2026-12-08</td><td class="num">22</td><td class="num">19</td><td class="num">266</td><td class="mono">oracle5d-24-config-v1</td></tr>
+<tr><td class="mono">2026-12-09</td><td class="num">27</td><td class="num">24</td><td class="num">376</td><td class="mono">oracle5d-100-config-v2</td></tr>
+<tr><td class="mono">2026-12-10</td><td class="num">43</td><td class="num">43</td><td class="num">662</td><td class="mono">oracle5d-1100-stacked-v4</td></tr>
+<tr><td class="mono">2026-12-11</td><td class="num">35</td><td class="num">35</td><td class="num">1190</td><td class="mono">oracle5d-1100-stacked-v4</td></tr>
+<tr><td class="mono">2026-12-12</td><td class="num">105</td><td class="num">105</td><td class="num">3570</td><td class="mono">oracle5d-1100-stacked-v4</td></tr>
+<tr><td class="mono">2026-12-13</td><td class="num">81</td><td class="num">81</td><td class="num">2754</td><td class="mono">oracle5d-1100-stacked-v4</td></tr></tbody>
+        </table>
+        <p class="note-sm mt1">Engine versions are listed as published; earlier versions are not re-scored under the
+        current one. Unsettled rows simply stay unsettled until a real result is retrieved.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Source: ESPN public site API</span><span class="sep">·</span>
+      <span>Estimates, not betting advice</span><span class="sep">·</span>
+      <span>Football is uncertain</span><span class="sep">·</span>
+      <span>18+</span><span class="sep">·</span>
+      <span>All times EAT (Africa/Djibouti, UTC+3)</span>
+    </div>
+    <details>
+      <summary>Method notes &amp; data sources</summary>
+      <p class="foot-note">Live fixtures, scores, standings and results come from ESPN’s public soccer feeds; bookmaker
+      prices appear only from OddFeeds snapshots captured in GitHub Actions, never in the browser. Probabilities are
+      estimates from 1,100 parameterized statistical configurations across ten correlated paradigms sharing the same
+      inputs — not 1,100 independent models, not AI agents, and not certainty. Missing data stays missing. 18+.</p>
+    </details>
+  </div>
+</footer>
+
+<script src="../js/field.js?v=931"></script>
+<script src="../js/ui.js?v=931"></script>
+<script>
+(async function(){
+ const $=id=>document.getElementById(id);
+ const num=x=>Number.isFinite(x)?x.toFixed(3):'N/A';
+ const pct=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'N/A';
+ const interval=x=>x&&Number.isFinite(x.low)&&Number.isFinite(x.high)?num(x.low)+'–'+num(x.high):'N/A';
+ const labels={'1X':'Double chance 1X','X2':'Double chance X2','12':'Double chance 12','H':'Home win','D':'Draw','A':'Away win','O0.5':'Over 0.5 goals','U0.5':'Under 0.5 goals','O1.5':'Over 1.5 goals','U1.5':'Under 1.5 goals','O2.5':'Over 2.5 goals','U2.5':'Under 2.5 goals','O3.5':'Over 3.5 goals','U3.5':'Under 3.5 goals','O4.5':'Over 4.5 goals','U4.5':'Under 4.5 goals','BttsY':'BTTS — Yes','BttsN':'BTTS — No'};
+ const cell=(tr,value,cls)=>{const td=document.createElement('td');td.className=cls||'num';td.textContent=String(value);tr.appendChild(td);};
+ try{
+  const r=await fetch('../data/research-history.json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json(),o=d.overall||{},u=o.uncertainty||{},cv=d.coverage||{},iv=d.settledIntegrity||{};
+  $('perfRecordTitle').textContent=o.n.toLocaleString()+' resolved market forecasts · '+o.fixtures.toLocaleString()+' fixtures';
+  $('perfN').textContent=o.n.toLocaleString();$('perfHits').textContent=o.hits.toLocaleString();$('perfHitRate').textContent=pct(o.hitRate);$('perfMeanP').textContent=pct(o.meanProbability);$('perfBrier').textContent=num(o.brier);$('perfLogLoss').textContent=num(o.logLoss);$('perfECE').textContent=num(o.ece);$('perfFixtures').textContent=o.fixtures.toLocaleString();
+  $('perfIntervals').textContent='95% fixture-cluster bootstrap (1,000 resamples; '+(u.clusters??o.fixtures)+' independent fixture clusters): hit rate '+interval(u.hitRate)+'; mean p '+interval(u.meanProbability)+'; Brier '+interval(u.brier)+'; log loss '+interval(u.logLoss)+'; ECE '+interval(u.ece)+'. Exact n='+o.n+' settled market rows across '+o.fixtures+' fixtures.';
+  $('perfCalibrationRead').textContent='Calibration read: realized hit rate '+pct(o.hitRate)+' versus mean stated probability '+pct(o.meanProbability)+'. Calibration is not an edge or proof of predictive advantage.';
+  $('perfPricing').textContent=o.pricedN?'Eligible pre-kickoff odds snapshots: n='+o.pricedN+'. ROI '+pct(o.roi)+' (95% CI '+interval(u.roi)+'). CLV mean '+num(o.meanClvPp)+' (95% CI '+interval(u.meanClvPp)+', n='+(o.clvN||0)+').':'No eligible timestamped pre-kickoff odds snapshots (priced n=0). ROI is not estimable; CLV mean '+num(o.meanClvPp)+' (n='+(o.clvN||0)+').';
+  $('hashVerified').textContent=Number(iv.verified||0).toLocaleString();$('hashFailed').textContent=Number(iv.failed||0).toLocaleString();$('hashLegacy').textContent=Number(iv.legacyUnhashed||0).toLocaleString();
+  $('integrityNote').textContent='Settled-row integrity split: '+o.n+' total = '+(iv.verified||0)+' hash-verified + '+(iv.legacyUnhashed||0)+' legacy unhashed + '+(iv.failed||0)+' hash-failed. Legacy rows remain included in the prospective timestamped record but are not described as hash-verified.';
+  const body=$('mktRows');body.replaceChildren();
+  (d.byMarket||[]).forEach(m=>{
+   const tr=document.createElement('tr');cell(tr,labels[m.key]||m.key,'');cell(tr,m.n);cell(tr,m.fixtures);cell(tr,m.hits);
+   cell(tr,pct(m.hitRate)+' ('+interval(m.uncertainty?.hitRate)+')');cell(tr,pct(m.meanProbability));
+   cell(tr,num(m.brier)+' ('+interval(m.uncertainty?.brier)+')');cell(tr,num(m.logLoss)+' ('+interval(m.uncertainty?.logLoss)+')');
+   cell(tr,num(m.ece)+' ('+interval(m.uncertainty?.ece)+')');body.appendChild(tr);
+  });
+  $('marketNote').textContent='Each row gives exact market-row n and independent fixture count. Intervals are 95% fixture-cluster bootstrap estimates; N/A means the sample is too small to estimate a stable interval. These market rows are correlated across markets.';
+  const panel=$('calibrationPanel');panel.replaceChildren();
+  (o.calibration||[]).forEach(b=>{
+   const row=document.createElement('div');row.className='band';
+   const label=document.createElement('span');label.className='mono';label.textContent=b.band+'%';row.appendChild(label);
+   const track=document.createElement('div');track.className='track';
+   const obs=document.createElement('i');obs.style.width=pct(b.observedRate);track.appendChild(obs);
+   const mean=document.createElement('u');mean.style.left=pct(b.meanProbability);track.appendChild(mean);row.appendChild(track);
+   const stats=document.createElement('span');stats.className='nums';stats.textContent='pred '+pct(b.meanProbability)+' (95% '+interval(b.uncertainty?.meanProbability)+') · obs '+pct(b.observedRate)+' (95% '+interval(b.uncertainty?.observedRate)+') · n='+b.n;row.appendChild(stats);panel.appendChild(row);
+  });
+  const ar=$('archiveRows');ar.replaceChildren();
+  (d.archiveDates||[]).forEach(a=>{const tr=document.createElement('tr');cell(tr,a.date,'mono');cell(tr,a.fixtures);cell(tr,a.fixturesWithMarkets);cell(tr,a.marketRows);cell(tr,a.engine||'N/A','mono');ar.appendChild(tr);});
+ }catch(e){const n=$('perfIntervals');if(n)n.textContent='Dynamic audit ledger unavailable; committed static fallback values remain visible.';}
+})();
+</script>
+<script>
+(function(){
+  var input=document.getElementById('mktFilter');
+  if(!input) return;
+  var rows=Array.prototype.slice.call(document.querySelectorAll('#mktRows tr'));
+  var count=document.getElementById('mktCount');
+  function upd(){
+    var q=input.value.trim().toLowerCase(), shown=0;
+    rows.forEach(function(tr){
+      var hit=!q||tr.textContent.toLowerCase().indexOf(q)>=0;
+      tr.classList.toggle('hide',!hit);
+      if(hit){shown++; if(q){tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash');}}
+    });
+    count.textContent=q?(shown+' of '+rows.length+' market rows'):'';
+  }
+  input.addEventListener('input',upd);
+})();
+</script>
+</body>
 </html>

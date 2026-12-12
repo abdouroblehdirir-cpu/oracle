@@ -1,24 +1,98 @@
-/* ORACLE 5D — service worker: versioned shell, network-first app updates. */
-const V='oq-v210-penteract';
-const SHELL=['./','index.html','build.txt','css/style.css','css/oracle5d.css','js/i18n.js','js/api.js','js/models.js','js/odds.js','js/app.js','js/market-lab.js','js/quality.js','js/ai-consensus.js','js/quantum.js','manifest.json','icon.svg','guide/index.html','methodology/index.html','execution/index.html','verify/index.html','compare/index.html','history/index.html','overview/index.html','fixtures/index.html','performance/index.html','intelligence/index.html','research/index.html','data/integrity.json'];
-self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(V).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
-});
-self.addEventListener('activate',event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==V).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
-});
-self.addEventListener('fetch',event=>{
-  const url=new URL(event.request.url);
-  if(event.request.method!=='GET'||url.origin!==location.origin)return;
-  if(url.pathname.endsWith('/build.txt')){
-    event.respondWith(fetch(event.request,{cache:'no-store'}).catch(()=>caches.match(event.request)));
-    return;
-  }
-  event.respondWith(
-    fetch(event.request).then(res=>{
-      const copy=res.clone();
-      caches.open(V).then(cache=>cache.put(event.request,copy)).catch(()=>{});
-      return res;
-    }).catch(()=>caches.match(event.request).then(hit=>hit||caches.match('./')))
+/* ============================================================
+   ORACLE Ω — offline service worker (build 931)
+   The whole terminal works offline after first load:
+   - shell documents: stale-while-revalidate (instant, self-updating)
+   - data/*.json ledgers: network-first with cache fallback, so the
+     freshest committed data wins and offline still shows the last
+     snapshot — never a blank page, never a fabricated number
+   - fonts and static assets: stale-while-revalidate
+   No analytics, no third-party calls, nothing to pay for.
+   ============================================================ */
+'use strict';
+var CACHE = 'oracle-v931';
+var SHELL = [
+  './',
+  '404.html',
+  'fixtures/',
+  'performance/',
+  'intelligence/',
+  'methodology/',
+  'verify/',
+  'css/oracle.css',
+  'js/api.js',
+  'js/models.js',
+  'js/data.js',
+  'js/ui.js',
+  'js/field.js',
+  'icon.svg',
+  'manifest.json',
+  'data/live-feed.json',
+  'data/research-history.json'
+];
+
+self.addEventListener('install', function(e){
+  e.waitUntil(
+    caches.open(CACHE).then(function(c){
+      return Promise.all(SHELL.map(function(u){
+        return c.add(new Request(u, {cache:'reload'})).catch(function(){});
+      }));
+    }).then(function(){ return self.skipWaiting(); })
   );
 });
+
+self.addEventListener('activate', function(e){
+  e.waitUntil(
+    caches.keys().then(function(keys){
+      return Promise.all(keys.filter(function(k){ return k !== CACHE; })
+        .map(function(k){ return caches.delete(k); }));
+    }).then(function(){ return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function(e){
+  var req = e.request;
+  if(req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if(url.origin !== location.origin){
+    if(!/fonts\.(googleapis|gstatic)\.com/.test(url.hostname)) return;
+    e.respondWith(swr(req));
+    return;
+  }
+  if(req.mode === 'navigate' || (url.pathname.endsWith('.html') || url.pathname.endsWith('/'))){
+    e.respondWith(networkFirst(req));
+    return;
+  }
+  if(url.pathname.includes('/data/')){
+    e.respondWith(networkFirst(req));
+    return;
+  }
+  e.respondWith(swr(req));
+});
+
+function swr(req){
+  return caches.open(CACHE).then(function(c){
+    return c.match(req).then(function(hit){
+      var net = fetch(req).then(function(res){
+        if(res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
+        return res;
+      }).catch(function(){ return hit; });
+      return hit || net;
+    });
+  });
+}
+
+function networkFirst(req){
+  return caches.open(CACHE).then(function(c){
+    return fetch(req).then(function(res){
+      if(res && res.ok) c.put(req, res.clone());
+      return res;
+    }).catch(function(){
+      return c.match(req).then(function(hit){
+        return hit || c.match('./').then(function(home){
+          return home || new Response('Offline — nothing cached for this request.',
+            {status:503, headers:{'Content-Type':'text/plain'}});
+        });
+      });
+    });
+  });
+}

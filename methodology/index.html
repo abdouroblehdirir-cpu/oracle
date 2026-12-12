@@ -1,36 +1,179 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORACLE Ω · Methodology</title><meta name="description" content="ORACLE methodology for probabilistic forecasts, source provenance, calibration, archived odds and performance evaluation."><meta name="theme-color" content="#020409"><link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/methodology/"><link rel="stylesheet" href="../css/style.css?v=210"><link rel="stylesheet" href="../css/oracle5d.css?v=210">
-<style>
-.info-wrap{max-width:1120px;margin:clamp(20px,4vh,52px) auto;padding:clamp(12px,2vw,22px)}
-.info-hero{padding:clamp(20px,4vw,38px);border:1px solid rgba(62,242,197,.2);border-radius:18px;background:linear-gradient(135deg,rgba(4,10,26,.94),rgba(2,4,9,.94));box-shadow:0 18px 60px #0006}
-.info-eyebrow{font:700 10px var(--mono);letter-spacing:.16em;color:#3ef2c5;text-transform:uppercase}
-.info-title{font:900 clamp(24px,5vw,42px)/1.12 var(--disp);letter-spacing:.02em;margin:12px 0;color:#eef2ff}
-.info-lead{max-width:75ch;color:#a5b2d4;font-size:clamp(14px,1.6vw,17px);line-height:1.7}
-.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
-.info-card{padding:clamp(16px,2vw,24px);border:1px solid rgba(62,242,197,.14);border-radius:14px;background:rgba(6,14,36,.82)}
-.info-card h2{font:700 14px var(--disp);letter-spacing:.04em;color:#8f7bff;margin:0 0 10px}
-.info-card p,.info-card li{color:#a5b2d4;font-size:13px;line-height:1.7}
-.info-card ul{padding-left:18px;margin:8px 0}
-.info-callout{margin-top:14px;padding:14px 16px;border-left:3px solid #9fd8ff;background:rgba(159,216,255,.07);color:#d5f6ee;font-size:12px;line-height:1.65}
-.info-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-.info-actions a{display:inline-flex;align-items:center;min-height:42px;padding:10px 14px;border-radius:9px;border:1px solid rgba(62,242,197,.28);color:#c4ffe9;text-decoration:none;font:700 10px var(--mono);letter-spacing:.06em}
-.info-actions a:hover{background:rgba(62,242,197,.1)}
-.info-footer{padding:22px 10px;text-align:center;color:#7f8db3;font:10px var(--mono)}
-@media(max-width:720px){.info-grid{grid-template-columns:1fr}.info-wrap{padding:10px}.info-card{padding:16px}}
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-</head><body>
-<a class="skip-link" href="#main-content">Skip to main content</a><div class="backdrop"></div><div class="grid5d"></div><div class="research-subnav"><a class="brand-back" href="../">← ORACLE Ω</a><nav aria-label="Platform and research navigation"><a href="../">Overview</a><a href="../guide/">Platform Guide</a><a href="../methodology/" aria-current="page">Methodology</a><a href="../execution/">Execution Audit</a><a href="../verify/">Verification</a><a href="../compare/">Accountability</a><a href="../history/">Historical Lab</a></nav><span>EAT · UTC+3</span></div><main id="main-content" class="info-wrap">
-<section class="info-hero"><p class="info-eyebrow">EVIDENCE STANDARD / MODEL GOVERNANCE</p><h1 class="info-title">ORACLE METHODOLOGY</h1><p class="info-lead">ORACLE is designed to make football forecasts inspectable. Every probability should be interpreted alongside its fixture context, model version, capture time, data provenance and evaluation sample.</p><div class="info-actions"><a href="../overview/">OVERVIEW ↗</a><a href="../fixtures/">FIXTURES ↗</a><a href="../performance/">PERFORMANCE ↗</a><a href="../intelligence/">INTELLIGENCE ↗</a><a href="../research/">RESEARCH HUB ↗</a><a href="../execution/">EXECUTION AUDIT ↗</a></div></section>
-<section class="info-grid">
-<article class="info-card"><h2>01 · PROBABILISTIC FORECASTS</h2><p>A forecast probability is a model estimate for a defined event or market. It is not a certainty, a bookmaker price, or a guarantee of an outcome. Forecasts should be assessed for calibration and proper scoring—not by isolated wins or losses.</p></article>
-<article class="info-card"><h2>02 · MODEL &amp; VERSION TRACEABILITY</h2><p>Model outputs are only interpretable when the engine identity, version, market definition and forecast timestamp are retained. A model count alone is not evidence of accuracy; model diversity, dependence and out-of-sample performance matter.</p></article>
-<article class="info-card"><h2>03 · SOURCE PROVENANCE</h2><p>Fixture identity, competition, kickoff, status, source and capture time are core evidence fields. Conflicting or incomplete source records should be surfaced as uncertainty instead of silently reconciled into a confident claim.</p></article>
-<article class="info-card"><h2>04 · ODDS ELIGIBILITY</h2><p>For forecast-time price analysis, an archived OddFeeds quote must be a valid pre-match full-time quote, have a known bookmaker and price, be fresh at forecast time, and carry a timestamp no later than the forecast timestamp. A later quote cannot be backfilled as if it were available earlier.</p></article>
-<article class="info-card"><h2>05 · PERFORMANCE METRICS</h2><p>Brier score and log loss assess probability quality. Calibration compares forecast confidence with observed frequencies. Hit rate is descriptive and depends on the selected threshold and market mix. ROI requires eligible stored prices and settled outcomes; CLV requires a valid, comparable later market reference.</p></article>
-<article class="info-card"><h2>06 · SAMPLE SIZE &amp; DEPENDENCE</h2><p>Small samples produce unstable estimates. Multiple markets from one fixture are correlated, as are repeated observations from the same teams and competitions. Confidence intervals and fixture-clustered uncertainty are preferable to treating every market row as independent.</p></article>
-<article class="info-card"><h2>07 · RECORD INTEGRITY</h2><p>SHA-256 verification checks whether the fields used to construct a stored digest still match the archived record. A matching digest is a tamper-evidence check—not proof that the original source was correct, the forecast was accurate, or the repository history is immutable.</p></article>
-<article class="info-card"><h2>08 · MISSING DATA POLICY</h2><p>Missing, stale, invalid or unverified information remains explicitly unavailable. ORACLE should not invent odds, results, injury reports, source confirmations, probabilities or sample counts to fill gaps.</p></article>
-</section><article class="info-card"><h2>09 · SNAPSHOT FRESHNESS VS FORECAST-TIME ELIGIBILITY</h2><p>A quote can be fresh relative to the latest provider snapshot yet still be ineligible for an older forecast. Snapshot freshness is measured against the snapshot generation timestamp and describes data recency at collection. Historical execution eligibility is measured against the original forecast timestamp and requires the quote to predate that forecast within the configured freshness window. These are separate tests and must never be substituted for one another.</p></article><article class="info-card"><h2>10 · ACTUAL MODEL INVENTORY</h2><p>The current engine contains 24 parameterized configurations across six correlated statistical families: Poisson, Dixon–Coles, Elo-proxy, negative-binomial, form-weighted Poisson and Bayesian-shrinkage, with four variants per family. They share source inputs and are correlated configurations—not 24 independent models, 24 independently trained systems or 24 AI agents. The configuration count must not be interpreted as proof of ensemble diversity or predictive superiority.</p></article>
-<script src="../js/quantum.js?v=210"></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Methodology — ORACLE Ω</title>
+<meta name="description" content="The published methodology contract: 1,100 correlated specifications across ten paradigms, prospective-only audit, stacking only after 30+ settled samples, markets only when real inputs exist, missing data stays missing.">
+<link rel="canonical" href="https://abdouroblehdirir-cpu.github.io/oracle/methodology/">
+<meta name="color-scheme" content="dark">
+<meta property="og:site_name" content="ORACLE Ω">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Methodology — ORACLE Ω">
+<meta property="og:description" content="The published methodology contract: 1,100 correlated specifications across ten paradigms, prospective-only audit, stacking only after 30+ settled samples, markets only when real inputs exist, missing data stays missing.">
+<meta property="og:url" content="https://abdouroblehdirir-cpu.github.io/oracle/methodology/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Methodology — ORACLE Ω">
+<meta name="twitter:description" content="The published methodology contract: 1,100 correlated specifications across ten paradigms, prospective-only audit, stacking only after 30+ settled samples, markets only when real inputs exist, missing data stays missing.">
+<meta name="theme-color" content="#000207">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/oracle.css?v=931">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<canvas class="nebula" aria-hidden="true"></canvas>
+
+<header class="hdr">
+  <div class="hdr-glass">
+    <a class="brand" href="../">
+      <svg class="mark" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <rect x="4" y="4" width="22" height="22" stroke-opacity=".5"></rect>
+        <rect class="spin" x="9" y="9" width="12" height="12"></rect>
+        <line x1="4" y1="4" x2="9" y2="9" stroke-opacity=".7"></line>
+        <line x1="26" y1="4" x2="21" y2="9" stroke-opacity=".7"></line>
+        <line x1="4" y1="26" x2="9" y2="21" stroke-opacity=".7"></line>
+        <line x1="26" y1="26" x2="21" y2="21" stroke-opacity=".7"></line>
+      </svg>
+      <span>
+        <b>ORACLE Ω</b><br>
+        <span class="brand-sub">1,100 correlated settings · 10 families · not 1,100 models</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../">Overview</a> <a href="../fixtures/">Fixtures</a> <a href="../performance/">Performance</a> <a href="../intelligence/">Intelligence</a> <a href="./" aria-current="page">Methodology</a> <a href="../verify/">Verification</a></nav>
+    <span class="hdr-tools">
+      <span class="status" data-state="checking" aria-label="Public feed status; not a forecast confidence signal"><span class="dot" aria-hidden="true"></span><span data-feed-status>checking feeds</span></span>
+      <span class="clock" data-eat-clock>— EAT</span>
+      <button class="density" type="button" data-density-toggle aria-pressed="false">density</button>
+    </span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section aria-label="About this page">
+    <span class="kick ion">Methodology</span>
+    <p class="note mt1" style="max-width:780px">This page answers one question: <b>how are these numbers produced,
+    and what are the hard limits?</b> It is the published contract; the live site is bound to the same engine name
+    (<span class="mono">oracle5d-1100-stacked-v4</span>) and the same counts as this page.</p>
+  </section>
+
+  <section aria-label="Engine identity">
+    <div class="panel pad-l">
+      <span class="kick ion">Engine identity</span>
+      <h2 class="mt1">1,100 correlated specifications across 10 paradigms</h2>
+      <p class="note mt1">The engine runs 1,100 parameterized statistical specifications — a 1,000-configuration
+      dense grid over six established families (Poisson, Dixon–Coles, Elo-proxy, negative-binomial,
+      form-weighted Poisson, Bayesian shrinkage) plus 100 configurations across four structurally distinct
+      constructions (bivariate Poisson, Skellam goal-difference, Gaussian score approximation, Davidson
+      Bradley–Terry) — blended into one weighted-consensus score matrix per match.</p>
+      <p class="note mt1"><b>Not 1,100 models.</b> The specifications share the same real inputs and deterministic
+      parameter ranges, so they are correlated by construction. They are not 1,100 independent models, not AI
+      agents, and not a frontier-model consensus. The stacking meta-learner is a conventional L2-regularized
+      logistic regression over the ten already-published paradigm outputs — not a frontier model.</p>
+    </div>
+  </section>
+
+  <section aria-label="Contract">
+    <div class="panel pad-l">
+      <span class="kick ion">The contract</span>
+      <table class="tbl mt1" style="min-width:0">
+        <tbody>
+          <tr><td style="width:260px"><b>Stacking</b></td><td>A per-market stacking layer is published only after
+          30 or more settled samples for that market key; until then the static family weights stand. On the current
+          ledger no key has reached the 30-settled warm-up, so no stacked correction is active on published record.</td></tr>
+          <tr><td><b>Markets</b></td><td>A market is published only when its real inputs exist: a genuine league
+          table with both clubs, real recent form where available, and a real goal baseline. No corners or cards
+          markets are offered — no free, verified per-team averages feed exists.</td></tr>
+          <tr><td><b>Audit</b></td><td>Prospective only. Forecasts are locked and hashed before kickoff and scored
+          only against retrieved final results afterwards. Nothing is re-predicted with hindsight and nothing is
+          backfilled; a newer settled row changes the count forward, never a past number.</td></tr>
+          <tr><td><b>Prices</b></td><td>A book price is shown only from a named bookmaker quoting a full-time,
+          pre-match market, timestamped at or before the forecast moment and within 15 minutes of it. Any other
+          gap between a quote and the model fair price is labelled a difference of numbers — <b>not expected
+          value</b>. No price means EV is unavailable, not zero.</td></tr>
+          <tr><td><b>Risk words</b></td><td>Risk labels map only to probability bands — Band A (≥70%), Band B
+          (55–70%), Band C (&lt;55%) — and are labelled as bands, never as safety, confidence or value.</td></tr>
+          <tr><td><b>Missing data</b></td><td>Missing data stays missing. If either club is absent from the league
+          table the card reads “no estimate” and renders nothing else. A missing half-time line leaves a market
+          unscored rather than guessed.</td></tr>
+          <tr><td><b>Time</b></td><td>Every displayed timestamp — kickoff, lock, audit, snapshot — is East Africa
+          Time (Africa/Djibouti, UTC+3).</td></tr>
+          <tr><td><b>Scope of claims</b></td><td>Correlated markets are never merged into one accuracy claim. 22
+          fixtures is called a small sample in the same view as the 50.0%. A hit rate matching mean probability is
+          calibration, not an edge. ROI and CLV stay blank while priced picks are not eligible — blank is not zero.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-label="Limits">
+    <div class="panel pad-l">
+      <span class="kick ion">Limits, stated plainly</span>
+      <ul class="note mt1" style="padding-left:20px;display:grid;gap:8px">
+        <li>Football is uncertain. No probability, however high, is a guarantee, and this site is not betting advice.</li>
+        <li>The ten paradigms share inputs, so their agreement understates true uncertainty; the published spread is a
+        family spread, not a confidence interval.</li>
+        <li>The settled ledger remains modest; every diagnostic is sample-dependent and should be read with its exact sample size.</li>
+        <li>Calibration layers learn from the same small ledger and are bounded and shrunk; they converge toward
+        realized frequencies and can never reach — and never claim — a 100% hit rate.</li>
+        <li>Snapshots of prices are historical observations, never guaranteed executable prices.</li>
+        <li>Free, static and keyless: 18+, and no account or fee anywhere on this site.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-label="Engine revisions">
+    <div class="panel pad-l">
+      <span class="kick ion">Engine revisions</span>
+      <p class="note mt1"><b>Revision 2.1 — December 2026.</b> Three bounded upgrades, all computed from real inputs
+      only: (1) <b>empirical draw calibration</b> — the consensus draw probability is moved up to 30% of the way
+      toward each league's real completed-season draw frequency (sum of drawn matches over sum of played matches in
+      the standings), and only when at least 100 team-games of real data exist and the empirical rate falls within
+      14%–40%; (2) a <b>bounded goal-difference nudge</b> (at most ±22 rating points, tanh-damped) in the Elo-proxy
+      family, from real goals for/against per game; (3) <b>expected-goals sanity bounds</b> (0.15–4.2 per team) on
+      every specification. The 1,100-specification structure, its documented weights, the pre-kickoff locking and the
+      settlement rules are unchanged, and the calibration actually applied to each forecast is disclosed inside the
+      published input ledger (<code>drawCalibration</code>).</p>
+    </div>
+  </section>
+  <section aria-label="Engine revision 2.2">
+    <div class="panel pad-l">
+      <span class="kick ion">Engine revisions</span>
+      <p class="note mt1"><b>Revision 2.2 — December 2026.</b> The stacking meta-learner now covers five additional
+      markets (1X, X2, Under 2.5, BTTS No in addition to the original H, D, A, Over 2.5, BTTS Yes), always derived
+      from the same per-paradigm outputs stored with each locked forecast. A strict publish gate was added: a stacked
+      model goes live for a market only when it strictly beats the base ensemble on log-loss over the resolved ledger
+      without degrading Brier beyond a 0.002 tolerance; otherwise that market keeps the static ensemble prior. The
+      learner's own published metrics make this check auditable in <code>data/stack.json</code>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Source: ESPN public site API</span><span class="sep">·</span>
+      <span>Estimates, not betting advice</span><span class="sep">·</span>
+      <span>Football is uncertain</span><span class="sep">·</span>
+      <span>18+</span><span class="sep">·</span>
+      <span>All times EAT (Africa/Djibouti, UTC+3)</span>
+    </div>
+    <details>
+      <summary>Method notes &amp; data sources</summary>
+      <p class="foot-note">Live fixtures, scores, standings and results come from ESPN’s public soccer feeds; bookmaker
+      prices appear only from OddFeeds snapshots captured in GitHub Actions, never in the browser. Probabilities are
+      estimates from 1,100 parameterized statistical configurations across ten correlated paradigms sharing the same
+      inputs — not 1,100 independent models, not AI agents, and not certainty. Missing data stays missing. 18+.</p>
+    </details>
+  </div>
+</footer>
+
+<script src="../js/field.js?v=931"></script>
+<script src="../js/ui.js?v=931"></script>
+</body>
+</html>
