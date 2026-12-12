@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12T12:00:19.066Z",
+  "generated": "2026-12-12T14:34:05.933Z",
   "engine": "oracle5d-100-config-v2",
   "legSizes": [
     6,
@@ -1314,8 +1314,8 @@
       "mode": "prospective",
       "combinedP": 0.00982,
       "fairOdds": 101.833,
-      "settled": 0,
-      "hits": 0,
+      "settled": 2,
+      "hits": 1,
       "status": "PENDING",
       "legList": [
         {
@@ -1520,7 +1520,7 @@
         }
       ],
       "digest": "f51ed4acd0f3d68e592d8fe20b871f397ed00ee32904911289517fe718e2a3fe",
-      "legsSettled": 0
+      "legsSettled": 2
     },
     {
       "date": "2026-12-11",
