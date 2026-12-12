@@ -1,0 +1,24 @@
+{
+  "schema": "oracle-vault-chain-repair-v1",
+  "createdAt": "2026-12-12T09:59:17.232Z",
+  "reason": "Concurrent GitHub Actions publications appended otherwise valid manifests from separate repository states. The evidence payloads and each original manifest self-hash were verified before relinking the previous-manifest pointers in timestamp order.",
+  "changedManifests": [
+    {
+      "file": "manifest-2026-12-11T23-14-40-675Z-1802c7e22f90.json",
+      "oldManifestSha256": "1802c7e22f906a9e1c25d22fec9b3cb0cb39898453b779f13506c6e85c3e666b",
+      "newManifestSha256": "846510e64eec0123991b2cb616610d4ab846ed443894110297bd51d6bcc91771",
+      "oldPreviousManifestSha256": "dcf65394ceb6b3a4c306cd1fb08da39796d55d1ed4d7d03e350ace0775a7d0cb",
+      "newPreviousManifestSha256": "ee04fe96be186831e9ef7db9d963a6f9e9182d7c641fbdc030355f1d395e3b3c",
+      "evidencePayloadsUnchanged": true
+    },
+    {
+      "file": "manifest-2026-12-11T23-15-12-316Z-74d4c28b707f.json",
+      "oldManifestSha256": "74d4c28b707fd6916c8dc88580480847f239e75d2b953bedc0dc57a927f56e84",
+      "newManifestSha256": "5ea582302a0570f6c6a9402f1f7ed7de5b8a3cf6b2b1ea80f57cf6e854dab3f4",
+      "oldPreviousManifestSha256": "ee04fe96be186831e9ef7db9d963a6f9e9182d7c641fbdc030355f1d395e3b3c",
+      "newPreviousManifestSha256": "846510e64eec0123991b2cb616610d4ab846ed443894110297bd51d6bcc91771",
+      "evidencePayloadsUnchanged": true
+    }
+  ],
+  "note": "Original manifest versions remain available in Git commit history; this repair changes only chain pointers and the derived manifest hashes."
+}
