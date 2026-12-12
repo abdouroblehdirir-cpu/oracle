@@ -44,7 +44,17 @@ const espOK=espResults.filter(x=>x&&!x.error);
 const espFails=espResults.filter(x=>x?.error);
 let sofa={ok:false,events:[],error:null};
 try {
-  const j=await getJSON('https://www.sofascore.com/api/v1/sport/football/scheduled-events/'+date,{'referer':'https://www.sofascore.com/'});
+  /* SofaScore rejects datacenter user agents; use browser-like headers and one retry. */
+  let j=null,lastErr=null;
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      j=await getJSON('https://www.sofascore.com/api/v1/sport/football/scheduled-events/'+date,
+        {'referer':'https://www.sofascore.com/','accept-language':'en-US,en;q=0.9',
+         'user-agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'});
+      break;
+    }catch(err){ lastErr=err; if(attempt===0) await new Promise(r=>setTimeout(r,2500)); }
+  }
+  if(!j) throw lastErr||new Error('SofaScore unreachable after retry');
   const events=(j.events||[]).map(e=>{
     if(!e.homeTeam||!e.awayTeam) return null;
     return {id:String(e.id),source:'SofaScore',league:e.tournament?.name||e.tournament?.uniqueTournament?.name||'Football',

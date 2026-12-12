@@ -515,3 +515,52 @@ tr.flash td{animation:rowflash 1.4s var(--ease)}
 .live-league,.live-time{font:11px var(--font-mono);color:var(--text-3)}
 .live-time{text-align:right;white-space:nowrap}
 @media(max-width:680px){.live-match-list{grid-template-columns:1fr}}
+
+
+/* ============================================================
+   ORACLE Ω — Liquid Glass 2.1 refinement layer (purely additive)
+   Sharper depth · clearer focus · calmer data hierarchy.
+   ============================================================ */
+:root{
+  --text-3:#6d87a6;   /* tertiary text lifted for WCAG contrast on the void */
+}
+/* focus: one branded, visible ring everywhere */
+:where(a,button,input,select,textarea,summary,details):focus-visible{
+  outline:2px solid var(--ion);
+  outline-offset:2px;
+  border-radius:6px;
+}
+/* panels: crisper hover depth, steadier settle */
+.panel{transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease)}
+.panel:hover{box-shadow:0 18px 50px rgba(0,0,0,.45)}
+/* fixture cards: luminous top edge appears on hover */
+.fcard{position:relative}
+.fcard::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(84,224,255,.55),transparent);
+  opacity:0;transition:opacity .35s var(--ease);pointer-events:none;
+}
+.fcard:hover::before{opacity:1}
+/* headline numerals: quiet inner glow ties them to the energy accent */
+.record .rec-grid .v,.stat .v{text-shadow:0 0 24px rgba(84,224,255,.16)}
+/* buttons: confident micro-physics */
+.btn{transition:transform .25s var(--ease-spring),box-shadow .25s var(--ease),background .25s var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+/* header glass: deeper blur for legibility over the nebula */
+.hdr-glass{backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+/* nav: the current page wears a quiet energy underline */
+.nav a[aria-current="page"]{box-shadow:inset 0 -2px 0 rgba(84,224,255,.6)}
+/* scrollbars: native-feeling, on-brand */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(150,196,255,.18);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(84,224,255,.32);border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+/* live badge: ember breathes only when degraded; motion-safe */
+.live-badge[data-state="degraded"]{animation:pulseDegraded 2.4s var(--ease) infinite}
+@keyframes pulseDegraded{0%,100%{box-shadow:0 0 0 0 rgba(255,106,77,.35)}50%{box-shadow:0 0 0 6px rgba(255,106,77,0)}}
+@media (prefers-reduced-motion:reduce){
+  .panel,.panel:hover{box-shadow:none}
+  .btn,.btn:hover,.btn:active{transform:none}
+  .live-badge[data-state="degraded"]{animation:none}
+}

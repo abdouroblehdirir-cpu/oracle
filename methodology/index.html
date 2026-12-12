@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/oracle.css?v=925">
+<link rel="stylesheet" href="../css/oracle.css?v=930">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -127,6 +127,20 @@
     </div>
   </section>
 
+  <section aria-label="Engine revisions">
+    <div class="panel pad-l">
+      <span class="kick ion">Engine revisions</span>
+      <p class="note mt1"><b>Revision 2.1 — December 2026.</b> Three bounded upgrades, all computed from real inputs
+      only: (1) <b>empirical draw calibration</b> — the consensus draw probability is moved up to 30% of the way
+      toward each league's real completed-season draw frequency (sum of drawn matches over sum of played matches in
+      the standings), and only when at least 100 team-games of real data exist and the empirical rate falls within
+      14%–40%; (2) a <b>bounded goal-difference nudge</b> (at most ±22 rating points, tanh-damped) in the Elo-proxy
+      family, from real goals for/against per game; (3) <b>expected-goals sanity bounds</b> (0.15–4.2 per team) on
+      every specification. The 1,100-specification structure, its documented weights, the pre-kickoff locking and the
+      settlement rules are unchanged, and the calibration actually applied to each forecast is disclosed inside the
+      published input ledger (<code>drawCalibration</code>).</p>
+    </div>
+  </section>
 </main>
 
 <footer class="site">
@@ -148,7 +162,7 @@
   </div>
 </footer>
 
-<script src="../js/field.js?v=925"></script>
-<script src="../js/ui.js?v=925"></script>
+<script src="../js/field.js?v=930"></script>
+<script src="../js/ui.js?v=930"></script>
 </body>
 </html>
