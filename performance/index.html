@@ -68,20 +68,20 @@
   <section aria-label="Overall record">
     <div class="panel record pad-l">
       <span class="kick ion">Overall record</span>
-      <h2 class="mt1" id="perfRecordTitle">958 resolved market forecasts · 63 fixtures</h2>
-      <p class="note-sm" id="perfIntervals">95% fixture-cluster bootstrap (1,000 resamples; 63 fixture clusters): hit rate 0.500–0.500; mean probability 0.494–0.498; Brier 0.195–0.233; log loss 0.572–0.660; ECE 0.009–0.061. ROI 95% CI N/A (priced n=0); CLV mean 95% CI N/A (n=0). Exact sample size: n=958 settled market rows across 63 fixtures. Market rows are correlated within fixtures.</p>
+      <h2 class="mt1" id="perfRecordTitle">976 resolved market forecasts · 64 fixtures</h2>
+      <p class="note-sm" id="perfIntervals">95% fixture-cluster bootstrap (1,000 resamples; 64 fixture clusters): hit rate 0.500–0.500; mean probability 0.494–0.497; Brier 0.195–0.232; log loss 0.572–0.657; ECE 0.008–0.059. ROI 95% CI N/A (priced n=0); CLV mean 95% CI N/A (n=0). Exact sample size: n=976 settled market rows across 64 fixtures. Market rows are correlated within fixtures.</p>
       <div class="rec-grid">
-        <div><small>n</small><div class="v" id="perfN">958</div><div class="note-sm">settled market rows</div></div>
-        <div><small>Hits</small><div class="v" id="perfHits">479</div><div class="note-sm">markets resolved true</div></div>
+        <div><small>n</small><div class="v" id="perfN">976</div><div class="note-sm">settled market rows</div></div>
+        <div><small>Hits</small><div class="v" id="perfHits">488</div><div class="note-sm">markets resolved true</div></div>
         <div><small>Hit rate</small><div class="v" id="perfHitRate">50.0%</div><div class="note-sm">observed frequency</div></div>
         <div><small>Mean p</small><div class="v" id="perfMeanP">49.6%</div><div class="note-sm">average stated probability</div></div>
-        <div><small>Brier</small><div class="v" id="perfBrier">0.214</div><div class="note-sm">coin-flip baseline 0.250</div></div>
-        <div><small>Log loss</small><div class="v" id="perfLogLoss">0.615</div><div class="note-sm">coin-flip baseline 0.693</div></div>
-        <div><small>ECE</small><div class="v" id="perfECE">0.026</div><div class="note-sm">5-band calibration error</div></div>
-        <div><small>Settled fixtures</small><div class="v" id="perfFixtures">63</div><div class="note-sm">independent fixture clusters</div></div>
+        <div><small>Brier</small><div class="v" id="perfBrier">0.213</div><div class="note-sm">coin-flip baseline 0.250</div></div>
+        <div><small>Log loss</small><div class="v" id="perfLogLoss">0.613</div><div class="note-sm">coin-flip baseline 0.693</div></div>
+        <div><small>ECE</small><div class="v" id="perfECE">0.023</div><div class="note-sm">5-band calibration error</div></div>
+        <div><small>Settled fixtures</small><div class="v" id="perfFixtures">64</div><div class="note-sm">independent fixture clusters</div></div>
       </div>
       <p class="note" id="perfPricing">No eligible timestamped pre-kickoff bookmaker snapshots (priced n=0); ROI is not estimable. CLV mean is N/A (n=0); no value is inferred.</p>
-      <div class="callout" id="perfSampleNote">63 settled fixtures and 958 market rows. Integrity split: 692 hash-verified, 266 legacy unhashed, 0 hash-failed. Legacy rows remain disclosed, not labelled verified. Fixture clusters, not individual market rows, are resampled.</div>
+      <div class="callout" id="perfSampleNote">64 settled fixtures and 976 market rows. Integrity split: 710 hash-verified, 266 legacy unhashed, 0 hash-failed. Legacy rows remain disclosed, not labelled verified. Fixture clusters, not individual market rows, are resampled.</div>
       <div class="callout" id="perfCalibrationRead">Calibration read: realized hit rate 50.0% versus mean stated probability 49.6%. Calibration is not an edge or proof of predictive advantage.</div>
       <p class="note-sm">The published record uses the strict prospective, pre-kickoff, deduplicated ledger in <span class="mono">data/research-history.json</span>. Legacy or unverified rows are not silently backfilled.</p>
     </div>
@@ -103,24 +103,24 @@
     </div>
     <div class="tblwrap"><table class="tbl">
       <thead><tr><th>Market</th><th class="num">n</th><th class="num">Fixtures</th><th class="num">Hits</th><th class="num">Hit rate · 95% CI</th><th class="num">Mean p</th><th class="num">Brier · 95% CI</th><th class="num">Log loss · 95% CI</th><th class="num">ECE · 95% CI</th></tr></thead>
-      <tbody id="mktRows"><tr><td>Double chance 12</td><td class="num">63</td><td class="num">63</td><td class="num">43</td><td class="num">68.3% (0.571–0.794)</td><td class="num">74.7%</td><td class="num">0.230 (0.171–0.292)</td><td class="num">0.660 (0.526–0.798)</td><td class="num">0.065 (0.018–0.185)</td></tr>
-<tr><td>Double chance 1X</td><td class="num">63</td><td class="num">63</td><td class="num">44</td><td class="num">69.8% (0.587–0.810)</td><td class="num">63.5%</td><td class="num">0.197 (0.160–0.234)</td><td class="num">0.583 (0.497–0.672)</td><td class="num">0.103 (0.048–0.209)</td></tr>
-<tr><td>Away win</td><td class="num">63</td><td class="num">63</td><td class="num">19</td><td class="num">30.2% (0.206–0.413)</td><td class="num">35.8%</td><td class="num">0.196 (0.157–0.237)</td><td class="num">0.578 (0.488–0.677)</td><td class="num">0.094 (0.041–0.206)</td></tr>
-<tr><td>BTTS — No</td><td class="num">63</td><td class="num">63</td><td class="num">24</td><td class="num">38.1% (0.270–0.492)</td><td class="num">42.4%</td><td class="num">0.227 (0.200–0.255)</td><td class="num">0.644 (0.588–0.703)</td><td class="num">0.054 (0.025–0.174)</td></tr>
-<tr><td>BTTS — Yes</td><td class="num">63</td><td class="num">63</td><td class="num">39</td><td class="num">61.9% (0.492–0.730)</td><td class="num">57.6%</td><td class="num">0.228 (0.202–0.257)</td><td class="num">0.645 (0.591–0.708)</td><td class="num">0.054 (0.026–0.179)</td></tr>
-<tr><td>Draw</td><td class="num">63</td><td class="num">63</td><td class="num">20</td><td class="num">31.7% (0.206–0.444)</td><td class="num">24.2%</td><td class="num">0.229 (0.170–0.291)</td><td class="num">0.657 (0.525–0.799)</td><td class="num">0.075 (0.014–0.203)</td></tr>
-<tr><td>Home win</td><td class="num">63</td><td class="num">63</td><td class="num">24</td><td class="num">38.1% (0.270–0.492)</td><td class="num">39.9%</td><td class="num">0.234 (0.197–0.272)</td><td class="num">0.659 (0.576–0.741)</td><td class="num">0.095 (0.044–0.216)</td></tr>
-<tr><td>Over 1.5 goals</td><td class="num">63</td><td class="num">63</td><td class="num">47</td><td class="num">74.6% (0.635–0.857)</td><td class="num">78.4%</td><td class="num">0.181 (0.125–0.238)</td><td class="num">0.543 (0.410–0.680)</td><td class="num">0.038 (0.015–0.158)</td></tr>
-<tr><td>Over 2.5 goals</td><td class="num">63</td><td class="num">63</td><td class="num">34</td><td class="num">54.0% (0.413–0.651)</td><td class="num">58.5%</td><td class="num">0.242 (0.208–0.279)</td><td class="num">0.681 (0.604–0.764)</td><td class="num">0.065 (0.040–0.205)</td></tr>
-<tr><td>Over 3.5 goals</td><td class="num">63</td><td class="num">63</td><td class="num">25</td><td class="num">39.7% (0.270–0.524)</td><td class="num">39.7%</td><td class="num">0.246 (0.208–0.286)</td><td class="num">0.683 (0.602–0.767)</td><td class="num">0.090 (0.042–0.223)</td></tr>
-<tr><td>Under 1.5 goals</td><td class="num">63</td><td class="num">63</td><td class="num">16</td><td class="num">25.4% (0.159–0.365)</td><td class="num">21.0%</td><td class="num">0.181 (0.126–0.244)</td><td class="num">0.543 (0.412–0.697)</td><td class="num">0.044 (0.018–0.169)</td></tr>
-<tr><td>Under 2.5 goals</td><td class="num">63</td><td class="num">63</td><td class="num">29</td><td class="num">46.0% (0.349–0.571)</td><td class="num">41.5%</td><td class="num">0.242 (0.207–0.281)</td><td class="num">0.681 (0.601–0.767)</td><td class="num">0.111 (0.049–0.238)</td></tr>
-<tr><td>Under 3.5 goals</td><td class="num">63</td><td class="num">63</td><td class="num">38</td><td class="num">60.3% (0.492–0.714)</td><td class="num">60.0%</td><td class="num">0.246 (0.208–0.280)</td><td class="num">0.684 (0.603–0.756)</td><td class="num">0.087 (0.041–0.215)</td></tr>
-<tr><td>Double chance X2</td><td class="num">63</td><td class="num">63</td><td class="num">39</td><td class="num">61.9% (0.492–0.730)</td><td class="num">59.5%</td><td class="num">0.237 (0.197–0.282)</td><td class="num">0.665 (0.578–0.767)</td><td class="num">0.096 (0.039–0.225)</td></tr>
-<tr><td>Over 0.5 goals</td><td class="num">19</td><td class="num">19</td><td class="num">18</td><td class="num">94.7% (N/A)</td><td class="num">85.2%</td><td class="num">0.056 (N/A)</td><td class="num">0.237 (N/A)</td><td class="num">0.096 (N/A)</td></tr>
-<tr><td>Over 4.5 goals</td><td class="num">19</td><td class="num">19</td><td class="num">4</td><td class="num">21.1% (N/A)</td><td class="num">21.7%</td><td class="num">0.172 (N/A)</td><td class="num">0.525 (N/A)</td><td class="num">0.080 (N/A)</td></tr>
-<tr><td>Under 0.5 goals</td><td class="num">19</td><td class="num">19</td><td class="num">1</td><td class="num">5.3% (N/A)</td><td class="num">8.9%</td><td class="num">0.047 (N/A)</td><td class="num">0.191 (N/A)</td><td class="num">0.036 (N/A)</td></tr>
-<tr><td>Under 4.5 goals</td><td class="num">19</td><td class="num">19</td><td class="num">15</td><td class="num">78.9% (N/A)</td><td class="num">74.6%</td><td class="num">0.170 (N/A)</td><td class="num">0.521 (N/A)</td><td class="num">0.079 (N/A)</td></tr></tbody>
+      <tbody id="mktRows"><tr><td>Double chance 12</td><td class="num">64</td><td class="num">64</td><td class="num">44</td><td class="num">68.8% (0.563–0.797)</td><td class="num">74.6%</td><td class="num">0.228 (0.171–0.291)</td><td class="num">0.656 (0.525–0.798)</td><td class="num">0.059 (0.012–0.180)</td></tr>
+<tr><td>Double chance 1X</td><td class="num">64</td><td class="num">64</td><td class="num">45</td><td class="num">70.3% (0.594–0.797)</td><td class="num">63.6%</td><td class="num">0.196 (0.161–0.234)</td><td class="num">0.580 (0.499–0.669)</td><td class="num">0.106 (0.041–0.212)</td></tr>
+<tr><td>Away win</td><td class="num">64</td><td class="num">64</td><td class="num">19</td><td class="num">29.7% (0.188–0.406)</td><td class="num">35.7%</td><td class="num">0.194 (0.156–0.235)</td><td class="num">0.574 (0.486–0.672)</td><td class="num">0.097 (0.043–0.207)</td></tr>
+<tr><td>BTTS — No</td><td class="num">64</td><td class="num">64</td><td class="num">24</td><td class="num">37.5% (0.266–0.500)</td><td class="num">42.3%</td><td class="num">0.226 (0.198–0.254)</td><td class="num">0.641 (0.583–0.702)</td><td class="num">0.058 (0.029–0.180)</td></tr>
+<tr><td>BTTS — Yes</td><td class="num">64</td><td class="num">64</td><td class="num">40</td><td class="num">62.5% (0.500–0.750)</td><td class="num">57.8%</td><td class="num">0.226 (0.198–0.256)</td><td class="num">0.642 (0.583–0.705)</td><td class="num">0.058 (0.024–0.183)</td></tr>
+<tr><td>Draw</td><td class="num">64</td><td class="num">64</td><td class="num">20</td><td class="num">31.3% (0.203–0.438)</td><td class="num">24.3%</td><td class="num">0.226 (0.168–0.292)</td><td class="num">0.651 (0.518–0.799)</td><td class="num">0.070 (0.015–0.197)</td></tr>
+<tr><td>Home win</td><td class="num">64</td><td class="num">64</td><td class="num">25</td><td class="num">39.1% (0.266–0.516)</td><td class="num">40.0%</td><td class="num">0.235 (0.197–0.275)</td><td class="num">0.661 (0.579–0.753)</td><td class="num">0.085 (0.038–0.203)</td></tr>
+<tr><td>Over 1.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">48</td><td class="num">75.0% (0.641–0.844)</td><td class="num">78.4%</td><td class="num">0.179 (0.123–0.234)</td><td class="num">0.539 (0.404–0.672)</td><td class="num">0.041 (0.016–0.157)</td></tr>
+<tr><td>Over 2.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">35</td><td class="num">54.7% (0.422–0.672)</td><td class="num">58.5%</td><td class="num">0.241 (0.208–0.277)</td><td class="num">0.678 (0.605–0.760)</td><td class="num">0.071 (0.040–0.205)</td></tr>
+<tr><td>Over 3.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">26</td><td class="num">40.6% (0.281–0.516)</td><td class="num">39.9%</td><td class="num">0.246 (0.208–0.280)</td><td class="num">0.684 (0.603–0.756)</td><td class="num">0.081 (0.039–0.208)</td></tr>
+<tr><td>Under 1.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">16</td><td class="num">25.0% (0.156–0.375)</td><td class="num">20.9%</td><td class="num">0.178 (0.128–0.246)</td><td class="num">0.538 (0.415–0.706)</td><td class="num">0.041 (0.017–0.164)</td></tr>
+<tr><td>Under 2.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">29</td><td class="num">45.3% (0.328–0.578)</td><td class="num">41.5%</td><td class="num">0.241 (0.204–0.275)</td><td class="num">0.677 (0.598–0.753)</td><td class="num">0.103 (0.044–0.224)</td></tr>
+<tr><td>Under 3.5 goals</td><td class="num">64</td><td class="num">64</td><td class="num">38</td><td class="num">59.4% (0.469–0.719)</td><td class="num">59.8%</td><td class="num">0.247 (0.213–0.282)</td><td class="num">0.685 (0.614–0.760)</td><td class="num">0.078 (0.037–0.213)</td></tr>
+<tr><td>Double chance X2</td><td class="num">64</td><td class="num">64</td><td class="num">39</td><td class="num">60.9% (0.484–0.719)</td><td class="num">59.5%</td><td class="num">0.238 (0.196–0.280)</td><td class="num">0.667 (0.577–0.761)</td><td class="num">0.086 (0.042–0.213)</td></tr>
+<tr><td>Over 0.5 goals</td><td class="num">20</td><td class="num">20</td><td class="num">19</td><td class="num">95.0% (0.850–1.000)</td><td class="num">85.3%</td><td class="num">0.054 (0.020–0.119)</td><td class="num">0.232 (0.142–0.389)</td><td class="num">0.097 (0.005–0.157)</td></tr>
+<tr><td>Over 4.5 goals</td><td class="num">20</td><td class="num">20</td><td class="num">5</td><td class="num">25.0% (0.100–0.450)</td><td class="num">22.4%</td><td class="num">0.184 (0.088–0.296)</td><td class="num">0.551 (0.326–0.817)</td><td class="num">0.069 (0.031–0.280)</td></tr>
+<tr><td>Under 0.5 goals</td><td class="num">20</td><td class="num">20</td><td class="num">1</td><td class="num">5.0% (0.000–0.150)</td><td class="num">8.7%</td><td class="num">0.045 (0.006–0.120)</td><td class="num">0.184 (0.076–0.383)</td><td class="num">0.037 (0.005–0.100)</td></tr>
+<tr><td>Under 4.5 goals</td><td class="num">20</td><td class="num">20</td><td class="num">15</td><td class="num">75.0% (0.550–0.900)</td><td class="num">74.0%</td><td class="num">0.181 (0.099–0.277)</td><td class="num">0.544 (0.360–0.758)</td><td class="num">0.106 (0.045–0.298)</td></tr></tbody>
     </table></div>
     <p class="note-sm mt1" id="marketNote">Each market row displays exact market-row n and independent fixture count. Intervals are 95% fixture-cluster bootstrap estimates; N/A means the sample is too small to estimate a stable interval. Markets are correlated across fixtures.</p>
   </section>
@@ -135,11 +135,11 @@
         observed rate; the white tick marks the band’s mean prediction.</p>
       </div>
     </div>
-    <div class="panel" id="calibrationPanel"><div class="band"><span class="mono">0–20%</span><div class="track"><i style="width:18.7%"></i><u style="left:13.5%"></u></div><span class="nums">pred 13.5% (95% 0.127–0.142) · obs 18.7% (95% 0.118–0.267) · n=91</span></div>
-<div class="band"><span class="mono">20–40%</span><div class="track"><i style="width:33.5%"></i><u style="left:29.7%"></u></div><span class="nums">pred 29.7% (95% 0.290–0.304) · obs 33.5% (95% 0.278–0.389) · n=248</span></div>
-<div class="band"><span class="mono">40–60%</span><div class="track"><i style="width:49.1%"></i><u style="left:50.0%"></u></div><span class="nums">pred 50.0% (95% 0.498–0.501) · obs 49.1% (95% 0.483–0.498) · n=281</span></div>
-<div class="band"><span class="mono">60–80%</span><div class="track"><i style="width:67.3%"></i><u style="left:69.9%"></u></div><span class="nums">pred 69.9% (95% 0.692–0.705) · obs 67.3% (95% 0.618–0.725) · n=254</span></div>
-<div class="band"><span class="mono">80–100%</span><div class="track"><i style="width:83.3%"></i><u style="left:85.0%"></u></div><span class="nums">pred 85.0% (95% 0.843–0.857) · obs 83.3% (95% 0.754–0.902) · n=84</span></div>
+    <div class="panel" id="calibrationPanel"><div class="band"><span class="mono">0–20%</span><div class="track"><i style="width:18.3%"></i><u style="left:13.4%"></u></div><span class="nums">pred 13.4% (95% 0.126–0.141) · obs 18.3% (95% 0.112–0.262) · n=93</span></div>
+<div class="band"><span class="mono">20–40%</span><div class="track"><i style="width:33.2%"></i><u style="left:29.7%"></u></div><span class="nums">pred 29.7% (95% 0.291–0.304) · obs 33.2% (95% 0.281–0.387) · n=253</span></div>
+<div class="band"><span class="mono">40–60%</span><div class="track"><i style="width:49.3%"></i><u style="left:50.0%"></u></div><span class="nums">pred 50.0% (95% 0.498–0.502) · obs 49.3% (95% 0.483–0.500) · n=286</span></div>
+<div class="band"><span class="mono">60–80%</span><div class="track"><i style="width:67.6%"></i><u style="left:69.9%"></u></div><span class="nums">pred 69.9% (95% 0.692–0.705) · obs 67.6% (95% 0.623–0.724) · n=259</span></div>
+<div class="band"><span class="mono">80–100%</span><div class="track"><i style="width:83.5%"></i><u style="left:85.0%"></u></div><span class="nums">pred 85.0% (95% 0.842–0.857) · obs 83.5% (95% 0.753–0.907) · n=85</span></div>
     </div>
   </section>
 
@@ -150,12 +150,12 @@
         <span class="kick ion">Hash status</span>
         <table class="tbl mt1" style="min-width:0">
           <tbody>
-            <tr><td>Verified (SHA-256 recomputed)</td><td class="num pill-ok" id="hashVerified">692</td></tr>
+            <tr><td>Verified (SHA-256 recomputed)</td><td class="num pill-ok" id="hashVerified">710</td></tr>
             <tr><td>Failed</td><td class="num pill-ok" id="hashFailed">0</td></tr>
             <tr><td>Legacy (published before hashing existed)</td><td class="num pill-dim" id="hashLegacy">266</td></tr>
           </tbody>
         </table>
-        <p class="note-sm mt1" id="integrityNote">Settled-row integrity split: 958 total = 692 hash-verified + 266 legacy unhashed + 0 hash-failed. Legacy rows remain included in the prospective timestamped record but are not described as hash-verified.</p>
+        <p class="note-sm mt1" id="integrityNote">Settled-row integrity split: 976 total = 710 hash-verified + 266 legacy unhashed + 0 hash-failed. Legacy rows remain included in the prospective timestamped record but are not described as hash-verified.</p>
       </div>
       <div class="panel">
         <span class="kick ion">Archive dates</span>
